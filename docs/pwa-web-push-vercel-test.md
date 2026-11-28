@@ -1,0 +1,3 @@
+# Private Vercel Android Web Push test
+
+This branch is for the nault-tablet-css-test project only. Do not merge into master or PR #92. Configure server-side Production environment variables NAULT_PUSH_TEST_PROXY_TOKEN (64 hex characters generated on Debian-salon) and NAULT_PUSH_TEST_ALLOWED_IPS (comma-separated exact client IPs). Never include them in frontend builds or Git. The API fails closed when unconfigured. Vercel forwards selected requests to the separately authenticated test instance; no production subscriptions or keys are shared. Use dedicated low-value test accounts. Vercel infrastructure may retain request metadata including paths. Revoke the bridge token and remove test subscriptions after testing. Release hook not implemented yet.
