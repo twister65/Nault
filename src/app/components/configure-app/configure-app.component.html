@@ -443,6 +443,23 @@
             </div>
           </div>
 
+          @if (receivablePush.presentationSupported && (receivablePush.receivableEnabled || receivablePush.outgoingEnabled)) {
+            <div class="uk-width-1-1">
+              <div class="uk-form-horizontal">
+                <div class="uk-margin">
+                  <label class="uk-form-label">{{ 'configure-app.receivable-push.amount-title' | transloco }}</label>
+                  <div class="uk-form-controls">
+                    <p class="uk-text-small uk-text-meta">{{ 'configure-app.receivable-push.amount-description' | transloco }}</p>
+                    <button type="button" class="uk-button uk-button-default" [disabled]="receivablePush.busy"
+                      (click)="setPushAmounts(!receivablePush.showAmounts)">
+                      {{ (receivablePush.showAmounts ? 'configure-app.receivable-push.amount-hide' : 'configure-app.receivable-push.amount-show') | transloco }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
           <div class="uk-width-1-1">
             <div class="uk-form-horizontal">
               <div class="uk-margin">

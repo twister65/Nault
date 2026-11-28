@@ -162,6 +162,10 @@
   },
   "configure-app": {
     "receivable-push": {
+      "amount-title": "取引通知の金額",
+      "amount-description": "ロック画面に金額が表示される場合があります。初期設定では非表示です。",
+      "amount-show": "金額を表示",
+      "amount-hide": "金額を非表示",
       "update-title": "PWA 更新通知",
       "update-description": "新しい Nault PWA バージョンの公開が成功した際の任意の Android 通知。ウォレット未設定時や PWA 終了中も利用できます。",
       "update-enable": "更新通知を有効にする",

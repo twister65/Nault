@@ -162,6 +162,10 @@
   },
   "configure-app": {
     "receivable-push": {
+      "amount-title": "Bedragen in transactiemeldingen",
+      "amount-description": "Bedragen kunnen zichtbaar zijn op het vergrendelscherm. Standaard zijn ze verborgen.",
+      "amount-show": "Bedragen tonen",
+      "amount-hide": "Bedragen verbergen",
       "update-title": "PWA-updatemeldingen",
       "update-description": "Optionele Android-meldingen na succesvolle uitrol van een nieuwe Nault-versie, ook zonder wallet of met gesloten PWA.",
       "update-enable": "Updatemeldingen inschakelen",

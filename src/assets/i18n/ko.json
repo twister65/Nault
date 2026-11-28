@@ -162,6 +162,10 @@
   },
   "configure-app": {
     "receivable-push": {
+      "amount-title": "거래 알림의 금액",
+      "amount-description": "잠금 화면에 금액이 표시될 수 있습니다. 기본적으로 숨겨져 있습니다.",
+      "amount-show": "금액 표시",
+      "amount-hide": "금액 숨기기",
       "update-title": "PWA 업데이트 알림",
       "update-description": "새 Nault PWA 버전이 성공적으로 배포되면 선택적으로 Android 알림을 받습니다. 지갑이 없거나 PWA가 닫혀 있어도 가능합니다.",
       "update-enable": "업데이트 알림 켜기",

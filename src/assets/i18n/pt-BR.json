@@ -162,6 +162,10 @@
   },
   "configure-app": {
     "receivable-push": {
+      "amount-title": "Valores nas notificações de transações",
+      "amount-description": "Os valores podem aparecer na tela de bloqueio. Por padrão, ficam ocultos.",
+      "amount-show": "Mostrar valores",
+      "amount-hide": "Ocultar valores",
       "update-title": "Notificações de atualização da PWA",
       "update-description": "Alertas opcionais do Android após a implantação bem-sucedida de uma nova versão do Nault, mesmo sem carteira ou com a PWA fechada.",
       "update-enable": "Ativar alertas de atualização",

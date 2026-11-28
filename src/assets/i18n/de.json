@@ -45,6 +45,10 @@
   },
   "configure-app": {
     "receivable-push": {
+      "amount-title": "Beträge in Transaktionsbenachrichtigungen",
+      "amount-description": "Beträge können auf dem Sperrbildschirm sichtbar sein. Standardmäßig sind sie ausgeblendet.",
+      "amount-show": "Beträge anzeigen",
+      "amount-hide": "Beträge ausblenden",
       "update-title": "PWA-Update-Benachrichtigungen",
       "update-description": "Optionale Android-Hinweise nach erfolgreicher Bereitstellung einer neuen Nault-PWA-Version, auch ohne Wallet oder bei geschlossener PWA.",
       "update-enable": "Update-Hinweise aktivieren",

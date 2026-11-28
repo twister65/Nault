@@ -163,6 +163,10 @@
   },
   "configure-app": {
     "receivable-push": {
+      "amount-title": "Montants dans les notifications de transaction",
+      "amount-description": "Les montants peuvent être visibles sur l’écran verrouillé. Ils sont masqués par défaut.",
+      "amount-show": "Afficher les montants",
+      "amount-hide": "Masquer les montants",
       "update-title": "Notifications des mises à jour PWA",
       "update-description": "Alertes Android facultatives après le déploiement réussi d'une nouvelle version de Nault, même sans portefeuille ou avec la PWA fermée.",
       "update-enable": "Activer les alertes de mise à jour",

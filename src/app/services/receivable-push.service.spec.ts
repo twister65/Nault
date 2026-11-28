@@ -52,6 +52,46 @@ describe('ReceivablePushService', () => {
       configResponse({ enabled: true, vapidPublicKey: 'A'.repeat(87) }));
   });
 
+  it('sends the selected language and hides amounts until explicit consent', async () => {
+    (service as any).settings.settings.language = 'fr';
+    fetchSpy.and.callFake(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/config')) return configResponse({
+        enabled: true, vapidPublicKey: 'A'.repeat(87), notificationPresentationVersion: 1
+      });
+      if (init?.method === 'POST') return configResponse({ id: 'one-sub', managementToken: 'token' }, 201);
+      return configResponse({});
+    });
+    await service.checkAvailability();
+    expect(service.presentationSupported).toBeTrue();
+    expect(await service.enable()).toBeTrue();
+    const body = () => JSON.parse((fetchSpy.calls.mostRecent().args[1] as RequestInit).body as string);
+    expect(body().language).toBe('fr');
+    expect(body().showAmounts).toBeFalse();
+    expect(await service.setShowAmounts(true)).toBeTrue();
+    expect(body().showAmounts).toBeTrue();
+    expect(service.showAmounts).toBeTrue();
+    fetchSpy.and.resolveTo(configResponse({}, 503));
+    expect(await service.setShowAmounts(false)).toBeFalse();
+    expect(service.showAmounts).toBeTrue();
+    fetchSpy.and.resolveTo(configResponse({}));
+    expect(await service.setShowAmounts(false)).toBeTrue();
+    expect(body().showAmounts).toBeFalse();
+    expect(service.showAmounts).toBeFalse();
+    expect(requestSubscription).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not send presentation fields to a legacy backend', async () => {
+    fetchSpy.and.callFake(async (url: string) => url.endsWith('/config')
+      ? configResponse({ enabled: true, vapidPublicKey: 'A'.repeat(87) })
+      : configResponse({ id: 'one-sub', managementToken: 'token' }, 201));
+    await service.checkAvailability();
+    expect(await service.enable()).toBeTrue();
+    const body = JSON.parse((fetchSpy.calls.mostRecent().args[1] as RequestInit).body as string);
+    expect(body.language).toBeUndefined();
+    expect(body.showAmounts).toBeUndefined();
+    expect(await service.setShowAmounts(true)).toBeFalse();
+  });
+
   it('does not request permission or contact a server in the constructor', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(requestSubscription).not.toHaveBeenCalled();
