@@ -162,6 +162,10 @@
   },
   "configure-app": {
     "receivable-push": {
+      "amount-title": "Importi nelle notifiche delle transazioni",
+      "amount-description": "Gli importi possono essere visibili nella schermata di blocco. Sono nascosti per impostazione predefinita.",
+      "amount-show": "Mostra importi",
+      "amount-hide": "Nascondi importi",
       "update-title": "Notifiche di aggiornamento PWA",
       "update-description": "Avvisi Android facoltativi dopo la distribuzione riuscita di una nuova versione di Nault, anche senza portafoglio o con PWA chiusa.",
       "update-enable": "Attiva avvisi di aggiornamento",

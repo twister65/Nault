@@ -163,6 +163,10 @@
   },
   "configure-app": {
     "receivable-push": {
+      "amount-title": "Importes en las notificaciones de transacciones",
+      "amount-description": "Los importes pueden verse en la pantalla de bloqueo. Están ocultos de forma predeterminada.",
+      "amount-show": "Mostrar importes",
+      "amount-hide": "Ocultar importes",
       "update-title": "Notificaciones de actualizaciones de la PWA",
       "update-description": "Avisos opcionales de Android tras desplegar correctamente una nueva versión de Nault, incluso sin cartera o con la PWA cerrada.",
       "update-enable": "Activar avisos de actualización",

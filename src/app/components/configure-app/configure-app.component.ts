@@ -606,6 +606,7 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
 
     this.appSettings.setAppSetting('language', this.selectedLanguage);
     this.translocoService.setActiveLang(this.selectedLanguage);
+    this.receivablePush.scheduleSync();
     void this.desktop.setMenuLanguage(this.selectedLanguage);
 
     // if (updatePrefixes) {
@@ -622,6 +623,12 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
       // this.addressBook.saveAddressBook();
     // }
 
+  }
+
+  async setPushAmounts(enabled: boolean): Promise<void> {
+    if (!(await this.receivablePush.setShowAmounts(enabled))) {
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+    }
   }
 
   async enableReceivablePush(): Promise<void> {

@@ -163,6 +163,10 @@
   },
   "configure-app": {
     "receivable-push": {
+      "amount-title": "Show amounts in transaction notifications",
+      "amount-description": "Amounts may be visible on your lock screen. They are hidden by default.",
+      "amount-show": "Show amounts",
+      "amount-hide": "Hide amounts",
       "update-title": "PWA update notifications",
       "update-description": "Optional Android alerts after a new Nault PWA version is successfully deployed, even without a wallet or with the PWA closed.",
       "update-enable": "Enable update alerts",

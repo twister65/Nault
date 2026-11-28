@@ -162,6 +162,10 @@
   },
   "configure-app": {
     "receivable-push": {
+      "amount-title": "Summat tapahtumailmoituksissa",
+      "amount-description": "Summat voivat näkyä lukitusnäytöllä. Ne ovat oletusarvoisesti piilossa.",
+      "amount-show": "Näytä summat",
+      "amount-hide": "Piilota summat",
       "update-title": "PWA-päivitysilmoitukset",
       "update-description": "Valinnaiset Android-ilmoitukset uuden Nault-version onnistuneen julkaisun jälkeen, myös ilman lompakkoa tai PWA:n ollessa suljettu.",
       "update-enable": "Ota päivitysilmoitukset käyttöön",

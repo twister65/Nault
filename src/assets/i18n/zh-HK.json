@@ -162,6 +162,10 @@
   },
   "configure-app": {
     "receivable-push": {
+      "amount-title": "交易通知中的金額",
+      "amount-description": "金額可能顯示在鎖定畫面上。預設隱藏金額。",
+      "amount-show": "顯示金額",
+      "amount-hide": "隱藏金額",
       "update-title": "PWA 更新通知",
       "update-description": "新版 Nault PWA 成功部署後可選擇接收 Android 通知，即使沒有錢包或 PWA 已關閉。",
       "update-enable": "啟用更新提示",

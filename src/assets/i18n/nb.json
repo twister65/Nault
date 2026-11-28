@@ -162,6 +162,10 @@
   },
   "configure-app": {
     "receivable-push": {
+      "amount-title": "Beløp i transaksjonsvarsler",
+      "amount-description": "Beløp kan vises på låseskjermen. De er skjult som standard.",
+      "amount-show": "Vis beløp",
+      "amount-hide": "Skjul beløp",
       "update-title": "PWA-oppdateringsvarsler",
       "update-description": "Valgfrie Android-varsler etter vellykket utrulling av en ny Nault-versjon, også uten lommebok eller når PWA-en er lukket.",
       "update-enable": "Aktiver oppdateringsvarsler",

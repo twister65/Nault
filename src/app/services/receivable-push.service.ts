@@ -13,6 +13,7 @@ const API = '/api/push';
 const STORAGE_KEY = 'nault-receivable-push-v1';
 const GUIDE_KEY = 'nault-android-push-guide-v1';
 const REQUEST_TIMEOUT_MS = 10000;
+const PRESENTATION_LANGUAGES = new Set(['en', 'fr', 'de', 'es', 'it', 'pt-BR', 'nl', 'da', 'nb', 'fi', 'ja', 'ko', 'zh-CN', 'zh-HK']);
 
 interface PushBinding {
   id: string;
@@ -24,6 +25,7 @@ interface PushBinding {
 interface PushConfig {
   enabled: boolean;
   vapidPublicKey: string;
+  notificationPresentationVersion?: number;
 }
 
 interface RegistrationResult {
@@ -44,6 +46,8 @@ interface PushPreferences {
 interface PushSnapshot extends PushPreferences {
   accounts: string[];
   minimumReceiveRaw: string;
+  language?: string;
+  showAmounts?: boolean;
 }
 
 export type ReceivablePushStatus =
@@ -53,6 +57,7 @@ export type ReceivablePushStatus =
 export class ReceivablePushService {
   status: ReceivablePushStatus = 'unavailable';
   busy = false;
+  presentationSupported = false;
   private vapidPublicKey: string | null = null;
   private syncTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -155,14 +160,32 @@ export class ReceivablePushService {
     }
   }
 
+  get showAmounts(): boolean {
+    const binding = this.readBinding();
+    if (!binding) return false;
+    try {
+      return JSON.parse(binding.snapshot).showAmounts === true;
+    } catch {
+      return false;
+    }
+  }
+
+  async setShowAmounts(enabled: boolean): Promise<boolean> {
+    const preferences = this.preferences();
+    if (this.busy || !this.presentationSupported || !this.hasSubscription ||
+        (!preferences.notifyReceivable && !preferences.notifyOutgoing)) return false;
+    return this.applyPreferences(preferences, enabled);
+  }
+
   private accounts(): string[] {
     return [...new Set(this.wallet.wallet.accounts.map(account => account.id))]
       .filter(id => /^nano_[13][13456789abcdefghijkmnopqrstuwxyz]{59}$/.test(id))
       .sort();
   }
 
-  private snapshot(preferences: PushPreferences = this.preferences()): PushSnapshot {
+  private snapshot(preferences: PushPreferences = this.preferences(), showAmounts = this.showAmounts): PushSnapshot {
     const minimum = this.settings.settings.minimumReceive || '0';
+    const language = this.settings.settings.language;
     return {
       notifyReceivable: preferences.notifyReceivable,
       notifyOutgoing: preferences.notifyOutgoing,
@@ -170,6 +193,10 @@ export class ReceivablePushService {
       // A release-only subscription must not disclose or retain wallet accounts.
       accounts: (preferences.notifyReceivable || preferences.notifyOutgoing) && this.wallet.isConfigured() ? this.accounts() : [],
       minimumReceiveRaw: this.util.nano.mnanoToRaw(minimum).toString(10),
+      ...(this.presentationSupported ? {
+        language: PRESENTATION_LANGUAGES.has(language) ? language : 'en',
+        showAmounts: (preferences.notifyReceivable || preferences.notifyOutgoing) && showAmounts,
+      } : {}),
     };
   }
 
@@ -192,6 +219,7 @@ export class ReceivablePushService {
   }
 
   async checkAvailability(): Promise<void> {
+    this.presentationSupported = false;
     if (!this.supported) {
       this.status = 'unsupported';
       return;
@@ -206,6 +234,7 @@ export class ReceivablePushService {
         return;
       }
       this.vapidPublicKey = config.vapidPublicKey;
+      this.presentationSupported = config.notificationPresentationVersion === 1;
       this.status = this.hasSubscription ? (this.permissionInactive ? 'error' : 'enabled') : 'ready';
     } catch {
       // A missing backend is expected on all existing deployments. No toast,
@@ -262,11 +291,11 @@ export class ReceivablePushService {
     return this.applyPreferences({ ...original, [kind]: enabled });
   }
 
-  private async applyPreferences(preferences: PushPreferences): Promise<boolean> {
+  private async applyPreferences(preferences: PushPreferences, showAmounts = this.showAmounts): Promise<boolean> {
     if (!preferences.notifyReceivable && !preferences.notifyOutgoing && !preferences.notifyUpdates) {
       return this.disable();
     }
-    const snapshot = this.snapshot(preferences);
+    const snapshot = this.snapshot(preferences, showAmounts);
     if ((preferences.notifyReceivable || preferences.notifyOutgoing) && !snapshot.accounts.length) return false;
 
     const binding = this.readBinding();
@@ -387,6 +416,11 @@ export class ReceivablePushService {
         // Keep the server management capability available for revocation.
         this.status = 'error';
         return;
+      }
+      // Discover presentation capabilities before migrating an existing subscription.
+      if (!this.vapidPublicKey) {
+        await this.checkAvailability();
+        if (!this.vapidPublicKey) return;
       }
       const snapshot = this.snapshot();
       const signature = JSON.stringify(snapshot);
