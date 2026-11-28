@@ -1,5 +1,6 @@
 import { secureEndpoint } from '../../services/endpoint-policy';
-import { Component, OnInit, OnDestroy, Renderer2, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Renderer2, ChangeDetectionStrategy, inject, afterEveryRender, ElementRef } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { DeviceUnlockService } from '../../services/device-unlock.service';
 import { ReceivablePushService } from '../../services/receivable-push.service';
 import {WalletService} from '../../services/wallet.service';
@@ -34,6 +35,9 @@ import { TranslocoService } from '@jsverse/transloco';
 
 export class ConfigureAppComponent implements OnInit, OnDestroy {
   private readonly failoverSubscription = new Subscription();
+  private readonly route = inject(ActivatedRoute);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private pushSettingsScrolled = false;
 
   constructor(
     private walletService: WalletService,
@@ -54,7 +58,20 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     private qrModalService: QrModalService,
     private translocoService: TranslocoService,
     private desktop: DesktopService,
-    private representativeMonitor: RepresentativeMonitorService) { }
+    private representativeMonitor: RepresentativeMonitorService) {
+    // Transloco may render the settings after the router has attempted anchor scrolling.
+    afterEveryRender(() => {
+      if (this.route.snapshot.fragment !== 'android-push-notifications') {
+        this.pushSettingsScrolled = false;
+        return;
+      }
+      if (this.pushSettingsScrolled) return;
+      const section = this.host.nativeElement.querySelector<HTMLElement>('#android-push-notifications');
+      if (!section) return;
+      this.pushSettingsScrolled = true;
+      section.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  }
   wallet = this.walletService.wallet;
 
   languages = this.translocoService.getAvailableLangs() as [{id: string, label: string}];
