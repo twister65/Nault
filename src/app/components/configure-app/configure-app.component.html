@@ -450,7 +450,8 @@
                   <label class="uk-form-label">{{ 'configure-app.receivable-push.amount-title' | transloco }}</label>
                   <div class="uk-form-controls">
                     <p class="uk-text-small uk-text-meta">{{ 'configure-app.receivable-push.amount-description' | transloco }}</p>
-                    <button type="button" class="uk-button uk-button-default" [disabled]="receivablePush.busy"
+                    <button type="button" class="uk-button" [class.uk-button-primary]="!receivablePush.showAmounts"
+                      [class.uk-button-default]="receivablePush.showAmounts" [disabled]="receivablePush.busy"
                       (click)="setPushAmounts(!receivablePush.showAmounts)">
                       {{ (receivablePush.showAmounts ? 'configure-app.receivable-push.amount-hide' : 'configure-app.receivable-push.amount-show') | transloco }}
                     </button>
