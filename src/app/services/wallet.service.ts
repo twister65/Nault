@@ -1050,117 +1050,79 @@ export class WalletService {
     // const frontierBlocks = await this.api.blocksInfo(allFrontiers.map(f => f.frontier));
 
     let walletBalance = new BigNumber(0);
-    let walletPendingInclUnconfirmed = new BigNumber(0);
     let walletPendingAboveThresholdConfirmed = new BigNumber(0);
+
+    // Obtain a valid receivable snapshot before changing the previous state.
+    // A gateway may omit an account with no remaining receivables, even when
+    // accounts_balances still reported a pending amount moments earlier.
+    const walletPendingInclUnconfirmed = accountIDs.reduce(
+      (total, id) => total.plus(accounts.balances[id]?.pending ?? accounts.balances[id]?.receivable ?? 0),
+      new BigNumber(0)
+    );
+    let pendingBlocks: Record<string, any> = {};
+    if (walletPendingInclUnconfirmed.gt(0)) {
+      const pending = this.appSettings.settings.minimumReceive
+        ? await this.api.accountsPendingLimitSorted(
+            accountIDs, this.util.nano.mnanoToRaw(this.appSettings.settings.minimumReceive).toString(10))
+        : await this.api.accountsPendingSorted(accountIDs);
+
+      if (!pending || 'error' in pending || !pending.blocks ||
+          typeof pending.blocks !== 'object' || Array.isArray(pending.blocks)) {
+        throw new Error('Invalid accounts_receivable RPC response');
+      }
+      pendingBlocks = pending.blocks;
+      for (const id of accountIDs) {
+        const blocks = pendingBlocks[id];
+        if (blocks === undefined || blocks === '' || blocks === null) continue;
+        if (typeof blocks !== 'object' || Array.isArray(blocks) ||
+            Object.values(blocks).some((block: any) => !block || typeof block.amount !== 'string' ||
+              !/^\d+$/.test(block.amount))) {
+          throw new Error('Invalid accounts_receivable RPC response');
+        }
+      }
+    }
 
     this.clearPendingBlocks();
 
-    for (const accountID in accounts.balances) {
-      if (!accounts.balances.hasOwnProperty(accountID)) continue;
+    for (const walletAccount of this.wallet.accounts) {
+      const accountID = walletAccount.id;
+      if (!accountIDs.includes(accountID)) continue;
+      const accountBalance = accounts.balances[accountID];
+      if (accountBalance) {
+        walletAccount.balance = new BigNumber(accountBalance.balance || 0);
+        walletAccount.balanceRaw = walletAccount.balance.mod(this.nano);
+        walletAccount.balanceFiat = this.util.nano.rawToMnano(walletAccount.balance).times(fiatPrice).toNumber();
 
-      const walletAccount = this.wallet.accounts.find(a => a.id === accountID);
-
-      if (!walletAccount) continue;
-
-      walletAccount.balance = new BigNumber(accounts.balances[accountID].balance || 0);
-      const accountBalancePendingInclUnconfirmed = new BigNumber(accounts.balances[accountID].pending || 0);
-
-      walletAccount.balanceRaw = new BigNumber(walletAccount.balance).mod(this.nano);
-
-      walletAccount.balanceFiat = this.util.nano.rawToMnano(walletAccount.balance).times(fiatPrice).toNumber();
-
-      const walletAccountFrontier = frontiers.frontiers?.[accountID];
-      const walletAccountFrontierIsValidHash = this.util.nano.isValidHash(walletAccountFrontier);
-
-      walletAccount.frontier = (
-          (walletAccountFrontierIsValidHash === true)
-        ? walletAccountFrontier
-        : null
-      );
-
-      walletBalance = walletBalance.plus(walletAccount.balance);
-      walletPendingInclUnconfirmed = walletPendingInclUnconfirmed.plus(accountBalancePendingInclUnconfirmed);
-    }
-
-    if (walletPendingInclUnconfirmed.gt(0)) {
-      let pending;
-
-      if (this.appSettings.settings.minimumReceive) {
-        const minAmount = this.util.nano.mnanoToRaw(this.appSettings.settings.minimumReceive);
-        pending = await this.api.accountsPendingLimitSorted(this.wallet.accounts.map(a => a.id), minAmount.toString(10));
+        const frontier = frontiers.frontiers[accountID];
+        walletAccount.frontier = this.util.nano.isValidHash(frontier) ? frontier : null;
+        walletBalance = walletBalance.plus(walletAccount.balance);
       } else {
-        pending = await this.api.accountsPendingSorted(this.wallet.accounts.map(a => a.id));
+        // Do not replace a previously known balance with zero on an omitted
+        // account entry.
+        walletBalance = walletBalance.plus(walletAccount.balance);
       }
 
-      if (pending && pending.blocks) {
-        for (const block in pending.blocks) {
-          if (!pending.blocks.hasOwnProperty(block)) {
-            continue;
-          }
-
-          const walletAccount = this.wallet.accounts.find(a => a.id === block);
-          // Nodes may include addresses outside this wallet; never attach
-          // receivable work to an unknown wallet account.
-          if (!walletAccount) continue;
-
-          if (pending.blocks[block]) {
-            let accountPending = new BigNumber(0);
-
-            for (const hash in pending.blocks[block]) {
-              if (!pending.blocks[block].hasOwnProperty(hash)) {
-                continue;
-              }
-
-              const isNewBlock =
-                this.addPendingBlock(
-                  walletAccount.id,
-                  hash,
-                  pending.blocks[block][hash].amount,
-                  pending.blocks[block][hash].source
-                );
-
-              if (isNewBlock === true) {
-                accountPending = accountPending.plus(pending.blocks[block][hash].amount);
-                walletPendingAboveThresholdConfirmed = walletPendingAboveThresholdConfirmed.plus(pending.blocks[block][hash].amount);
-              }
-            }
-
-            walletAccount.pending = accountPending;
-            walletAccount.pendingRaw = accountPending.mod(this.nano);
-            walletAccount.pendingFiat = this.util.nano.rawToMnano(accountPending).times(fiatPrice).toNumber();
-
-            // If there is a pending, it means we want to add to work cache as receive-threshold
-            if (walletAccount.pending.gt(0)) {
-              console.log('Adding single pending account within limit to work cache');
-              // Use frontier or public key if open block
-              const hash = walletAccount.frontier || this.util.account.getAccountPublicKey(walletAccount.id);
-              // Technically should be 1/64 multiplier here but since we don't know if the pending will be received before
-              // a send or change block is made it's safer to use 1x PoW threshold to be sure the cache will work.
-              // On the other hand, it may be more efficient to use 1/64 and simply let the work cache rework
-              // in case a send is made instead. The typical user scenario would be to let the wallet auto receive first
-              this.workPool.addWorkToCache(hash, 1 / 64);
-              walletAccount.receivePow = true;
-            } else {
-              walletAccount.receivePow = false;
-            }
-          } else {
-            walletAccount.pending = new BigNumber(0);
-            walletAccount.pendingRaw = new BigNumber(0);
-            walletAccount.pendingFiat = 0;
-            walletAccount.receivePow = false;
+      // Rebuild pending values for EVERY requested account, including those
+      // absent from a successful receivable response.
+      let accountPending = new BigNumber(0);
+      const blocks = pendingBlocks[accountID];
+      if (blocks && typeof blocks === 'object') {
+        for (const hash of Object.keys(blocks)) {
+          const block = blocks[hash];
+          if (this.addPendingBlock(accountID, hash, block.amount, block.source)) {
+            accountPending = accountPending.plus(block.amount);
           }
         }
       }
-    } else {
-      // Not clearing those values to zero earlier to avoid zero values while blocks are being loaded
-      for (const accountID in accounts.balances) {
-        if (!accounts.balances.hasOwnProperty(accountID)) continue;
-        const walletAccount = this.wallet.accounts.find(a => a.id === accountID);
-        if (!walletAccount) continue;
-        walletAccount.pending = new BigNumber(0);
-        walletAccount.pendingRaw = new BigNumber(0);
-        walletAccount.pendingFiat = 0;
-        walletAccount.receivePow = false;
+
+      walletAccount.pending = accountPending;
+      walletAccount.pendingRaw = accountPending.mod(this.nano);
+      walletAccount.pendingFiat = this.util.nano.rawToMnano(accountPending).times(fiatPrice).toNumber();
+      walletPendingAboveThresholdConfirmed = walletPendingAboveThresholdConfirmed.plus(accountPending);
+      walletAccount.receivePow = accountPending.gt(0);
+      if (walletAccount.receivePow) {
+        const hash = walletAccount.frontier || this.util.account.getAccountPublicKey(accountID);
+        this.workPool.addWorkToCache(hash, 1 / 64);
       }
     }
 

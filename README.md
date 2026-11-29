@@ -56,7 +56,7 @@ Use the downloaded file's exact name if your shell does not expand the sample pa
 
 This fork no longer publishes native macOS desktop packages (DMG or updater ZIP), due to Apple signing/notarization requirements, unreliable macOS CI runner availability and a native Ledger USB crash observed on macOS Sequoia. Existing releases remain available for historical reference, but will not receive new native macOS updates. Use the [Nault PWA](https://twister32.changeip.org/) in **Google Chrome** and install it from Chrome's install option for a standalone window. No Gatekeeper bypass is needed.
 
-On an Intel Mac running macOS Sequoia 15.8.3, the PWA was tested with Ledger Nano S Plus over USB (WebHID), Ledger Nano X over Bluetooth (including pairing and reconnection), Nano transactions and remote proof of work. Apple Silicon has not yet been hardware-tested for this fork. Safari does not provide the required WebHID/Web Bluetooth support for these Ledger connections.
+On an Intel MacBook Air running macOS Sequoia 15.8.3, the Chrome PWA was successfully tested in November 2026 with Ledger Nano S Plus over USB (WebHID), Ledger Nano X over Bluetooth (including pairing and reconnection), Nano transactions and remote proof of work. Apple Silicon has not yet been hardware-tested for this fork. Safari does not provide the required WebHID/Web Bluetooth support for these Ledger connections; use Chrome for Ledger on macOS. These tests predate the Web Push rollout and did not validate system notifications.
 
 #### Web App
 You can also use this Nault fork from any device on the web at [twister32.changeip.org](https://twister32.changeip.org/). Encrypted v2 wallet backup QR links created on this site point back to its own `/import-wallet` page. For recovery, also retain a securely stored offline seed or encrypted JSON backup; a QR link alone is not a durable backup.
@@ -70,9 +70,24 @@ A full security guide and other useful articles can be found in the [Nault Docs]
 #### Mobile App
 There is no native mobile app, but the web wallet contains a Progressive Web App (PWA). That allows you to run it in offline mode for remote-signing.
 
-To install Nault on **Android or iOS**, open [twister32.changeip.org](https://twister32.changeip.org/) in **Google Chrome** on your phone. Open the Nault menu and select **"Install Nault for Android"** or **"Install Nault for iOS"**, depending on your device, then follow the installation instructions. The PWA opens on the same HTTPS origin and can work offline once installed and cached.
+Open [twister32.changeip.org](https://twister32.changeip.org/) on your device:
 
-**Ledger Bluetooth compatibility:** Web Bluetooth is supported in Chrome on Android, but **not in Chrome on iOS**. Installing the PWA on an iPhone does not enable Bluetooth connections to a Ledger Nano X.
+- **Android:** use Google Chrome or Firefox. Use the browser's installation option (or the Nault installation menu when available), then launch Nault from the home screen.
+- **iOS / iPadOS:** use Safari or a compatible version of Google Chrome. Open the Share menu, select **Add to Home Screen**, enable **Open as Web App** if offered, and launch Nault from its home screen icon.
+
+The PWA opens on the same HTTPS origin and can work offline once installed and cached.
+
+**Ledger compatibility:** Chrome on Android supports Ledger Nano X via Web Bluetooth. Firefox does not provide the Web Bluetooth or WebHID APIs needed for Nault's Ledger integration. **Ledger hardware wallets are not supported by the Nault PWA on iOS or iPadOS**, over either USB or Bluetooth, including when installed with Chrome. Use a supported desktop or Android setup for Ledger signing.
+
+#### Optional PWA notifications
+
+Installed PWAs on compatible platforms can opt in to incoming transaction, outgoing transaction and new PWA deployment notifications in Display Settings. Transaction amounts are hidden by default. Notification permission alone does not enable subscriptions; the Web Push backend must also be available.
+
+Google FCM and Mozilla Autopush have been functionally tested with Chrome on Android and ChromeOS, and Firefox on Android (incoming, outgoing and update alerts). On Firefox Android, tapping a notification may open Nault in a browser tab instead of its standalone PWA window.
+
+Apple supports standard Web Push for Home Screen web apps from iOS/iPadOS 16.4. Nault's frontend and test backend have been prepared for Apple Web Push, including provider-specific VAPID audience signing. **Real-device Web Push delivery on iOS/iPadOS and macOS has not been tested**; Apple Web Push remains unverified. Windows and Linux PWA notification delivery also remains to be validated. The previous macOS wallet and Ledger tests do not establish notification compatibility.
+
+See [Web Push on iOS and iPadOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) and the [Web Push backend design](docs/pwa-receivable-web-push-backend.md).
 
 ## How To Help
 
