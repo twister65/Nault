@@ -169,7 +169,7 @@
       "amount-show": "Mostrar importes",
       "amount-hide": "Ocultar importes",
       "update-title": "Notificación de actualización",
-      "update-description": "Avisos opcionales de Android tras desplegar correctamente una nueva versión de Nault, incluso sin cartera o con la PWA cerrada.",
+      "update-description": "Alertas opcionales tras publicar correctamente una nueva versión de la PWA de Nault, incluso sin cartera o con la PWA cerrada.",
       "update-enable": "Activar avisos de actualización",
       "update-disable": "Desactivar avisos de actualización",
       "title": "Notificación de recepción",
@@ -188,11 +188,11 @@
       "outgoing-description": "Aviso al confirmarse un envío desde una cuenta pública, incluso con Nault cerrado o desde otro dispositivo. Se comparten las mismas direcciones públicas y el endpoint push; no las claves privadas.",
       "outgoing-enable": "Activar avisos de envío",
       "outgoing-disable": "Desactivar avisos de envío",
-      "guide-title": "Notificaciones de Android",
+      "guide-title": "Notificaciones de la PWA",
       "guide-description": "Nault puede avisarte de XNO entrantes y salientes y nuevas versiones de la PWA mientras está cerrada. Abre los ajustes para elegir y permitir los avisos.",
       "guide-settings": "Ajustes de notificaciones",
       "guide-later": "Más tarde",
-      "permission-help": "Permite las notificaciones cuando se solicite. Si están bloqueadas, abre Ajustes de Android > Aplicaciones > Nault (o Chrome) > Notificaciones. Comprueba también el permiso del sitio en Chrome."
+      "permission-help": "Permite las notificaciones cuando se te solicite. En iPhone o iPad, abre Nault desde la pantalla de inicio y revisa Ajustes > Notificaciones > Nault. En otras plataformas, revisa los permisos de notificación de la aplicación, el navegador y el sistema."
     },
     "advanced-options": "Opciones avanzadas",
     "allow-external-requests": "Permitir solicitudes externas",

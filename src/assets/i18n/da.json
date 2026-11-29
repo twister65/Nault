@@ -168,7 +168,7 @@
       "amount-show": "Vis beløb",
       "amount-hide": "Skjul beløb",
       "update-title": "Opdateringsnotifikation",
-      "update-description": "Valgfrie Android-notifikationer efter en vellykket udrulning af en ny Nault-version, også uden wallet eller når PWA'en er lukket.",
+      "update-description": "Valgfri notifikationer efter en vellykket udrulning af en ny Nault-PWA-version, også uden en wallet eller med PWA'en lukket.",
       "update-enable": "Aktivér opdateringsnotifikationer",
       "update-disable": "Deaktivér opdateringsnotifikationer",
       "title": "Modtagelsesnotifikation",
@@ -187,11 +187,11 @@
       "outgoing-description": "Besked når en afsendelse fra en offentlig konto er bekræftet, også fra en anden enhed eller når Nault er lukket. Samme offentlige adresser og push-endepunkt deles, aldrig private nøgler.",
       "outgoing-enable": "Aktivér afsendelsesnotifikationer",
       "outgoing-disable": "Deaktivér afsendelsesnotifikationer",
-      "guide-title": "Android-notifikationer",
+      "guide-title": "PWA-notifikationer",
       "guide-description": "Nault kan give besked om indgående og udgående XNO og nye PWA-versioner, når appen er lukket. Åbn notifikationsindstillingerne for at vælge og tillade beskeder.",
       "guide-settings": "Notifikationsindstillinger",
       "guide-later": "Senere",
-      "permission-help": "Tillad notifikationer ved forespørgsel. Hvis de er blokeret, åbn Android-indstillinger > Apps > Nault (eller Chrome) > Notifikationer. Kontrollér også webstedets tilladelse i Chrome."
+      "permission-help": "Tillad notifikationer, når du bliver bedt om det. Åbn Nault fra hjemmeskærmen på iPhone eller iPad, og kontrollér Indstillinger > Notifikationer > Nault. Kontrollér på andre platforme appens, browserens og systemets notifikationstilladelser."
     },
     "advanced-options": "Avancerede indstillinger",
     "allow-external-requests": "Tillad eksterne anmodninger",

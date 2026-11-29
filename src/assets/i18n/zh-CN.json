@@ -168,7 +168,7 @@
       "amount-show": "显示金额",
       "amount-hide": "隐藏金额",
       "update-title": "更新通知",
-      "update-description": "新版 Nault PWA 成功部署后可选择接收 Android 通知，即使没有钱包或 PWA 已关闭。",
+      "update-description": "Nault PWA 新版本成功部署后的可选通知，即使没有钱包或 PWA 已关闭也可接收。",
       "update-enable": "启用更新提醒",
       "update-disable": "停用更新提醒",
       "title": "接收通知",
@@ -187,11 +187,11 @@
       "outgoing-description": "公开账户的发送交易确认后发出提醒，即使通过其他设备发送或 Nault 已关闭。共享相同的公开地址和推送端点，不发送私钥。",
       "outgoing-enable": "启用付款提醒",
       "outgoing-disable": "停用付款提醒",
-      "guide-title": "Android 通知",
+      "guide-title": "PWA 通知",
       "guide-description": "即使 Nault 已关闭，也可以提醒您 XNO 收付款和新版 PWA。打开通知设置选择并允许提醒。",
       "guide-settings": "通知设置",
       "guide-later": "稍后",
-      "permission-help": "收到提示时允许通知。如果已被阻止，请打开 Android 设置 > 应用 > Nault（或 Chrome）> 通知，并检查 Chrome 中的网站通知权限。"
+      "permission-help": "出现提示时允许通知。在 iPhone 或 iPad 上从主屏幕打开 Nault，并检查设置 > 通知 > Nault。在其他平台上，请检查应用、浏览器和系统的通知权限。"
     },
     "advanced-options": "高级选项",
     "allow-external-requests": "允许外部请求",

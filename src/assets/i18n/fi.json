@@ -168,7 +168,7 @@
       "amount-show": "Näytä summat",
       "amount-hide": "Piilota summat",
       "update-title": "Päivitysilmoitus",
-      "update-description": "Valinnaiset Android-ilmoitukset uuden Nault-version onnistuneen julkaisun jälkeen, myös ilman lompakkoa tai PWA:n ollessa suljettu.",
+      "update-description": "Valinnaiset ilmoitukset uuden Nault-PWA-version onnistuneen käyttöönoton jälkeen, myös ilman lompakkoa tai PWA:n ollessa suljettuna.",
       "update-enable": "Ota päivitysilmoitukset käyttöön",
       "update-disable": "Poista päivitysilmoitukset käytöstä",
       "title": "Vastaanottoilmoitus",
@@ -187,11 +187,11 @@
       "outgoing-description": "Ilmoitus julkiselta tililtä lähetetyn siirron vahvistuksesta myös toiselta laitteelta tai Naultin ollessa suljettu. Samat julkiset osoitteet ja push-päätepiste jaetaan, ei yksityisiä avaimia.",
       "outgoing-enable": "Ota lähetysilmoitukset käyttöön",
       "outgoing-disable": "Poista lähetysilmoitukset käytöstä",
-      "guide-title": "Android-ilmoitukset",
+      "guide-title": "PWA-ilmoitukset",
       "guide-description": "Nault voi ilmoittaa saapuvista ja lähtevistä XNO-siirroista ja uusista PWA-versioista suljettunakin. Avaa ilmoitusasetukset valitaksesi ja salliaksesi ilmoitukset.",
       "guide-settings": "Ilmoitusasetukset",
       "guide-later": "Myöhemmin",
-      "permission-help": "Salli ilmoitukset pyydettäessä. Jos ne on estetty, avaa Android-asetukset > Sovellukset > Nault (tai Chrome) > Ilmoitukset. Tarkista myös sivuston ilmoituslupa Chromessa."
+      "permission-help": "Salli ilmoitukset pyydettäessä. Avaa Nault iPhonessa tai iPadissa Koti-valikosta ja tarkista Asetukset > Ilmoitukset > Nault. Tarkista muilla alustoilla sovelluksen, selaimen ja järjestelmän ilmoitusoikeudet."
     },
     "advanced-options": "Lisäasetukset",
     "allow-external-requests": "Salli ulkoiset pyynnöt",

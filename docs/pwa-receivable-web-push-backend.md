@@ -4,7 +4,7 @@ Status: **frontend-only draft**. Do not enable production subscriptions before t
 
 ## Scope and privacy
 
-Nault should notify Android about **three independent, explicitly enabled events** even when the PWA is closed:
+Nault should notify users of installed, Web Push-capable PWAs about **three independent, explicitly enabled events** even when the PWA is closed:
 - **Receivable XNO:** a *confirmed send* makes XNO receivable by a configured wallet account. This is NOT a receive block and does not require unlocking, signing, or PoW.
 - **Outgoing XNO:** a confirmed send block from a monitored public account, including a send initiated on another device. A receive, change, epoch or unconfirmed send is not an outgoing payment. No minimum receive threshold applies to outgoing sends.
 - **PWA releases:** a new PWA build has been **successfully deployed and verified** on the user's origin, not merely committed, tagged, or built.
@@ -13,7 +13,7 @@ The frontend uses Angular's existing service worker and SwPush. Unlike Natrium's
 
 All three event categories are separate opt-ins per browser installation. Notification permission alone must not enroll users. **Release alerts must work with no configured wallet.** For XNO alerts subscribe only the wallet's public nano_ addresses, never its seed, private keys, Ledger data, PoW API keys, or wallet ciphertext. For release-only subscriptions the account list MUST be empty. The backend necessarily learns which public accounts are associated with a browser push subscription when incoming or outgoing monitoring is enabled. This association, along with push endpoint and Web Push encryption keys, is sensitive metadata. Do not log or expose it. Offer a privacy notice before enrollment.
 
-The frontend must display "not available" when GET /api/push/config is absent (404, 503, timeout) and must make no enrollment requests on an unused fresh installation; an installed Android PWA may read /config for its first-launch permission guide. New enrollment is restricted to the installed Android PWA (standalone/fullscreen with Web Push support). Other platforms, including ChromeOS, do not query the backend on fresh installations; existing subscriptions remain revocable. Electron is out of scope.
+The frontend must display "not available" when GET /api/push/config is absent (404, 503, timeout) and must make no enrollment requests on an unused fresh installation; an installed PWA may read /config for its first-launch permission guide. New enrollment requires an installed app display mode (standalone, minimal-ui, window-controls-overlay, or Safari's Home Screen standalone flag), HTTPS, Service Worker, Notification and PushManager support. Ordinary browser tabs, including fullscreen tabs, must not enroll; existing subscriptions remain revocable. Platform eligibility is not proof of delivery support. Electron is out of scope.
 
 ## Frontend/backend API contract (same HTTPS origin)
 
@@ -130,7 +130,7 @@ Subscribe to confirmed send blocks from monitored source accounts, not only dest
 
 ## Release-update notifications (closed PWA)
 
-The *same* push-subscription record contains `notify_updates` independent of `notify_receivable` and `notify_outgoing`. No wallet is required. The backend must not infer consent from a browser's generic Android notification permission. Do not send update alerts to recipients who only opted into XNO notifications.
+The *same* push-subscription record contains `notify_updates` independent of `notify_receivable` and `notify_outgoing`. No wallet is required. The backend must not infer consent from a browser's generic notification permission. Do not send update alerts to recipients who only opted into XNO notifications.
 
 **Trigger:** only after the Apache PWA deployment has completed successfully and the served build/service-worker assets have been verified. Existing local `deploy-nault-master.sh` can eventually call the private loopback endpoint using a separate credential, once its deploy-and-verify step has succeeded. A release tag, GitHub commit, CI success, Vercel test deployment, failed Apache deployment, or rollback alone is **not** evidence of a new production update. Never modify the deployment script until requested and tested on staging. Avoid announcing a version to users before Angular's update assets are reachable.
 
@@ -158,7 +158,7 @@ Use the version **actually deployed**, never a hard-coded version. Clicking open
 
 ## Wallet lifecycle and tests
 
-- Fresh installed Android PWA: check Notification.permission and /config without enrolling. When a backend is configured and permission or enrollment is inactive, show a dismissible guide to Settings. Request permission only on a subsequent explicit enable click. Explain Android Settings > Apps > Nault (or Chrome) > Notifications and site permissions when blocked; the web app cannot grant or inspect every OS-level notification toggle. On other platforms retain the existing behavior.
+- Fresh installed PWA: check Notification.permission and /config without enrolling. When a backend is configured and permission or enrollment is inactive, show a dismissible guide to Settings. Request permission only on a subsequent explicit enable click. On iOS/iPadOS 16.4 or later, launch from the Home Screen, request permission from a user gesture, and check Settings > Notifications > Nault. On other platforms check app, browser and OS notification permissions. The web app cannot grant or inspect every OS-level notification toggle.
 - Opt-in from Settings: request permission *on a user click*. For incoming or outgoing XNO alerts, register only configured wallet accounts; for release-only alerts, register **zero** wallet addresses. Preserve the management capability locally and use the same browser subscription for all three preferences.
 - Add/remove account: replace the registered account set; switching wallets must not retain the previous account list.
 - Change minimum receive threshold: update the registered raw-unit threshold.
@@ -178,3 +178,7 @@ This design does not claim the backend is installed or that push delivery has be
 ## Debian-salon implementation and acceptance gate
 
 The API contract must be implemented before activating any subscription: dedicated unprivileged systemd service, loopback HTTP listener, persistent SQLite state, durable outbox, VAPID secrets outside the web root, verified local RsNano RPC/WS, endpoint allowlisting and strict request validation. Expose only /api/push/ under the existing HTTPS PWA origin; leave /proxy, /ws and /pow unchanged. Keep the private deployment hook off Apache. Stage with isolated database, keys and deployment token; verify Apache and ModSecurity configuration before reloading. Verify Android notification permissions, first-run guide, independent incoming/outgoing/update opt-ins, locked screen, closed PWA, external device sends, confirmed-vs-unconfirmed behavior, reconnect deduplication, service restart, wallet deletion and rollback. Do not claim delivery until real Android tests pass. No backend implementation, server changes or deployment is included in this draft.
+
+### Cross-platform transport rollout (required before advertising support)
+
+The browser chooses its push endpoint. The server must validate the HTTPS origin against an explicit provider allowlist at enrollment and again before delivery; retain path, key, DNS/public-address, TLS, port and redirect protections. For Apple, allow verified `*.push.apple.com` hosts using a DNS-label boundary (not substring matching); for Google retain `fcm.googleapis.com`; for Mozilla verify `updates.push.services.mozilla.com`; for Edge validate its actual production endpoint before adding a narrow Microsoft provider rule. Reject arbitrary hosts, private/reserved addresses, credentials, fragments and non-HTTPS/non-443 destinations. Compute the VAPID audience from the validated endpoint origin, never a fixed FCM audience, and sign independently per origin. Keep the same VAPID keypair and SQLite subscriptions. Use a fresh signed request when needed, never forward authorization across redirects. Test the provider allowlist, DNS checks, VAPID audiences, delivery status handling and iOS notification tap routing before rollout. Apple's guide: https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers . Existing Android notifications must be regression-tested. This document specifies server changes; it does not assert that any live backend has been upgraded.

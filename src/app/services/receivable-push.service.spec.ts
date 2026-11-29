@@ -47,7 +47,8 @@ describe('ReceivablePushService', () => {
       { settings: { minimumReceive: '0.000001' } } as any,
       { nano: { mnanoToRaw: () => ({ toString: () => '1000000000000000000000000' }) } } as any
     );
-    spyOn(service, 'isAndroidInstalledPwa').and.returnValue(true);
+    spyOnProperty(service, 'supported', 'get').and.returnValue(true);
+    spyOn(service, 'isInstalledPwa').and.returnValue(true);
     spyOnProperty(service, 'permissionDenied', 'get').and.returnValue(false);
     fetchSpy = spyOn(window, 'fetch').and.callFake(async () =>
       configResponse({ enabled: true, vapidPublicKey: 'A'.repeat(87) }));
@@ -94,7 +95,7 @@ describe('ReceivablePushService', () => {
   });
 
   it('does not contact the push backend or enroll on unsupported platforms', async () => {
-    (service.isAndroidInstalledPwa as jasmine.Spy).and.returnValue(false);
+    (service.isInstalledPwa as jasmine.Spy).and.returnValue(false);
     await service.checkAvailability();
     expect(service.status).toBe('unsupported');
     expect(await service.enableReceivable()).toBeFalse();
@@ -103,30 +104,49 @@ describe('ReceivablePushService', () => {
     expect(requestSubscription).not.toHaveBeenCalled();
   });
 
-  it('detects Android standalone/fullscreen PWA, not ChromeOS or browser tabs', () => {
-    (service.isAndroidInstalledPwa as jasmine.Spy).and.callThrough();
-    spyOnProperty(service, 'supported', 'get').and.returnValue(true);
+  it('detects installed app display modes on any OS, not normal or fullscreen browser tabs', () => {
+    (service.isInstalledPwa as jasmine.Spy).and.callThrough();
     const ua = spyOnProperty(navigator, 'userAgent', 'get').and.returnValue('Mozilla/5.0 (Linux; Android 15)');
     const display = spyOn(window, 'matchMedia').and.callFake(query => ({matches: query === '(display-mode: standalone)'}) as MediaQueryList);
-    expect(service.isAndroidInstalledPwa()).toBeTrue();
+    for (const platform of ['Mozilla/5.0 (Linux; Android 15)', 'Mozilla/5.0 (X11; CrOS x86_64)', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_4 like Mac OS X)', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 'Mozilla/5.0 (X11; Linux x86_64)']) {
+      ua.and.returnValue(platform);
+      expect(service.isInstalledPwa()).toBeTrue();
+    }
+    display.and.callFake(query => ({matches: query === '(display-mode: minimal-ui)'}) as MediaQueryList);
+    expect(service.isInstalledPwa()).toBeTrue();
+    display.and.callFake(query => ({matches: query === '(display-mode: window-controls-overlay)'}) as MediaQueryList);
+    expect(service.isInstalledPwa()).toBeTrue();
     display.and.callFake(query => ({matches: query === '(display-mode: fullscreen)'}) as MediaQueryList);
-    expect(service.isAndroidInstalledPwa()).toBeTrue();
+    expect(service.isInstalledPwa()).toBeFalse();
     display.and.returnValue({matches: false} as MediaQueryList);
-    expect(service.isAndroidInstalledPwa()).toBeFalse();
+    expect(service.isInstalledPwa()).toBeFalse();
+    (Object.getOwnPropertyDescriptor(service, 'supported')!.get as jasmine.Spy).and.returnValue(false);
     display.and.returnValue({matches: true} as MediaQueryList);
-    ua.and.returnValue('Mozilla/5.0 (X11; CrOS x86_64)');
-    expect(service.isAndroidInstalledPwa()).toBeFalse();
-    ua.and.returnValue('Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
-    expect(service.isAndroidInstalledPwa()).toBeFalse();
+    expect(service.isInstalledPwa()).toBeFalse();
   });
 
-  it('allows revocation of an existing subscription outside Android', async () => {
+  it('recognizes the Safari Home Screen standalone flag without relying on user-agent detection', () => {
+    (service.isInstalledPwa as jasmine.Spy).and.callThrough();
+    spyOn(window, 'matchMedia').and.returnValue({matches: false} as MediaQueryList);
+    const original = Object.getOwnPropertyDescriptor(navigator, 'standalone');
+    try {
+      Object.defineProperty(navigator, 'standalone', {configurable: true, value: true});
+      expect(service.isInstalledPwa()).toBeTrue();
+      Object.defineProperty(navigator, 'standalone', {configurable: true, value: false});
+      expect(service.isInstalledPwa()).toBeFalse();
+    } finally {
+      if (original) Object.defineProperty(navigator, 'standalone', original);
+      else Reflect.deleteProperty(navigator, 'standalone');
+    }
+  });
+
+  it('allows revocation of an existing subscription outside installed app mode', async () => {
     fetchSpy.and.callFake(async (url: string, init?: RequestInit) => url.endsWith('/config')
       ? configResponse({ enabled: true, vapidPublicKey: 'A'.repeat(87) })
       : init?.method === 'POST' ? configResponse({ id: 'legacy', managementToken: 'token' }, 201) : configResponse({}, 204));
     await service.checkAvailability();
     expect(await service.enableUpdates()).toBeTrue();
-    (service.isAndroidInstalledPwa as jasmine.Spy).and.returnValue(false);
+    (service.isInstalledPwa as jasmine.Spy).and.returnValue(false);
     expect(await service.enableReceivable()).toBeFalse();
     expect(await service.disableUpdates()).toBeTrue();
     expect(service.hasSubscription).toBeFalse();
@@ -237,18 +257,18 @@ describe('ReceivablePushService', () => {
   });
 
   it('does not show the first-launch guide on unsupported platforms or without a backend', async () => {
-    const android = service.isAndroidInstalledPwa as jasmine.Spy;
-    android.and.returnValue(false);
+    const installed = service.isInstalledPwa as jasmine.Spy;
+    installed.and.returnValue(false);
     expect(await service.checkStartupGuide()).toBeFalse();
     expect(fetchSpy).not.toHaveBeenCalled();
-    android.and.returnValue(true);
+    installed.and.returnValue(true);
     fetchSpy.and.resolveTo(configResponse({}, 503));
     expect(await service.checkStartupGuide()).toBeFalse();
     expect(requestSubscription).not.toHaveBeenCalled();
   });
 
-  it('does not enroll automatically when guiding an Android PWA user', async () => {
-    (service.isAndroidInstalledPwa as jasmine.Spy).and.returnValue(true);
+  it('does not enroll automatically when guiding an installed PWA user', async () => {
+    (service.isInstalledPwa as jasmine.Spy).and.returnValue(true);
     expect(await service.checkStartupGuide()).toBeTrue();
     expect(requestSubscription).not.toHaveBeenCalled();
     service.dismissStartupGuide();
