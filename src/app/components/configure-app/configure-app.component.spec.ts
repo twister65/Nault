@@ -29,6 +29,34 @@ describe('ConfigureAppComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('keeps the receipt checkbox unchecked when enabling fails despite other active alerts', async () => {
+    spyOnProperty(component.receivablePush, 'receivableEnabled', 'get').and.returnValue(false);
+    spyOnProperty(component.receivablePush, 'outgoingEnabled', 'get').and.returnValue(true);
+    spyOn(component.receivablePush, 'enableReceivable').and.resolveTo(false);
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = true;
+    const pending = component.onPushPreferenceChange('receivable', { target: input } as unknown as Event);
+    expect(input.checked).toBeFalse();
+    await pending;
+    expect(input.checked).toBeFalse();
+    expect(component.receivablePush.outgoingEnabled).toBeTrue();
+  });
+
+  it('reflects the confirmed preference after a successful checkbox update', async () => {
+    let enabled = false;
+    spyOnProperty(component.receivablePush, 'updatesEnabled', 'get').and.callFake(() => enabled);
+    spyOn(component.receivablePush, 'enableUpdates').and.callFake(async () => {
+      enabled = true;
+      return true;
+    });
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = true;
+    await component.onPushPreferenceChange('updates', { target: input } as unknown as Event);
+    expect(input.checked).toBeTrue();
+  });
+
   it('does not close the default representative picker after an address-input blur', fakeAsync(() => {
     component.defaultRepresentative = null;
     component.defaultRepSearch = '';

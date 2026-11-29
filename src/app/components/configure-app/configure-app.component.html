@@ -79,6 +79,66 @@
             </div>
           </div>
 
+          @if (receivablePush.supported || receivablePush.hasSubscription) {
+            <div class="uk-width-1-1" id="android-push-notifications">
+              <div class="uk-grid-small uk-child-width-1-1" uk-grid>
+                <div>
+                  <label for="push-receivable">
+                    <input id="push-receivable" type="checkbox" class="uk-checkbox"
+                      [checked]="receivablePush.receivableEnabled"
+                      [disabled]="receivablePush.busy || (!receivablePush.receivableEnabled && (receivablePush.permissionDenied || !wallet.accounts.length || (!receivablePush.hasSubscription && receivablePush.status !== 'ready')))"
+                      (change)="onPushPreferenceChange('receivable', $event)">
+                    {{ 'configure-app.receivable-push.title' | transloco }}
+                  </label>
+                  <span uk-icon="icon: info;" uk-tooltip tabindex="0"
+                    [attr.aria-label]="t('configure-app.receivable-push.description')"
+                    [title]="t('configure-app.receivable-push.description')"></span>
+                </div>
+                <div>
+                  <label for="push-outgoing">
+                    <input id="push-outgoing" type="checkbox" class="uk-checkbox"
+                      [checked]="receivablePush.outgoingEnabled"
+                      [disabled]="receivablePush.busy || (!receivablePush.outgoingEnabled && (receivablePush.permissionDenied || !wallet.accounts.length || (!receivablePush.hasSubscription && receivablePush.status !== 'ready')))"
+                      (change)="onPushPreferenceChange('outgoing', $event)">
+                    {{ 'configure-app.receivable-push.outgoing-title' | transloco }}
+                  </label>
+                  <span uk-icon="icon: info;" uk-tooltip tabindex="0"
+                    [attr.aria-label]="t('configure-app.receivable-push.outgoing-description')"
+                    [title]="t('configure-app.receivable-push.outgoing-description')"></span>
+                </div>
+                <div>
+                  <label for="push-amounts">
+                    <input id="push-amounts" type="checkbox" class="uk-checkbox"
+                      [checked]="receivablePush.showAmounts"
+                      [disabled]="receivablePush.busy || !receivablePush.presentationSupported || (!receivablePush.receivableEnabled && !receivablePush.outgoingEnabled)"
+                      (change)="onPushPreferenceChange('amounts', $event)">
+                    {{ 'configure-app.receivable-push.amount-title' | transloco }}
+                  </label>
+                  <span uk-icon="icon: info;" uk-tooltip tabindex="0"
+                    [attr.aria-label]="t('configure-app.receivable-push.amount-description')"
+                    [title]="t('configure-app.receivable-push.amount-description')"></span>
+                </div>
+                <div>
+                  <label for="push-updates">
+                    <input id="push-updates" type="checkbox" class="uk-checkbox"
+                      [checked]="receivablePush.updatesEnabled"
+                      [disabled]="receivablePush.busy || (!receivablePush.updatesEnabled && (receivablePush.permissionDenied || (!receivablePush.hasSubscription && receivablePush.status !== 'ready')))"
+                      (change)="onPushPreferenceChange('updates', $event)">
+                    {{ 'configure-app.receivable-push.update-title' | transloco }}
+                  </label>
+                  <span uk-icon="icon: info;" uk-tooltip tabindex="0"
+                    [attr.aria-label]="t('configure-app.receivable-push.update-description')"
+                    [title]="t('configure-app.receivable-push.update-description')"></span>
+                </div>
+              </div>
+              @if (receivablePush.permissionDenied || (receivablePush.hasSubscription && receivablePush.permissionInactive)) {
+                <p class="uk-text-small uk-text-warning uk-margin-small-top">{{ 'configure-app.receivable-push.permission-help' | transloco }}</p>
+              } @else if (receivablePush.status === 'error' || receivablePush.status === 'unavailable') {
+                <p class="uk-text-small uk-text-warning uk-margin-small-top" role="status">{{ ('configure-app.receivable-push.status.' + receivablePush.status) | transloco }}</p>
+              }
+            </div>
+          }
+
         </div>
       </div>
       <div class="uk-card-footer uk-text-right@s uk-text-center nlt-button-group">
@@ -382,105 +442,6 @@
 
                     </div>
                   </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="uk-width-1-1" id="android-push-notifications">
-            <div class="uk-form-horizontal">
-              <div class="uk-margin">
-                <label class="uk-form-label">{{ 'configure-app.receivable-push.title' | transloco }}</label>
-                <div class="uk-form-controls">
-                  <p class="uk-text-small uk-text-meta">
-                    {{ 'configure-app.receivable-push.description' | transloco }}
-                  </p>
-                  <p class="uk-text-small" role="status" aria-live="polite">
-                    {{ ('configure-app.receivable-push.status.' + receivablePush.status) | transloco }}
-                  </p>
-                  @if (receivablePush.permissionInactive) {
-                    <p class="uk-text-warning">{{ 'configure-app.receivable-push.permission-help' | transloco }}</p>
-                  }
-                  @if (receivablePush.receivableEnabled) {
-                    <button type="button" class="uk-button uk-button-default"
-                      [disabled]="receivablePush.busy" (click)="disableReceivablePush()">
-                      {{ 'configure-app.receivable-push.disable' | transloco }}
-                    </button>
-                  } @else {
-                    <button type="button" class="uk-button uk-button-primary"
-                      [disabled]="receivablePush.busy || receivablePush.permissionDenied || !wallet.accounts.length || (!receivablePush.hasSubscription && receivablePush.status !== 'ready')"
-                      (click)="enableReceivablePush()">
-                      {{ 'configure-app.receivable-push.enable' | transloco }}
-                    </button>
-                  }
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="uk-width-1-1">
-            <div class="uk-form-horizontal">
-              <div class="uk-margin">
-                <label class="uk-form-label">{{ 'configure-app.receivable-push.outgoing-title' | transloco }}</label>
-                <div class="uk-form-controls">
-                  <p class="uk-text-small uk-text-meta">
-                    {{ 'configure-app.receivable-push.outgoing-description' | transloco }}
-                  </p>
-                  @if (receivablePush.outgoingEnabled) {
-                    <button type="button" class="uk-button uk-button-default"
-                      [disabled]="receivablePush.busy" (click)="disableOutgoingPush()">
-                      {{ 'configure-app.receivable-push.outgoing-disable' | transloco }}
-                    </button>
-                  } @else {
-                    <button type="button" class="uk-button uk-button-primary"
-                      [disabled]="receivablePush.busy || receivablePush.permissionDenied || !wallet.accounts.length || (!receivablePush.hasSubscription && receivablePush.status !== 'ready')"
-                      (click)="enableOutgoingPush()">
-                      {{ 'configure-app.receivable-push.outgoing-enable' | transloco }}
-                    </button>
-                  }
-                </div>
-              </div>
-            </div>
-          </div>
-
-          @if (receivablePush.presentationSupported && (receivablePush.receivableEnabled || receivablePush.outgoingEnabled)) {
-            <div class="uk-width-1-1">
-              <div class="uk-form-horizontal">
-                <div class="uk-margin">
-                  <label class="uk-form-label">{{ 'configure-app.receivable-push.amount-title' | transloco }}</label>
-                  <div class="uk-form-controls">
-                    <p class="uk-text-small uk-text-meta">{{ 'configure-app.receivable-push.amount-description' | transloco }}</p>
-                    <button type="button" class="uk-button" [class.uk-button-primary]="!receivablePush.showAmounts"
-                      [class.uk-button-default]="receivablePush.showAmounts" [disabled]="receivablePush.busy"
-                      (click)="setPushAmounts(!receivablePush.showAmounts)">
-                      {{ (receivablePush.showAmounts ? 'configure-app.receivable-push.amount-hide' : 'configure-app.receivable-push.amount-show') | transloco }}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          }
-
-          <div class="uk-width-1-1">
-            <div class="uk-form-horizontal">
-              <div class="uk-margin">
-                <label class="uk-form-label">{{ 'configure-app.receivable-push.update-title' | transloco }}</label>
-                <div class="uk-form-controls">
-                  <p class="uk-text-small uk-text-meta">
-                    {{ 'configure-app.receivable-push.update-description' | transloco }}
-                  </p>
-                  @if (receivablePush.updatesEnabled) {
-                    <button type="button" class="uk-button uk-button-default"
-                      [disabled]="receivablePush.busy" (click)="disableUpdatePush()">
-                      {{ 'configure-app.receivable-push.update-disable' | transloco }}
-                    </button>
-                  } @else {
-                    <button type="button" class="uk-button uk-button-primary"
-                      [disabled]="receivablePush.busy || receivablePush.permissionDenied || (!receivablePush.hasSubscription && receivablePush.status !== 'ready')"
-                      (click)="enableUpdatePush()">
-                      {{ 'configure-app.receivable-push.update-enable' | transloco }}
-                    </button>
-                  }
                 </div>
               </div>
             </div>

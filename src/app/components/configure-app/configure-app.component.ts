@@ -1,5 +1,5 @@
 import { secureEndpoint } from '../../services/endpoint-policy';
-import { Component, OnInit, OnDestroy, Renderer2, ChangeDetectionStrategy, inject, afterEveryRender, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, Renderer2, ChangeDetectionStrategy, inject, afterEveryRender, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DeviceUnlockService } from '../../services/device-unlock.service';
 import { ReceivablePushService } from '../../services/receivable-push.service';
@@ -38,6 +38,7 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private pushSettingsScrolled = false;
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   constructor(
     private walletService: WalletService,
@@ -421,7 +422,7 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
-    void this.receivablePush.checkAvailability();
+    void this.receivablePush.checkAvailability().then(() => this.changeDetector.markForCheck());
     void this.deviceUnlock.isSupported().then(supported => this.deviceUnlockSupported = supported);
     this.loadFromSettings();
     this.failoverSubscription.add(this.appSettings.serverFailover$.subscribe(() => {
@@ -623,6 +624,41 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
       // this.addressBook.saveAddressBook();
     // }
 
+  }
+
+  async onPushPreferenceChange(kind: 'receivable' | 'outgoing' | 'amounts' | 'updates', event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const requested = input.checked;
+    const confirmed = () => {
+      switch (kind) {
+        case 'receivable': return this.receivablePush.receivableEnabled;
+        case 'outgoing': return this.receivablePush.outgoingEnabled;
+        case 'amounts': return this.receivablePush.showAmounts;
+        case 'updates': return this.receivablePush.updatesEnabled;
+      }
+    };
+    // The browser toggles the checkbox before the asynchronous server update.
+    // Keep the last confirmed value until registration succeeds, including on failure.
+    input.checked = confirmed();
+    try {
+      switch (kind) {
+        case 'receivable':
+          await (requested ? this.enableReceivablePush() : this.disableReceivablePush());
+          break;
+        case 'outgoing':
+          await (requested ? this.enableOutgoingPush() : this.disableOutgoingPush());
+          break;
+        case 'amounts':
+          await this.setPushAmounts(requested);
+          break;
+        case 'updates':
+          await (requested ? this.enableUpdatePush() : this.disableUpdatePush());
+          break;
+      }
+    } finally {
+      input.checked = confirmed();
+      this.changeDetector.markForCheck();
+    }
   }
 
   async setPushAmounts(enabled: boolean): Promise<void> {
