@@ -168,7 +168,7 @@
       "amount-show": "Bedragen tonen",
       "amount-hide": "Bedragen verbergen",
       "update-title": "Updatemelding",
-      "update-description": "Optionele Android-meldingen na succesvolle uitrol van een nieuwe Nault-versie, ook zonder wallet of met gesloten PWA.",
+      "update-description": "Optionele meldingen nadat een nieuwe Nault-PWA-versie succesvol is geïmplementeerd, ook zonder wallet of wanneer de PWA gesloten is.",
       "update-enable": "Updatemeldingen inschakelen",
       "update-disable": "Updatemeldingen uitschakelen",
       "title": "Ontvangstmelding",
@@ -187,11 +187,11 @@
       "outgoing-description": "Melding bij bevestiging van een verzending vanaf een openbaar account, ook vanaf een ander apparaat of met Nault gesloten. Dezelfde openbare adressen en het push-eindpunt worden gedeeld; geen privésleutels.",
       "outgoing-enable": "Verzendmeldingen inschakelen",
       "outgoing-disable": "Verzendmeldingen uitschakelen",
-      "guide-title": "Android-meldingen",
+      "guide-title": "PWA-meldingen",
       "guide-description": "Nault kan meldingen geven over inkomende en uitgaande XNO en nieuwe PWA-versies wanneer de app gesloten is. Open de instellingen om meldingen te kiezen en toe te staan.",
       "guide-settings": "Meldingsinstellingen",
       "guide-later": "Later",
-      "permission-help": "Sta meldingen toe wanneer daarom wordt gevraagd. Bij blokkering: Android-instellingen > Apps > Nault (of Chrome) > Meldingen. Controleer ook de sitemachtiging in Chrome."
+      "permission-help": "Sta meldingen toe wanneer daarom wordt gevraagd. Open Nault op iPhone of iPad vanaf het beginscherm en controleer Instellingen > Meldingen > Nault. Controleer op andere platforms de meldingsrechten van de app, browser en het systeem."
     },
     "advanced-options": "Geavanceerde opties",
     "allow-external-requests": "Externe verzoeken toestaan",

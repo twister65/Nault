@@ -169,7 +169,7 @@
       "amount-show": "Afficher les montants",
       "amount-hide": "Masquer les montants",
       "update-title": "Notification de mise à jour",
-      "update-description": "Alertes Android facultatives après le déploiement réussi d'une nouvelle version de Nault, même sans portefeuille ou avec la PWA fermée.",
+      "update-description": "Alertes facultatives après le déploiement réussi d'une nouvelle version de Nault, même sans portefeuille ou avec la PWA fermée.",
       "update-enable": "Activer les alertes de mise à jour",
       "update-disable": "Désactiver les alertes de mise à jour",
       "title": "Notification de réception",
@@ -188,11 +188,11 @@
       "outgoing-description": "Alerte lorsqu'un envoi depuis l'un de vos comptes publics est confirmé, même si Nault est fermé ou si l'envoi a été effectué sur un autre appareil. Les mêmes adresses publiques et le point de terminaison Web Push sont transmis ; aucune clé privée n'est envoyée.",
       "outgoing-enable": "Activer les alertes d'envoi",
       "outgoing-disable": "Désactiver les alertes d'envoi",
-      "guide-title": "Notifications Android",
+      "guide-title": "Notifications de la PWA",
       "guide-description": "Nault peut vous avertir des réceptions et envois de XNO et des nouvelles versions de la PWA, même lorsqu'elle est fermée. Ouvrez les paramètres de notification pour choisir vos alertes et autoriser les notifications.",
       "guide-settings": "Paramètres de notification",
       "guide-later": "Plus tard",
-      "permission-help": "Autorisez les notifications lorsque cela vous est proposé. Si elles sont bloquées, ouvrez Paramètres Android > Applications > Nault (ou Chrome) > Notifications et autorisez-les. Vérifiez aussi l'autorisation de notification du site dans Chrome."
+      "permission-help": "Autorisez les notifications lorsque cela vous est proposé. Sur iPhone ou iPad, ouvrez Nault depuis l’écran d’accueil et vérifiez Réglages > Notifications > Nault. Sur les autres plateformes, vérifiez les autorisations de notification de l’application, du navigateur et du système."
     },
     "advanced-options": "Options avancées",
     "allow-external-requests": "Autoriser les requêtes externes",

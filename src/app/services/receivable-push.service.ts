@@ -67,7 +67,7 @@ export class ReceivablePushService {
     private settings: AppSettingsService,
     private util: UtilService
   ) {
-    if (!this.supported || (!this.isAndroidInstalledPwa() && !this.hasSubscription)) this.status = 'unsupported';
+    if (!this.supported || (!this.isInstalledPwa() && !this.hasSubscription)) this.status = 'unsupported';
     // Angular may rotate an existing subscription. Never silently reuse an
     // obsolete push endpoint or ask permission without a user gesture.
     if (this.supported) {
@@ -78,7 +78,7 @@ export class ReceivablePushService {
   get supported(): boolean {
     return !environment.desktop && this.swPush.isEnabled &&
       typeof window !== 'undefined' && window.isSecureContext &&
-      'Notification' in window;
+      'Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator;
   }
 
   get hasSubscription(): boolean {
@@ -115,14 +115,18 @@ export class ReceivablePushService {
     return this.supported && Notification.permission === 'denied';
   }
 
-  isAndroidInstalledPwa(): boolean {
-    return this.supported && /Android/i.test(navigator.userAgent) && !/CrOS/i.test(navigator.userAgent) &&
-      (window.matchMedia('(display-mode: standalone)').matches ||
-       window.matchMedia('(display-mode: fullscreen)').matches);
+  isInstalledPwa(): boolean {
+    if (!this.supported) return false;
+    // Safari Home Screen apps (including iPadOS desktop UA) may expose the
+    // legacy standalone flag. Do not mistake a normal fullscreen tab for an
+    // installed app: Nault's manifest requests standalone display mode.
+    const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    return standalone || ['standalone', 'minimal-ui', 'window-controls-overlay']
+      .some(mode => window.matchMedia('(display-mode: ' + mode + ')').matches);
   }
 
   async checkStartupGuide(): Promise<boolean> {
-    if (!this.isAndroidInstalledPwa()) return false;
+    if (!this.isInstalledPwa()) return false;
     try { if (localStorage.getItem(GUIDE_KEY)) return false; } catch { /* storage unavailable */ }
     await this.checkAvailability();
     // No permission prompt or registration occurs at startup. Retry on a
@@ -220,7 +224,7 @@ export class ReceivablePushService {
 
   async checkAvailability(): Promise<void> {
     this.presentationSupported = false;
-    if (!this.supported || (!this.isAndroidInstalledPwa() && !this.hasSubscription)) {
+    if (!this.supported || (!this.isInstalledPwa() && !this.hasSubscription)) {
       this.vapidPublicKey = null;
       this.status = 'unsupported';
       return;
@@ -285,7 +289,7 @@ export class ReceivablePushService {
     if (this.busy) return false;
     const original = this.preferences();
     if (original[kind] === enabled) return true;
-    if (enabled && (!this.isAndroidInstalledPwa() || !this.vapidPublicKey || this.permissionDenied)) return false;
+    if (enabled && (!this.isInstalledPwa() || !this.vapidPublicKey || this.permissionDenied)) return false;
     if (enabled && kind !== 'notifyUpdates' &&
         (!this.wallet.isConfigured() || !this.accounts().length)) return false;
 

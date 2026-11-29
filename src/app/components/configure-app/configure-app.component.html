@@ -79,7 +79,7 @@
             </div>
           </div>
 
-          @if (receivablePush.isAndroidInstalledPwa() || receivablePush.hasSubscription) {
+          @if (receivablePush.isInstalledPwa() || receivablePush.hasSubscription) {
             <div class="uk-width-1-1" id="android-push-notifications">
               <section class="pwa-notification-panel" aria-labelledby="pwa-notification-heading">
                 <h4 class="pow-vault-heading" id="pwa-notification-heading">{{ 'configure-app.receivable-push.panel-title' | transloco }}</h4>
@@ -88,7 +88,7 @@
                     <label for="push-receivable">
                       <input id="push-receivable" type="checkbox" class="uk-checkbox"
                         [checked]="receivablePush.receivableEnabled"
-                        [disabled]="receivablePush.busy || (!receivablePush.receivableEnabled && (!receivablePush.isAndroidInstalledPwa() || receivablePush.permissionDenied || !wallet.accounts.length || (!receivablePush.hasSubscription && receivablePush.status !== 'ready')))"
+                        [disabled]="receivablePush.busy || (!receivablePush.receivableEnabled && (!receivablePush.isInstalledPwa() || receivablePush.permissionDenied || !wallet.accounts.length || (!receivablePush.hasSubscription && receivablePush.status !== 'ready')))"
                         (change)="onPushPreferenceChange('receivable', $event)">
                       {{ 'configure-app.receivable-push.title' | transloco }}
                     </label>
@@ -100,7 +100,7 @@
                     <label for="push-outgoing">
                       <input id="push-outgoing" type="checkbox" class="uk-checkbox"
                         [checked]="receivablePush.outgoingEnabled"
-                        [disabled]="receivablePush.busy || (!receivablePush.outgoingEnabled && (!receivablePush.isAndroidInstalledPwa() || receivablePush.permissionDenied || !wallet.accounts.length || (!receivablePush.hasSubscription && receivablePush.status !== 'ready')))"
+                        [disabled]="receivablePush.busy || (!receivablePush.outgoingEnabled && (!receivablePush.isInstalledPwa() || receivablePush.permissionDenied || !wallet.accounts.length || (!receivablePush.hasSubscription && receivablePush.status !== 'ready')))"
                         (change)="onPushPreferenceChange('outgoing', $event)">
                       {{ 'configure-app.receivable-push.outgoing-title' | transloco }}
                     </label>
@@ -124,7 +124,7 @@
                     <label for="push-updates">
                       <input id="push-updates" type="checkbox" class="uk-checkbox"
                         [checked]="receivablePush.updatesEnabled"
-                        [disabled]="receivablePush.busy || (!receivablePush.updatesEnabled && (!receivablePush.isAndroidInstalledPwa() || receivablePush.permissionDenied || (!receivablePush.hasSubscription && receivablePush.status !== 'ready')))"
+                        [disabled]="receivablePush.busy || (!receivablePush.updatesEnabled && (!receivablePush.isInstalledPwa() || receivablePush.permissionDenied || (!receivablePush.hasSubscription && receivablePush.status !== 'ready')))"
                         (change)="onPushPreferenceChange('updates', $event)">
                       {{ 'configure-app.receivable-push.update-title' | transloco }}
                     </label>

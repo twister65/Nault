@@ -51,7 +51,7 @@
       "amount-show": "Beträge anzeigen",
       "amount-hide": "Beträge ausblenden",
       "update-title": "Update-Benachrichtigung",
-      "update-description": "Optionale Android-Hinweise nach erfolgreicher Bereitstellung einer neuen Nault-PWA-Version, auch ohne Wallet oder bei geschlossener PWA.",
+      "update-description": "Optionale Benachrichtigungen nach erfolgreicher Bereitstellung einer neuen Nault-PWA-Version, auch ohne Wallet oder bei geschlossener PWA.",
       "update-enable": "Update-Hinweise aktivieren",
       "update-disable": "Update-Hinweise deaktivieren",
       "title": "Empfangsbenachrichtigung",
@@ -70,11 +70,11 @@
       "outgoing-description": "Hinweis bei bestätigtem Versand von einem öffentlichen Konto, auch bei geschlossenem Nault oder Versand von einem anderen Gerät. Dieselben öffentlichen Adressen und der Push-Endpunkt werden übermittelt; keine privaten Schlüssel.",
       "outgoing-enable": "Ausgangshinweise aktivieren",
       "outgoing-disable": "Ausgangshinweise deaktivieren",
-      "guide-title": "Android-Benachrichtigungen",
+      "guide-title": "PWA-Benachrichtigungen",
       "guide-description": "Nault kann bei geschlossener PWA über ein- und ausgehende XNO und neue PWA-Versionen informieren. Öffnen Sie die Benachrichtigungseinstellungen und wählen Sie Ihre Hinweise.",
       "guide-settings": "Benachrichtigungseinstellungen",
       "guide-later": "Später",
-      "permission-help": "Benachrichtigungen bei Aufforderung erlauben. Falls blockiert: Android-Einstellungen > Apps > Nault (oder Chrome) > Benachrichtigungen. Auch die Website-Berechtigung in Chrome prüfen."
+      "permission-help": "Erlauben Sie Benachrichtigungen, wenn Sie dazu aufgefordert werden. Öffnen Sie Nault auf iPhone oder iPad vom Home-Bildschirm und prüfen Sie Einstellungen > Mitteilungen > Nault. Prüfen Sie auf anderen Plattformen die Benachrichtigungsberechtigungen der App, des Browsers und des Systems."
     },
     "advanced-options": "Erweiterte Optionen",
     "allow-external-requests": "Externe Anfragen erlauben",
