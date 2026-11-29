@@ -29,6 +29,34 @@ describe('ConfigureAppComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('keeps the receipt checkbox unchecked when enabling fails despite other active alerts', async () => {
+    spyOnProperty(component.receivablePush, 'receivableEnabled', 'get').and.returnValue(false);
+    spyOnProperty(component.receivablePush, 'outgoingEnabled', 'get').and.returnValue(true);
+    spyOn(component.receivablePush, 'enableReceivable').and.resolveTo(false);
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = true;
+    const pending = component.onPushPreferenceChange('receivable', { target: input } as unknown as Event);
+    expect(input.checked).toBeFalse();
+    await pending;
+    expect(input.checked).toBeFalse();
+    expect(component.receivablePush.outgoingEnabled).toBeTrue();
+  });
+
+  it('reflects the confirmed preference after a successful checkbox update', async () => {
+    let enabled = false;
+    spyOnProperty(component.receivablePush, 'updatesEnabled', 'get').and.callFake(() => enabled);
+    spyOn(component.receivablePush, 'enableUpdates').and.callFake(async () => {
+      enabled = true;
+      return true;
+    });
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = true;
+    await component.onPushPreferenceChange('updates', { target: input } as unknown as Event);
+    expect(input.checked).toBeTrue();
+  });
+
   it('does not close the default representative picker after an address-input blur', fakeAsync(() => {
     component.defaultRepresentative = null;
     component.defaultRepSearch = '';
@@ -860,6 +888,12 @@ describe('ConfigureAppComponent advanced-data deletion removes the PoW vault', (
     Object.assign(component, {
       powApiKeyVault: vault,
       walletService: wallet,
+      // The deletion flow must revoke Web Push before clearing wallet data.
+      // Stub the isolated notification backend for these existing deletion tests.
+      receivablePush: {
+        disableWalletAlerts: jasmine.createSpy('disableWalletAlerts').and.resolveTo(true),
+        disable: jasmine.createSpy('disable').and.resolveTo(true)
+      },
       workPool,
       notifications,
       appSettings: settings,
@@ -908,6 +942,23 @@ describe('ConfigureAppComponent advanced-data deletion removes the PoW vault', (
     expect(settings.clearAppSettings).toHaveBeenCalledTimes(1);
     expect(component.powApiKeyInput).toBe('');
     expect(component.powSelectedKeyId).toBe('');
+  });
+
+  it('preserves wallet data when revoking receivable notifications fails', async () => {
+    ((component as any).receivablePush.disableWalletAlerts as jasmine.Spy).and.resolveTo(false);
+    await component.clearWalletData();
+    expect(vault.clearVault).not.toHaveBeenCalled();
+    expect(wallet.resetWallet).not.toHaveBeenCalled();
+    expect(wallet.removeWalletData).not.toHaveBeenCalled();
+  });
+
+  it('preserves all app data when revoking all push subscriptions fails', async () => {
+    ((component as any).receivablePush.disable as jasmine.Spy).and.resolveTo(false);
+    await component.clearAllData();
+    expect(vault.clearVault).not.toHaveBeenCalled();
+    expect(wallet.resetWallet).not.toHaveBeenCalled();
+    expect(wallet.removeWalletData).not.toHaveBeenCalled();
+    expect(settings.clearAppSettings).not.toHaveBeenCalled();
   });
 
   it('cancelling either destructive action leaves the wallet and PoW vault intact', async () => {

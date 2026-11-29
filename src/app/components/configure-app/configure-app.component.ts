@@ -1,6 +1,8 @@
 import { secureEndpoint } from '../../services/endpoint-policy';
-import { Component, OnInit, OnDestroy, Renderer2, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Renderer2, ChangeDetectionStrategy, inject, afterEveryRender, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { DeviceUnlockService } from '../../services/device-unlock.service';
+import { ReceivablePushService } from '../../services/receivable-push.service';
 import {WalletService} from '../../services/wallet.service';
 import {NotificationService} from '../../services/notification.service';
 import {AppSettingsService, AppSettings, PoWSource} from '../../services/app-settings.service';
@@ -33,6 +35,10 @@ import { TranslocoService } from '@jsverse/transloco';
 
 export class ConfigureAppComponent implements OnInit, OnDestroy {
   private readonly failoverSubscription = new Subscription();
+  private readonly route = inject(ActivatedRoute);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private pushSettingsScrolled = false;
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   constructor(
     private walletService: WalletService,
@@ -53,7 +59,20 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     private qrModalService: QrModalService,
     private translocoService: TranslocoService,
     private desktop: DesktopService,
-    private representativeMonitor: RepresentativeMonitorService) { }
+    private representativeMonitor: RepresentativeMonitorService) {
+    // Transloco may render the settings after the router has attempted anchor scrolling.
+    afterEveryRender(() => {
+      if (this.route.snapshot.fragment !== 'android-push-notifications') {
+        this.pushSettingsScrolled = false;
+        return;
+      }
+      if (this.pushSettingsScrolled) return;
+      const section = this.host.nativeElement.querySelector<HTMLElement>('#android-push-notifications');
+      if (!section) return;
+      this.pushSettingsScrolled = true;
+      section.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+  }
   wallet = this.walletService.wallet;
 
   languages = this.translocoService.getAvailableLangs() as [{id: string, label: string}];
@@ -151,6 +170,7 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
   powVaultPassphrase = '';
   powVaultBusy = false;
   readonly deviceUnlock = inject(DeviceUnlockService);
+  readonly receivablePush = inject(ReceivablePushService);
   deviceUnlockSupported = false;
   powEnableDeviceUnlock = false;
 
@@ -402,6 +422,7 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
+    void this.receivablePush.checkAvailability().then(() => this.changeDetector.markForCheck());
     void this.deviceUnlock.isSupported().then(supported => this.deviceUnlockSupported = supported);
     this.loadFromSettings();
     this.failoverSubscription.add(this.appSettings.serverFailover$.subscribe(() => {
@@ -586,6 +607,7 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
 
     this.appSettings.setAppSetting('language', this.selectedLanguage);
     this.translocoService.setActiveLang(this.selectedLanguage);
+    this.receivablePush.scheduleSync();
     void this.desktop.setMenuLanguage(this.selectedLanguage);
 
     // if (updatePrefixes) {
@@ -602,6 +624,83 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
       // this.addressBook.saveAddressBook();
     // }
 
+  }
+
+  async onPushPreferenceChange(kind: 'receivable' | 'outgoing' | 'amounts' | 'updates', event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const requested = input.checked;
+    const confirmed = () => {
+      switch (kind) {
+        case 'receivable': return this.receivablePush.receivableEnabled;
+        case 'outgoing': return this.receivablePush.outgoingEnabled;
+        case 'amounts': return this.receivablePush.showAmounts;
+        case 'updates': return this.receivablePush.updatesEnabled;
+      }
+    };
+    // The browser toggles the checkbox before the asynchronous server update.
+    // Keep the last confirmed value until registration succeeds, including on failure.
+    input.checked = confirmed();
+    try {
+      switch (kind) {
+        case 'receivable':
+          await (requested ? this.enableReceivablePush() : this.disableReceivablePush());
+          break;
+        case 'outgoing':
+          await (requested ? this.enableOutgoingPush() : this.disableOutgoingPush());
+          break;
+        case 'amounts':
+          await this.setPushAmounts(requested);
+          break;
+        case 'updates':
+          await (requested ? this.enableUpdatePush() : this.disableUpdatePush());
+          break;
+      }
+    } finally {
+      input.checked = confirmed();
+      this.changeDetector.markForCheck();
+    }
+  }
+
+  async setPushAmounts(enabled: boolean): Promise<void> {
+    if (!(await this.receivablePush.setShowAmounts(enabled))) {
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+    }
+  }
+
+  async enableReceivablePush(): Promise<void> {
+    if (!(await this.receivablePush.enableReceivable())) {
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+    }
+  }
+
+  async disableReceivablePush(): Promise<void> {
+    if (!(await this.receivablePush.disableReceivable())) {
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+    }
+  }
+
+  async enableOutgoingPush(): Promise<void> {
+    if (!(await this.receivablePush.enableOutgoing())) {
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+    }
+  }
+
+  async disableOutgoingPush(): Promise<void> {
+    if (!(await this.receivablePush.disableOutgoing())) {
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+    }
+  }
+
+  async enableUpdatePush(): Promise<void> {
+    if (!(await this.receivablePush.enableUpdates())) {
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+    }
+  }
+
+  async disableUpdatePush(): Promise<void> {
+    if (!(await this.receivablePush.disableUpdates())) {
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+    }
   }
 
   async updateWalletSettings() {
@@ -716,6 +815,7 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     };
 
     this.appSettings.setAppSettings(newSettings);
+    this.receivablePush.scheduleSync();
     this.pow.syncProviderFromSettings(true);
     if (this.walletService.isConfigured() && (newPoW === 'server' || newPoW === 'best')) {
       // A manually chosen automatic PoW mode may request discovery, without
@@ -1019,6 +1119,10 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     const UIkit = (window as unknown as {UIkit: {modal: {confirm(message: string): Promise<void>}}}).UIkit;
     try {
       await UIkit.modal.confirm('<p class="uk-alert uk-alert-danger"><br><span class="uk-flex"><span uk-icon="icon: warning; ratio: 3;" class="uk-align-center"></span></span><span style="font-size: 18px;">' + this.translocoService.translate('configure-app.you-are-about-to-delete-all-locally-stored-data-about-your') + '</span><br><br><b style="font-size: 18px;">' + this.translocoService.translate('reset-wallet.before-continuing-make-sure-you-have-saved-the-nano-seed') + '</b><br><br><span style="font-size: 18px;"><b>' + this.translocoService.translate('reset-wallet.you-will-not-be-able-to-recover-the-funds-without-a-backup') + '</b></span><br><br><span style="font-size: 16px;">' + this.translocoService.translate('configure-app.pow-api-vault.delete-with-wallet') + '</span></p><br>');
+      if (!(await this.receivablePush.disableWalletAlerts())) {
+        this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.deleted'));
+        return;
+      }
       this.clearWalletAssociatedPoWCredentials();
       this.walletService.resetWallet();
       this.walletService.removeWalletData();
@@ -1031,6 +1135,10 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     const UIkit = (window as unknown as {UIkit: {modal: {confirm(message: string): Promise<void>}}}).UIkit;
     try {
       await UIkit.modal.confirm('<p class="uk-alert uk-alert-danger"><br><span class="uk-flex"><span uk-icon="icon: warning; ratio: 3;" class="uk-align-center"></span></span><span style="font-size: 18px;">' + this.translocoService.translate('configure-app.clear-all-data.1') + '</span><br><br><b style="font-size: 18px;">' + this.translocoService.translate('reset-wallet.before-continuing-make-sure-you-have-saved-the-nano-seed') + '</b><br><br><span style="font-size: 18px;"><b>' + this.translocoService.translate('reset-wallet.you-will-not-be-able-to-recover-the-funds-without-a-backup') + '</b></span><br><br><span style="font-size: 16px;">' + this.translocoService.translate('configure-app.pow-api-vault.delete-with-wallet') + '</span></p><br>');
+      if (!(await this.receivablePush.disable())) {
+        this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.deleted'));
+        return;
+      }
       this.clearWalletAssociatedPoWCredentials();
       this.walletService.resetWallet();
       this.walletService.removeWalletData();
