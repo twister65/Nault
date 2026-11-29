@@ -162,6 +162,7 @@
   },
   "configure-app": {
     "receivable-push": {
+      "panel-title": "PWA-ilmoitukset",
       "amount-title": "Summat ilmoituksissa",
       "amount-description": "Tapahtumien summat voivat näkyä ilmoituksessa. Ne on oletusarvoisesti piilotettu.",
       "amount-show": "Näytä summat",

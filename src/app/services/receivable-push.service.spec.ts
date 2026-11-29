@@ -47,6 +47,7 @@ describe('ReceivablePushService', () => {
       { settings: { minimumReceive: '0.000001' } } as any,
       { nano: { mnanoToRaw: () => ({ toString: () => '1000000000000000000000000' }) } } as any
     );
+    spyOn(service, 'isAndroidInstalledPwa').and.returnValue(true);
     spyOnProperty(service, 'permissionDenied', 'get').and.returnValue(false);
     fetchSpy = spyOn(window, 'fetch').and.callFake(async () =>
       configResponse({ enabled: true, vapidPublicKey: 'A'.repeat(87) }));
@@ -90,6 +91,45 @@ describe('ReceivablePushService', () => {
     expect(body.language).toBeUndefined();
     expect(body.showAmounts).toBeUndefined();
     expect(await service.setShowAmounts(true)).toBeFalse();
+  });
+
+  it('does not contact the push backend or enroll on unsupported platforms', async () => {
+    (service.isAndroidInstalledPwa as jasmine.Spy).and.returnValue(false);
+    await service.checkAvailability();
+    expect(service.status).toBe('unsupported');
+    expect(await service.enableReceivable()).toBeFalse();
+    expect(await service.enableUpdates()).toBeFalse();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(requestSubscription).not.toHaveBeenCalled();
+  });
+
+  it('detects Android standalone/fullscreen PWA, not ChromeOS or browser tabs', () => {
+    (service.isAndroidInstalledPwa as jasmine.Spy).and.callThrough();
+    spyOnProperty(service, 'supported', 'get').and.returnValue(true);
+    const ua = spyOnProperty(navigator, 'userAgent', 'get').and.returnValue('Mozilla/5.0 (Linux; Android 15)');
+    const display = spyOn(window, 'matchMedia').and.callFake(query => ({matches: query === '(display-mode: standalone)'}) as MediaQueryList);
+    expect(service.isAndroidInstalledPwa()).toBeTrue();
+    display.and.callFake(query => ({matches: query === '(display-mode: fullscreen)'}) as MediaQueryList);
+    expect(service.isAndroidInstalledPwa()).toBeTrue();
+    display.and.returnValue({matches: false} as MediaQueryList);
+    expect(service.isAndroidInstalledPwa()).toBeFalse();
+    display.and.returnValue({matches: true} as MediaQueryList);
+    ua.and.returnValue('Mozilla/5.0 (X11; CrOS x86_64)');
+    expect(service.isAndroidInstalledPwa()).toBeFalse();
+    ua.and.returnValue('Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
+    expect(service.isAndroidInstalledPwa()).toBeFalse();
+  });
+
+  it('allows revocation of an existing subscription outside Android', async () => {
+    fetchSpy.and.callFake(async (url: string, init?: RequestInit) => url.endsWith('/config')
+      ? configResponse({ enabled: true, vapidPublicKey: 'A'.repeat(87) })
+      : init?.method === 'POST' ? configResponse({ id: 'legacy', managementToken: 'token' }, 201) : configResponse({}, 204));
+    await service.checkAvailability();
+    expect(await service.enableUpdates()).toBeTrue();
+    (service.isAndroidInstalledPwa as jasmine.Spy).and.returnValue(false);
+    expect(await service.enableReceivable()).toBeFalse();
+    expect(await service.disableUpdates()).toBeTrue();
+    expect(service.hasSubscription).toBeFalse();
   });
 
   it('does not request permission or contact a server in the constructor', () => {
@@ -197,7 +237,8 @@ describe('ReceivablePushService', () => {
   });
 
   it('does not show the first-launch guide on unsupported platforms or without a backend', async () => {
-    const android = spyOn(service, 'isAndroidInstalledPwa').and.returnValue(false);
+    const android = service.isAndroidInstalledPwa as jasmine.Spy;
+    android.and.returnValue(false);
     expect(await service.checkStartupGuide()).toBeFalse();
     expect(fetchSpy).not.toHaveBeenCalled();
     android.and.returnValue(true);
@@ -207,7 +248,7 @@ describe('ReceivablePushService', () => {
   });
 
   it('does not enroll automatically when guiding an Android PWA user', async () => {
-    spyOn(service, 'isAndroidInstalledPwa').and.returnValue(true);
+    (service.isAndroidInstalledPwa as jasmine.Spy).and.returnValue(true);
     expect(await service.checkStartupGuide()).toBeTrue();
     expect(requestSubscription).not.toHaveBeenCalled();
     service.dismissStartupGuide();

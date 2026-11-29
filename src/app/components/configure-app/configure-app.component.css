@@ -97,7 +97,8 @@
 }
 
 /* One coherent panel, aligned form rows, and only relevant vault actions. */
-.pow-vault-panel {
+.pow-vault-panel,
+.pwa-notification-panel {
     min-width: 0;
     padding: clamp(14px, 2vw, 22px);
     border: 1px solid rgba(127, 127, 127, .28);
@@ -253,3 +254,21 @@
   color: #979cb1;
   font-size: 0.72rem;
 }
+
+/* PWA settings use the same neutral panel as the Nano.to PoW API vault. */
+.pwa-notification-options {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+}
+.pwa-notification-options > div {
+    min-width: 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.pwa-notification-options label {
+    display: inline;
+    cursor: pointer;
+}
+.pwa-notification-options .uk-checkbox { margin-right: 5px; }
+.pwa-notification-panel > p:last-child { margin-bottom: 0; }

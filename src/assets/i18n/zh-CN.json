@@ -162,6 +162,7 @@
   },
   "configure-app": {
     "receivable-push": {
+      "panel-title": "PWA 通知",
       "amount-title": "通知中的金额",
       "amount-description": "交易金额可能显示在通知中，默认隐藏。",
       "amount-show": "显示金额",

@@ -162,6 +162,7 @@
   },
   "configure-app": {
     "receivable-push": {
+      "panel-title": "PWA の通知",
       "amount-title": "通知に金額を表示",
       "amount-description": "取引金額が通知に表示される場合があります。デフォルトでは非表示です。",
       "amount-show": "金額を表示",

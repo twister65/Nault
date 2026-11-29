@@ -162,6 +162,7 @@
   },
   "configure-app": {
     "receivable-push": {
+      "panel-title": "PWA-meldingen",
       "amount-title": "Bedragen in meldingen",
       "amount-description": "Transactiebedragen kunnen zichtbaar zijn in de melding. Ze zijn standaard verborgen.",
       "amount-show": "Bedragen tonen",

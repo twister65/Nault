@@ -67,7 +67,7 @@ export class ReceivablePushService {
     private settings: AppSettingsService,
     private util: UtilService
   ) {
-    if (!this.supported) this.status = 'unsupported';
+    if (!this.supported || (!this.isAndroidInstalledPwa() && !this.hasSubscription)) this.status = 'unsupported';
     // Angular may rotate an existing subscription. Never silently reuse an
     // obsolete push endpoint or ask permission without a user gesture.
     if (this.supported) {
@@ -116,7 +116,7 @@ export class ReceivablePushService {
   }
 
   isAndroidInstalledPwa(): boolean {
-    return this.supported && /Android/i.test(navigator.userAgent) &&
+    return this.supported && /Android/i.test(navigator.userAgent) && !/CrOS/i.test(navigator.userAgent) &&
       (window.matchMedia('(display-mode: standalone)').matches ||
        window.matchMedia('(display-mode: fullscreen)').matches);
   }
@@ -220,7 +220,8 @@ export class ReceivablePushService {
 
   async checkAvailability(): Promise<void> {
     this.presentationSupported = false;
-    if (!this.supported) {
+    if (!this.supported || (!this.isAndroidInstalledPwa() && !this.hasSubscription)) {
+      this.vapidPublicKey = null;
       this.status = 'unsupported';
       return;
     }
@@ -284,7 +285,7 @@ export class ReceivablePushService {
     if (this.busy) return false;
     const original = this.preferences();
     if (original[kind] === enabled) return true;
-    if (enabled && (!this.supported || !this.vapidPublicKey || this.permissionDenied)) return false;
+    if (enabled && (!this.isAndroidInstalledPwa() || !this.vapidPublicKey || this.permissionDenied)) return false;
     if (enabled && kind !== 'notifyUpdates' &&
         (!this.wallet.isConfigured() || !this.accounts().length)) return false;
 

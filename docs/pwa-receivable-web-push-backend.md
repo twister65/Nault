@@ -13,7 +13,7 @@ The frontend uses Angular's existing service worker and SwPush. Unlike Natrium's
 
 All three event categories are separate opt-ins per browser installation. Notification permission alone must not enroll users. **Release alerts must work with no configured wallet.** For XNO alerts subscribe only the wallet's public nano_ addresses, never its seed, private keys, Ledger data, PoW API keys, or wallet ciphertext. For release-only subscriptions the account list MUST be empty. The backend necessarily learns which public accounts are associated with a browser push subscription when incoming or outgoing monitoring is enabled. This association, along with push endpoint and Web Push encryption keys, is sensitive metadata. Do not log or expose it. Offer a privacy notice before enrollment.
 
-The frontend must display "not available" when GET /api/push/config is absent (404, 503, timeout) and must make no enrollment requests on an unused fresh installation; an installed Android PWA may read /config for its first-launch permission guide. Electron is out of scope.
+The frontend must display "not available" when GET /api/push/config is absent (404, 503, timeout) and must make no enrollment requests on an unused fresh installation; an installed Android PWA may read /config for its first-launch permission guide. New enrollment is restricted to the installed Android PWA (standalone/fullscreen with Web Push support). Other platforms, including ChromeOS, do not query the backend on fresh installations; existing subscriptions remain revocable. Electron is out of scope.
 
 ## Frontend/backend API contract (same HTTPS origin)
 
