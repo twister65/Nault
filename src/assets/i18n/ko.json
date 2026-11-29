@@ -162,6 +162,7 @@
   },
   "configure-app": {
     "receivable-push": {
+      "panel-title": "PWA 알림",
       "amount-title": "알림에 금액 표시",
       "amount-description": "거래 금액이 알림에 표시될 수 있습니다. 기본적으로 숨겨져 있습니다.",
       "amount-show": "금액 표시",

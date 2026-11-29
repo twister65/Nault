@@ -162,6 +162,7 @@
   },
   "configure-app": {
     "receivable-push": {
+      "panel-title": "PWA-varsler",
       "amount-title": "Beløp i varsler",
       "amount-description": "Transaksjonsbeløp kan være synlige i varselet. De er skjult som standard.",
       "amount-show": "Vis beløp",

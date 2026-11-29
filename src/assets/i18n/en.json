@@ -163,6 +163,7 @@
   },
   "configure-app": {
     "receivable-push": {
+      "panel-title": "PWA notifications",
       "amount-title": "Amounts in notifications",
       "amount-description": "Transaction amounts may be visible in the notification. They are hidden by default.",
       "amount-show": "Show amounts",

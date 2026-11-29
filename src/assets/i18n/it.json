@@ -162,6 +162,7 @@
   },
   "configure-app": {
     "receivable-push": {
+      "panel-title": "Notifiche della PWA",
       "amount-title": "Importi nelle notifiche",
       "amount-description": "Gli importi delle transazioni possono essere visibili nella notifica. Sono nascosti per impostazione predefinita.",
       "amount-show": "Mostra importi",

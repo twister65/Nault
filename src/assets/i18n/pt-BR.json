@@ -162,6 +162,7 @@
   },
   "configure-app": {
     "receivable-push": {
+      "panel-title": "Notificações da PWA",
       "amount-title": "Valores nas notificações",
       "amount-description": "Os valores das transações podem ficar visíveis na notificação. Eles ficam ocultos por padrão.",
       "amount-show": "Mostrar valores",

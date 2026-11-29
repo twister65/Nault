@@ -45,6 +45,7 @@
   },
   "configure-app": {
     "receivable-push": {
+      "panel-title": "PWA-Benachrichtigungen",
       "amount-title": "Beträge in Benachrichtigungen",
       "amount-description": "Transaktionsbeträge können in der Benachrichtigung sichtbar sein. Sie sind standardmäßig ausgeblendet.",
       "amount-show": "Beträge anzeigen",

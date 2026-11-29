@@ -162,6 +162,7 @@
   },
   "configure-app": {
     "receivable-push": {
+      "panel-title": "PWA-notifikationer",
       "amount-title": "Beløb i notifikationer",
       "amount-description": "Transaktionsbeløb kan være synlige i notifikationen. De er som standard skjult.",
       "amount-show": "Vis beløb",
