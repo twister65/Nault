@@ -247,6 +247,9 @@ export class ApiService {
       endpoints.push(...(ranked === null || ranked === undefined
         ? candidates : ranked.filter(endpoint => candidates.includes(endpoint))));
     }
+    // For eligible public nodes, exhaust both multi-account receivable RPC
+    // names on the same endpoint before rotating to another node.
+    const tryBothReceivableActions = action === 'accounts_receivable' && endpoints.length > 1;
     if (healthProbe) {
       // Public endpoint counts only, not wallet data or RPC authentication.
       // Helps distinguish no eligible alternatives from failed alternatives
@@ -291,6 +294,9 @@ export class ApiService {
           // response with HTTP 200. Retry its legacy alias on this same node;
           // never confuse a JSON RPC error with transport unavailability.
           if (res && typeof res.error === 'string') {
+            if (tryBothReceivableActions) {
+              throw { isRpcError: true, error: res.error };
+            }
             const legacy = this.legacyReceivableAction(requestAction, res);
             if (legacy && attempts < 3) {
               requestAction = legacy;
@@ -345,6 +351,21 @@ export class ApiService {
             throw { isStaleFailover: true };
           }
           if (skipError) return;
+          if (tryBothReceivableActions && requestAction === 'accounts_receivable') {
+            // A failed HTTP request, RPC error or invalid payload may all
+            // warrant trying the old read-only action. Never rotate or retry
+            // after a local Internet interruption or a stale selection.
+            if (await this.internetDisconnected()) {
+              this.markInternetDisconnected();
+              this.noteRpcFailure(apiUrl, expectedNetworkGeneration, successVersionAtStart, silentOffline ? null : undefined);
+              throw { status: 0, isInternetDisconnected: true };
+            }
+            if (obsoleteSelectedRequest() || this.node.internetRecoveryPending) {
+              throw { isStaleFailover: true };
+            }
+            requestAction = 'accounts_pending';
+            continue;
+          }
           const legacy = this.legacyReceivableAction(requestAction, error);
           if (legacy && attempts < 3) {
             requestAction = legacy;
@@ -352,13 +373,16 @@ export class ApiService {
           }
           const failure = error && typeof error === 'object'
             ? error as { isValidationFailure?: boolean; isRpcError?: boolean; isStaleFailover?: boolean;
-                isWalletCompatibilityFailure?: boolean; status?: number; name?: string }
+                isWalletCompatibilityFailure?: boolean; status?: number; name?: string; error?: any }
             : {};
-          const reason = typeof error?.error === 'string' ? error.error : error?.error?.error;
+          const reason = typeof failure.error === 'string' ? failure.error : failure.error?.error;
           // An explicit denial after the legacy retry, or malformed data
           // for a required wallet read, is a capability failure, not DNS.
+          const exhaustedReceivableActions = tryBothReceivableActions &&
+            requestAction === 'accounts_pending' && !failure.isStaleFailover;
           const incompatible = walletRead && !failure.isStaleFailover &&
             (failure.isWalletCompatibilityFailure ||
+              (exhaustedReceivableActions && (failure.isRpcError || failure.isValidationFailure)) ||
               (typeof reason === 'string' && reason.trim() === `Action ${requestAction} not allowed`));
           if (incompatible && endpoint === apiUrl) primaryIncompatible = true;
           if (endpoint === apiUrl && !skipError &&
@@ -386,7 +410,7 @@ export class ApiService {
           // JSON-RPC application errors show that the node answered; they are
           // not evidence of a DNS, connection or gateway failure. The same
           // applies to malformed successful JSON responses.
-          const retryable = (incompatible && endpoints.length > 1) ||
+          const retryable = exhaustedReceivableActions || (incompatible && endpoints.length > 1) ||
             (!failure.isValidationFailure && !failure.isRpcError &&
               (failure.status === 0 || failure.status === 408 || failure.status === 429 ||
                (typeof failure.status === 'number' && failure.status >= 500) ||
@@ -406,12 +430,12 @@ export class ApiService {
           }
           // An Ethernet outage is not an RPC-node outage. Hold the current
           // server throughout this offline/online transition.
-          if (endpoint === apiUrl && await this.internetDisconnected()) {
+          if ((endpoint === apiUrl || exhaustedReceivableActions) && await this.internetDisconnected()) {
             this.markInternetDisconnected();
             if (!isPoW) this.noteRpcFailure(apiUrl, expectedNetworkGeneration, successVersionAtStart, silentOffline ? null : undefined);
             throw { status: 0, isInternetDisconnected: true };
           }
-          if (endpoint === apiUrl && this.node.internetRecoveryPending) {
+          if ((endpoint === apiUrl || exhaustedReceivableActions) && this.node.internetRecoveryPending) {
             // Physical network has returned, but the selected RPC has not
             // answered. Report the RPC error instead of asserting that the
             // cable is still disconnected; recovery keeps the same endpoint.
