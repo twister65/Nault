@@ -1,3 +1,18 @@
-# Private Vercel Android Web Push test
+# Private Vercel Web Push test
 
-This branch is for the nault-tablet-css-test project only. Do not merge into master or PR #92. Configure server-side Production environment variables NAULT_PUSH_TEST_PROXY_TOKEN (64 hex characters generated on Debian-salon) and NAULT_PUSH_TEST_ALLOWED_IPS (comma-separated exact client IPs). Never include them in frontend builds or Git. The API fails closed when unconfigured. Vercel forwards selected requests to the separately authenticated test instance; no production subscriptions or keys are shared. Use dedicated low-value test accounts. Vercel infrastructure may retain request metadata including paths. Revoke the bridge token and remove test subscriptions after testing. Release hook not implemented yet.
+This branch is for the `nault-tablet-css-test` project only. Do not merge its test-only proxy or configuration into master. The application code and release version follow master; only the Vercel test bridge, its routing, npm configuration and this document differ.
+
+## Configuration
+
+Configure the existing server-side Production environment variables:
+
+- `NAULT_PUSH_TEST_PROXY_TOKEN`: 64 hexadecimal characters generated on Debian-salon.
+- `NAULT_PUSH_TEST_ALLOWED_IPS`: comma-separated exact client IP addresses.
+
+Never include these values in frontend builds, Git, screenshots or shared logs. The API fails closed when unconfigured. Vercel forwards only the permitted config and subscription requests to the separately authenticated test instance at `https://twister32.changeip.org/api/push-test/`, backed by the local test service on port 7086. No production subscriptions or VAPID keys are shared. Use dedicated low-value test accounts. Vercel infrastructure may retain request metadata including paths.
+
+## After synchronizing with master
+
+Deploy this branch to the existing test project and retain its stable allowed origin `https://nault-tablet-css-test.vercel.app`. A temporary preview URL is not an allowed origin. Verify that `GET /api/push/config` from an authorized client returns JSON (not the SPA HTML fallback), that enrollment and existing subscription management work, and that incoming/outgoing notifications and RPC/PoW regressions pass. The release notification is a separate verified deployment announcement through the test backend; updating this branch alone must not announce an unverified build. Do not alter the production PWA or its backend for this test.
+
+Revoke the bridge token and remove test subscriptions when testing is finished. See [Web Push backend design](pwa-receivable-web-push-backend.md) for the application behavior and safety requirements.

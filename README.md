@@ -83,9 +83,11 @@ The PWA opens on the same HTTPS origin and can work offline once installed and c
 
 Installed PWAs on compatible platforms can opt in to incoming transaction, outgoing transaction and new PWA deployment notifications in Display Settings. Transaction amounts are hidden by default. Notification permission alone does not enable subscriptions; the Web Push backend must also be available.
 
-Google FCM and Mozilla Autopush have been functionally tested with Chrome on Android and ChromeOS, and Firefox on Android (incoming, outgoing and update alerts). On Firefox Android, tapping a notification may open Nault in a browser tab instead of its standalone PWA window.
+Incoming, outgoing and PWA update alerts have been functionally tested on Android (Chrome and Firefox), ChromeOS (Chrome), Ubuntu (Chrome), and Windows 11 (Edge and Firefox). Windows 11 Chrome (Google FCM) has been tested for incoming alerts only; outgoing and update alerts remain untested on that configuration. Edge uses Microsoft WNS and Firefox uses Mozilla Autopush.
 
-Apple supports standard Web Push for Home Screen web apps from iOS/iPadOS 16.4. Nault's frontend and test backend have been prepared for Apple Web Push, including provider-specific VAPID audience signing. **Real-device Web Push delivery on iOS/iPadOS and macOS has not been tested**; Apple Web Push remains unverified. Windows and Linux PWA notification delivery also remains to be validated. The previous macOS wallet and Ledger tests do not establish notification compatibility.
+On Windows 11, Firefox delivery was intermittent when the PWA was closed; opening the PWA allowed notifications to arrive. Tapping a Firefox notification may open a browser tab instead of the standalone PWA window (also observed on Android). Edge opened the installed PWA. Update notifications were observed to lead to successful PWA updates after tapping them. Browser and OS background policies can delay or suppress delivery: Web Push is best-effort, not a guaranteed security alarm.
+
+Apple supports standard Web Push for Home Screen web apps from iOS/iPadOS 16.4. Nault's frontend and test backend have been prepared for Apple Web Push, including provider-specific VAPID audience signing. **Real-device Web Push delivery on iOS/iPadOS and macOS has not been tested**; Apple Web Push remains unverified. The previous macOS wallet and Ledger tests do not establish notification compatibility.
 
 See [Web Push on iOS and iPadOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) and the [Web Push backend design](docs/pwa-receivable-web-push-backend.md).
 

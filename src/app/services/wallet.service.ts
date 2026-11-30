@@ -1030,7 +1030,14 @@ export class WalletService {
     }
 
     const fiatPrice = this.price.price.lastPrice;
+    const endpoint = this.appSettings.settings.serverAPI;
+    const serverChanged = (): boolean => {
+      if (this.appSettings.settings.serverAPI === endpoint) return false;
+      this.balanceRefreshQueued = true;
+      return true;
+    };
     const accounts = await this.api.accountsBalances(accountIDs);
+    if (serverChanged()) return;
     // A public gateway can answer HTTP 200 with { error: "..." }. Treat
     // invalid account snapshots as failed reads, never as zero-balance
     // wallets; retain the last known balance and pending state unchanged.
@@ -1039,6 +1046,7 @@ export class WalletService {
       throw new Error('Invalid accounts_balances RPC response');
     }
     const frontiers = await this.api.accountsFrontiers(accountIDs);
+    if (serverChanged()) return;
     if (!frontiers || 'error' in frontiers || !frontiers.frontiers ||
         typeof frontiers.frontiers !== 'object' || Array.isArray(frontiers.frontiers)) {
       throw new Error('Invalid accounts_frontiers RPC response');
@@ -1060,26 +1068,54 @@ export class WalletService {
       new BigNumber(0)
     );
     let pendingBlocks: Record<string, any> = {};
-    if (walletPendingInclUnconfirmed.gt(0)) {
-      const pending = this.appSettings.settings.minimumReceive
+    try {
+      if (walletPendingInclUnconfirmed.gt(0)) {
+        const pending = this.appSettings.settings.minimumReceive
         ? await this.api.accountsPendingLimitSorted(
             accountIDs, this.util.nano.mnanoToRaw(this.appSettings.settings.minimumReceive).toString(10))
         : await this.api.accountsPendingSorted(accountIDs);
+        if (serverChanged()) return;
 
-      if (!pending || 'error' in pending || !pending.blocks ||
-          typeof pending.blocks !== 'object' || Array.isArray(pending.blocks)) {
-        throw new Error('Invalid accounts_receivable RPC response');
-      }
-      pendingBlocks = pending.blocks;
-      for (const id of accountIDs) {
-        const blocks = pendingBlocks[id];
-        if (blocks === undefined || blocks === '' || blocks === null) continue;
-        if (typeof blocks !== 'object' || Array.isArray(blocks) ||
-            Object.values(blocks).some((block: any) => !block || typeof block.amount !== 'string' ||
-              !/^\d+$/.test(block.amount))) {
+        if (!pending || 'error' in pending || !pending.blocks ||
+            typeof pending.blocks !== 'object' || Array.isArray(pending.blocks)) {
           throw new Error('Invalid accounts_receivable RPC response');
         }
+        pendingBlocks = pending.blocks;
+        for (const id of accountIDs) {
+          const blocks = pendingBlocks[id];
+          if (blocks === undefined || blocks === '' || blocks === null) continue;
+          if (typeof blocks !== 'object' || Array.isArray(blocks) ||
+              Object.values(blocks).some((block: any) => !block || typeof block.amount !== 'string' ||
+                !/^\d+$/.test(block.amount))) {
+            throw new Error('Invalid accounts_receivable RPC response');
+          }
+        }
       }
+    } catch (error) {
+      if (serverChanged()) return;
+      // Balances/frontiers are valid independently of the receivable list.
+      // Publish confirmed balances while retaining all previous pending state.
+      // Do not emit the full-refresh event or schedule auto-receive on failure.
+      if (!(error as any)?.isStaleFailover &&
+          accountIDs.every(id => typeof accounts.balances[id]?.balance === 'string' &&
+            /^\d+$/.test(accounts.balances[id].balance)) &&
+          this.wallet.accounts.length === accountIDs.length &&
+          this.wallet.accounts.every(account => accountIDs.includes(account.id))) {
+        let confirmed = new BigNumber(0);
+        for (const account of this.wallet.accounts) {
+          account.balance = new BigNumber(accounts.balances[account.id].balance);
+          account.balanceRaw = account.balance.mod(this.nano);
+          account.balanceFiat = this.util.nano.rawToMnano(account.balance).times(fiatPrice).toNumber();
+          const frontier = frontiers.frontiers[account.id];
+          account.frontier = this.util.nano.isValidHash(frontier) ? frontier : null;
+          confirmed = confirmed.plus(account.balance);
+        }
+        this.wallet.balance = confirmed;
+        this.wallet.balanceRaw = confirmed.mod(this.nano);
+        this.wallet.balanceFiat = this.util.nano.rawToMnano(confirmed).times(fiatPrice).toNumber();
+        this.wallet.balanceInitialized = true;
+      }
+      throw error;
     }
 
     this.clearPendingBlocks();
