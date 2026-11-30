@@ -856,8 +856,11 @@ describe('ApiService bounded secure requests', () => {
     http.post.and.returnValues(throwError({
       status: 500, error: { error: 'Action accounts_receivable not allowed' }, isRpcError: true
     }), of({ deprecated: '1', blocks: '' }));
+    // The public method declares only the blocks field; retain the gateway's
+    // extra legacy metadata in the runtime assertion without excess properties.
+    const expected = { deprecated: '1', blocks: {} };
     expect(await api.accountsPendingLimitSorted(['nano_test'], '1000000000000000000000000'))
-      .toEqual({ deprecated: '1', blocks: {} });
+      .toEqual(expected);
     expect(http.post.calls.allArgs().map(args => args[1].action)).toEqual(['accounts_receivable', 'accounts_pending']);
     expect(settings.activateFailover).not.toHaveBeenCalled();
   });
