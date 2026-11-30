@@ -249,7 +249,8 @@ export class ApiService {
     }
     // For eligible public nodes, exhaust both multi-account receivable RPC
     // names on the same endpoint before rotating to another node.
-    const tryBothReceivableActions = action === 'accounts_receivable' && endpoints.length > 1;
+    const tryBothReceivableActions = action === 'accounts_receivable' && !!knownSource &&
+      !url && !skipError && allowFailover && !this.node.internetRecoveryPending;
     if (healthProbe) {
       // Public endpoint counts only, not wallet data or RPC authentication.
       // Helps distinguish no eligible alternatives from failed alternatives
@@ -382,7 +383,9 @@ export class ApiService {
             requestAction === 'accounts_pending' && !failure.isStaleFailover;
           const incompatible = walletRead && !failure.isStaleFailover &&
             (failure.isWalletCompatibilityFailure ||
-              (exhaustedReceivableActions && (failure.isRpcError || failure.isValidationFailure)) ||
+              (exhaustedReceivableActions && (failure.isRpcError || failure.isValidationFailure ||
+                (typeof failure.status === 'number' && failure.status >= 400 && failure.status < 500 &&
+                  failure.status !== 408 && failure.status !== 429))) ||
               (typeof reason === 'string' && reason.trim() === `Action ${requestAction} not allowed`));
           if (incompatible && endpoint === apiUrl) primaryIncompatible = true;
           if (endpoint === apiUrl && !skipError &&
@@ -434,6 +437,9 @@ export class ApiService {
             this.markInternetDisconnected();
             if (!isPoW) this.noteRpcFailure(apiUrl, expectedNetworkGeneration, successVersionAtStart, silentOffline ? null : undefined);
             throw { status: 0, isInternetDisconnected: true };
+          }
+          if (exhaustedReceivableActions && obsoleteSelectedRequest()) {
+            throw { isStaleFailover: true };
           }
           if ((endpoint === apiUrl || exhaustedReceivableActions) && this.node.internetRecoveryPending) {
             // Physical network has returned, but the selected RPC has not
