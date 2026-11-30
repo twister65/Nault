@@ -204,18 +204,22 @@ On an installed staging PWA, use low-value test accounts and verify:
 
 ### Platform validation status (29 November 2026)
 
+Updated on 30 November 2026 with the reported iPhone and Android lock-screen observations.
+
 | Platform | PWA / Ledger | Web Push |
 | --- | --- | --- |
 | Android / Chrome | Installed PWA; Ledger Nano X via Web Bluetooth on compatible devices | Incoming, outgoing and update alerts functionally tested (Google FCM); delivery timing depends on OS settings |
 | Android / Firefox | Installed PWA; no supported Ledger transport | Incoming, outgoing and update alerts functionally tested (Mozilla Autopush); notification taps may open a browser tab |
 | ChromeOS / Chrome | Installed PWA | Incoming, outgoing and update alerts functionally tested |
 | macOS / Chrome | Intel MacBook Air, macOS Sequoia 15.8.3: wallet, Nano transactions, remote PoW, Nano S Plus USB and Nano X Bluetooth tested | Not tested on real devices |
-| iOS / iPadOS | Home Screen PWA via Safari or compatible Chrome; no Ledger support | Apple Web Push prepared; real-device delivery unverified (iOS/iPadOS 16.4+ required) |
+| iOS / iPadOS | Home Screen PWA via Safari or compatible Chrome; no Ledger support | Incoming alert tested on an iPhone: audible while locked and visible after unlocking; PWA update and notification setup guide observed. Outgoing and PWA-update push alerts, iPadOS and macOS delivery remain unverified (iOS/iPadOS 16.4+ required). |
 | Ubuntu / Chrome | Installed PWA | Incoming, outgoing and update alerts functionally tested (FCM) |
 | Windows 11 / Edge | Installed PWA | Incoming, outgoing and update alerts functionally tested (WNS); tap opens installed PWA |
 | Windows 11 / Firefox | Installed PWA | Incoming, outgoing and update alerts observed (Autopush); intermittent with PWA closed, delivered when opened; tap may open browser instead of standalone window |
 | Windows 11 / Chrome | Installed PWA | Incoming alerts tested (FCM); outgoing and update alerts not yet tested |
 | Windows / Linux Electron | Supported desktop release targets | PWA Web Push not applicable |
+
+On the tested Android phone and iPhone, an incoming alert was audible while the device was locked and visible after unlocking; lock-screen visual presentation was not observed. Browser/OS notification settings, privacy and power management can affect presentation. A PWA cannot force the screen to light up or a lock-screen banner to appear. The iPhone test did not cover outgoing or release push alerts; a successful PWA update is not evidence of delivery of a release notification.
 
 Apple Silicon has not been hardware-tested. The macOS wallet tests predate the Web Push rollout. Do not infer notification support from PWA installation, API detection or a successful provider unit test. The platform status above records reported functional tests, not a guarantee that every validation case has passed.
 
