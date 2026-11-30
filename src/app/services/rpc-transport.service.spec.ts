@@ -174,9 +174,8 @@ describe('RPC network boundary', () => {
       const selected = 'https://rainstorm.city/api';
       const backup = 'https://nanoslo.0x.no/proxy';
       const error = 'Error: Connection error: FetchError: request to http://127.0.0.1:7076/ failed, reason: connect ECONNREFUSED 127.0.0.1:7076';
-      const reply = action === 'accounts_balances'
-        ? { balances: { nano_test: { balance: '42', pending: '0' } } }
-        : { count: '225964139' };
+      const balanceReply = { balances: { nano_test: { balance: '42', pending: '0' } } };
+      const reply = action === 'accounts_balances' ? balanceReply : { count: '225964139' };
       const fetchSpy = spyOn(window, 'fetch').and.callFake(input => {
         if (String(input) === selected) {
           return Promise.resolve(new Response(JSON.stringify({ error }), { status: 500 }));
@@ -208,7 +207,7 @@ describe('RPC network boundary', () => {
       };
       const api = new ApiService(new RpcTransportService(), node as any, settings as any);
       if (action === 'accounts_balances') {
-        expect(await api.accountsBalances(['nano_test'])).toEqual(reply);
+        expect(await api.accountsBalances(['nano_test'])).toEqual(balanceReply);
       } else {
         await api.checkNodeAvailability();
       }
