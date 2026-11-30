@@ -888,6 +888,17 @@ describe('ApiService bounded secure requests', () => {
     expect(settings.activateFailover).not.toHaveBeenCalled();
   });
 
+  it('tries the legacy action even when the ranking excludes every alternative', async () => {
+    const { api, http, settings } = setup('a');
+    settings.getRankedFallbackEndpoints.and.returnValue([]);
+    http.post.and.returnValues(of({ blocks: null }), of({ blocks: {} }));
+    expect(await api.accountsPendingSorted(['nano_test'])).toEqual({ blocks: {} });
+    expect(http.post.calls.allArgs().map(args => [args[0], args[1].action])).toEqual([
+      ['https://a.invalid/rpc', 'accounts_receivable'], ['https://a.invalid/rpc', 'accounts_pending']
+    ]);
+    expect(settings.activateFailover).not.toHaveBeenCalled();
+  });
+
   it('switches only after both RPC actions fail on the selected public node', async () => {
     const { api, http, settings } = setup('a');
     http.post.and.returnValues(throwError({ status: 503 }),
