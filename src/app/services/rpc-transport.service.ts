@@ -47,9 +47,14 @@ export class RpcTransportService {
           // cases so ApiService can make the correct failover decision.
           const errorMessage = body !== null && typeof body === 'object' &&
             typeof body.error === 'string' ? body.error : null;
-          const gatewayResponse = response.status >= 500 && errorMessage !== null &&
-            /\b(?:gateway|service(?: temporarily)? unavailable|upstream(?: connect| request| server| timed| timeout)|proxy error)\b/i
-              .test(errorMessage);
+          // Some Node.js proxies wrap an upstream socket/DNS failure in
+          // HTTP 500 { error: "FetchError: ... reason: connect ECONNREFUSED ..." }.
+          // Require a transport syscall and an explicit network errno; a
+          // generic APIError or an unrelated Nano RPC error is not enough.
+          const upstreamNetworkError = /\b(?:connect|read|write|getaddrinfo|lookup)\s+(?:ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENOTFOUND|EHOSTUNREACH|ENETUNREACH|EAI_AGAIN|EPIPE)\b/i;
+          const gatewayResponse = response.status >= 500 && response.status < 600 && errorMessage !== null &&
+            (/\b(?:gateway|service(?: temporarily)? unavailable|upstream(?: connect| request| server| timed| timeout)|proxy error)\b/i
+              .test(errorMessage) || upstreamNetworkError.test(errorMessage));
           throw { status: response.status, error: body,
             isRpcError: errorMessage !== null && !gatewayResponse };
         }

@@ -98,6 +98,21 @@ export class AppSettingsService {
   private readonly localNodeStoreKey = 'nanovault-rpc-local-nodes';
   private localNodes: RpcServerOption[] = [];
   private rankedEndpoints: string[] | null = null;
+  // Session-local capability quarantine: metadata success cannot clear a
+  // required wallet RPC failure. Explicit manual selection remains possible.
+  private readonly incompatibleWalletRpcUntil = new Map<string, number>();
+
+  markWalletRpcIncompatible(endpoint: string): void {
+    this.incompatibleWalletRpcUntil.set(endpoint, Date.now() + 5 * 60_000);
+  }
+
+  isWalletRpcIncompatible(endpoint: string): boolean {
+    const until = this.incompatibleWalletRpcUntil.get(endpoint);
+    if (until === undefined) return false;
+    if (until > Date.now()) return true;
+    this.incompatibleWalletRpcUntil.delete(endpoint);
+    return false;
+  }
   private pendingBestStartupSelection = false;
   serverOptions: RpcServerOption[] = this.buildServerOptions();
 
@@ -167,10 +182,11 @@ export class AppSettingsService {
     // If The best was persisted between sessions, start immediately on RsNano
     // while checks run. Apply the highest-ranked result once, without repeated
     // hopping during later network recovery scans.
-    if (this.pendingBestStartupSelection && this.settings.serverName === 'random' && endpoints.length) {
+    const eligible = this.getRankedFallbackEndpoints('') || [];
+    if (this.pendingBestStartupSelection && this.settings.serverName === 'random' && eligible.length) {
       this.pendingBestStartupSelection = false;
       const best = this.serverOptions.find(node =>
-        node.api === endpoints[0] && node.allowFailover && !!node.ws && !node.auth);
+        node.api === eligible[0] && node.allowFailover && !!node.ws && !node.auth);
       if (best && this.settings.serverAPI !== best.api) {
         this.setAppSettings({ serverAPI: best.api, serverWS: best.ws, serverAuth: null });
         this.serverBestSelected$.next();
@@ -181,6 +197,7 @@ export class AppSettingsService {
   getRankedFallbackEndpoints(excluding: string): string[] | null {
     if (this.rankedEndpoints === null) return null;
     return this.rankedEndpoints.filter(endpoint => endpoint !== excluding &&
+      !this.isWalletRpcIncompatible(endpoint) &&
       this.serverOptions.some(node => node.api === endpoint && node.allowFailover &&
         node.failoverTarget !== false && !!node.ws && !node.auth));
   }
