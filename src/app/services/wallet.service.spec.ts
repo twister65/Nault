@@ -676,12 +676,31 @@ describe('WalletService receivable balance reconciliation', () => {
     expect(service.wallet.hasPending).toBeTrue();
   });
 
-  it('retains the previous state if the receivable RPC fails', async () => {
+  it('publishes verified confirmed balances but retains pending state if the receivable RPC fails', async () => {
     const { service, first } = setup();
     service.api.accountsPendingSorted.and.resolveTo({ error: 'RPC unavailable' });
     await expectAsync(service.reloadBalances()).toBeRejectedWithError('Invalid accounts_receivable RPC response');
     expect(first.pending.toFixed()).toBe(raw);
-    expect(first.balance.isZero()).toBeTrue();
+    expect(first.balance.toFixed()).toBe(raw);
+    expect(service.wallet.balance.toFixed()).toBe(raw);
+    expect(service.wallet.balanceInitialized).toBeTrue();
     expect(service.wallet.hasPending).toBeTrue();
+    expect(service.processPendingBlocks).not.toHaveBeenCalled();
+    expect(service.informBalanceRefresh).not.toHaveBeenCalled();
+  });
+
+  it('discards the mixed snapshot and refreshes all wallet reads after a server switch', async () => {
+    const { service, first } = setup();
+    service.appSettings.settings.serverAPI = 'https://a.invalid/rpc';
+    service.api.accountsPendingSorted.and.callFake(async () => {
+      service.appSettings.settings.serverAPI = 'https://b.invalid/rpc';
+      return { blocks: {} };
+    });
+    await service.reloadBalances();
+    expect(service.api.accountsBalances).toHaveBeenCalledTimes(2);
+    expect(service.api.accountsFrontiers).toHaveBeenCalledTimes(2);
+    expect(service.api.accountsPendingSorted).toHaveBeenCalledTimes(2);
+    expect(first.balance.toFixed()).toBe(raw);
+    expect(service.wallet.balanceInitialized).toBeTrue();
   });
 });

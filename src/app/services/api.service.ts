@@ -147,6 +147,35 @@ export class ApiService {
       ? legacyAction : null;
   }
 
+  // Nano's legacy property-tree serialization represents an empty collection
+  // as an empty string. Only normalize that exact sentinel, not missing,
+  // null, array or otherwise malformed data.
+  private normalizeWalletRead(action: string, response: any): any {
+    const field = action === 'accounts_balances' ? 'balances' :
+      action === 'accounts_frontiers' ? 'frontiers' :
+      action === 'accounts_receivable' ? 'blocks' : null;
+    if (!field) return response;
+    if (field === 'blocks' && response?.blocks === '') {
+      response = { ...response, blocks: {} };
+    }
+    const record = (value: any): boolean =>
+      !!value && typeof value === 'object' && !Array.isArray(value);
+    const raw = (value: any): boolean => typeof value === 'string' && /^\d+$/.test(value);
+    const map = response?.[field];
+    const valid = record(map) && Object.values(map).every((entry: any) => {
+      if (field === 'balances') {
+        return record(entry) && raw(entry.balance) &&
+          (entry.pending === undefined || raw(entry.pending)) &&
+          (entry.receivable === undefined || raw(entry.receivable));
+      }
+      if (field === 'frontiers') return typeof entry === 'string';
+      return entry === '' || entry === null || (record(entry) &&
+        Object.values(entry).every((block: any) => record(block) && raw(block.amount)));
+    });
+    if (!valid) throw { isValidationFailure: true, isWalletCompatibilityFailure: true };
+    return response;
+  }
+
   private async request(
     action: string,
     data: Record<string, unknown>,
@@ -165,6 +194,7 @@ export class ApiService {
     // work_generate has its own availability/fallback lifecycle. Its failures
     // must never clear or set the wallet's Nano RPC/WebSocket status.
     const isPoW = action === 'work_generate';
+    const walletRead = ['accounts_balances', 'accounts_frontiers', 'accounts_receivable'].includes(action);
     const firstUrl = url || settings.serverAPI;
     // A request can finish after a local Internet interruption or after
     // another RPC request has switched the selected node. Its result must
@@ -202,7 +232,8 @@ export class ApiService {
       const candidates: string[] = [];
       for (const server of this.appSettings.serverOptions || []) {
         if (!server.allowFailover || server.failoverTarget === false ||
-            !server.api || !server.ws || server.auth) continue;
+            !server.api || !server.ws || server.auth ||
+            this.appSettings.isWalletRpcIncompatible?.(server.api)) continue;
         try {
           const candidate = secureEndpoint(server.api, 'rpc');
           if (candidate !== apiUrl && !candidates.includes(candidate)) candidates.push(candidate);
@@ -228,11 +259,15 @@ export class ApiService {
     // Includes legacy compatibility calls; PoW gets one longer, cancellable attempt.
     // A 3-second probe of up to five servers has a strict 15-second ceiling.
     // Ordinary wallet RPC retains its original 45-second and 3-attempt limits.
-    const maxAttempts = healthProbe ? this.maxHealthProbeEndpoints : 3;
+    // Legacy aliases consume the same deadline; allow at most one alias
+    // per endpoint for multi-account receivables, across three endpoints.
+    const maxEndpoints = healthProbe ? this.maxHealthProbeEndpoints : 3;
+    const maxAttempts = action === 'accounts_receivable' ? 2 * maxEndpoints : maxEndpoints;
     const deadline = Date.now() + (healthProbe ? 15000 : isPoW ? perAttemptTimeoutMs : 45000);
     let attempts = 0;
     let lastError: any;
-    for (const endpoint of endpoints.slice(0, maxAttempts)) {
+    let primaryIncompatible = false;
+    for (const endpoint of endpoints.slice(0, maxEndpoints)) {
       let requestAction = action;
       while (attempts < maxAttempts && Date.now() < deadline) {
         attempts++;
@@ -246,7 +281,7 @@ export class ApiService {
         }
         try {
           const remaining = deadline - Date.now();
-          const res = await this.http.post(endpoint, { ...data, action: requestAction }, options)
+          let res = await this.http.post(endpoint, { ...data, action: requestAction }, options)
             .pipe(timeout(Math.max(1, Math.min(perAttemptTimeoutMs, remaining)))).toPromise();
           if (obsoleteSelectedRequest()) {
             if (skipError) return;
@@ -261,6 +296,9 @@ export class ApiService {
               requestAction = legacy;
               continue;
             }
+            if (walletRead && res.error.trim() === `Action ${requestAction} not allowed`) {
+              throw { isRpcError: true, error: res.error, isWalletCompatibilityFailure: true };
+            }
             // Preserve the API's existing error response on the selected node,
             // but do not select a fallback that rejects this wallet action.
             if (endpoint !== apiUrl) throw { isRpcError: true, error: res.error };
@@ -271,6 +309,7 @@ export class ApiService {
             if (!skipError && !isPoW) this.noteRpcSuccess(endpoint, expectedNetworkGeneration);
             return res;
           }
+          if (walletRead) res = this.normalizeWalletRead(action, res);
           if (typeof validateResponse === 'function' && validateResponse(res).err != null) {
             throw { isValidationFailure: true };
           }
@@ -312,10 +351,18 @@ export class ApiService {
             continue;
           }
           const failure = error && typeof error === 'object'
-            ? error as { isValidationFailure?: boolean; isRpcError?: boolean; isStaleFailover?: boolean; status?: number; name?: string }
+            ? error as { isValidationFailure?: boolean; isRpcError?: boolean; isStaleFailover?: boolean;
+                isWalletCompatibilityFailure?: boolean; status?: number; name?: string }
             : {};
+          const reason = typeof error?.error === 'string' ? error.error : error?.error?.error;
+          // An explicit denial after the legacy retry, or malformed data
+          // for a required wallet read, is a capability failure, not DNS.
+          const incompatible = walletRead && !failure.isStaleFailover &&
+            (failure.isWalletCompatibilityFailure ||
+              (typeof reason === 'string' && reason.trim() === `Action ${requestAction} not allowed`));
+          if (incompatible && endpoint === apiUrl) primaryIncompatible = true;
           if (endpoint === apiUrl && !skipError &&
-              (action === 'accounts_balances' || action === 'accounts_frontiers')) {
+              walletRead) {
             // Log the failing action and transport status without exposing
             // account addresses, RPC payloads, credentials or block contents.
             console.info('[Nano RPC health] Wallet read failure:', {
@@ -339,16 +386,17 @@ export class ApiService {
           // JSON-RPC application errors show that the node answered; they are
           // not evidence of a DNS, connection or gateway failure. The same
           // applies to malformed successful JSON responses.
-          const retryable = !failure.isValidationFailure && !failure.isRpcError &&
-            (failure.status === 0 || failure.status === 408 || failure.status === 429 ||
-             (typeof failure.status === 'number' && failure.status >= 500) ||
-             failure.name === 'TimeoutError' || error instanceof TypeError);
+          const retryable = (incompatible && endpoints.length > 1) ||
+            (!failure.isValidationFailure && !failure.isRpcError &&
+              (failure.status === 0 || failure.status === 408 || failure.status === 429 ||
+               (typeof failure.status === 'number' && failure.status >= 500) ||
+               failure.name === 'TimeoutError' || error instanceof TypeError));
           if (!retryable) {
             // A valid HTTP error response (authorization, unsupported action,
             // malformed RPC payload) is not proof that the node is offline.
             // The caller still receives the failure and can warn that wallet
             // balances need refreshing, but we do not show a false DNS alert.
-            const remoteResponded = failure.isRpcError || failure.isValidationFailure ||
+            const remoteResponded = incompatible || failure.isRpcError || failure.isValidationFailure ||
               (typeof failure.status === 'number' &&
                 failure.status >= 400 && failure.status < 500);
             if (!remoteResponded && !failure.isStaleFailover) {
@@ -371,6 +419,12 @@ export class ApiService {
               '[Nano RPC health] Selected RPC still unresponsive after link restoration:', endpoint);
             if (!isPoW) this.noteRpcFailure(apiUrl, expectedNetworkGeneration, successVersionAtStart, silentOffline ? null : undefined);
             throw error;
+          }
+          // Quarantine only eligible public-compatible RPCs, not private
+          // credentials, optional calls or ordinary application errors.
+          if (incompatible && knownSource && !url && !skipError && allowFailover &&
+              !this.node.internetRecoveryPending && !settings.serverAuth) {
+            this.appSettings.markWalletRpcIncompatible?.(endpoint);
           }
           if (healthProbe && endpoint === apiUrl && endpoints.length > 1 &&
               typeof validateResponse === 'function') {
@@ -400,7 +454,7 @@ export class ApiService {
       }
     }
     if (obsoleteSelectedRequest()) throw { isStaleFailover: true };
-    if (!isPoW) this.noteRpcFailure(apiUrl, expectedNetworkGeneration, successVersionAtStart, silentOffline ? null : (lastError && lastError.status === 429
+    if (!isPoW && !primaryIncompatible) this.noteRpcFailure(apiUrl, expectedNetworkGeneration, successVersionAtStart, silentOffline ? null : (lastError && lastError.status === 429
       ? 'Too Many Requests to the node. Try again later or choose another node.'
       : 'RPC unavailable. Retry later or choose another node.'));
     throw lastError || new Error('RPC request deadline exceeded.');
