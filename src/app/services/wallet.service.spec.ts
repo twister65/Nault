@@ -472,6 +472,8 @@ describe('WalletService invalid RPC response protection', () => {
       updatingBalance: false, balanceInitialized: true
     };
     service.price = { price: { lastPrice: 0.30 } };
+    // refreshBalances snapshots the selected endpoint to reject mixed-node data.
+    service.appSettings = { settings: { serverAPI: 'https://a.invalid/rpc' } };
     service.api = {
       accountsBalances: jasmine.createSpy('accountsBalances'),
       accountsFrontiers: jasmine.createSpy('accountsFrontiers')
