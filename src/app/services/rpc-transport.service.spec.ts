@@ -149,7 +149,15 @@ describe('RPC network boundary', () => {
       [502, 'Gateway error'],
       [503, 'Service Unavailable'],
       [504, 'Gateway Timeout'],
-      [500, 'upstream connect error']
+      [500, 'upstream connect error'],
+      [500, 'Error: Connection error: FetchError: request to http://127.0.0.1:7076/ failed, reason: connect ECONNREFUSED 127.0.0.1:7076'],
+      [500, 'Error: Connection error: FetchError: request to https://example.invalid/ failed, reason: getaddrinfo ENOTFOUND example.invalid'],
+      [500, 'read ECONNRESET'],
+      [500, 'connect ETIMEDOUT'],
+      [500, 'connect EHOSTUNREACH'],
+      [500, 'connect ENETUNREACH'],
+      [500, 'getaddrinfo EAI_AGAIN'],
+      [500, 'write EPIPE']
     ] as Array<[number, string]>) {
       gatewayStatus = status;
       gatewayMessage = message;
@@ -158,6 +166,77 @@ describe('RPC network boundary', () => {
         .toPromise()).toBeRejectedWith(
         jasmine.objectContaining({ status, isRpcError: false })
       );
+    }
+  });
+
+  for (const action of ['accounts_balances', 'block_count']) {
+    it(`fails over from Rainstorm City on an upstream ECONNREFUSED during ${action}`, async () => {
+      const selected = 'https://rainstorm.city/api';
+      const backup = 'https://nanoslo.0x.no/proxy';
+      const error = 'Error: Connection error: FetchError: request to http://127.0.0.1:7076/ failed, reason: connect ECONNREFUSED 127.0.0.1:7076';
+      const reply = action === 'accounts_balances'
+        ? { balances: { nano_test: { balance: '42', pending: '0' } } }
+        : { count: '225964139' };
+      const fetchSpy = spyOn(window, 'fetch').and.callFake(input => {
+        if (String(input) === selected) {
+          return Promise.resolve(new Response(JSON.stringify({ error }), { status: 500 }));
+        }
+        if (String(input) === backup) {
+          return Promise.resolve(new Response(JSON.stringify(reply), { status: 200 }));
+        }
+        return Promise.reject(new Error('Unexpected endpoint'));
+      });
+      const node = {
+        node: { status: true },
+        internetRecoveryPending: false,
+        internetInterruptionGeneration: 0,
+        setOnline: jasmine.createSpy('setOnline'),
+        setOffline: jasmine.createSpy('setOffline'),
+        setLoading: jasmine.createSpy('setLoading')
+      };
+      const settings = {
+        settings: { serverName: 'rainstorm', serverAPI: selected, serverAuth: null },
+        serverOptions: [
+          { value: 'rainstorm', api: selected, ws: 'wss://rainstorm.city/websocket', allowFailover: true },
+          { value: 'nanoslo', api: backup, ws: 'wss://nanoslo.0x.no/websocket', allowFailover: true }
+        ],
+        activateFailover: jasmine.createSpy('activateFailover').and.callFake(
+          (_name: string, _previous: string, next: string) => {
+            settings.settings.serverAPI = next;
+            return true;
+          })
+      };
+      const api = new ApiService(new RpcTransportService(), node as any, settings as any);
+      if (action === 'accounts_balances') {
+        expect(await api.accountsBalances(['nano_test'])).toEqual(reply);
+      } else {
+        await api.checkNodeAvailability();
+      }
+      expect(fetchSpy.calls.allArgs().map(args => String(args[0]))).toEqual([selected, backup]);
+      expect(fetchSpy.calls.allArgs().map(args => JSON.parse(String(args[1]?.body)).action))
+        .toEqual([action, action]);
+      expect(settings.activateFailover).toHaveBeenCalledOnceWith('rainstorm', selected, backup);
+      expect(node.setOnline).toHaveBeenCalled();
+      expect(node.setOffline).not.toHaveBeenCalled();
+    });
+  }
+
+  it('keeps generic proxy API errors and non-5xx network text outside gateway classification', async () => {
+    let status = 500;
+    let message = 'Error: Connection error: APIError';
+    spyOn(window, 'fetch').and.callFake(() => Promise.resolve(
+      new Response(JSON.stringify({ error: message }), { status })
+    ));
+    for (const [code, reason] of [
+      [500, 'Error: Connection error: APIError'],
+      [500, 'Block not found: ECONNREFUSED'],
+      [403, 'connect ECONNREFUSED 127.0.0.1:7076']
+    ] as Array<[number, string]>) {
+      status = code;
+      message = reason;
+      await expectAsync(new RpcTransportService()
+        .post('https://example.org/proxy', { action: 'accounts_balances' }, {})
+        .toPromise()).toBeRejectedWith(jasmine.objectContaining({ status, isRpcError: true }));
     }
   });
 
