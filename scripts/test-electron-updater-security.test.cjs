@@ -43,3 +43,18 @@ test('updater runtime, parser and semantic versioning dependencies are patched',
     assert.match(resolved.integrity || '', /^sha512-/, name + ' integrity');
   }
 });
+
+// Regression guards for the native Linux desktop update path.
+test('DEB requires a graphical elevation helper on modern and older distributions', () => {
+  assert.ok(manifest.build.deb.depends.includes('pkexec | policykit-1'));
+});
+test('native Linux updater guards installation and disables implicit quit installation', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const main = fs.readFileSync(path.join(__dirname, '../desktop-app/src/desktop-app.ts'), 'utf8');
+  assert.match(main, /autoUpdater\.autoInstallOnAppQuit = false/);
+  assert.match(main, /if \(isNativeLinuxPackage && !hasGraphicalElevation\(\)\)/);
+  assert.match(main, /autoUpdater\.quitAndInstall\(!isNativeLinuxPackage, true\)/);
+  const locale = fs.readFileSync(path.join(__dirname, '../desktop-app/src/lib/desktop-locale.ts'), 'utf8');
+  assert.equal((locale.match(/linuxUpdateAuthRequired:/g) || []).length, 14);
+});
