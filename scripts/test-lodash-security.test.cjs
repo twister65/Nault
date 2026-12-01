@@ -37,7 +37,7 @@ test('Ledger HID / Electron settings / Karma consumers preserve their dependenci
     ['node_modules/@ledgerhq/hw-transport-node-hid', '6.27.5', '^4.17.21'],
     ['node_modules/@malept/flatpak-bundler', '0.4.0', '^4.17.15'],
     ['node_modules/electron-settings', '4.0.4', '^4.17.21'],
-    ['node_modules/karma', '6.3.19', '^4.17.21']
+    ['node_modules/karma', '6.4.4', '^4.17.21']
   ];
   for (const [path, version, dependency] of consumers) {
     const consumer = packages[path];

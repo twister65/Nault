@@ -45,7 +45,7 @@ test('Karma and Socket.IO dependencies still resolve with unchanged major APIs',
   const karma = pk['node_modules/karma'];
   const socketio = pk['node_modules/socket.io'];
   const adapter = pk['node_modules/socket.io-adapter'];
-  assert.equal(karma?.version, '6.3.19');
+  assert.equal(karma?.version, '6.4.4');
   assert.equal(socketio?.version, '4.8.1');
   assert.equal(adapter?.version, '2.5.5');
   assert.equal(socketio.dependencies?.['engine.io'], '~6.6.0');
