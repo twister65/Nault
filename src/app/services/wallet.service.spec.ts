@@ -1,3 +1,4 @@
+import { BigNumber } from 'bignumber.js';
 import { of, Subject, BehaviorSubject } from 'rxjs';
 import { LedgerStatus } from './ledger.service';
 import { WalletService } from './wallet.service';
@@ -471,6 +472,8 @@ describe('WalletService invalid RPC response protection', () => {
       updatingBalance: false, balanceInitialized: true
     };
     service.price = { price: { lastPrice: 0.30 } };
+    // refreshBalances snapshots the selected endpoint to reject mixed-node data.
+    service.appSettings = { settings: { serverAPI: 'https://a.invalid/rpc' } };
     service.api = {
       accountsBalances: jasmine.createSpy('accountsBalances'),
       accountsFrontiers: jasmine.createSpy('accountsFrontiers')
@@ -608,5 +611,98 @@ describe('WalletService account-management pending reconciliation', () => {
     const [message, options] = notifications.sendWarning.calls.mostRecent().args;
     expect(message).toBe('Incoming transaction(s) found - Set to be received manually');
     expect(options.action).toBeUndefined();
+  });
+});
+
+describe('WalletService receivable balance reconciliation', () => {
+  const raw = '10000000000000000000000000000000';
+
+  function setup() {
+    const service = Object.create(WalletService.prototype) as any;
+    const account = (id: string) => ({
+      id, balance: new BigNumber(0), pending: new BigNumber(raw),
+      pendingRaw: new BigNumber(0), pendingFiat: 3, receivePow: true, frontier: null
+    });
+    service.nano = 1e24;
+    const first = account('nano_first');
+    const second = account('nano_second');
+    service.wallet = {
+      accounts: [first, second], pendingBlocks: [],
+      pending: new BigNumber(raw), hasPending: true, updatingBalance: false
+    };
+    service.price = { price: { lastPrice: 0.3 } };
+    service.appSettings = { settings: {} };
+    service.util = {
+      nano: { rawToMnano: (amount: BigNumber) => amount.div('1e30'), isValidHash: () => false },
+      account: { getAccountPublicKey: (id: string) => id }
+    };
+    service.api = {
+      accountsBalances: jasmine.createSpy().and.resolveTo({ balances: {
+        nano_first: { balance: raw, pending: raw },
+        nano_second: { balance: '0', pending: raw }
+      }}),
+      accountsFrontiers: jasmine.createSpy().and.resolveTo({ frontiers: {} }),
+      accountsPendingSorted: jasmine.createSpy()
+    };
+    service.workPool = { addWorkToCache: jasmine.createSpy() };
+    service.rejectedAutoReceiveHashes = new Set();
+    service.successfulBlocks = [];
+    service.wallet.pendingBlocksUpdate$ = new Subject();
+    service.informBalanceRefresh = jasmine.createSpy();
+    service.processPendingBlocks = jasmine.createSpy().and.resolveTo();
+    return { service, first, second };
+  }
+
+  it('clears the blue receivable badge for a credited account omitted from the successful snapshot', async () => {
+    const { service, first, second } = setup();
+    service.api.accountsPendingSorted.and.resolveTo({ blocks: {} });
+    await service.reloadBalances();
+    expect(first.balance.toFixed()).toBe(raw);
+    expect(first.pending.isZero()).toBeTrue();
+    expect(second.pending.isZero()).toBeTrue();
+    expect(first.receivePow).toBeFalse();
+    expect(service.wallet.pending.isZero()).toBeTrue();
+    expect(service.wallet.hasPending).toBeFalse();
+  });
+
+  it('clears only the credited account while preserving other real receivables', async () => {
+    const { service, first, second } = setup();
+    service.api.accountsPendingSorted.and.resolveTo({ blocks: {
+      nano_second: { sourceHash: { amount: raw, source: 'nano_sender' } }
+    } });
+    await service.reloadBalances();
+    expect(first.balance.toFixed()).toBe(raw);
+    expect(first.pending.isZero()).toBeTrue();
+    expect(second.pending.toFixed()).toBe(raw);
+    expect(service.wallet.pending.toFixed()).toBe(raw);
+    expect(service.wallet.hasPending).toBeTrue();
+  });
+
+  it('publishes verified confirmed balances but retains pending state if the receivable RPC fails', async () => {
+    const { service, first } = setup();
+    service.api.accountsPendingSorted.and.resolveTo({ error: 'RPC unavailable' });
+    await expectAsync(service.reloadBalances()).toBeRejectedWithError('Invalid accounts_receivable RPC response');
+    expect(first.pending.toFixed()).toBe(raw);
+    expect(first.balance.toFixed()).toBe(raw);
+    expect(service.wallet.balance.toFixed()).toBe(raw);
+    expect(service.wallet.balanceInitialized).toBeTrue();
+    expect(service.wallet.hasPending).toBeTrue();
+    expect(service.processPendingBlocks).not.toHaveBeenCalled();
+    expect(service.informBalanceRefresh).not.toHaveBeenCalled();
+  });
+
+  it('discards the mixed snapshot and refreshes all wallet reads after a server switch', async () => {
+    const { service, first } = setup();
+    service.appSettings.settings.serverAPI = 'https://a.invalid/rpc';
+    service.api.accountsPendingSorted.and.callFake(async () => {
+      service.appSettings.settings.serverAPI = 'https://b.invalid/rpc';
+      return { blocks: {} };
+    });
+    await service.reloadBalances();
+    expect(service.api.accountsBalances).toHaveBeenCalledTimes(2);
+    expect(service.api.accountsFrontiers).toHaveBeenCalledTimes(2);
+    expect(service.api.accountsPendingSorted).toHaveBeenCalledTimes(2);
+    expect(first.balance.toFixed()).toBe(raw);
+    expect(service.wallet.balanceInitialized).toBeTrue();
   });
 });

@@ -1,6 +1,6 @@
 {
   "name": "nault",
-  "version": "1.19.7",
+  "version": "1.19.9",
   "license": "MIT",
   "description": "Wallet for interacting with nano",
   "author": "The Nano Community / Andrew Steele",
@@ -33,19 +33,20 @@
     "test:tar-fs-security": "node --test scripts/test-tar-fs-security.test.cjs",
     "test:lodash-security": "node --test scripts/test-lodash-security.test.cjs",
     "test:socketio-security": "node --test scripts/test-socketio-security.test.cjs",
-    "test:dev-tool-security": "node --test scripts/test-dev-tool-security.test.cjs"
+    "test:dev-tool-security": "node --test scripts/test-dev-tool-security.test.cjs scripts/test-cross-spawn-security.test.cjs",
+    "test:cross-spawn-security": "node --test scripts/test-cross-spawn-security.test.cjs"
   },
   "private": true,
   "dependencies": {
     "@angular-devkit/core": "^22.3.0",
-    "@angular/common": "^22.3.1",
-    "@angular/compiler": "^22.3.1",
-    "@angular/core": "^22.3.1",
-    "@angular/forms": "^22.3.1",
-    "@angular/localize": "^22.3.1",
-    "@angular/platform-browser": "^22.3.1",
-    "@angular/router": "^22.3.1",
-    "@angular/service-worker": "^22.3.1",
+    "@angular/common": "^22.3.2",
+    "@angular/compiler": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/forms": "^22.3.2",
+    "@angular/localize": "^22.3.2",
+    "@angular/platform-browser": "^22.3.2",
+    "@angular/router": "^22.3.2",
+    "@angular/service-worker": "^22.3.2",
     "@jsverse/transloco": "^8.4.0",
     "@ledgerhq/devices": "7.0.2",
     "@ledgerhq/hw-transport": "^6.27.1",
@@ -98,8 +99,8 @@
     "@angular-eslint/template-parser": "^22.6.0",
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",
-    "@angular/compiler-cli": "^22.3.1",
-    "@angular/language-service": "^22.3.1",
+    "@angular/compiler-cli": "^22.3.2",
+    "@angular/language-service": "^22.3.2",
     "@playwright/test": "^1.64.1",
     "@types/bip39": "^2.4.0",
     "@types/jasmine": "~3.6.0",
@@ -115,7 +116,7 @@
     "eslint": "10.13.0",
     "istanbul-lib-instrument": "^6.0.3",
     "jasmine-core": "~3.6.0",
-    "karma": "~6.3.9",
+    "karma": "6.4.4",
     "karma-chrome-launcher": "~3.1.0",
     "karma-cli": "~2.0.0",
     "karma-coverage": "^2.2.1",
@@ -230,7 +231,8 @@
         "libuuid1",
         "libsecret-1-0",
         "libgbm1",
-        "libasound2"
+        "libasound2",
+        "pkexec | policykit-1"
       ],
       "artifactName": "Nault-Linux-Debian-Ubuntu-Mint-${version}-${arch}.${ext}"
     },
@@ -285,7 +287,7 @@
     },
     "tar-fs": "2.1.4",
     "lodash": "4.18.1",
-    "engine.io": "6.6.10",
+    "engine.io": "6.6.12",
     "socket.io-parser": "4.2.7",
     "ws": "8.21.0",
     "tmp": "0.2.7",
@@ -293,7 +295,8 @@
     "diff": "3.5.1",
     "follow-redirects": "1.16.2",
     "minimatch@^10.0.0": "11.0.3",
-    "minimatch@^9.0.3": "11.0.3"
+    "minimatch@^9.0.3": "11.0.3",
+    "cross-spawn@^7.0.0": "7.1.2"
   },
   "browser": {
     "stream": "stream-browserify"

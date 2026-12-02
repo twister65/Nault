@@ -623,7 +623,7 @@ describe('ApiService bounded secure requests', () => {
 
   it('limits authentication to the configured custom RPC, not an explicit PoW server', async () => {
     const { api, http } = setup('custom');
-    http.post.and.returnValue(of({ work: 'A'.repeat(16) }));
+    http.post.and.returnValues(of({ balances: {} }), of({ work: 'A'.repeat(16) }), of({ work: 'A'.repeat(16) }));
     await api.accountsBalances([]);
     expect(http.post.calls.mostRecent().args[2].headers.get('Authorization')).toBe('test-secret');
     await api.workGenerate('hash', 'difficulty', 'https://work.invalid');
@@ -833,22 +833,122 @@ describe('ApiService bounded secure requests', () => {
     expect(settings.activateFailover).toHaveBeenCalledOnceWith('random', 'https://a.invalid/rpc', 'https://b.invalid/rpc');
     expect(http.post).toHaveBeenCalledTimes(2);
   });
-  it('never selects a fallback node on an HTTP 200 JSON-RPC error response', async () => {
+  it('skips a fallback explicitly denying a required wallet RPC instead of selecting it', async () => {
     const { api, http, settings } = setup();
     http.post.and.returnValues(throwError({ status: 503 }), of({ error: 'Action accounts_balances not allowed' }), of({ balances: {} }));
-    await expectAsync(api.accountsBalances([])).toBeRejectedWith(jasmine.objectContaining({ isRpcError: true }));
-    expect(http.post).toHaveBeenCalledTimes(2);
-    expect(settings.activateFailover).not.toHaveBeenCalled();
+    expect(await api.accountsBalances([])).toEqual({ balances: {} });
+    expect(http.post).toHaveBeenCalledTimes(3);
+    expect(settings.activateFailover).toHaveBeenCalledOnceWith('random', 'https://a.invalid/rpc', 'https://c.invalid/rpc');
   });
 
-  it('does not switch a built-in node on a JSON-RPC error with HTTP 500', async () => {
+  it('switches a built-in node explicitly denying a required wallet RPC with HTTP 500', async () => {
     const { api, http, settings } = setup('a');
     http.post.and.returnValues(throwError({
       status: 500, error: { error: 'Action accounts_balances not allowed' }, isRpcError: true
     }), of({ balances: {} }));
-    await expectAsync(api.accountsBalances([])).toBeRejected();
+    expect(await api.accountsBalances([])).toEqual({ balances: {} });
+    expect(http.post).toHaveBeenCalledTimes(2);
+    expect(settings.activateFailover).toHaveBeenCalledOnceWith('a', 'https://a.invalid/rpc', 'https://b.invalid/rpc');
+  });
+
+  it('normalizes the Rainstorm legacy empty collection without rotating the node', async () => {
+    const { api, http, settings } = setup('a');
+    http.post.and.returnValues(throwError({
+      status: 500, error: { error: 'Action accounts_receivable not allowed' }, isRpcError: true
+    }), of({ deprecated: '1', blocks: '' }));
+    // The public method declares only the blocks field; retain the gateway's
+    // extra legacy metadata in the runtime assertion without excess properties.
+    const expected = { deprecated: '1', blocks: {} };
+    expect(await api.accountsPendingLimitSorted(['nano_test'], '1000000000000000000000000'))
+      .toEqual(expected);
+    expect(http.post.calls.allArgs().map(args => args[1].action)).toEqual(['accounts_receivable', 'accounts_pending']);
+    expect(settings.activateFailover).not.toHaveBeenCalled();
+  });
+
+  it('skips malformed receivable responses even after a legacy alias and another failed node', async () => {
+    const { api, http, settings } = setup('a');
+    http.post.and.returnValues(throwError({
+      status: 500, error: { error: 'Action accounts_receivable not allowed' }, isRpcError: true
+    }), of({ blocks: null }), of({ blocks: [] }), of({ error: 'Legacy action failed' }),
+      of({ blocks: { nano_test: { hash: { amount: '42' } } } }));
+    expect(await api.accountsPendingSorted(['nano_test'])).toEqual({ blocks: { nano_test: { hash: { amount: '42' } } } });
+    expect(http.post.calls.allArgs().map(args => args[0])).toEqual([
+      'https://a.invalid/rpc', 'https://a.invalid/rpc', 'https://b.invalid/rpc', 'https://b.invalid/rpc', 'https://c.invalid/rpc'
+    ]);
+    expect(http.post.calls.allArgs().map(args => args[1].action)).toEqual([
+      'accounts_receivable', 'accounts_pending', 'accounts_receivable', 'accounts_pending', 'accounts_receivable'
+    ]);
+    expect(settings.activateFailover).toHaveBeenCalledOnceWith('a', 'https://a.invalid/rpc', 'https://c.invalid/rpc');
+  });
+
+  it('tries the legacy action on a public node after a generic modern RPC error', async () => {
+    const { api, http, settings } = setup('a');
+    http.post.and.returnValues(of({ error: 'RPC temporarily unavailable' }), of({ blocks: {} }));
+    expect(await api.accountsPendingSorted(['nano_test'])).toEqual({ blocks: {} });
+    expect(http.post.calls.allArgs().map(args => [args[0], args[1].action])).toEqual([
+      ['https://a.invalid/rpc', 'accounts_receivable'], ['https://a.invalid/rpc', 'accounts_pending']
+    ]);
+    expect(settings.activateFailover).not.toHaveBeenCalled();
+  });
+
+  it('tries the legacy action even when the ranking excludes every alternative', async () => {
+    const { api, http, settings } = setup('a');
+    settings.getRankedFallbackEndpoints.and.returnValue([]);
+    http.post.and.returnValues(of({ blocks: null }), of({ blocks: {} }));
+    expect(await api.accountsPendingSorted(['nano_test'])).toEqual({ blocks: {} });
+    expect(http.post.calls.allArgs().map(args => [args[0], args[1].action])).toEqual([
+      ['https://a.invalid/rpc', 'accounts_receivable'], ['https://a.invalid/rpc', 'accounts_pending']
+    ]);
+    expect(settings.activateFailover).not.toHaveBeenCalled();
+  });
+
+  it('switches only after both RPC actions fail on the selected public node', async () => {
+    const { api, http, settings } = setup('a');
+    http.post.and.returnValues(throwError({ status: 503 }),
+      of({ error: 'Legacy RPC unavailable' }), of({ blocks: {} }));
+    expect(await api.accountsPendingLimitSorted(['nano_test'], '100')).toEqual({ blocks: {} });
+    expect(http.post.calls.allArgs().map(args => [args[0], args[1].action])).toEqual([
+      ['https://a.invalid/rpc', 'accounts_receivable'], ['https://a.invalid/rpc', 'accounts_pending'],
+      ['https://b.invalid/rpc', 'accounts_receivable']
+    ]);
+    for (const [, payload] of http.post.calls.allArgs()) {
+      expect(payload.accounts).toEqual(['nano_test']);
+      expect(payload.threshold).toBe('100');
+      expect(payload.include_only_confirmed).toBeTrue();
+    }
+    expect(settings.activateFailover).toHaveBeenCalledOnceWith('a', 'https://a.invalid/rpc', 'https://b.invalid/rpc');
+  });
+
+  it('tries at most two receivable actions on each of three failing public nodes', async () => {
+    const { api, http, settings } = setup('a');
+    http.post.and.returnValue(of({ error: 'Action failed' }));
+    await expectAsync(api.accountsPendingSorted(['nano_test'])).toBeRejected();
+    expect(http.post.calls.allArgs().map(args => [args[0], args[1].action])).toEqual([
+      ['https://a.invalid/rpc', 'accounts_receivable'], ['https://a.invalid/rpc', 'accounts_pending'],
+      ['https://b.invalid/rpc', 'accounts_receivable'], ['https://b.invalid/rpc', 'accounts_pending'],
+      ['https://c.invalid/rpc', 'accounts_receivable'], ['https://c.invalid/rpc', 'accounts_pending']
+    ]);
+    expect(settings.activateFailover).not.toHaveBeenCalled();
+  });
+
+  it('does not retry the legacy action or rotate when the local Internet is disconnected', async () => {
+    const { api, http, settings } = setup('a');
+    (api as any).desktop = { isNetworkOnline: async () => false };
+    http.post.and.returnValue(throwError({ status: 0 }));
+    await expectAsync(api.accountsPendingSorted(['nano_test'])).toBeRejectedWith(
+      jasmine.objectContaining({ isInternetDisconnected: true }));
     expect(http.post).toHaveBeenCalledTimes(1);
     expect(settings.activateFailover).not.toHaveBeenCalled();
+  });
+
+  it('never rotates a private RPC on malformed wallet data', async () => {
+    const { api, http, settings, node } = setup('custom');
+    http.post.and.returnValue(of({ blocks: null }));
+    await expectAsync(api.accountsPendingSorted(['nano_test'])).toBeRejectedWith(
+      jasmine.objectContaining({ isWalletCompatibilityFailure: true }));
+    expect(http.post).toHaveBeenCalledTimes(1);
+    expect(settings.activateFailover).not.toHaveBeenCalled();
+    expect(node.setOffline).not.toHaveBeenCalled();
   });
   it('does not let an older failed wallet read override a newer healthy RPC result', async () => {
     const { api, http, node, settings } = setup('custom');
