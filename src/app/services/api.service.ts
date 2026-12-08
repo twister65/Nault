@@ -2,15 +2,25 @@ import { Injectable, Optional } from '@angular/core';
 import { RpcTransportService } from './rpc-transport.service';
 import { secureEndpoint } from './endpoint-policy';
 import { catchError, map, takeUntil, timeout } from 'rxjs/operators';
-import { EMPTY, concat, firstValueFrom, timer } from 'rxjs';
+import { EMPTY, Subject, concat, firstValueFrom, timer } from 'rxjs';
 import { HttpHeaders } from '@angular/common/http';
 import {NodeService} from './node.service';
 import {AppSettingsService} from './app-settings.service';
 import { TxType } from './util.service';
 import { DesktopService } from './desktop.service';
 
+export interface PublishedSend {
+  account: string;
+  previous: string;
+  hash: string;
+  balance: string;
+}
+
 @Injectable()
 export class ApiService {
+  // A successful process response is independent of WebSocket confirmation.
+  // Emit only public block metadata; never emit signatures, keys or PoW.
+  readonly sendPublished$ = new Subject<PublishedSend>();
   storeKey = `nanovault-active-difficulty`;
   // A failed WS handshake and a manual server save may ask for the same
   // health check concurrently. Share one request per selected endpoint.
@@ -641,7 +651,21 @@ export class ApiService {
     return await this.request('work_generate', { hash, difficulty }, false, workServer, validateResponse, timeoutMs);
   }
   async process(block: unknown, subtype: TxType): Promise<{ hash: string, error?: string }> {
-    return await this.request('process', { json_block: 'true', block, subtype: TxType[subtype] }, false);
+    const response = await this.request('process', { json_block: 'true', block, subtype: TxType[subtype] }, false);
+    const state = block as { account?: unknown; previous?: unknown; balance?: unknown } | null;
+    if (subtype === TxType.send && response && !response.error &&
+        typeof response.hash === 'string' && /^[a-f0-9]{64}$/i.test(response.hash) &&
+        typeof state?.account === 'string' &&
+        typeof state.previous === 'string' && /^[a-f0-9]{64}$/i.test(state.previous) &&
+        typeof state.balance === 'string' && /^\d+$/.test(state.balance)) {
+      this.sendPublished$.next({
+        account: state.account.replace(/^xrb_/, 'nano_'),
+        previous: state.previous.toUpperCase(),
+        hash: response.hash.toUpperCase(),
+        balance: state.balance
+      });
+    }
+    return response;
   }
   async accountHistory(account: string, count = 25, raw = false, offset = 0, reverse = false): Promise<{history: any }> {
     // use unlimited count if 0
