@@ -409,6 +409,57 @@ describe('ApiService bounded secure requests', () => {
         const api = new ApiService(http as any, node as any, settings as any);
         return { http, node, settings, api };
     }
+    it('does not contact fallback nodes after the user pins an explicit RPC choice', async () => {
+        const { api, http, settings } = setup('spynano');
+        settings.settings.serverAuth = null;
+        (settings.settings as any).serverPinned = true;
+        await expect(api.accountsBalances(['nano_test'])).rejects.toThrow();
+        expect(vi.mocked(http.post).mock.calls.map(args => args[0])).toEqual(['https://a.invalid/rpc']);
+        expect(settings.activateFailover).not.toHaveBeenCalled();
+
+        http.post.mockClear();
+        await expect(api.checkNodeAvailability()).rejects.toThrow();
+        expect(vi.mocked(http.post).mock.calls.map(args => args[0])).toEqual(['https://a.invalid/rpc']);
+        expect(settings.activateFailover).not.toHaveBeenCalled();
+    });
+
+    it('accepts V25 unopened-account RPC errors only for the requested account', async () => {
+        const { api, http, settings } = setup('spynano');
+        (settings.settings as any).serverPinned = true;
+        const id = 'nano_new_wallet_unopened';
+        http.post.mockReturnValue(of({ errors: { [id]: 'Account not found' } }));
+        expect(await api.accountsBalances([id])).toEqual({
+            errors: { [id]: 'Account not found' }, balances: {}
+        });
+        expect(await api.accountsFrontiers([id])).toEqual({
+            errors: { [id]: 'Account not found' }, frontiers: {}
+        });
+        expect(vi.mocked(http.post).mock.calls.map(args => args[0])).toEqual([
+            'https://a.invalid/rpc', 'https://a.invalid/rpc'
+        ]);
+    });
+
+    it('rejects other node errors and incomplete empty-account results without falsifying balances', async () => {
+        const { api, http, settings } = setup('spynano');
+        (settings.settings as any).serverPinned = true;
+        const id = 'nano_new_wallet_unopened';
+        for (const invalid of [
+            { errors: { [id]: 'Bad account number' } },
+            { errors: { another_account: 'Account not found' } },
+            { errors: { [id]: 'Account not found' }, balances: { [id]: { balance: 'NaN' } } },
+            { errors: { [id]: 'Account not found' }, frontiers: null }
+        ]) {
+            http.post.mockReturnValueOnce(of(invalid));
+            await expect(api.accountsBalances([id])).rejects.toEqual(
+                expect.objectContaining({ isValidationFailure: true })
+            );
+        }
+        http.post.mockReturnValueOnce(of({ balances: {}, errors: { [id]: 'Account not found' } }));
+        await expect(api.accountsBalances([id, 'nano_other'])).rejects.toEqual(
+            expect.objectContaining({ isValidationFailure: true })
+        );
+    });
+
     it('uses the best ranked fallback instead of choosing one at random', async () => {
         const { api, http, settings } = setup();
         settings.getRankedFallbackEndpoints.mockReturnValue([
