@@ -45,9 +45,8 @@ test('tmp is patched for all test-runner consumers',()=>{
     assert.match(entry.integrity||'',/^sha512-/,name);
     assert.equal(entry.dev,true,name+' must remain development-only');
   }
-  assert.equal(resolve('node_modules/karma','tmp')?.entry.version,'0.2.7');
   assert.equal(resolve('node_modules/tmp-promise','tmp')?.entry.version,'0.2.7');
-  assert.equal(pk['node_modules/karma']?.version,'6.4.4');
+  assert.equal(pk['node_modules/karma'], undefined);
 });
 test('patched API keeps ordinary brace expansions and tmp creation working',()=>{
   const expand=require('brace-expansion');
@@ -60,9 +59,8 @@ test('patched API keeps ordinary brace expansions and tmp creation working',()=>
   assert.equal(fs.existsSync(file.name),false);
 });
 
-test('Karma body-parser and ts-node diff resolve patched development-only copies',()=>{
+test('ts-node diff resolves patched development-only copies',()=>{
   for(const [name,release,parent] of [
-    ['body-parser','1.20.9','node_modules/karma'],
     ['diff','3.5.1','node_modules/ts-node']
   ]){
     assert.equal(pkg.overrides[name],release);
@@ -87,13 +85,10 @@ test('patched diff preserves patch round trips used by developer tooling',()=>{
   assert.equal(diff.applyPatch(before,patch),after);
 });
 
-test('follow-redirects is patched in Karma HTTP proxy tooling',()=>{
-  assert.equal(pkg.overrides['follow-redirects'],'1.16.2');
-  const copy=resolve('node_modules/http-proxy','follow-redirects');
-  assert.ok(copy,'http-proxy should resolve follow-redirects');
-  assert.equal(copy.entry.version,'1.16.2');
-  assert.equal(copy.entry.dev,true,'redirect handling here is dev-only');
-  assert.match(copy.entry.integrity||'',/^sha512-/);
+test('retired HTTP proxy and body-parser dependencies cannot return',()=>{
+  for (const name of ['http-proxy','follow-redirects','body-parser']) {
+    assert.ok(!Object.keys(pk).some(key=>key.endsWith('/'+name)), name);
+  }
 });
 
 test('affected minimatch 10.x and Electron universal consumers use patched v11, legacy APIs remain',()=>{
@@ -113,11 +108,10 @@ test('affected minimatch 10.x and Electron universal consumers use patched v11, 
     assert.equal(dependency.entry.dependencies?.['@isaacs/nonrecursive-glob-match'],'^1.1.0');
   }
   const copies=Object.entries(pk).filter(([key])=>key.endsWith('/minimatch'));
-  assert.ok(copies.length>=6,'expected legacy and modern minimatch consumers');
+  assert.ok(copies.length>0,'minimatch consumers must remain covered');
   for(const [name,entry] of copies)
     assert.ok(['3.1.5','5.1.9','11.0.13'].includes(entry.version),name+' remains flagged by Dependabot: '+entry.version);
   assert.equal(resolve('node_modules/@electron/universal','minimatch')?.entry.version,'11.0.13');
-  assert.equal(resolve('node_modules/karma','minimatch')?.entry.version,'3.1.5');
   assert.equal(resolve('node_modules/@electron/asar','minimatch')?.entry.version,'3.1.5');
   assert.equal(resolve('node_modules/dir-compare','minimatch')?.entry.version,'3.1.5');
   assert.equal(resolve('node_modules/filelist','minimatch')?.entry.version,'5.1.9');
@@ -288,7 +282,7 @@ test('all glob consumers resolve the patched 14.x release',()=>{
     assert.equal(entry.dev,true,key);
     assert.match(entry.integrity,/^sha512-/);
   }
-  for(const parent of ['node_modules/karma','node_modules/@electron/asar','node_modules/rimraf','node_modules/istanbul-lib-source-maps/node_modules/rimraf']){
+  for(const parent of ['node_modules/@electron/asar']){
     assert.equal(resolve(parent,'glob')?.entry.version,'14.0.9',parent);
   }
   assert.equal(resolve('node_modules/glob','minimatch')?.entry.version,'11.0.13');
@@ -313,7 +307,7 @@ test('glob honors absolute ignore in a literal braced root', {skip: process.plat
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 
-test('legacy glob adapter and both rimraf versions use patched matching',async()=>{
+test('legacy glob adapter uses patched matching',async()=>{
   const compat=require('./glob-legacy-compat.cjs');
   const {promisify}=require('node:util');
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nault-glob-'));
@@ -323,14 +317,7 @@ test('legacy glob adapter and both rimraf versions use patched matching',async()
     assert.deepEqual(await promisify(compat.glob)('*',{cwd:dir,ignore:['*.log']}),['keep.txt']);
     assert.deepEqual(new compat.Glob('*.txt',{cwd:dir,sync:true,nodir:true}).found,['keep.txt']);
     assert.equal(compat.hasMagic('*.txt'),true);
-    for(const module of ['rimraf','istanbul-lib-source-maps/node_modules/rimraf']){
-      const rimraf=require(path.resolve(__dirname,'../node_modules',module));
-      const target=path.join(dir,'delete.tmp');
-      fs.writeFileSync(target,'fixture');
-      await promisify(rimraf)(path.join(dir,'*.tmp'));
-      assert.equal(fs.existsSync(target),false,module);
-      assert.equal(fs.existsSync(path.join(dir,'keep.txt')),true,module);
-    }
+
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 
@@ -346,9 +333,9 @@ test('legacy ASAR creates an archive using patched glob',async()=>{
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 
-test('legacy Glob provides real statCache entries for Karma absolute and relative patterns',()=>{
+test('legacy Glob provides real statCache entries for absolute and relative patterns',()=>{
   const {Glob}=require('./glob-legacy-compat.cjs');
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nault-karma-stat-'));
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nault-glob-stat-'));
   try{
     const filename=path.join(dir,'fixture.js');
     fs.writeFileSync(filename,'fixture');
@@ -364,22 +351,8 @@ test('legacy Glob provides real statCache entries for Karma absolute and relativ
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 
-test('Karma FileList loads, preprocesses and tracks real matched files',async()=>{
-  const FileList=require('karma/lib/file-list');
-  const {createPatternObject}=require('karma/lib/config');
-  const {EventEmitter}=require('node:events');
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nault-karma-files-'));
-  try{
-    const keep=path.join(dir,'keep.js'),skip=path.join(dir,'skip.js');
-    fs.writeFileSync(keep,'fixture');fs.writeFileSync(skip,'fixture');
-    const normalize=name=>name.split(path.sep).join('/');
-    const preprocessed=[];
-    const list=new FileList([createPatternObject(normalize(path.join(dir,'*.js')))],
-      [normalize(skip)],new EventEmitter(),async file=>{preprocessed.push(file.originalPath);},0);
-    const result=await list.refresh();
-    assert.deepEqual(result.included.map(file=>normalize(file.originalPath)),[normalize(keep)]);
-    assert.deepEqual(result.served.map(file=>normalize(file.originalPath)),[normalize(keep)]);
-    assert.deepEqual(preprocessed.map(normalize),[normalize(keep)]);
-    assert.equal(result.included[0].mtime.getTime(),fs.statSync(keep).mtime.getTime());
-  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+test('retired Karma, Jasmine, and Istanbul rimraf consumers remain absent',()=>{
+  for (const name of ['karma','jasmine-core','rimraf','istanbul-lib-source-maps']) {
+    assert.ok(!Object.keys(pk).some(key=>key.endsWith('/'+name)), name);
+  }
 });
