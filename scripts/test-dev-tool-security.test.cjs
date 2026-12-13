@@ -97,8 +97,8 @@ test('follow-redirects is patched in Karma HTTP proxy tooling',()=>{
 });
 
 test('affected minimatch 10.x and Electron universal consumers use patched v11, legacy APIs remain',()=>{
-  assert.equal(pkg.overrides['minimatch@^10.0.0'],'11.0.3');
-  assert.equal(pkg.overrides['minimatch@^9.0.3'],'11.0.3');
+  assert.equal(pkg.overrides['minimatch@^10.0.0'],'11.0.13');
+  assert.equal(pkg.overrides['minimatch@^9.0.3'],'11.0.13');
   for(const parent of [
     'node_modules/@eslint/config-array',
     'node_modules/@typescript-eslint/typescript-estree',
@@ -107,21 +107,21 @@ test('affected minimatch 10.x and Electron universal consumers use patched v11, 
   ]){
     const dependency=resolve(parent,'minimatch');
     assert.ok(dependency,parent+' needs minimatch');
-    assert.equal(dependency.entry.version,'11.0.3',parent);
+    assert.equal(dependency.entry.version,'11.0.13',parent);
     assert.equal(dependency.entry.dev,true,parent);
     assert.match(dependency.entry.integrity||'',/^sha512-/);
-    assert.equal(dependency.entry.dependencies?.['@isaacs/nonrecursive-glob-match'],'^1.0.3');
+    assert.equal(dependency.entry.dependencies?.['@isaacs/nonrecursive-glob-match'],'^1.1.0');
   }
   const copies=Object.entries(pk).filter(([key])=>key.endsWith('/minimatch'));
   assert.ok(copies.length>=6,'expected legacy and modern minimatch consumers');
   for(const [name,entry] of copies)
-    assert.ok(!['9.0.9','10.2.6'].includes(entry.version),name+' remains flagged by Dependabot: '+entry.version);
-  assert.equal(resolve('node_modules/@electron/universal','minimatch')?.entry.version,'11.0.3');
+    assert.ok(['3.1.5','5.1.9','11.0.13'].includes(entry.version),name+' remains flagged by Dependabot: '+entry.version);
+  assert.equal(resolve('node_modules/@electron/universal','minimatch')?.entry.version,'11.0.13');
   assert.equal(resolve('node_modules/karma','minimatch')?.entry.version,'3.1.5');
   assert.equal(resolve('node_modules/@electron/asar','minimatch')?.entry.version,'3.1.5');
   assert.equal(resolve('node_modules/dir-compare','minimatch')?.entry.version,'3.1.5');
   assert.equal(resolve('node_modules/filelist','minimatch')?.entry.version,'5.1.9');
-  assert.equal(pk['node_modules/@isaacs/nonrecursive-glob-match']?.version,'1.0.3');
+  assert.equal(pk['node_modules/@isaacs/nonrecursive-glob-match']?.version,'1.1.0');
 });
 
 test('Electron universal resolves minimatch v11 with matchBase patterns',()=>{
@@ -222,5 +222,21 @@ test('both undici consumers can download and read a local HTTP response',async()
   }finally{
     server.closeAllConnections();
     await new Promise(resolve=>server.close(resolve));
+  }
+});
+
+test('minimatch patched modern consumers preserve literal escaping and ordinary glob matching',()=>{
+  const {createRequire}=require('node:module');
+  for(const parent of ['@electron/universal','@eslint/config-array','@typescript-eslint/typescript-estree','app-builder-lib','eslint']){
+    const req=createRequire(path.resolve(__dirname,'../node_modules',parent,'package.json'));
+    const mm=req('minimatch');
+    assert.equal(typeof mm.escape,'function',parent);
+    for(const literal of ['file[1].js','a*b?.txt','name{one,two}.txt','a+(b).txt']){
+      const escaped=mm.escape(literal);
+      assert.equal(mm.minimatch(literal,escaped),true,parent+' literal '+literal);
+      assert.equal(mm.minimatch('unrelated.txt',escaped),false,parent);
+    }
+    assert.equal(mm.minimatch('src/app/main.ts','src/**/*.ts'),true,parent);
+    assert.equal(mm.minimatch('src/app/main.js','src/**/*.ts'),false,parent);
   }
 });

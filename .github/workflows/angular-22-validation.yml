@@ -89,6 +89,19 @@ jobs:
 
       - name: Verify patched tmp and brace-expansion development dependencies
         run: npm run test:dev-tool-security
+      - name: Audit minimatch and updated transitive dependency
+        shell: bash
+        run: |
+          npm audit --json > /tmp/nault-minimatch-audit.json || true
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('/tmp/nault-minimatch-audit.json', 'utf8'));
+          if (report.error || !report.vulnerabilities || !report.metadata?.vulnerabilities) throw Error('Incomplete npm audit');
+          const affected = Object.entries(report.vulnerabilities).filter(([name]) =>
+            ['minimatch', '@isaacs/nonrecursive-glob-match'].includes(name));
+          console.log(JSON.stringify({totals: report.metadata.vulnerabilities, affected}, null, 2));
+          if (affected.length) process.exitCode = 1;
+          NODE
 
       - name: Check Nano BIP39 derivation, signatures and patched CryptoJS dependency tree
         run: npm run test:nano-crypto-compat
