@@ -32,6 +32,28 @@ describe('ApiService.process', () => {
     }
     expect(request).toHaveBeenCalledTimes(4);
   });
+  it('emits public metadata only after an accepted send, including a zero balance', async () => {
+    const service = new ApiService(null as any, null as any, null as any);
+    const hash = 'A'.repeat(64);
+    const previous = 'B'.repeat(64);
+    const request = spyOn<any>(service, 'request').and.resolveTo({ hash });
+    const emitted = jasmine.createSpy('published');
+    service.sendPublished$.subscribe(emitted);
+    const block = { account: 'nano_test', previous, balance: '0', signature: 'secret-not-emitted' };
+
+    for (const subtype of [TxType.receive, TxType.open, TxType.change]) {
+      await service.process(block, subtype);
+    }
+    expect(emitted).not.toHaveBeenCalled();
+    await service.process(block, TxType.send);
+    expect(emitted).toHaveBeenCalledOnceWith({ account: 'nano_test', previous, hash, balance: '0' });
+    request.and.resolveTo({ error: 'Old block' });
+    await service.process(block, TxType.send);
+    request.and.rejectWith(new Error('RPC offline'));
+    await expectAsync(service.process(block, TxType.send)).toBeRejected();
+    expect(emitted).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledTimes(6);
+  });
 });
 
 

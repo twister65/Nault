@@ -22,6 +22,7 @@ import { DesktopService, LedgerService } from './services';
 import { environment } from 'environments/environment';
 import { DeeplinkService } from './services/deeplink.service';
 import { TranslocoService } from '@jsverse/transloco';
+import { pendingReleaseNotes, rememberReleaseNotes, runningReleaseVersion } from './services/release-notes';
 
 
 @Component({
@@ -94,6 +95,12 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly deviceUnlock = inject(DeviceUnlockService);
   private readonly receivablePush = inject(ReceivablePushService);
   showAndroidPushGuide = false;
+  releaseNotesVersion: string | null = null;
+
+  acknowledgeReleaseNotes(): void {
+    if (this.releaseNotesVersion) rememberReleaseNotes(this.releaseNotesVersion);
+    this.releaseNotesVersion = null;
+  }
 
   dismissAndroidPushGuide(): void {
     this.receivablePush.dismissStartupGuide();
@@ -399,6 +406,8 @@ export class AppComponent implements OnInit, OnDestroy {
     // Resolve Electron's native OS locale before choosing the initial Angular
     // language. Browsers fall back to their navigator culture as before.
     const nativeLocale = await this.desktop.getSystemLocale();
+    // Read the previous launch marker before settings initialization can create it.
+    const pendingNotes = pendingReleaseNotes(runningReleaseVersion(), this.settings.storeKey);
     this.settings.loadAppSettings(nativeLocale);
     // Start the one-shot decision gate before WebSocket account restoration
     // can queue automatic PoW. Ordinary public PoW and wallet RPC continue.
@@ -453,6 +462,7 @@ export class AppComponent implements OnInit, OnDestroy {
     // Offer a dismissible unlock prompt AFTER wallet restoration, including
     // an empty wallet when a saved vault exists; the phrase is never persisted.
     this.offerPowVaultUnlock();
+    this.releaseNotesVersion = pendingNotes;
     if (!this.showPowVaultUnlock) {
       this.powApiKeyVault.resolveStartupUnlockDecision();
     }

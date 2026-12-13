@@ -47,7 +47,7 @@ test('tmp is patched for all test-runner consumers',()=>{
   }
   assert.equal(resolve('node_modules/karma','tmp')?.entry.version,'0.2.7');
   assert.equal(resolve('node_modules/tmp-promise','tmp')?.entry.version,'0.2.7');
-  assert.equal(pk['node_modules/karma']?.version,'6.3.19');
+  assert.equal(pk['node_modules/karma']?.version,'6.4.4');
 });
 test('patched API keeps ordinary brace expansions and tmp creation working',()=>{
   const expand=require('brace-expansion');

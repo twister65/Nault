@@ -44,11 +44,27 @@ sudo pacman -U ./Nault-Linux-Arch-Manjaro-*.pkg.tar.zst    # Arch / Manjaro (bet
 
 Use the exact filename if the wildcard does not match one artifact. Installation and removal are handled by the distribution's normal package manager. The packaged launcher should appear as **Nault** in GNOME, KDE, Cinnamon and XFCE menus. For AppImage, execute the downloaded file directly (after making it executable); menu integration is a separate user step using AppImageLauncher or a manually installed launcher. It is **not automatic** just because a desktop file exists inside the AppImage.
 
-There is no APT/DNF/Pacman package repository in this change, so distribution package managers will **not** update Nault unattended. The app uses electron-updater 6.8.12 with a GitHub release feed for all four formats. It checks on launch and from Help > Check for Updates, asks before downloading, and uses a manifest checksum for the chosen artifact. AppImages can replace their user-owned file; deb/rpm/pacman require the normal privileged package install (pkexec/sudo, depending on the distribution) and may prompt for administrator authentication. Native Linux updates are explicitly non-silent. If authentication or the native updater fails, download the corresponding next release package and use the distribution's package manager to install it.
+There is no APT/DNF/Pacman package repository in this change, so distribution package managers will **not** update Nault unattended. The app uses electron-updater 6.8.12 with a GitHub release feed for all four formats. It checks on launch and from Help > Check for Updates, asks before downloading, and uses a manifest checksum for the chosen artifact. AppImages can replace their user-owned file; deb/rpm/pacman require the normal privileged package install (pkexec/sudo, depending on the distribution) and may prompt for administrator authentication. Native Linux updates are explicitly non-silent. Native updates require a graphical elevation helper; Nault refuses to fall back to interactive terminal sudo. If authentication or the native updater fails, download the corresponding next release package and use the distribution's package manager to install it.
 
 The CI must verify `latest-linux.yml`, the matching release version and SHA-512 for each of AppImage, deb, rpm and pacman, and the packaged `resources/app-update.yml` must point at twister65/Nault. A draft release cannot be used as the update feed; publishing remains gated by normal release review. Checksums are not package signatures: test distribution-specific privilege prompts and policies before enabling real upgrades. Do not alter wallet keys or trigger automatic Ledger signing.
 
 **macOS updates:** the ZIP archives are required for Squirrel.Mac. CI verifies the merged update feed and file hashes, but macOS requires Apple code signing before in-app installation can work. The current unsigned builds must not be described as tested automatic upgrades.
+
+## Recover an existing Debian installation
+
+On Debian 13 KDE, Nault 1.19.6 could download 1.19.8 but hang while waiting for terminal sudo because pkexec was missing. Installing pkexec restored graphical authentication and the update completed on 30 November 2026.
+
+For existing installations, close Nault and run:
+
+```bash
+sudo apt update
+sudo apt install pkexec
+pkexec /usr/bin/id
+```
+
+On older Debian/Ubuntu-derived releases where pkexec is provided by policykit-1, install that package instead. Ensure the desktop authentication agent is running. Reopen Nault from the application menu and retry. Alternatively install the verified new DEB with apt, which resolves dependencies; dpkg alone does not. Never launch the wallet as root.
+
+For RPM/Pacman, ensure the distribution's graphical elevation helper and authentication agent are installed. Test both cancellation and successful authentication separately; the presence of the executable alone does not prove the agent works.
 
 ## Release validation
 

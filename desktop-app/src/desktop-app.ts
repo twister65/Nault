@@ -4,6 +4,7 @@ import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainE
 import { autoUpdater } from 'electron-updater';
 import * as url from 'url';
 import * as path from 'path';
+import { accessSync, constants } from 'fs';
 import { initialize } from './lib/ledger';
 import { configureWebBluetooth } from './lib/web-bluetooth';
 import { desktopLabels } from './lib/desktop-locale';
@@ -110,10 +111,26 @@ function windowStateKeeper() {
   return { ...windowState, track };
 }
 
+// Match electron-updater's graphical elevation candidates; never fall back to
+// interactive terminal sudo when launched from a desktop menu.
+function hasGraphicalElevation(): boolean {
+  return ['gksudo', 'kdesudo', 'pkexec', 'beesu'].some(helper =>
+    (process.env.PATH || '').split(path.delimiter).filter(dir => path.isAbsolute(dir)).some(dir => {
+      try {
+        accessSync(path.join(dir, helper), constants.X_OK);
+        return true;
+      } catch {
+        return false;
+      }
+    })
+  );
+}
+
 class AppUpdater {
   constructor() {
     // Require explicit confirmation before downloading an update.
     autoUpdater.autoDownload = false;
+    autoUpdater.autoInstallOnAppQuit = false;
     autoUpdater.logger = log;
 
     autoUpdater.on('update-available', (info) => {
@@ -158,11 +175,22 @@ class AppUpdater {
 
     autoUpdater.on('update-downloaded', () => {
       isDownloading = false;
-      showUpdateErrors = false;
+      showUpdateErrors = true;
       // Native Linux package installations require explicit OS authentication.
       // Do not request a silent installation for deb, rpm or pacman.
       // AppImage updates keep their existing user-space install behavior.
       const isNativeLinuxPackage = process.platform === 'linux' && !process.env.APPIMAGE;
+      if (isNativeLinuxPackage && !hasGraphicalElevation()) {
+        log.warn('Native Linux update requires a graphical privilege helper (pkexec).');
+        showUpdateErrors = false;
+        mainWindow?.setTitle(`Nault - ${autoUpdater.currentVersion}`);
+        const t = desktopLabels(applicationMenuLocale ?? app.getLocale());
+        void dialog.showMessageBox({
+          type: 'error', buttons: [t.ok], title: t.updateError,
+          message: t.updateFailed, detail: t.linuxUpdateAuthRequired
+        }).catch(error => log.warn('Could not display update error:', error));
+        return;
+      }
       autoUpdater.quitAndInstall(!isNativeLinuxPackage, true);
     });
 
