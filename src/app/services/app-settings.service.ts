@@ -105,7 +105,7 @@ export class AppSettingsService {
   private readonly localNodeStoreKey = 'nanovault-rpc-local-nodes';
   private localNodes: RpcServerOption[] = [];
   // RPC credentials are session-memory-only. They never enter localStorage.
-  private readonly localAuth = new Map<string, string>();
+  private readonly localAuth = new Map<string, { endpoint: string; token: string }>();
   private rankedEndpoints: string[] | null = null;
   // Session-local capability quarantine: metadata success cannot clear a
   // required wallet RPC failure. Explicit manual selection remains possible.
@@ -162,14 +162,15 @@ export class AppSettingsService {
           return true;
         } catch (_) { return false; }
       }).map(node => {
-        const authRequired = node.authRequired === true ||
+        const remembered = this.localAuth.get(node.value);
+        const token = remembered?.endpoint === node.api ? remembered.token : null;
+        const authRequired = node.authRequired === true || !!token ||
           (typeof node.auth === 'string' && !!node.auth.trim());
         return {
           name: node.name, value: node.value, api: node.api, ws: node.ws || null,
-          // Discard any legacy credential from localStorage; preserve only
-          // an explicit credential entered in this live app session.
-          auth: this.localAuth.get(node.value) || null,
-          authRequired, shouldRandom: false, isLocal: true,
+          // Discard legacy storage credentials and never reuse a live token
+          // if the stored endpoint hostname has changed.
+          auth: token, authRequired, shouldRandom: false, isLocal: true,
           allowFailover: !!node.ws && !authRequired
         };
       });
@@ -186,13 +187,18 @@ export class AppSettingsService {
     const id = existingId && this.localNodes.some(node => node.value === existingId)
       ? existingId : 'local-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     const previous = this.localNodes.find(node => node.value === id);
-    if (auth && auth.trim()) this.localAuth.set(id, auth);
-    const authRequired = legacyAuthRequired || !!this.localAuth.get(id) ||
+    const remembered = this.localAuth.get(id);
+    // Never inherit a token if editing a local node changes its RPC URL.
+    // The operator must explicitly re-enter the credential for the new host.
+    if (remembered && remembered.endpoint !== rpc) this.localAuth.delete(id);
+    if (auth && auth.trim()) this.localAuth.set(id, { endpoint: rpc, token: auth });
+    const token = this.localAuth.get(id)?.token || null;
+    const authRequired = legacyAuthRequired || !!token ||
       previous?.authRequired === true;
     const entry: RpcServerOption = {
       name: name.trim() || new URL(rpc).hostname,
       value: id, api: rpc, ws: websocket,
-      auth: this.localAuth.get(id) || null, authRequired,
+      auth: token, authRequired,
       shouldRandom: false, isLocal: true,
       allowFailover: !!websocket && !authRequired
     };
