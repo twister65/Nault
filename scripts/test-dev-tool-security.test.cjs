@@ -133,3 +133,52 @@ test('Electron universal resolves minimatch v11 with matchBase patterns',()=>{
   assert.equal(minimatch.minimatch('Contents/Frameworks/Helper.app','*.asar',{matchBase:true}),false);
   assert.equal(minimatch.minimatch('Contents/Resources/app.asar','**/*.asar',{matchBase:true}),true);
 });
+
+test('all node-tar copies are patched and Electron rebuild uses the compatible node-gyp major',()=>{
+  assert.equal(pkg.overrides.tar,'8.1.8');
+  assert.equal(pkg.overrides['@electron/rebuild']['node-gyp'],'13.2.0');
+  const copies=Object.entries(pk).filter(([key])=>key.endsWith('/node_modules/tar')||key==='node_modules/tar');
+  assert.ok(copies.length>0);
+  for(const [key,entry] of copies){
+    assert.equal(entry.version,'8.1.8',key);
+    assert.equal(entry.dev,true,key);
+    assert.match(entry.integrity||'',/^sha512-/);
+    assert.equal(entry.resolved,'https://registry.npmjs.org/tar/-/tar-8.1.8.tgz');
+  }
+  const gyp=resolve('node_modules/@electron/rebuild','node-gyp');
+  assert.equal(gyp?.entry.version,'13.2.0');
+  assert.equal(resolve(gyp.path,'tar')?.entry.version,'8.1.8');
+  assert.equal(resolve('node_modules/app-builder-lib','tar')?.entry.version,'8.1.8');
+  assert.equal(resolve(gyp.path,'undici')?.entry.version,'8.4.1');
+  assert.equal(lock.dependencies.tar.version,'8.1.8');
+  assert.equal(lock.dependencies['node-gyp'].version,'13.2.0');
+});
+
+test('tar 8 extracts ordinary gzip archives through both consumer APIs',async()=>{
+  const {createRequire}=require('node:module');
+  const builderRequire=createRequire(path.resolve(__dirname,'../node_modules/app-builder-lib/package.json'));
+  const gypRequire=createRequire(path.resolve(__dirname,'../node_modules/node-gyp/package.json'));
+  const builderTar=builderRequire('tar');
+  const gypTar=gypRequire('tar');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nault-tar-'));
+  try{
+    const src=path.join(dir,'src'),out=path.join(dir,'out'),out2=path.join(dir,'out2');
+    fs.mkdirSync(path.join(src,'package'),{recursive:true});fs.mkdirSync(out);fs.mkdirSync(out2);
+    fs.writeFileSync(path.join(src,'package','header.h'),'fixture');
+    const archive=path.join(dir,'fixture.tar.gz');
+    await builderTar.create({file:archive,cwd:src,gzip:true},['package']);
+    await builderTar.extract({file:archive,cwd:out,strip:1,strict:true});
+    const stream=fs.createReadStream(archive);
+    try{
+      await gypTar.extract({input:stream.iterator({destroyOnReturn:false}),cwd:out2,strip:1,strict:true,filter:name=>name.endsWith('.h')});
+      stream.resume();
+      await require('node:stream/promises').finished(stream);
+    }finally{stream.destroy();}
+    assert.equal(fs.readFileSync(path.join(out,'header.h'),'utf8'),'fixture');
+    assert.equal(fs.readFileSync(path.join(out2,'header.h'),'utf8'),'fixture');
+    const gyp=require('node:child_process').spawnSync(process.execPath,
+      [path.resolve(__dirname,'../node_modules/node-gyp/bin/node-gyp.js'),'--version'],{encoding:'utf8'});
+    assert.equal(gyp.status,0,gyp.stderr);
+    assert.match(gyp.stdout,/v13\.2\.0/);
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
