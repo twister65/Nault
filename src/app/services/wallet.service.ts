@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import {BehaviorSubject, Subject, Subscription} from 'rxjs';
 import {UtilService} from './util.service';
-import {ApiService} from './api.service';
+import {ApiService, PublishedSend} from './api.service';
 import {BigNumber} from 'bignumber.js';
 import {AddressBookService} from './address-book.service';
 import { decryptWalletSecret, encryptWalletSecret, isLegacyWalletCiphertext, isModernWalletCiphertext, requireEncryptedWalletCiphertext } from './wallet-encryption';
@@ -199,6 +199,7 @@ export class WalletService {
   // Coalesce confirmations arriving while a previous balance RPC is still running.
   private balanceRefreshQueued = false;
   private balanceRefreshPromise: Promise<void> | null = null;
+  private readonly publishedSendReconciliations = new Map<WalletAccount, PublishedSend>();
 
   constructor(
     private util: UtilService,
@@ -231,6 +232,15 @@ export class WalletService {
     this.nanoBlock?.ledgerReceiveRejected$?.subscribe(({ account, sourceBlock }) => {
       if (this.isLedgerWallet() && this.wallet.accounts.some(a => a.id === account)) {
         this.rejectedAutoReceiveHashes.add(sourceBlock);
+      }
+    });
+    // All local publication paths (including signed offline blocks) share
+    // ApiService.process. Balance reconciliation must not depend on Ledger
+    // availability or on the WebSocket delivering the send confirmation.
+    this.api?.sendPublished$?.subscribe(send => {
+      const account = this.wallet.accounts.find(a => a.id === send.account);
+      if (account) {
+        void this.reconcilePublishedSend(account, send);
       }
     });
     this.websocket.newTransactions$.subscribe(async (transaction) => {
@@ -294,14 +304,17 @@ export class WalletService {
 
       // Find if the source or destination is a tracked address in the address book
       // This is a send transaction (to tracked account or from tracked account)
-      if (walletAccountIDs.indexOf(transaction.block.link_as_account) === -1 && transaction.block.type === 'state' &&
-      (transaction.block.subtype === 'send' || transaction.block.subtype === 'receive') || transaction.block.subtype === 'change' &&
-      (this.addressBook.getTransactionTrackingById(transaction.block.link_as_account) ||
-      this.addressBook.getTransactionTrackingById(transaction.block.account))) {
-        if (shouldNotify || transaction.block.subtype === 'change') {
+      if (((walletAccountIDs.indexOf(transaction.block.link_as_account) === -1 &&
+          transaction.block.type === 'state' &&
+          (transaction.block.subtype === 'send' || transaction.block.subtype === 'receive')) ||
+          transaction.block.subtype === 'change') &&
+          (this.addressBook.getTransactionTrackingById(transaction.block.link_as_account) ||
+           this.addressBook.getTransactionTrackingById(transaction.block.account))) {
+        // Deduplicate notifications only; duplicate confirmations must still
+        // reach balance reconciliation, particularly after a stale RPC read.
+        if ((shouldNotify || transaction.block.subtype === 'change') &&
+            !this.trackedHashes.includes(transaction.hash)) {
           const trackedAmount = this.util.nano.rawToMnano(transaction.amount);
-          // Save hash so we can ignore duplicate messages if subscribing to both send and receive
-          if (this.trackedHashes.indexOf(transaction.hash) !== -1) return; // Already notified this block
           this.trackedHashes.push(transaction.hash);
           const addressLink = transaction.block.link_as_account;
           const address = transaction.block.account;
@@ -329,7 +342,7 @@ export class WalletService {
             this.notifications.sendInfo(`Tracked address ${accountHref} changed its representative to ${rep}`, { length: 10000 });
             console.log(`Tracked change block of: ${address} - Rep: ${rep}`);
           }
-        } else {
+        } else if (!shouldNotify && transaction.block.subtype !== 'change') {
           console.log(
             `Found new transaction on watch-only account that was below minimum receive amount: `,
             transaction.amount,
@@ -983,6 +996,47 @@ export class WalletService {
     this.wallet.balanceFiat = 0;
     this.wallet.pendingFiat = 0;
     this.wallet.hasPending = false;
+  }
+
+  private async reconcilePublishedSend(account: WalletAccount, send: PublishedSend): Promise<void> {
+    // A newer local send supersedes earlier retries for this account.
+    // Object identity also prevents retrying against a removed/replaced wallet.
+    this.publishedSendReconciliations.set(account, send);
+    const isCurrent = () => this.publishedSendReconciliations.get(account) === send &&
+      this.wallet.accounts.includes(account);
+    let lastRefreshSucceeded = false;
+    try {
+      // Only read RPC state. A process response does not imply cementing, and
+      // balances/frontiers may briefly disagree. Never overwrite the balance
+      // with the signed block's amount or submit the signed block again.
+      for (const delay of [0, 750, 2000, 5000]) {
+        if (delay) await new Promise<void>(resolve => setTimeout(resolve, delay));
+        if (!isCurrent()) return;
+        try {
+          await this.reloadBalances();
+          lastRefreshSucceeded = true;
+        } catch {
+          lastRefreshSucceeded = false;
+        }
+        if (!isCurrent()) return;
+        if (lastRefreshSucceeded && account.frontier?.toUpperCase() === send.hash &&
+            account.balance.eq(send.balance)) return;
+      }
+
+      // A different frontier can be a subsequent valid transaction (e.g. an
+      // automatic receive). Keep the RPC snapshot instead of forcing the
+      // expected send balance. Warn if reads failed or the snapshot is still
+      // demonstrably the previous block or inconsistent with the send block.
+      const frontier = account.frontier?.toUpperCase();
+      if (!lastRefreshSucceeded || !frontier || frontier === send.previous ||
+          (frontier === send.hash && !account.balance.eq(send.balance))) {
+        this.notifications.sendWarning('Unable to refresh balances. Check your connection.');
+      }
+    } finally {
+      if (this.publishedSendReconciliations.get(account) === send) {
+        this.publishedSendReconciliations.delete(account);
+      }
+    }
   }
 
   reloadBalances(): Promise<void> {

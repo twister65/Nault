@@ -2,6 +2,8 @@ import { BigNumber } from 'bignumber.js';
 import { of, Subject, BehaviorSubject } from 'rxjs';
 import { LedgerStatus } from './ledger.service';
 import { WalletService } from './wallet.service';
+import { PublishedSend } from './api.service';
+import { fakeAsync, tick, flushMicrotasks } from '@angular/core/testing';
 
 describe('WalletService rejected Ledger auto-receive (0x6985)', () => {
   function setup() {
@@ -705,4 +707,121 @@ describe('WalletService receivable balance reconciliation', () => {
     expect(first.balance.toFixed()).toBe(raw);
     expect(service.wallet.balanceInitialized).toBeTrue();
   });
+});
+
+
+describe('WalletService reconciliation after a published send', () => {
+  const previous = 'A'.repeat(64);
+  const hash = 'B'.repeat(64);
+
+  function setup() {
+    const published$ = new Subject<PublishedSend>();
+    const transactions$ = new Subject<any>();
+    const notifications = { sendWarning: jasmine.createSpy('sendWarning'), sendInfo: jasmine.createSpy('sendInfo') };
+    const addressBook = {
+      addressBook$: of(null),
+      getTransactionTrackingById: (id: string) => id === 'nano_destination',
+      getAccountName: (id: string) => id
+    };
+    const service = new WalletService(
+      { nano: { rawToMnano: (amount: string) => new BigNumber(amount) } } as any,
+      { sendPublished$: published$ } as any,
+      { settings: {} } as any, addressBook as any, null as any, null as any,
+      { newTransactions$: transactions$, connected$: new Subject<void>() } as any,
+      null as any, { ledgerStatus$: new Subject() } as any, null as any, notifications as any
+    );
+    const account = { id: 'nano_test', frontier: previous, balance: new BigNumber('12') };
+    service.wallet.type = 'ledger';
+    service.wallet.accounts = [account] as any;
+    const publish = (balance = '0') => published$.next({ account: account.id, previous, hash, balance });
+    const snapshot = (balance = '0') => {
+      account.frontier = hash;
+      account.balance = new BigNumber(balance);
+      service.wallet.balance = account.balance;
+    };
+    const refresh = spyOn(service, 'reloadBalances').and.callFake(async () => snapshot());
+    return { service, account, published$, transactions$, notifications, publish, snapshot, refresh };
+  }
+
+  it('refreshes an entire balance to zero without a WebSocket or Ledger connection', fakeAsync(() => {
+    const { service, account, publish, refresh, notifications } = setup();
+    publish();
+    flushMicrotasks();
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(account.balance.isZero()).toBeTrue();
+    expect(service.wallet.balance.isZero()).toBeTrue();
+    tick(8000);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(notifications.sendWarning).not.toHaveBeenCalled();
+  }));
+
+  it('retries a stale balance even when the frontier already equals the send hash', fakeAsync(() => {
+    const { account, publish, snapshot, refresh } = setup();
+    let attempts = 0;
+    refresh.and.callFake(async () => {
+      account.frontier = hash;
+      if (++attempts === 2) snapshot('5');
+    });
+    publish('5');
+    flushMicrotasks();
+    expect(account.balance.toFixed()).toBe('12');
+    tick(750);
+    expect(account.balance.toFixed()).toBe('5');
+    tick(8000);
+    expect(refresh).toHaveBeenCalledTimes(2);
+  }));
+
+  it('recovers from a read failure without reporting the send as failed', fakeAsync(() => {
+    const { publish, snapshot, refresh, notifications } = setup();
+    let attempts = 0;
+    refresh.and.callFake(async () => {
+      if (++attempts === 1) throw new Error('RPC offline');
+      snapshot();
+    });
+    publish();
+    flushMicrotasks();
+    tick(750);
+    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(notifications.sendWarning).not.toHaveBeenCalled();
+  }));
+
+  it('limits failed reads and retains the last known balance', fakeAsync(() => {
+    const { account, publish, refresh, notifications } = setup();
+    refresh.and.callFake(async () => { throw new Error('RPC offline'); });
+    publish();
+    tick(10000);
+    expect(refresh).toHaveBeenCalledTimes(4);
+    expect(account.balance.toFixed()).toBe('12');
+    expect(notifications.sendWarning).toHaveBeenCalledTimes(1);
+    tick(10000);
+    expect(refresh).toHaveBeenCalledTimes(4);
+  }));
+
+  it('ignores a non-wallet send and cancels retries when the account is removed', fakeAsync(() => {
+    const { service, published$, publish, refresh } = setup();
+    published$.next({ account: 'nano_other', previous, hash, balance: '0' });
+    expect(refresh).not.toHaveBeenCalled();
+    refresh.and.resolveTo();
+    publish();
+    flushMicrotasks();
+    service.wallet.accounts = [];
+    tick(10000);
+    expect(refresh).toHaveBeenCalledTimes(1);
+  }));
+
+  it('deduplicates tracked notifications without skipping duplicate send refreshes', fakeAsync(() => {
+    const { service, transactions$, refresh, notifications } = setup();
+    const confirmation = {
+      account: 'nano_test', amount: '12', hash,
+      block: { type: 'state', subtype: 'send', account: 'nano_test', link_as_account: 'nano_destination',
+        representative: 'nano_rep' }
+    };
+    transactions$.next(confirmation);
+    flushMicrotasks();
+    transactions$.next(confirmation);
+    flushMicrotasks();
+    expect(service.trackedHashes).toEqual([hash]);
+    expect(notifications.sendInfo).toHaveBeenCalledTimes(1);
+    expect(refresh).toHaveBeenCalledTimes(2);
+  }));
 });
