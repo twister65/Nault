@@ -80,9 +80,9 @@ describe('ConfigureWalletComponent', () => {
                 await pending;
                 return component.newWalletSeed;
             });
-        vi.spyOn(component, 'storePassword').mockResolvedValue();
+        vi.spyOn(component, 'storePassword').mockResolvedValue(undefined);
         vi.spyOn(component, 'saveNewWallet').mockImplementation(() => {});
-        vi.spyOn(component.walletService, 'reloadBalances').mockResolvedValue();
+        vi.spyOn(component.walletService, 'reloadBalances').mockResolvedValue(undefined);
 
         const first = component.confirmNewSeed();
         await component.confirmNewSeed();
