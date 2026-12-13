@@ -186,10 +186,16 @@ describe('ConfigureAppComponent', () => {
 
   it('shows Nano.to key management for Nano.to PoW and selected-server Nano.to only', async () => {
     spyOn(component, 'ngOnInit').and.stub();
-    const settings = (component as any).appSettings.settings;
+    const appSettings = (component as any).appSettings;
+    // Keep the saved RPC identity coherent with its endpoint. The component
+    // also prefers an unsaved selection in the RPC form over saved settings.
+    const nodes = [
+      { value: 'rainstorm', api: 'https://rainstorm.city/api' },
+      { value: 'nano-to', api: 'https://rpc.nano.to/' },
+    ] as const;
     const transloco = TestBed.inject(TranslocoService);
     await firstValueFrom(transloco.load(transloco.getActiveLang()));
-    component.selectedServer = '';
+    component.selectedServer = null;
     // Mount Transloco's embedded settings view before exercising ngModel.
     // The test runner must not observe an empty, not-yet-rendered template.
     fixture.detectChanges();
@@ -198,7 +204,8 @@ describe('ConfigureAppComponent', () => {
     expect(fixture.nativeElement.querySelector('#pow-source-help')).toBeTruthy();
 
     for (const source of ['best', 'nanoTo', 'server', 'custom', 'clientWebGL', 'clientCPU'] as const) {
-      for (const rpc of ['https://rainstorm.city/api', 'https://rpc.nano.to/']) {
+      for (const node of nodes) {
+        const rpc = node.api;
         const scenario = 'PoW=' + source + ', RPC=' + rpc;
         // Exercise the same native select change as the user, in Angular's zone.
         // Query the live element again in case Transloco recreated its view.
@@ -207,8 +214,12 @@ describe('ConfigureAppComponent', () => {
         ) as HTMLSelectElement;
         expect(selector).toBeTruthy();
         fixture.ngZone!.run(() => {
-          settings.powSource = source;
-          settings.serverAPI = rpc;
+          // Read the live settings object after initial rendering, not a
+          // reference captured before asynchronous fixture initialization.
+          component.selectedServer = null;
+          appSettings.settings.powSource = source;
+          appSettings.settings.serverName = node.value;
+          appSettings.settings.serverAPI = rpc;
           selector.value = source;
           selector.dispatchEvent(new Event('change', { bubbles: true }));
           fixture.changeDetectorRef.markForCheck();
@@ -222,21 +233,31 @@ describe('ConfigureAppComponent', () => {
         const expected = source === 'nanoTo' || (source === 'server' && rpc === 'https://rpc.nano.to/');
         // Keep the predicate and DOM assertions separate in the diagnostics:
         // a real policy failure must never be treated as a render delay.
+        const selectedEndpoint = appSettings.serverOptions.find((node: {value: string; api: string | null}) =>
+          node.value === component.selectedServer && !!node.api)?.api || null;
         const actual = {
           scenario,
+          savedRpc: appSettings.settings.serverAPI,
+          savedNode: appSettings.settings.serverName,
+          formNode: component.selectedServer,
+          selectedEndpoint,
+          parsedHost: new URL(appSettings.settings.serverAPI).hostname,
           selected: component.selectedPoWOption,
           predicate: component.showNanoToPowApiKeys(),
           settingsRendered: !!fixture.nativeElement.querySelector('#pow-source-help'),
           visible: !!fixture.nativeElement.querySelector('#pow-vault-help')
         };
         expect(actual).toEqual({
-          scenario, selected: source, predicate: expected,
-          settingsRendered: true, visible: expected
+          scenario, savedRpc: rpc, savedNode: node.value, formNode: null,
+          selectedEndpoint: null, parsedHost: new URL(rpc).hostname,
+          selected: source, predicate: expected, settingsRendered: true, visible: expected
         });
       }
     }
     // Reject misleading domains, invalid URLs and unrelated PoW modes.
     component.selectedPoWOption = 'server';
+    component.selectedServer = null;
+    const settings = appSettings.settings;
     settings.serverAPI = 'https://rpc.nano.to.evil.example/';
     expect(component.showNanoToPowApiKeys()).toBeFalse();
     settings.serverAPI = 'not-a-url';
