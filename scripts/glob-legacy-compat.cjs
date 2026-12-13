@@ -2,6 +2,9 @@
 // Deliberately limited adapter for pinned development consumers of glob 7.
 // All matching is delegated to the patched glob 14 implementation.
 const modern = require('glob');
+const fs = require('node:fs');
+const path = require('node:path');
+const { fileURLToPath } = require('node:url');
 
 function optionsFor(options = {}) {
   const { sync, nosort, silent, strict, ...rest } = options;
@@ -37,6 +40,14 @@ glob.Glob = class LegacySyncGlob {
   constructor(pattern, options = {}) {
     if (options.sync !== true) throw new Error('Only synchronous legacy Glob is supported');
     this.found = glob.sync(pattern, options);
+    // Karma 6 reads mg.statCache[filename].mtime for every matched file.
+    // Keep the exact returned keys and obtain real filesystem metadata;
+    // a disappearing file must fail the refresh rather than fake a timestamp.
+    this.statCache = Object.create(null);
+    const cwd = options.cwd instanceof URL ? fileURLToPath(options.cwd) : (options.cwd || process.cwd());
+    for (const filename of this.found) {
+      this.statCache[filename] = fs.statSync(path.resolve(cwd, filename));
+    }
   }
 };
 

@@ -345,3 +345,41 @@ test('legacy ASAR creates an archive using patched glob',async()=>{
     assert.equal(asar.extractFile(archive,'keep.txt').toString(),'fixture');
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('legacy Glob provides real statCache entries for Karma absolute and relative patterns',()=>{
+  const {Glob}=require('./glob-legacy-compat.cjs');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nault-karma-stat-'));
+  try{
+    const filename=path.join(dir,'fixture.js');
+    fs.writeFileSync(filename,'fixture');
+    const when=new Date('2024-01-02T03:04:05Z');
+    fs.utimesSync(filename,when,when);
+    for(const pattern of ['*.js',path.join(dir,'*.js')]){
+      const matches=new Glob(pattern,{cwd:dir,sync:true,nodir:true,follow:true});
+      assert.equal(matches.found.length,1);
+      const key=matches.found[0];
+      assert.equal(matches.statCache[key].mtime.getTime(),fs.statSync(filename).mtime.getTime());
+      assert.equal(matches.statCache[key].isFile(),true);
+    }
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('Karma FileList loads, preprocesses and tracks real matched files',async()=>{
+  const FileList=require('karma/lib/file-list');
+  const {createPatternObject}=require('karma/lib/config');
+  const {EventEmitter}=require('node:events');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nault-karma-files-'));
+  try{
+    const keep=path.join(dir,'keep.js'),skip=path.join(dir,'skip.js');
+    fs.writeFileSync(keep,'fixture');fs.writeFileSync(skip,'fixture');
+    const normalize=name=>name.split(path.sep).join('/');
+    const preprocessed=[];
+    const list=new FileList([createPatternObject(normalize(path.join(dir,'*.js')))],
+      [normalize(skip)],new EventEmitter(),async file=>{preprocessed.push(file.originalPath);},0);
+    const result=await list.refresh();
+    assert.deepEqual(result.included.map(file=>normalize(file.originalPath)),[normalize(keep)]);
+    assert.deepEqual(result.served.map(file=>normalize(file.originalPath)),[normalize(keep)]);
+    assert.deepEqual(preprocessed.map(normalize),[normalize(keep)]);
+    assert.equal(result.included[0].mtime.getTime(),fs.statSync(keep).mtime.getTime());
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});

@@ -91,3 +91,8 @@ callback/sync compatibility, ASAR and rimraf smoke tests, full Karma suite,
 Linux/Windows packaging, and Docker before merging. Treat this as a temporary
 bridge until the legacy consumers can migrate to native modern glob APIs.
 Reference: https://github.com/isaacs/node-glob/blob/v14.0.9/src/ignore.ts
+
+Karma FileList also requires legacy Glob.statCache entries for each matched
+filename. The adapter now reads actual filesystem metadata with statSync;
+no synthetic timestamps are used. A direct Karma FileList integration test
+checks preprocessing, exclusions and modification times.
