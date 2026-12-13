@@ -259,9 +259,11 @@ export class AppSettingsService {
       // tab's in-memory credential until loadServerSettings selects its node.
       const { serverAuth: _discardedCredential, ...safeSettings } = stored;
       settings = { ...this.settings, ...safeSettings };
-      if (legacyCustomAuthRequired) this.saveAppSettings();
     }
     this.settings = Object.assign(this.settings, settings);
+    // Migrate old cleartext preferences only AFTER applying their saved
+    // non-secret fields. Never overwrite the user's selected RPC with defaults.
+    if (legacyCustomAuthRequired) this.saveAppSettings();
     // Older saved settings predate explicit node pinning. Never treat a legacy
     // missing field as an instruction to pin or to override a user preference.
     this.settings.serverPinned = this.settings.serverPinned === true;
