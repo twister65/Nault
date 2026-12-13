@@ -145,6 +145,44 @@ describe('WalletService rejected Ledger auto-receive (0x6985)', () => {
     expect(service.wallet.pendingBlocks.map(block => block.hash)).toEqual(['receive-one']);
   });
 
+  it('never signs if the initial authoritative balance refresh fails', async () => {
+    const {service, nanoBlock} = setup();
+    spyOn(service, 'reloadBalances').and.rejectWith(new Error('RPC offline'));
+    await expectAsync(service.receivePendingForAccount(service.wallet.accounts[0])).toBeRejected();
+    expect(nanoBlock.generateReceive).not.toHaveBeenCalled();
+    expect(service.wallet.pendingBlocks.length).toBe(1);
+    expect(service.processingPending).toBeFalse();
+    expect(service.beginManualReceive('nano_account')).toBeTrue();
+    service.endManualReceive('nano_account');
+  });
+
+  it('preserves a successful receipt when the final balance refresh fails', async () => {
+    const {service, nanoBlock} = setup();
+    spyOn(service, 'reloadBalances').and.returnValues(
+      Promise.resolve(), Promise.reject(new Error('RPC offline'))
+    );
+    nanoBlock.generateReceive.and.resolveTo('published-receive');
+    const result = await service.receivePendingForAccount(service.wallet.accounts[0]);
+    expect(result).toEqual({ received: 1, failed: false, refreshFailed: true });
+    expect(nanoBlock.generateReceive).toHaveBeenCalledTimes(1);
+    expect(service.wallet.pendingBlocks.length).toBe(0);
+    expect(service.processingPending).toBeFalse();
+  });
+
+  it('keeps already published sources successful if a later source fails', async () => {
+    const {service, nanoBlock} = setup();
+    service.wallet.pendingBlocks.push({account: 'nano_account', hash: 'receive-two', amount: '2', source: 'sender'});
+    spyOn(service, 'reloadBalances').and.resolveTo();
+    nanoBlock.generateReceive.and.callFake(async (_account: unknown, source: string) => {
+      if (source === 'receive-one') return 'published-receive';
+      throw new Error('RPC offline');
+    });
+    const result = await service.receivePendingForAccount(service.wallet.accounts[0]);
+    expect(result).toEqual({ received: 1, failed: true, refreshFailed: false });
+    expect(service.wallet.pendingBlocks.map(block => block.hash)).toEqual(['receive-two']);
+    expect(service.processingPending).toBeFalse();
+  });
+
   it('ignores refusal notifications for addresses outside the active wallet', async () => {
     const {service, rejected$, nanoBlock} = setup();
     rejected$.next({account: 'nano_other', sourceBlock: 'receive-one'});

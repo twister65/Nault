@@ -1409,7 +1409,15 @@ export class WalletService {
         if (this.successfulBlocks.includes(source) ||
             !this.wallet.pendingBlocks.some(block => block.account === account.id && block.hash === source)) continue;
         attempted = true;
-        const hash = await this.nanoBlock.generateReceive(account, source, ledger);
+        let hash: string | null;
+        try {
+          hash = await this.nanoBlock.generateReceive(account, source, ledger);
+        } catch {
+          // A later failure must not hide earlier successful publications.
+          // Leave the failed source pending for reconciliation, never retry here.
+          result.failed = true;
+          break;
+        }
         if (!hash) {
           // A Ledger refusal or disconnect is already handled by NanoBlockService.
           result.failed = !ledger;

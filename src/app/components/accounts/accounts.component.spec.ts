@@ -1,3 +1,4 @@
+import { BigNumber } from 'bignumber.js';
 import { ComponentTestModule, isolateConstructorIO } from '../../../testing/component-test.module';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
@@ -29,6 +30,52 @@ describe('AccountsComponent', () => {
     await component.receiveAccountPending(account);
     expect(receive).toHaveBeenCalledOnceWith(account);
     expect(component.receivingAccountId).toBeNull();
+  });
+
+  it('renders the NEW button, dispatches its native click once and removes it after receipt', async () => {
+    const wallet = (component as any).walletService;
+    const account = {
+      id: 'nano_1111111111111111111111111111111111111111111111111111hifc8npp',
+      index: 0, frontier: null, secret: null, keyPair: null, addressBookName: null,
+      balance: new BigNumber(10), balanceRaw: new BigNumber('1e31'),
+      pending: new BigNumber(1), pendingRaw: new BigNumber('1e30'),
+      balanceFiat: 0, pendingFiat: 0, receivePow: false
+    };
+    wallet.wallet.accounts.splice(0, wallet.wallet.accounts.length, account);
+    component.accounts = wallet.wallet.accounts;
+    wallet.wallet.balanceInitialized = true;
+    wallet.wallet.updatingBalance = false;
+    component.settings.settings.identiconsStyle = 'none';
+    spyOn(wallet, 'isConfigured').and.returnValue(false);
+    let finish!: () => void;
+    const receive = spyOn(wallet, 'receivePendingForAccount').and.callFake(async () => {
+      await new Promise<void>(resolve => { finish = resolve; });
+      account.pending = new BigNumber(0);
+      account.pendingRaw = new BigNumber(0);
+      account.balance = new BigNumber(11);
+      account.balanceRaw = new BigNumber('1.1e31');
+      return { received: 1, failed: false, refreshFailed: false };
+    });
+    spyOn((component as any).notificationService, 'sendSuccess');
+    fixture.detectChanges();
+    const buttons = () => Array.from(fixture.nativeElement.querySelectorAll('button.account-receive-button')) as HTMLButtonElement[];
+    expect(buttons().length).toBeGreaterThan(0);
+    const button = buttons()[0];
+    expect(button.type).toBe('button');
+    expect(button.disabled).toBeFalse();
+    expect(button.getAttribute('aria-label')).toContain(account.id);
+    button.click();
+    expect(receive).toHaveBeenCalledOnceWith(account);
+    fixture.detectChanges();
+    expect(buttons().every(item => item.disabled)).toBeTrue();
+    buttons().forEach(item => item.click());
+    expect(receive).toHaveBeenCalledTimes(1);
+    finish();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(buttons().length).toBe(0);
+    expect(component.receivingAccountId).toBeNull();
+    expect(account.balance.toNumber()).toBe(11);
   });
 
   it('should create', () => {
