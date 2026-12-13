@@ -332,9 +332,8 @@ export class AppSettingsService {
     // Persist normalization only for an existing saved preference, without
     // changing the user's server, PoW or wallet settings.
     if (settingsStore && settings.language !== this.settings.language) {
-      localStorage.setItem(this.storeKey, JSON.stringify({
-        ...settings, language: this.settings.language
-      }));
+      // Also use the credential-scrubbing writer for locale migrations.
+      this.saveAppSettings();
     }
 
     this.loadServerSettings();
