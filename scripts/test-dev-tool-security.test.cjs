@@ -231,11 +231,20 @@ test('minimatch patched modern consumers preserve literal escaping and ordinary 
     const req=createRequire(path.resolve(__dirname,'../node_modules',parent,'package.json'));
     const mm=req('minimatch');
     assert.equal(typeof mm.escape,'function',parent);
-    for(const literal of ['file[1].js','a*b?.txt','name{one,two}.txt','a+(b).txt']){
-      const escaped=mm.escape(literal);
-      assert.equal(mm.minimatch(literal,escaped),true,parent+' literal '+literal);
-      assert.equal(mm.minimatch('unrelated.txt',escaped),false,parent);
+    // Brace expansion is intentionally preserved by escape() unless
+    // magicalBraces is requested (minimatch 11 documented API).
+    for(const literal of ['file[1].js','a*b?.txt','name{one,two}.txt','a+(b).txt','!name.txt','#name.txt']){
+      const options={magicalBraces:true};
+      const escaped=mm.escape(literal,options);
+      assert.equal(mm.minimatch(literal,escaped,options),true,parent+' literal '+literal);
+      assert.equal(mm.minimatch('unrelated.txt',escaped,options),false,parent);
     }
+    const braces='name{one,two}.txt';
+    const literalBraces=mm.escape(braces,{magicalBraces:true});
+    assert.equal(mm.minimatch('nameone.txt',literalBraces,{magicalBraces:true}),false,parent);
+    assert.equal(mm.minimatch('nametwo.txt',literalBraces,{magicalBraces:true}),false,parent);
+    assert.equal(mm.minimatch('nameone.txt',mm.escape(braces)),true,parent+' default brace expansion');
+    assert.equal(mm.minimatch('nametwo.txt',mm.escape(braces)),true,parent+' default brace expansion');
     assert.equal(mm.minimatch('src/app/main.ts','src/**/*.ts'),true,parent);
     assert.equal(mm.minimatch('src/app/main.js','src/**/*.ts'),false,parent);
   }
