@@ -648,6 +648,19 @@ describe('ConfigureAppComponent server settings', () => {
         expect(settings.setAppSettings).not.toHaveBeenCalled();
         expect(websocket.forceReconnect).not.toHaveBeenCalled();
     });
+    it('pins an explicitly saved RPC but enables fallback when The best is chosen', async () => {
+        await component.updateServerSettings();
+        expect(settings.settings.serverPinned).toBe(true);
+        expect(settings.settings.serverName).toBe('local-test');
+
+        component.selectedServer = 'random';
+        component.showServerConfigs = () => false;
+        (component as any).rpcRanking = { refresh: vi.fn().mockResolvedValue(undefined) };
+        await component.updateServerSettings();
+        expect(settings.settings.serverPinned).toBe(false);
+        expect(settings.settings.serverName).toBe('random');
+    });
+
     it('reconnects immediately even while the balance refresh is pending', async () => {
         let resolve!: () => void;
         wallet.reloadBalances.mockReturnValue(new Promise<void>(r => resolve = r));
