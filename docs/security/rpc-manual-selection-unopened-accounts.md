@@ -45,6 +45,10 @@ must not depend on Twister32.
 - `serverPinned` remains true only for private/authenticated, RPC-only, and
   Offline choices. A historical public-node pin saved by the initial PR #147
   Preview is normalized to false when loading settings.
+- Explicitly saving a server **without any configured wallet** now checks
+  `block_count` through the selected RPC, even if a WebSocket URL is
+  configured. The bounded check shares an in-flight health probe with the WS
+  failure handler; it does not invent an account or block wallet creation.
 - `The best` is the proactive selection mode; manually selected public
   endpoints use the normal reactive failure checks. Neither mode retries
   signed transactions, switches nodes because of a WebSocket-only outage
