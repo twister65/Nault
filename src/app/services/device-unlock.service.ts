@@ -30,14 +30,6 @@ type PrfExtensions = AuthenticationExtensionsClientInputs & {
 const PREFIX = 'nault-device-unlock-prf-v1-';
 const MAX_STORAGE_LENGTH = 4096;
 
-// Temporary safeguard for Windows browser/PWA WebAuthn PRF interoperability.
-// Both navigator.platform and the user agent are checked for compatibility
-// with Chromium's reduced UA and other browsers. Electron's file:// origin
-// remains unsupported by the separate secure-origin check below.
-export function isWindowsWebDeviceUnlockDisabled(platform: string, userAgent: string): boolean {
-  return /^(?:Win32|Win64|WinCE|Windows)$/i.test(platform) || /\bWindows NT\b/i.test(userAgent);
-}
-
 function secureCrypto(): Crypto {
   if (!globalThis.crypto?.subtle || !globalThis.crypto.getRandomValues) {
     throw new Error('Secure WebCrypto context required');
@@ -120,10 +112,10 @@ export class DeviceUnlockService {
   }
 
   async isSupported(): Promise<boolean> {
-    // Temporarily disable both enrollment and unlock in Windows browsers/PWAs
-    // until the platform WebAuthn PRF interoperability issue is resolved.
-    // Keep existing credentials and the password fallback untouched.
-    if (isWindowsWebDeviceUnlockDisabled(navigator.platform, navigator.userAgent)) return false;
+    // Windows browser/PWA capability is checked via the same secure-context
+    // and platform-authenticator requirements as other operating systems.
+    // This is a staged hardware test: PRF must still return 32 bytes during
+    // enrollment and authentication, or password unlock remains necessary.
 
     // file:// and custom schemes do not provide a reliable WebAuthn RP ID.
     if (!window.isSecureContext || !['https:', 'http:'].includes(location.protocol) ||
