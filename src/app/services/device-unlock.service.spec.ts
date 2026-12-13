@@ -8,16 +8,27 @@ class MockAuthenticatorUnlock extends DeviceUnlockService {
     credentialId = new Uint8Array(32).fill(17);
     available = true;
     authenticated = true;
+    createProvidesPrf = true;
+    getPrfOverride: Uint8Array<ArrayBuffer> | null | undefined;
+    getCredentialCalls = 0;
+    failGetOnCall = 0;
+
     async isSupported(): Promise<boolean> { return this.available; }
-    protected async createCredential(): Promise<Credential | null> { return this.credential(); }
-    protected async getCredential(): Promise<Credential | null> {
-        return this.authenticated ? this.credential() : null;
+    protected async createCredential(): Promise<Credential | null> {
+        return this.credential(this.createProvidesPrf ? this.prf : null);
     }
-    private credential(): Credential {
+    protected async getCredential(): Promise<Credential | null> {
+        this.getCredentialCalls++;
+        if (!this.authenticated || this.getCredentialCalls === this.failGetOnCall) return null;
+        return this.credential(this.getPrfOverride === undefined ? this.prf : this.getPrfOverride);
+    }
+    private credential(output: Uint8Array<ArrayBuffer> | null): Credential {
         const id = this.credentialId.slice().buffer;
-        const output = this.prf.slice().buffer;
+        const extension = output
+            ? { prf: { results: { first: output.slice().buffer } } }
+            : { prf: {} };
         return {
-            rawId: id, getClientExtensionResults: () => ({ prf: { results: { first: output } } })
+            rawId: id, getClientExtensionResults: () => extension
         } as unknown as Credential;
     }
 }
@@ -60,6 +71,61 @@ describe('WebAuthn PRF local device unlock', () => {
     afterEach(() => {
         service.remove('pow');
         service.remove('wallet');
+    });
+
+    it('requires a new get() assertion before saving PRF enrollment', async () => {
+        await service.enroll('wallet', 'Verified wallet password', 'seed:wallet-v2');
+        expect(service.getCredentialCalls).toBe(1);
+        expect(service.has('wallet')).toBe(true);
+        expect(await service.unlock('wallet', 'seed:wallet-v2')).toBe('Verified wallet password');
+    });
+
+    it('rejects Windows Hello get() failures after successful create() without persisting', async () => {
+        service.authenticated = false; // create succeeds, new get fails
+        await expect(service.enroll('wallet', 'Windows test password', 'seed:wallet-v2'))
+            .rejects.toThrow('Device verification was not completed');
+        expect(service.getCredentialCalls).toBe(1);
+        expect(service.has('wallet')).toBe(false);
+    });
+
+    it('does not overwrite a previous enrollment if the validation assertion fails', async () => {
+        await service.enroll('wallet', 'Old wallet password', 'seed:wallet-v2');
+        const prior = localStorage.getItem('nault-device-unlock-prf-v1-wallet');
+        service.failGetOnCall = service.getCredentialCalls + 1;
+        await expect(service.enroll('wallet', 'New wallet password', 'seed:wallet-v2'))
+            .rejects.toThrow('Device verification was not completed');
+        expect(localStorage.getItem('nault-device-unlock-prf-v1-wallet')).toBe(prior);
+        expect(await service.unlock('wallet', 'seed:wallet-v2')).toBe('Old wallet password');
+    });
+
+    it('refuses mismatched PRF keys between create() and get() without storing', async () => {
+        service.getPrfOverride = new Uint8Array(32).fill(22);
+        await expect(service.enroll('pow', 'PoW vault password', 'pow-salt-v2'))
+            .rejects.toThrow('Device cannot reproduce secure PRF unlock');
+        expect(service.has('pow')).toBe(false);
+    });
+
+    it('refuses a missing get() PRF result after a successful create()', async () => {
+        service.getPrfOverride = null;
+        await expect(service.enroll('pow', 'PoW vault password', 'pow-salt-v2'))
+            .rejects.toThrow('Device does not support secure PRF unlock');
+        expect(service.has('pow')).toBe(false);
+    });
+
+    it('verifies fallback PRF from get() with a second independent assertion', async () => {
+        service.createProvidesPrf = false;
+        await service.enroll('pow', 'PoW vault password', 'pow-salt-v2');
+        expect(service.getCredentialCalls).toBe(2);
+        expect(await service.unlock('pow', 'pow-salt-v2')).toBe('PoW vault password');
+    });
+
+    it('rejects an unavailable second assertion after create() returned no PRF', async () => {
+        service.createProvidesPrf = false;
+        service.failGetOnCall = 2;
+        await expect(service.enroll('pow', 'PoW vault password', 'pow-salt-v2'))
+            .rejects.toThrow('Device verification was not completed');
+        expect(service.getCredentialCalls).toBe(2);
+        expect(service.has('pow')).toBe(false);
     });
 
     it('stores only AES-GCM ciphertext and decrypts on a verified device', async () => {
