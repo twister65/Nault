@@ -49,6 +49,7 @@ export class ConfigureWalletComponent implements OnInit {
   newWalletSeed = '';
   newWalletMnemonic = '';
   newWalletMnemonicLines: string[][] = [];
+  creatingNewWallet = false;
   newPassword = '';
   readonly minimumPasswordLength = MIN_WALLET_PASSWORD_LENGTH;
   importSeedModel = '';
@@ -375,18 +376,35 @@ export class ConfigureWalletComponent implements OnInit {
   }
 
   async confirmNewSeed() {
+    if (this.creatingNewWallet) return;
     if (!this.hasConfirmedBackup) {
       return this.notifications.sendWarning(this.translocoService.translate('ui-notifications.confirm-wallet-backup'));
     }
+    this.creatingNewWallet = true;
+    let stage: 'local-account' | 'encrypt-and-save' = 'local-account';
     try {
+      // Derive the first account locally; do not make wallet persistence depend
+      // on a potentially unavailable preview/staging RPC endpoint.
       await this.walletService.createNewWallet(this.newWalletSeed);
-      await this.storePassword();
+      stage = 'encrypt-and-save';
+      await this.storePassword(); // Performs the single authenticated backup write.
       this.newWalletSeed = '';
+      this.newWalletMnemonic = '';
       this.newWalletMnemonicLines = [];
       this.saveNewWallet();
       this.activePanel = panels.final;
+
+      // Refresh only after the encrypted backup has been saved. RPC errors must
+      // never turn an already-created wallet into a failed setup.
+      void Promise.resolve().then(() => this.walletService.reloadBalances()).catch(() => {
+        this.notifications.sendWarning('Unable to refresh balances. Check your connection.');
+      });
     } catch {
+      // Diagnostic stage only: never print the seed, password or ciphertext.
+      console.warn('[wallet setup] new wallet setup failed at stage:', stage);
       this.notifications.sendError(this.translocoService.translate('ui-notifications.wallet-encryption-failed'));
+    } finally {
+      this.creatingNewWallet = false;
     }
   }
 
@@ -429,7 +447,9 @@ export class ConfigureWalletComponent implements OnInit {
   }
 
   saveNewWallet() {
-    this.walletService.saveWalletExport();
+    // setSoftwareWalletPassword() already committed the encrypted backup.
+    // Avoid a redundant second storage write that could falsely report a
+    // failed creation after the first write succeeded.
     this.walletService.informNewWallet();
 
     this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.wallet-created'));
