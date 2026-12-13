@@ -571,7 +571,9 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     this.serverAPI = settings.serverAPI;
     this.serverAPIUpdated = this.serverAPI;
     this.serverWS = settings.serverWS;
-    this.serverAuth = settings.serverAuth;
+    // Never prefill a secret into a browser input. Leaving it blank preserves
+    // any in-memory credential for the unchanged endpoint on Save.
+    this.serverAuth = null;
 
     this.minimumReceive = settings.minimumReceive;
     this.defaultRepresentative = settings.defaultRepresentative;
@@ -913,7 +915,7 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     this.serverAPIUpdated = this.appSettings.settings.serverAPI;
     this.serverAPI = this.serverAPIUpdated;
     this.serverWS = this.appSettings.settings.serverWS;
-    this.serverAuth = this.appSettings.settings.serverAuth;
+    this.serverAuth = null;
     this.serverNodeName = this.selectedLocalNode()?.name || '';
     if (this.selectedLocalNode()) this.localNodeToDeleteId = this.selectedLocalNode()!.value;
   }
@@ -1013,7 +1015,8 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
       this.serverNodeName = custom.isLocal ? custom.name : '';
       this.serverAPIUpdated = null;
       this.serverWS = custom.ws;
-      this.serverAuth = custom.auth;
+      // An edited RPC URL must never inherit an already-entered token.
+      this.serverAuth = null;
       this.shouldRandom = custom.shouldRandom ? this.translocoService.translate('general.yes') : this.translocoService.translate('general.no');
     }
 
