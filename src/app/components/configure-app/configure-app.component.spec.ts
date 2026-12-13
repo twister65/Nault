@@ -190,17 +190,49 @@ describe('ConfigureAppComponent', () => {
     const transloco = TestBed.inject(TranslocoService);
     await firstValueFrom(transloco.load(transloco.getActiveLang()));
     component.selectedServer = '';
+    // Mount Transloco's embedded settings view before exercising ngModel.
+    // The test runner must not observe an empty, not-yet-rendered template.
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#pow-source-help')).toBeTruthy();
+
     for (const source of ['best', 'nanoTo', 'server', 'custom', 'clientWebGL', 'clientCPU'] as const) {
-      component.selectedPoWOption = source;
-      settings.powSource = source;
       for (const rpc of ['https://rainstorm.city/api', 'https://rpc.nano.to/']) {
-        settings.serverAPI = rpc;
-        fixture.changeDetectorRef.markForCheck();
-        fixture.detectChanges();
+        const scenario = 'PoW=' + source + ', RPC=' + rpc;
+        // Exercise the same native select change as the user, in Angular's zone.
+        // Query the live element again in case Transloco recreated its view.
+        const selector = fixture.nativeElement.querySelector(
+          'select[aria-label="' + transloco.translate('configure-app.pow-source') + '"]'
+        ) as HTMLSelectElement;
+        expect(selector).toBeTruthy();
+        fixture.ngZone!.run(() => {
+          settings.powSource = source;
+          settings.serverAPI = rpc;
+          selector.value = source;
+          selector.dispatchEvent(new Event('change', { bubbles: true }));
+          fixture.changeDetectorRef.markForCheck();
+          fixture.detectChanges();
+        });
         await fixture.whenStable();
         fixture.detectChanges();
+        await fixture.whenRenderingDone();
+        fixture.detectChanges();
+
         const expected = source === 'nanoTo' || (source === 'server' && rpc === 'https://rpc.nano.to/');
-        expect(!!fixture.nativeElement.querySelector('#pow-vault-help')).toBe(expected);
+        // Keep the predicate and DOM assertions separate in the diagnostics:
+        // a real policy failure must never be treated as a render delay.
+        const actual = {
+          scenario,
+          selected: component.selectedPoWOption,
+          predicate: component.showNanoToPowApiKeys(),
+          settingsRendered: !!fixture.nativeElement.querySelector('#pow-source-help'),
+          visible: !!fixture.nativeElement.querySelector('#pow-vault-help')
+        };
+        expect(actual).toEqual({
+          scenario, selected: source, predicate: expected,
+          settingsRendered: true, visible: expected
+        });
       }
     }
     // Reject misleading domains, invalid URLs and unrelated PoW modes.
