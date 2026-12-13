@@ -1,0 +1,78 @@
+{
+  "labels": {
+    "en": {
+      "title": "Nault has been updated",
+      "understood": "Got it"
+    },
+    "fr": {
+      "title": "Nault a été mis à jour",
+      "understood": "Compris"
+    },
+    "es": {
+      "title": "Nault se ha actualizado",
+      "understood": "Entendido"
+    },
+    "de": {
+      "title": "Nault wurde aktualisiert",
+      "understood": "Verstanden"
+    },
+    "zh-HK": {
+      "title": "Nault 已更新",
+      "understood": "明白"
+    },
+    "nb": {
+      "title": "Nault er oppdatert",
+      "understood": "Forstått"
+    },
+    "da": {
+      "title": "Nault er blevet opdateret",
+      "understood": "Forstået"
+    },
+    "nl": {
+      "title": "Nault is bijgewerkt",
+      "understood": "Begrepen"
+    },
+    "fi": {
+      "title": "Nault on päivitetty",
+      "understood": "Selvä"
+    },
+    "pt-BR": {
+      "title": "Nault foi atualizado",
+      "understood": "Entendi"
+    },
+    "it": {
+      "title": "Nault è stato aggiornato",
+      "understood": "Ho capito"
+    },
+    "ja": {
+      "title": "Nault が更新されました",
+      "understood": "了解"
+    },
+    "ko": {
+      "title": "Nault가 업데이트되었습니다",
+      "understood": "확인"
+    },
+    "zh-CN": {
+      "title": "Nault 已更新",
+      "understood": "知道了"
+    }
+  },
+  "releases": {
+    "1.19.9": {
+      "en": "Improved automatic switching between public Nano nodes, compatibility with older nodes, and reliable balance display. Better recovery after Internet interruptions.",
+      "fr": "Amélioration de la bascule automatique entre les nœuds publics Nano, de la compatibilité avec les anciens nœuds et de la fiabilité de l’affichage du solde. Meilleure récupération après une coupure Internet.",
+      "es": "Mejoras en el cambio automático entre nodos públicos de Nano, la compatibilidad con nodos antiguos y la fiabilidad de los saldos mostrados. Mejor recuperación tras interrupciones de Internet.",
+      "de": "Verbesserter automatischer Wechsel zwischen öffentlichen Nano-Knoten, bessere Kompatibilität mit älteren Knoten und zuverlässigere Guthabenanzeige. Bessere Wiederherstellung nach Internetunterbrechungen.",
+      "zh-HK": "改善 Nano 公共節點的自動切換、舊版節點的相容性及餘額顯示的可靠性，並提升網絡中斷後的恢復能力。",
+      "nb": "Forbedret automatisk bytte mellom offentlige Nano-noder, kompatibilitet med eldre noder og pålitelig saldovisning. Bedre gjenoppretting etter nettverksbrudd.",
+      "da": "Forbedret automatisk skift mellem offentlige Nano-noder, kompatibilitet med ældre noder og mere pålidelig saldovisning. Bedre genoprettelse efter internetafbrydelser.",
+      "nl": "Verbeterde automatische overschakeling tussen openbare Nano-nodes, compatibiliteit met oudere nodes en betrouwbare saldoweergave. Beter herstel na internetonderbrekingen.",
+      "fi": "Parannettu automaattista vaihtoa julkisten Nano-solmujen välillä, yhteensopivuutta vanhempien solmujen kanssa ja saldonäytön luotettavuutta. Parempi palautuminen verkkokatkosten jälkeen.",
+      "pt-BR": "Melhorias na troca automática entre nós públicos da Nano, na compatibilidade com nós antigos e na confiabilidade da exibição do saldo. Melhor recuperação após interrupções da internet.",
+      "it": "Migliorati il passaggio automatico tra nodi pubblici Nano, la compatibilità con i nodi meno recenti e l’affidabilità della visualizzazione del saldo. Migliore ripristino dopo interruzioni di Internet.",
+      "ja": "Nano の公開ノード間の自動切り替え、旧バージョンのノードとの互換性、残高表示の信頼性を改善しました。インターネット接続が切断された後の復旧も改善しました。",
+      "ko": "Nano 공개 노드 간 자동 전환, 이전 노드와의 호환성 및 잔액 표시의 신뢰성을 개선했습니다. 인터넷 연결 중단 후 복구 기능도 개선했습니다.",
+      "zh-CN": "改进 Nano 公共节点的自动切换、旧版节点的兼容性及余额显示的可靠性，并提升网络中断后的恢复能力。"
+    }
+  }
+}

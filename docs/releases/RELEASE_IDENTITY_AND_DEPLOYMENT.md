@@ -38,3 +38,22 @@ When deploying a newer master commit without changing the package version, the A
 ## Rollback
 
 Use `~/bin/deploy-nault-master.sh --list`, then pass an exact directory basename to `--rollback`. The script keeps previous releases and checks the served `ngsw.json`. Check browser PWA caches after rollback: installed clients may temporarily retain a different build.
+
+
+## Localized post-update dialog
+
+When preparing a new stable release, add its exact package.json version to
+`src/assets/release-notes.json` with a short, plain-text summary based on the
+release note in `docs/releases/vX.Y.Z.md`, translated into all 14 supported
+languages. Retain the prior entries. Run `npm run test:i18n` before tagging;
+the check requires a summary for the current package version.
+
+The renderer uses its embedded release version on startup (both Desktop and
+PWA), not the updater's available version. No network request or translation
+service is involved. A clean install establishes a baseline; existing installs
+without a marker see the current note once. Acknowledgment is stored locally,
+separately per browser origin or Desktop profile. Same-version rebuilds and
+rollbacks do not display a new note. If releases are skipped, only the newly
+installed version's summary is presented. Verify update, acknowledgment,
+restart, rollback, language and offline behavior using a non-production profile.
+The existing update/signing safeguards and PoW vault startup prompt are unchanged.

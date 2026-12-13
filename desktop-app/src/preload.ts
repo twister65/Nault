@@ -6,6 +6,8 @@ const allowedIncoming = new Set(['ledger', 'deeplink']);
 const allowedOutgoing = new Set(['ledger', 'deeplink-ready']);
 
 contextBridge.exposeInMainWorld('naultDesktop', {
+  // Read-only runtime metadata; no new IPC channel or privileged action.
+  electronVersion: process.versions.electron,
   on(channel: string, listener: (...args: any[]) => void): boolean {
     if (!allowedIncoming.has(channel) || typeof listener !== 'function') {
       return false;
