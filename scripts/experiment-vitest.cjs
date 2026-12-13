@@ -41,7 +41,53 @@ function repairAsyncStubs(source, file) {
   }
   visit(ast);
   for (const pos of edits.sort((a, b) => b - a)) {
-    source = source.slice(0, pos) + '\nreturn undefined as never;\n' + source.slice(pos);
+    const lineStart = source.lastIndexOf('\n', pos - 1) + 1;
+    const indent = source.slice(lineStart, pos);
+    if (indent.trim() === '') {
+      // Insert ahead of the closing-brace indentation; no blank trailing spaces.
+      source = source.slice(0, lineStart) + indent + '  return undefined as never;\n' + source.slice(lineStart);
+    } else {
+      source = source.slice(0, pos) + '\nreturn undefined as never;\n' + source.slice(pos);
+    }
+  }
+  return source;
+}
+
+// Zone.js patches Vitest's global lifecycle and test functions, not the
+// imported bindings. Preserve imported vi, expect and types; use only the
+// patched globals for registration. No changes to test bodies or assertions.
+function useZonePatchedGlobals(source, file) {
+  const ts = require('typescript');
+  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+  const names = new Set(['describe', 'suite', 'it', 'test', 'beforeEach',
+    'afterEach', 'beforeAll', 'afterAll']);
+  const edits = [];
+  for (const statement of ast.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier) ||
+        statement.moduleSpecifier.text !== 'vitest') continue;
+    const clause = statement.importClause;
+    const bindings = clause?.namedBindings;
+    if (!bindings || !ts.isNamedImports(bindings)) continue;
+    const retained = [];
+    for (const element of bindings.elements) {
+      if (!element.isTypeOnly && !clause.isTypeOnly && names.has((element.propertyName || element.name).text)) {
+        assert.ok(!element.propertyName || element.propertyName.text === element.name.text,
+          'Review aliased Vitest hook in ' + file);
+      } else {
+        retained.push(element.getText(ast));
+      }
+    }
+    if (retained.length === bindings.elements.length) continue;
+    if (retained.length) {
+      edits.push([bindings.getStart(ast), bindings.end, '{ ' + retained.join(', ') + ' }']);
+    } else if (clause.name) {
+      edits.push([clause.getStart(ast), clause.end, clause.name.getText(ast)]);
+    } else {
+      edits.push([statement.getStart(ast), statement.end, '']);
+    }
+  }
+  for (const [start, end, replacement] of edits.sort((a, b) => b[0] - a[0])) {
+    source = source.slice(0, start) + replacement + source.slice(end);
   }
   return source;
 }
@@ -53,6 +99,13 @@ function verifyAsyncStubRepair() {
   const expected = prefix + comments + '\nreturn undefined as never;\n});';
   assert.equal(repairAsyncStubs(original, 'fixture.spec.ts'), expected);
   assert.equal(repairAsyncStubs(expected, 'fixture.spec.ts'), expected, 'Repair must be idempotent');
+  const indented = prefix + '\n      // preserve this comment\n    });';
+  const indentedExpected = prefix + '\n      // preserve this comment\n      return undefined as never;\n    });';
+  assert.equal(repairAsyncStubs(indented, 'fixture.spec.ts'), indentedExpected);
+  const imports = "import { describe, beforeEach, it, vi, expect, type Mock } from 'vitest';\nit('works', () => {});";
+  const importsExpected = "import { vi, expect, type Mock } from 'vitest';\nit('works', () => {});";
+  assert.equal(useZonePatchedGlobals(imports, 'fixture.spec.ts'), importsExpected);
+  assert.equal(useZonePatchedGlobals(importsExpected, 'fixture.spec.ts'), importsExpected);
   const realCallback = prefix + 'return Promise.resolve();});';
   assert.equal(repairAsyncStubs(realCallback, 'fixture.spec.ts'), realCallback);
   const unrelated = "vi.spyOn(component, 'other').mockImplementation(() => {});";
@@ -146,6 +199,7 @@ case 'repair-known-types': {
     // Angular's schematic turns .and.stub() into a void callback; retain the
     // intentional undefined result for these typed async lifecycle/probe stubs.
     repaired = repairAsyncStubs(repaired, file);
+    repaired = useZonePatchedGlobals(repaired, file);
     if (file.endsWith('/receivable-push.service.spec.ts')) {
       repaired = repaired.replace(/\(service\.isInstalledPwa as Mock\)\.and\.callThrough\(\)/g,
         '(service.isInstalledPwa as Mock).mockImplementation(ReceivablePushService.prototype.isInstalledPwa)');
