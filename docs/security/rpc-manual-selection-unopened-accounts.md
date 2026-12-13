@@ -1,6 +1,6 @@
 # Preview RPC node selection and unopened-account responses
 
-Status: **proposed; browser validation and CI pending**.
+Status: **fix proposed; new explicit-node failover regression awaiting CI and Windows browser validation**.
 
 ## Reported symptom
 
@@ -38,10 +38,17 @@ must not depend on Twister32.
 
 ## Patch
 
-- `serverPinned` is set only when saving an explicit node in Settings.
-  The selected endpoint is persisted and remains pinned for wallet RPC
-  and health checks, so unrelated fallback endpoints are not contacted.
-  `The best` clears the pin and retains automatic failover.
+- A **manually chosen public RPC** remains the selected endpoint while its
+  wallet RPC or availability health check succeeds. On confirmed transport or
+  compatible-wallet RPC failure, Nault may select a *healthy* public backup
+  (RPC + WebSocket together); successful requests never trigger failover.
+- `serverPinned` remains true only for private/authenticated, RPC-only, and
+  Offline choices. A historical public-node pin saved by the initial PR #147
+  Preview is normalized to false when loading settings.
+- `The best` is the proactive selection mode; manually selected public
+  endpoints use the normal reactive failure checks. Neither mode retries
+  signed transactions, switches nodes because of a WebSocket-only outage
+  when RPC works, nor replays authentication credentials across hosts.
 - On successful The best failover, keep the `random` mode and the chosen
   healthy endpoint across app reloads until the background ranking runs.
 - Accept `Account not found` **only** for accounts actually requested in
@@ -76,20 +83,65 @@ https://agent.tinyfish.ai/runs/a436dd27-1de2-4f1b-b902-36ad2d9aef95
 - This is a Playwright-style browser automation and does not prove execution
   on Windows Chrome. No real wallet secrets or funds were used.
 
-The latest commit `d2812a2` passed GitHub Merge Gate, lint, CodeQL,
-Electron and Docker checks; an additional Windows Chrome/network trace
-remains necessary before merging.
+The earlier commit `d2812a2` passed GitHub Merge Gate, lint, CodeQL,
+Electron and Docker checks. The new health-based manual failover commits
+require a fresh CI run and Windows Chrome/network trace before merging.
+
+
+## Follow-up from Windows Chrome HAR (13 December 2026)
+
+The user first observed **automatic** failover from Twister32 to a healthy
+Rainstorm RPC, then explicitly selected Twister32. At that point:
+
+- Rainstorm `block_count`, `confirmation_quorum` and `version` requests had
+  succeeded with HTTP **200** before the manual switch.
+- All four recorded Twister32 `POST /proxy` attempts failed at browser level
+  (status 0) even though `OPTIONS /proxy` returned HTTP 204: Chrome logged
+  missing `Access-Control-Allow-Origin`; the associated WebSocket handshake
+  also failed.
+- The health diagnostic reported `Candidate pool:
+  { selected: 'twister32-rsnano', totalEndpoints: 1 }`. This is direct
+  evidence that `serverPinned` was preventing all automatic alternatives.
+  Reconnect attempts repeated without switching the selected RPC.
+- The user then explicitly restored Rainstorm and its RPC stats succeeded
+  with HTTP 200; its WebSocket connected.
+
+Root cause of *no second failover*: the first PR #147 pin policy treated
+all manual selections as permanently pinned, including the public Twister32
+endpoint. It conflated "prefer my chosen public node while healthy" with
+"never fail over even after transport failure". The fix keeps permanent
+pinning only where required for private/RPC-only nodes.
+
+The HAR records request URLs, headers and potentially wallet-related payloads.
+Do not attach an unredacted HAR to a public GitHub PR. Only the sanitized
+host/action/status summary above is retained in this documentation.
+
+### Required follow-up verification
+
+- [ ] Start with a walletless app; let Twister32 fail over to Rainstorm.
+- [ ] Manually select Twister32 and click **Update Server Settings**.
+      When both WS and RPC fail, Nault must automatically revert to a
+      verified healthy fallback such as Rainstorm (without user intervention).
+- [ ] Once Rainstorm is healthy, check for **no repeated Twister32 requests**
+      after the fallback completes.
+- [ ] Manually select Rainstorm (or Nano.to) and keep it reachable. It must
+      remain selected without speculative queries to Twister32.
+- [ ] Save an authenticated private/RPC-only endpoint. No automatic public
+      fallback or credential leakage is permitted.
+- [ ] Verify a WebSocket failure **alone** does not force failover when
+      the selected RPC answers correctly.
+- [ ] Test with an existing encrypted wallet and with an unconfigured wallet.
 
 ## Acceptance checks
 
 - [ ] CI: Angular/Vitest, lint, CodeQL/Merge Gate all green.
 - [ ] Open the **stacked PR Preview** (includes PR #146's wallet-creation
       change); create a *disposable* new wallet.
-- [ ] Save `Rainstorm City` in the RPC server dropdown, then refresh; Network
-      should show wallet reads to Rainstorm only (no Twister32 fallback).
-- [ ] Save `Nano.to`, then refresh; wallet RPC requests should go to Nano.to
-      only. If Nano.to rejects a required wallet action, show an actionable
-      node/RPC warning rather than calling a different node silently.
+- [ ] Save `Rainstorm City` in the RPC server dropdown, then refresh; if
+      Rainstorm is healthy, Network must show wallet reads to Rainstorm only.
+- [ ] Save `Nano.to`, then refresh; if its required wallet RPC reads work,
+      Nano.to remains selected. If they fail, choose a verified responsive
+      fallback or report an actionable error if none are available.
 - [ ] For an unopened account, expect zero known confirmed balance when
       returned a valid V25 `Account not found` response, not a false RPC
       compatibility error. Do not silently overwrite nonzero existing balances
