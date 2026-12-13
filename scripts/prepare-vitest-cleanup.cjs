@@ -67,6 +67,26 @@ if (process.argv[2] === 'manifest') {
       s.slice(end).replace('all five legacy consumer files', 'the legacy Electron ASAR consumer');
   });
 
+  // make-dir 2.x/3.x were pulled in by the removed Istanbul reporters.
+  // Keep the remaining make-dir (Less) and all resolved semver checks.
+  edit('scripts/test-semver-security.test.cjs', s => {
+    s = once(s, "    ['node_modules/make-dir', '5.7.2'],\n", '');
+    s = once(s, "    ['node_modules/tiny-async-pool', '5.7.2'],\n    ['node_modules/istanbul-lib-report/node_modules/make-dir', '6.3.1']", "    ['node_modules/tiny-async-pool', '5.7.2']");
+    return s + [
+      '',
+      "test('retired Istanbul make-dir consumers remain absent; remaining copies keep compatible semver', () => {",
+      "  assert.equal(lock.packages['node_modules/istanbul-lib-report'], undefined);",
+      "  assert.equal(lock.packages['node_modules/istanbul-lib-source-maps'], undefined);",
+      "  for (const [path, entry] of Object.entries(lock.packages)) {",
+      "    if (!path.endsWith('/make-dir')) continue;",
+      "    assert.ok(!['2.1.0', '3.1.0'].includes(entry.version), path + ' retired make-dir copy');",
+      "  }",
+      "  assert.ok(Object.entries(lock.packages).some(([path, entry]) => path.endsWith('/make-dir') && entry.version === '5.1.0'), 'Less make-dir must remain installed');",
+      "});",
+      ""
+    ].join('\n');
+  });
+
   edit('scripts/test-lodash-security.test.cjs', s => once(
     once(s, " / Karma consumers", " consumers"),
     ",\n    ['node_modules/karma', '6.4.4', '^4.17.21']", ''));
