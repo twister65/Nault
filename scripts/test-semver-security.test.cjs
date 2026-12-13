@@ -54,9 +54,7 @@ test('Ledger devices and legacy native build chain remain on compatible patched 
   const versions = [
     ['node_modules/@ledgerhq/devices', '7.8.5'],
     ['node_modules/node-abi', '5.7.2'],
-    ['node_modules/make-dir', '5.7.2'],
-    ['node_modules/tiny-async-pool', '5.7.2'],
-    ['node_modules/istanbul-lib-report/node_modules/make-dir', '6.3.1']
+    ['node_modules/tiny-async-pool', '5.7.2']
   ];
   for (const [parent, expected] of versions) {
     assert.ok(lock.packages[parent], parent + ' missing from lockfile');
@@ -83,4 +81,14 @@ test('semver major is compatible with the original dependency specification of e
     assert.equal(actualMajor, wantMajor,
       path + ': semver ' + resolved + ' violates declared ' + requirement);
   }
+});
+
+test('retired Istanbul make-dir consumers remain absent; remaining copies keep compatible semver', () => {
+  assert.equal(lock.packages['node_modules/istanbul-lib-report'], undefined);
+  assert.equal(lock.packages['node_modules/istanbul-lib-source-maps'], undefined);
+  for (const [path, entry] of Object.entries(lock.packages)) {
+    if (!path.endsWith('/make-dir')) continue;
+    assert.ok(!['2.1.0', '3.1.0'].includes(entry.version), path + ' retired make-dir copy');
+  }
+  assert.ok(Object.entries(lock.packages).some(([path, entry]) => path.endsWith('/make-dir') && entry.version === '5.1.0'), 'Less make-dir must remain installed');
 });
