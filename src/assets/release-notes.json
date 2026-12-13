@@ -73,6 +73,22 @@
       "ja": "Nano の公開ノード間の自動切り替え、旧バージョンのノードとの互換性、残高表示の信頼性を改善しました。インターネット接続が切断された後の復旧も改善しました。",
       "ko": "Nano 공개 노드 간 자동 전환, 이전 노드와의 호환성 및 잔액 표시의 신뢰성을 개선했습니다. 인터넷 연결 중단 후 복구 기능도 개선했습니다.",
       "zh-CN": "改进 Nano 公共节点的自动切换、旧版节点的兼容性及余额显示的可靠性，并提升网络中断后的恢复能力。"
+    },
+    "1.19.10": {
+      "en": "About Nault now displays the Electron or Angular version. After an update, a short release summary appears in your language. Improved balance refresh after sending, graphical authentication for Linux updates, and updated Electron, Angular and security dependencies.",
+      "fr": "À propos de Nault affiche désormais la version d’Electron ou d’Angular. Après une mise à jour, un court résumé apparaît dans votre langue. Amélioration de l’actualisation du solde après un envoi et de l’authentification graphique des mises à jour Linux. Electron, Angular et dépendances de sécurité actualisés.",
+      "es": "Acerca de Nault muestra ahora la versión de Electron o Angular. Tras actualizar, aparece un resumen en tu idioma. Mejoras en la actualización del saldo tras enviar y en la autenticación gráfica de las actualizaciones de Linux. Electron, Angular y dependencias de seguridad actualizados.",
+      "de": "Über Nault zeigt jetzt die Electron- oder Angular-Version an. Nach einem Update erscheint eine kurze Zusammenfassung in deiner Sprache. Verbesserte Guthabenaktualisierung nach dem Senden und grafische Authentifizierung für Linux-Updates. Electron, Angular und Sicherheitsabhängigkeiten aktualisiert.",
+      "zh-HK": "「關於 Nault」現顯示 Electron 或 Angular 版本。更新後會以你的語言顯示簡短版本摘要。改善傳送後的餘額更新及 Linux 更新的圖形介面驗證，並更新 Electron、Angular 和安全相關依賴套件。",
+      "nb": "Om Nault viser nå Electron- eller Angular-versjonen. Etter en oppdatering vises et kort sammendrag på ditt språk. Forbedret saldooppdatering etter sending og grafisk autentisering for Linux-oppdateringer. Electron, Angular og sikkerhetsavhengigheter er oppdatert.",
+      "da": "Om Nault viser nu Electron- eller Angular-versionen. Efter en opdatering vises et kort resumé på dit sprog. Forbedret saldoopdatering efter afsendelse og grafisk godkendelse af Linux-opdateringer. Electron, Angular og sikkerhedsafhængigheder er opdateret.",
+      "nl": "Over Nault toont nu de Electron- of Angular-versie. Na een update verschijnt een korte samenvatting in je taal. Verbeterde saldovernieuwing na verzending en grafische authenticatie voor Linux-updates. Electron, Angular en beveiligingsafhankelijkheden zijn bijgewerkt.",
+      "fi": "Tietoja Naultista näyttää nyt Electron- tai Angular-version. Päivityksen jälkeen näytetään lyhyt yhteenveto omalla kielelläsi. Saldon päivitystä lähetyksen jälkeen ja Linux-päivitysten graafista tunnistautumista on parannettu. Electron, Angular ja tietoturvariippuvuudet on päivitetty.",
+      "pt-BR": "Sobre o Nault agora exibe a versão do Electron ou do Angular. Após uma atualização, aparece um resumo no seu idioma. Melhorias na atualização do saldo após envios e na autenticação gráfica para atualizações do Linux. Electron, Angular e dependências de segurança atualizados.",
+      "it": "Informazioni su Nault mostra ora la versione di Electron o Angular. Dopo un aggiornamento appare un breve riepilogo nella tua lingua. Migliorati l’aggiornamento del saldo dopo l’invio e l’autenticazione grafica per gli aggiornamenti Linux. Electron, Angular e dipendenze di sicurezza aggiornati.",
+      "ja": "「Nault について」に Electron または Angular のバージョンが表示されます。更新後は設定言語で変更内容の概要が表示されます。送金後の残高更新と Linux 更新時のグラフィカル認証を改善しました。Electron、Angular およびセキュリティ関連の依存パッケージも更新しました。",
+      "ko": "Nault 정보에 Electron 또는 Angular 버전이 표시됩니다. 업데이트 후 설정된 언어로 간단한 변경 사항을 확인할 수 있습니다. 송금 후 잔액 갱신과 Linux 업데이트의 그래픽 인증을 개선했습니다. Electron, Angular 및 보안 관련 종속성을 업데이트했습니다.",
+      "zh-CN": "“关于 Nault”现显示 Electron 或 Angular 版本。更新后会以所选语言显示简短版本摘要。改进转账后的余额刷新及 Linux 更新的图形界面身份验证，并更新 Electron、Angular 和安全相关依赖。"
     }
   }
 }
