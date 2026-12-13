@@ -352,3 +352,10 @@
     </form>
   </div>
 }
+
+
+<!-- The security-sensitive PoW unlock prompt has priority. -->
+@if (releaseNotesVersion && !showPowVaultUnlock) {
+  <app-release-notes-dialog [version]="releaseNotesVersion" [language]="settings.settings.language"
+    (acknowledged)="acknowledgeReleaseNotes()"></app-release-notes-dialog>
+}

@@ -214,3 +214,24 @@ assert.deepEqual(untranslated, [
   'welcome.any-node-always-available.1.2-link-nault'
 ], 'Unexpected untranslated Hong Kong Chinese labels');
 console.log('Official localized Nano accepted-here badge and currency symbol validated');
+
+// Release summaries are bundled locally and must exist for every supported language.
+const releaseNotes = require('../src/assets/release-notes.json');
+const currentRelease = require('../package.json').version;
+const releaseLanguages = ['en', ...languages].sort();
+assert.deepEqual(Object.keys(releaseNotes.labels).sort(), releaseLanguages);
+assert.ok(releaseNotes.releases[currentRelease], 'Missing localized release summary for ' + currentRelease);
+for (const language of releaseLanguages) {
+  for (const key of ['title', 'understood']) {
+    assert.ok(releaseNotes.labels[language][key]?.trim(), 'Missing release dialog ' + key + ': ' + language);
+  }
+}
+for (const [version, summaries] of Object.entries(releaseNotes.releases)) {
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+  assert.deepEqual(Object.keys(summaries).sort(), releaseLanguages);
+  for (const language of releaseLanguages) {
+    assert.ok(typeof summaries[language] === 'string' && summaries[language].trim().length > 0 && summaries[language].length <= 500,
+      'Invalid short release summary: ' + version + '/' + language);
+  }
+}
+console.log('Localized release notes validated for ' + currentRelease);

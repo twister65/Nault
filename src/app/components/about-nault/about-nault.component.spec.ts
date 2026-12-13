@@ -1,6 +1,15 @@
-import { AboutNaultComponent, readBuildCommit, readBuildVersion, readPwaDomain } from './about-nault.component';
+import { AboutNaultComponent, readBuildCommit, readBuildVersion, readPwaDomain, readFrameworkVersion } from './about-nault.component';
+
+import { VERSION } from '@angular/core';
 
 describe('Nault build commit', () => {
+  it('displays the actual runtime version for the selected platform', () => {
+    expect(readFrameworkVersion(false, '45.7.0')).toBe(VERSION.full);
+    expect(readFrameworkVersion(true, '45.7.0')).toBe('45.7.0');
+    expect(readFrameworkVersion(true, undefined)).toBeNull();
+    expect(readFrameworkVersion(true, '<script>')).toBeNull();
+  });
+
   it('accepts a full commit SHA and normalizes its case', () => {
     const fullSha = 'ABCDEF1234567890ABCDEF1234567890ABCDEF12';
     expect(readBuildCommit({ commit: fullSha })).toBe(fullSha.toLowerCase());
