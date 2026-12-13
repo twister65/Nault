@@ -89,6 +89,22 @@
       "ja": "「Nault について」に Electron または Angular のバージョンが表示されます。更新後は設定言語で変更内容の概要が表示されます。送金後の残高更新と Linux 更新時のグラフィカル認証を改善しました。Electron、Angular およびセキュリティ関連の依存パッケージも更新しました。",
       "ko": "Nault 정보에 Electron 또는 Angular 버전이 표시됩니다. 업데이트 후 설정된 언어로 간단한 변경 사항을 확인할 수 있습니다. 송금 후 잔액 갱신과 Linux 업데이트의 그래픽 인증을 개선했습니다. Electron, Angular 및 보안 관련 종속성을 업데이트했습니다.",
       "zh-CN": "“关于 Nault”现显示 Electron 或 Angular 版本。更新后会以所选语言显示简短版本摘要。改进转账后的余额刷新及 Linux 更新的图形界面身份验证，并更新 Electron、Angular 和安全相关依赖。"
+    },
+    "1.19.11": {
+      "en": "Receive pending funds directly from the New badge on the Accounts page, with software wallets and Ledger. Updated security dependencies and browser targets, removed dynamic eval from the Nano secure random loader, and migrated the test suite to Vitest.",
+      "fr": "Recevez directement les fonds en attente depuis le bouton Nouveau de la page Comptes, avec un portefeuille logiciel ou Ledger. Dépendances de sécurité et cibles de navigateurs actualisées, suppression d’eval du générateur aléatoire sécurisé Nano et migration des tests vers Vitest.",
+      "es": "Recibe fondos pendientes directamente con el botón Nuevo de la página Cuentas, tanto con monederos de software como con Ledger. Dependencias de seguridad y navegadores objetivo actualizados, eliminación de eval del generador aleatorio seguro de Nano y migración de las pruebas a Vitest.",
+      "de": "Empfange ausstehende Beträge direkt über die Schaltfläche Neu auf der Kontoseite, mit Software-Wallets oder Ledger. Sicherheitsabhängigkeiten und Browserziele wurden aktualisiert, eval aus dem sicheren Nano-Zufallszahlengenerator entfernt und die Tests auf Vitest umgestellt.",
+      "zh-HK": "現在可在帳戶頁面直接按「新增」按鈕接收待收款項，支援軟件錢包和 Ledger。更新安全相關依賴套件及目標瀏覽器，移除 Nano 安全亂數載入器中的 eval，並將測試遷移至 Vitest。",
+      "nb": "Motta ventende midler direkte med Ny-knappen på kontosiden, både med programvarelommebok og Ledger. Sikkerhetsavhengigheter og nettlesermål er oppdatert, eval er fjernet fra Nanos sikre tilfeldighetsgenerator, og testene er flyttet til Vitest.",
+      "da": "Modtag ventende beløb direkte med Ny-knappen på kontosiden, både med software-wallet og Ledger. Sikkerhedsafhængigheder og browsermål er opdateret, eval er fjernet fra Nanos sikre tilfældighedsgenerator, og testene er flyttet til Vitest.",
+      "nl": "Ontvang openstaande bedragen rechtstreeks via de knop Nieuw op de accountpagina, met softwarewallets of Ledger. Beveiligingsafhankelijkheden en browserdoelen zijn bijgewerkt, eval is verwijderd uit de veilige Nano-willekeurigheidsgenerator en de tests zijn gemigreerd naar Vitest.",
+      "fi": "Vastaanota odottavat varat suoraan Tilit-sivun Uusi-painikkeesta ohjelmistolompakolla tai Ledgerillä. Tietoturvariippuvuudet ja selaintavoitteet on päivitetty, eval on poistettu Nanon turvallisesta satunnaislukugeneraattorista ja testit on siirretty Vitestiin.",
+      "pt-BR": "Receba fundos pendentes diretamente pelo botão Novo na página de contas, com carteiras de software ou Ledger. Dependências de segurança e navegadores-alvo atualizados, remoção de eval do gerador aleatório seguro do Nano e migração dos testes para Vitest.",
+      "it": "Ricevi i fondi in sospeso direttamente dal pulsante Nuovo nella pagina Conti, con portafogli software o Ledger. Aggiornate le dipendenze di sicurezza e i browser di destinazione, rimosso eval dal generatore casuale sicuro di Nano e migrati i test a Vitest.",
+      "ja": "アカウント画面の「新規」ボタンから、ソフトウェアウォレットまたは Ledger で受取待ちの資金を直接受け取れます。セキュリティ関連の依存パッケージと対象ブラウザーを更新し、Nano の安全な乱数生成処理から eval を削除して、テストを Vitest に移行しました。",
+      "ko": "계정 화면의 새 항목 버튼에서 소프트웨어 지갑 또는 Ledger로 수신 대기 중인 자금을 직접 받을 수 있습니다. 보안 관련 종속성과 대상 브라우저를 업데이트하고, Nano의 안전한 난수 생성 처리에서 eval을 제거했으며 테스트를 Vitest로 전환했습니다.",
+      "zh-CN": "现在可在账户页面通过“新”按钮直接接收待收款项，支持软件钱包和 Ledger。更新安全相关依赖及目标浏览器，移除 Nano 安全随机数加载器中的 eval，并将测试迁移至 Vitest。"
     }
   }
 }
