@@ -57,6 +57,25 @@ export class AccountsComponent implements OnInit, OnDestroy {
   viewAdvanced = false;
   newAccountIndex = null;
   confirmingAccountManagement = false;
+  receivingAccountId: string | null = null;
+
+  async receiveAccountPending(account: WalletAccount): Promise<void> {
+    if (this.receivingAccountId || this.walletService.processingPending || this.ledger.signingInProgress) return;
+    this.receivingAccountId = account.id;
+    try {
+      const result = await this.walletService.receivePendingForAccount(account);
+      if (result.received) {
+        this.notificationService.removeNotification('success-receive');
+        this.notificationService.sendSuccess(this.translocoService.translate('ui-notifications.receive-success'), { identifier: 'success-receive' });
+      }
+      if (result.failed) this.notificationService.sendError(this.translocoService.translate('ui-notifications.receive-failed'));
+      if (result.refreshFailed) this.notificationService.sendWarning(this.translocoService.translate('ui-shell.balance-refresh-failed'));
+    } catch (error) {
+      this.notificationService.sendError(this.translocoService.translate('ui-notifications.receive-failed-detail', { error: error instanceof Error ? error.message : String(error) }));
+    } finally {
+      this.receivingAccountId = null;
+    }
+  }
 
   /**
    * Live WebSocket events may have been missed while managing accounts.
@@ -104,7 +123,7 @@ export class AccountsComponent implements OnInit, OnDestroy {
     public settings: AppSettingsService,
     private representatives: RepresentativeService,
     private router: Router,
-    private ledger: LedgerService,
+    public ledger: LedgerService,
     private translocoService: TranslocoService) { }
 
   async ngOnInit() {

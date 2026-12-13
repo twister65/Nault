@@ -1371,7 +1371,7 @@ export class WalletService {
   // Remove a pending account from the pending list
   async removePendingBlock(blockHash: string) {
     const index = this.wallet.pendingBlocks.findIndex(b => b.hash === blockHash);
-    this.wallet.pendingBlocks.splice(index, 1);
+    if (index >= 0) this.wallet.pendingBlocks.splice(index, 1);
   }
 
   // Clear the list of pending blocks
@@ -1383,6 +1383,66 @@ export class WalletService {
     const x = new BigNumber(a.amount);
     const y = new BigNumber(b.amount);
     return y.comparedTo(x) ?? 0;
+  }
+
+  // Explicit account-level receive. Reserve before the unlock dialog and hold
+  // the existing automatic-receive guard for the entire sequential batch.
+  async receivePendingForAccount(account: WalletAccount): Promise<{received: number; failed: boolean; refreshFailed: boolean}> {
+    const result = { received: 0, failed: false, refreshFailed: false };
+    if (this.processingPending || this.manualReceiveAccounts.size ||
+        this.getWalletAccount(account.id) !== account || !this.beginManualReceive(account.id)) return result;
+
+    this.processingPending = true;
+    const ledger = this.isLedgerWallet();
+    let attempted = false;
+    try {
+      // Only accept the sources visible when the user clicked; do not extend
+      // the batch with new incoming transactions while a Ledger prompt is open.
+      const sources = [...new Set(this.wallet.pendingBlocks
+        .filter(block => block.account === account.id).map(block => block.hash))];
+      if (!sources.length) return result;
+      if (this.isLocked() && !(await this.requestWalletUnlock())) return result;
+      // Reconcile the pending list before creating any receive block.
+      await this.reloadBalances();
+      for (const source of sources) {
+        if (this.getWalletAccount(account.id) !== account || this.isLocked()) break;
+        if (this.successfulBlocks.includes(source) ||
+            !this.wallet.pendingBlocks.some(block => block.account === account.id && block.hash === source)) continue;
+        attempted = true;
+        const hash = await this.nanoBlock.generateReceive(account, source, ledger);
+        if (!hash) {
+          // A Ledger refusal or disconnect is already handled by NanoBlockService.
+          result.failed = !ledger;
+          break;
+        }
+        result.received++;
+        if (this.getWalletAccount(account.id) !== account) break;
+        if (!this.successfulBlocks.includes(source)) {
+          if (this.successfulBlocks.length >= 15) this.successfulBlocks.shift();
+          this.successfulBlocks.push(source);
+        }
+        await this.removePendingBlock(source);
+        this.wallet.pendingBlocksUpdate$.next({
+          account: account.id, sourceHash: source, destinationHash: hash, hasBeenReceived: true
+        });
+        this.wallet.pendingBlocksUpdate$.next(null);
+      }
+    } finally {
+      // Keep the reservation until the authoritative balance refresh ends.
+      // A refresh failure cannot turn a successfully published block into a
+      // failed publication or cause a second manual attempt.
+      try {
+        if (attempted && this.getWalletAccount(account.id) === account) {
+          await this.reloadBalances();
+        }
+      } catch {
+        result.refreshFailed = true;
+      } finally {
+        this.endManualReceive(account.id);
+        this.processingPending = false;
+      }
+    }
+    return result;
   }
 
   async processPendingBlocks() {

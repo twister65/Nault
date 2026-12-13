@@ -22,6 +22,15 @@ describe('AccountsComponent', () => {
     // Constructor smoke test; lifecycle scenarios supply explicit inputs and I/O mocks.
   });
 
+  it('delegates an explicit receive only to the selected account', async () => {
+    const wallet = (component as any).walletService;
+    const account = { id: 'nano_account' } as any;
+    const receive = spyOn(wallet, 'receivePendingForAccount').and.resolveTo({ received: 0, failed: false, refreshFailed: false });
+    await component.receiveAccountPending(account);
+    expect(receive).toHaveBeenCalledOnceWith(account);
+    expect(component.receivingAccountId).toBeNull();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
