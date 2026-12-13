@@ -84,8 +84,31 @@ case 'repair-known-types': {
     const fixed = source
       .replace(/\.mockResolvedValue\(\)/g, '.mockResolvedValue(undefined)')
       .replace(/vi\.spyOn<any>\(\s*service\s*,/g, 'vi.spyOn(service as any,')
-      .replace(/\.mock\.lastCall\[/g, '.mock.lastCall![');
-    if (fixed !== source) fs.writeFileSync(file, fixed);
+      .replace(/vi\.spyOn<any>/g, 'vi.spyOn<any, any>')
+      .replace(/\.mock\.lastCall(?=\[|;)/g, '.mock.lastCall!');
+    // The old Jasmine stubs deliberately return undefined even for methods
+    // declared async or boolean. Keep their runtime behaviour and call tracking,
+    // with an explicit test-only cast at the affected mock boundaries.
+    let repaired = fixed;
+    const stubMethods = ['isNetworkOnline', 'checkNodeAvailability', 'loadLedger',
+      'activateFailover', 'fetch', 'getHashWebGL', 'refresh'];
+    for (const method of stubMethods) {
+      const pattern = new RegExp("(['\"]" + method + "['\"]\\)\\.mockReturnValue\\()undefined(\\))", 'g');
+      repaired = repaired.replace(pattern, '$1undefined as never$2');
+    }
+    // Angular's schematic turns .and.stub() into a void callback; retain the
+    // intentional undefined result for these typed async lifecycle/probe stubs.
+    repaired = repaired.replace(/(['"](?:ngOnInit|checkNodeAvailability)['"]\)\.mockImplementation\()\(\)\s*=>\s*\{(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*\}(\))/g,
+      '$1() => undefined as never$2');
+    if (file.endsWith('/receivable-push.service.spec.ts')) {
+      repaired = repaired.replace(/\(service\.isInstalledPwa as Mock\)\.and\.callThrough\(\)/g,
+        '(service.isInstalledPwa as Mock).mockImplementation(ReceivablePushService.prototype.isInstalledPwa)');
+    }
+    if (file.endsWith('/wallet.service.spec.ts')) {
+      repaired = repaired.replace(/vi\.spyOn\(service,\s*'createLedgerAccount'\)/g,
+        "vi.spyOn(service as { createLedgerAccount: (index: number) => Promise<any> }, 'createLedgerAccount')");
+    }
+    if (repaired !== source) fs.writeFileSync(file, repaired);
   }
   // No test exclusions, assertion removal or changes to production code.
   const changed = execFileSync('git', ['diff', '--name-only', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean);
