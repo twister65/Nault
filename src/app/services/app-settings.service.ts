@@ -40,6 +40,9 @@ export interface AppSettings {
   pendingOption: string;
   decentralizedAliasesOption: string;
   serverName: string;
+  // Set only by an explicit node selection in Settings. Legacy/default selections
+  // retain automatic recovery, while a manually chosen RPC must stay selected.
+  serverPinned: boolean;
   serverAPI: string | null;
   serverWS: string | null;
   serverAuth: string | null;
@@ -73,6 +76,7 @@ export class AppSettingsService {
     pendingOption: 'amount',
     decentralizedAliasesOption: 'disabled',
     serverName: 'twister32-rsnano',
+    serverPinned: false,
     serverAPI: null,
     serverWS: null,
     serverAuth: null,
@@ -223,6 +227,9 @@ export class AppSettingsService {
       // so the old random+best legacy migration would now erase a real choice.
     }
     this.settings = Object.assign(this.settings, settings);
+    // Older saved settings predate explicit node pinning. Never treat a legacy
+    // missing field as an instruction to pin or to override a user preference.
+    this.settings.serverPinned = this.settings.serverPinned === true;
     // One-time migration of the old null default. Later explicit blank/custom
     // selections remain under user control.
     if (localStorage.getItem(this.defaultRepresentativeMigrationKey) !== '1') {
@@ -304,6 +311,10 @@ export class AppSettingsService {
       const availableRank = this.getRankedFallbackEndpoints('');
       const best = this.serverOptions.find(node =>
         node.api === availableRank?.[0] && node.allowFailover && !!node.ws && !node.auth) ||
+        // After a successful failover, keep the last valid The best endpoint
+        // across reloads while the background ranking is still pending.
+        this.serverOptions.find(node => node.api === this.settings.serverAPI &&
+          node.allowFailover && !!node.ws && !node.auth) ||
         this.officialNodes.find(node => node.value === 'twister32-rsnano');
       this.settings.serverAPI = best?.api || null;
       this.settings.serverWS = best?.ws || null;
@@ -334,7 +345,8 @@ export class AppSettingsService {
   // WebSocket endpoint. A stale in-flight request cannot undo another switch.
   // Never rotate a user-configured private RPC or Offline Mode.
   activateFailover(expectedName: string, expectedApi: string, nextApi: string): boolean {
-    if (expectedName === 'custom' || expectedName === 'offline') return false;
+    if (expectedName === 'custom' || expectedName === 'offline' ||
+        this.settings.serverPinned === true) return false;
     const previous = this.serverOptions.find(server => server.api === expectedApi &&
       server.allowFailover && (expectedName === 'random' || server.value === expectedName));
     const next = this.serverOptions.find(server => server.api === nextApi &&
@@ -344,7 +356,12 @@ export class AppSettingsService {
         this.settings.serverName !== expectedName || this.settings.serverAPI !== expectedApi ||
         this.settings.serverAuth) return false;
 
-    this.setAppSettings({ serverName: next.value, serverAPI: next.api, serverWS: next.ws, serverAuth: null });
+    // Keep an explicit The best mode as The best, even after it selects a
+    // healthy fallback. Otherwise each recovery silently becomes manual mode.
+    this.setAppSettings({
+      serverName: expectedName === 'random' ? 'random' : next.value,
+      serverAPI: next.api, serverWS: next.ws, serverAuth: null
+    });
     this.serverFailover$.next({ previousName: previous.name, nextName: next.name });
     return true;
   }
@@ -415,6 +432,7 @@ export class AppSettingsService {
       pendingOption: 'amount',
       decentralizedAliasesOption: 'disabled',
       serverName: 'twister32-rsnano',
+      serverPinned: false,
       serverAPI: null,
       serverWS: null,
       serverAuth: null,
