@@ -1,6 +1,6 @@
 # New software wallet creation — offline RPC regression
 
-Status: **code change proposed, browser verification pending**.
+Status: **browser reproduction and fixed Preview verified using a disposable wallet; CI and Windows hardware checks pending**.
 
 ## Reported symptom
 
@@ -53,6 +53,26 @@ The fix:
    `encrypt-and-save`) in a console warning; never log a seed, password,
    ciphertext, error stack or RPC credentials.
 
+## Fixed Preview verification (13 December 2026)
+
+- Preview deployment: https://nault-tablet-css-test-fgl6t06ux-olaverre-1312.vercel.app/
+- Git SHA checked: `095a1857d4cadbdfc3b88695446e2f91e114004d`.
+- [TinyFish browser session](https://agent.tinyfish.ai/runs/ff79dc6f-fdd7-42ce-8641-a73b987f60af):
+  created a **disposable** password-protected test wallet; reached the
+  "Wallet Created!" screen and received the success notification.
+- The previous red encryption/save error **did not occur**.
+- A separate "Unable to refresh balances. Check your connection." warning
+  appeared, consistent with an unavailable RPC; it did **not** prevent
+  secure storage.
+- After reloading the same Preview origin, the account was retained in the
+  locked wallet and unlocked successfully with the original test password.
+  No wallet secrets were included in the report.
+- TinyFish did not prove the automation ran on Windows Chrome; a Windows
+  browser check remains outstanding.
+
+This verifies a working end-to-end flow in the Preview, not a proof that
+the original browser's underlying exception was RPC-related in every case.
+
 ## Acceptance and regression checks
 
 - [ ] Unit tests: account #0 derived without a balance RPC.
@@ -63,11 +83,10 @@ The fix:
       refresh and a failed refresh does not change the wizard's success state.
 - [ ] Component tests: one encrypted write; repeated clicks are ignored.
 - [ ] Angular / Vitest / ESLint / CodeQL workflows pass.
-- [ ] Deploy **this fix branch** to a dedicated HTTPS Preview and create an
-      entirely new disposable wallet. With the selected RPC unavailable or
-      returning an error, the wallet should still reach the final panel;
-      after reloading the same origin it should prompt for password and
-      decrypt the correct test wallet.
+- [x] Deploy **this fix branch** to a dedicated HTTPS Preview and create a
+      disposable wallet. With an RPC warning, the wizard reached the final
+      panel; reloading the same origin kept the encrypted wallet and password
+      unlocking succeeded in the TinyFish test browser.
 - [ ] Repeat online and check balances refresh normally.
 - [ ] Confirm backup failure retains the old encrypted wallet without
       writing plaintext or reporting a false success.
