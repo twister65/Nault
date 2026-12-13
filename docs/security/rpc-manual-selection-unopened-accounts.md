@@ -136,6 +136,35 @@ host/action/status summary above is retained in this documentation.
       the selected RPC answers correctly.
 - [ ] Test with an existing encrypted wallet and with an unconfigured wallet.
 
+## CodeQL cleartext RPC credential remediation
+
+A subsequent PR #147 CodeQL check flagged
+[`js/clear-text-storage-of-sensitive-data`](https://github.com/twister65/Nault/security/code-scanning/26)
+at `AppSettingsService.saveAppSettings()`: `serverAuth` could contain an
+RPC Authorization credential, which was serialized directly to
+`nanovault-appsettings`. Locally added nodes also serialized `auth` into
+`nanovault-rpc-local-nodes`.
+
+The remediation deliberately does **not** disable authentication, encrypt a
+token with a hardcoded key, or downgrade private RPCs to public fallbacks:
+
+- `AppSettingsService.saveAppSettings()` stores only the non-secret settings
+  fields. The locale normalization code uses this sanitized writer too.
+- Local node preferences persist only an `authRequired` boolean, endpoint
+  URLs and non-sensitive node metadata; RPC credentials stay in memory.
+- On first load, old saved `serverAuth` and local-node `auth` secrets are
+  **scrubbed from localStorage**. The private/authenticated classification
+  survives without retaining the token itself.
+- After reloading the PWA, an authenticated RPC may need its Authorization
+  credential to be **re-entered**. Until then, it is excluded from automatic
+  public fallback, and no secret is forwarded to another endpoint.
+- Tests cover no plaintext credentials in either storage key, existing
+  in-session authentication, and a legacy token migration that preserves
+  the chosen private node without silently enabling failover.
+
+CI and CodeQL must pass on the final commit before merge; the earlier failing
+check #151218736082 is not a functional RPC regression.
+
 ## Acceptance checks
 
 - [ ] CI: Angular/Vitest, lint, CodeQL/Merge Gate all green.
