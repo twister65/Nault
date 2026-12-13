@@ -5,6 +5,11 @@ on:
     paths:
       - .github/workflows/angular22-vitest-experiment.yml
       - scripts/experiment-vitest.cjs
+  pull_request:
+    branches: [master]
+    paths:
+      - .github/workflows/angular22-vitest-experiment.yml
+      - scripts/experiment-vitest.cjs
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   migrate-and-validate:
-    if: github.repository == 'twister65/Nault' && github.ref == 'refs/heads/experiment/angular22-vitest'
+    if: github.repository == 'twister65/Nault' && (github.ref == 'refs/heads/experiment/angular22-vitest' || (github.event_name == 'pull_request' && github.head_ref == 'experiment/angular22-vitest' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
@@ -48,6 +53,7 @@ jobs:
       - name: Resolve pinned Vitest dependencies without removing Karma
         run: |
           npm install --package-lock-only --ignore-scripts --save-dev --save-exact --lockfile-version=2 --legacy-peer-deps --no-audit --no-fund vitest@5.1.2 @vitest/browser-playwright@5.1.2 jsdom@31.3.0
+          git diff --binary -- package.json package-lock.json > vitest-experiment/dependency-candidate.patch
           node scripts/experiment-vitest.cjs verify-lock
           npm ci --legacy-peer-deps --no-audit --no-fund
           npx --no-install playwright install --with-deps chromium
