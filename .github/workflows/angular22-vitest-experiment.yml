@@ -1,98 +1,47 @@
-name: Prepare Vitest cleanup from validated candidate
+name: Materialize validated Vitest candidate
 on:
   push:
     branches: [experiment/angular22-vitest]
     paths:
       - .github/workflows/angular22-vitest-experiment.yml
-      - scripts/prepare-vitest-cleanup.cjs
-  pull_request:
-    branches: [master]
-  workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   actions: read
-concurrency:
-  group: vitest-cleanup-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
-  cleanup-and-validate:
-    if: github.repository == 'twister65/Nault' && (github.ref == 'refs/heads/experiment/angular22-vitest' || (github.event_name == 'pull_request' && github.head_ref == 'experiment/angular22-vitest' && github.event.pull_request.head.repo.full_name == github.repository))
+  materialize:
+    if: github.repository == 'twister65/Nault' && github.ref == 'refs/heads/experiment/angular22-vitest'
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
-    env:
-      CI: 'true'
-      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      NPM_CONFIG_LEGACY_PEER_DEPS: 'true'
-      NODE_OPTIONS: --openssl-legacy-provider
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-          cache: npm
-      - name: Fetch and verify exact previously validated candidate
+          fetch-depth: 2
+          persist-credentials: true
+      - name: Verify the validated artifact and its source
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p vitest-cleanup
-          gh api repos/twister65/Nault/actions/artifacts/16675821600/zip > /tmp/nault-vitest-candidate.zip
-          echo '0d5e5ebb455519d4d3d298cd76fbab2adfd65c36b60dd08d0ac2fcf9833326e4  /tmp/nault-vitest-candidate.zip' | sha256sum --check
-          unzip -p /tmp/nault-vitest-candidate.zip candidate.patch > /tmp/validated-vitest.patch
-          echo 'feeb4b1015e4fbf35dd360c3d5e1920080323d46d9a526228c657210f1207866  /tmp/validated-vitest.patch' | sha256sum --check
-          unzip -p /tmp/nault-vitest-candidate.zip vitest.json > vitest-cleanup/original-vitest.json
-          node -e "const a=require('./vitest-cleanup/original-vitest.json'); if(a.numTotalTests!==607 || a.numPassedTests!==607 || a.numFailedTests!==0 || a.numPendingTests!==0 || a.numTodoTests!==0) throw Error('Original candidate not validated')"
-          git apply --check /tmp/validated-vitest.patch
-          git apply --index /tmp/validated-vitest.patch
-          test "$(git diff --cached --name-only | wc -l)" -eq 78
-          git diff --cached --name-only > vitest-cleanup/imported-files.txt
-      - name: Generate npm lockfile without Karma and Jasmine
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = cf40d66dfccc2cd50d0ac5738084053b006e943b
+          gh api repos/twister65/Nault/actions/artifacts/16677439033/zip > /tmp/validated.zip
+          echo 'd244948e7f6773b6dfcfed4b8b5ac8d59ef2b02ec22a80b84b78bf3ad44bcefe  /tmp/validated.zip' | sha256sum --check
+          unzip -p /tmp/validated.zip candidate.patch > /tmp/validated.patch
+          echo 'f47f830dc5243ae4f6cdf77a25fa6a631641db00f8d0be627ed07e09bbb4a0ef  /tmp/validated.patch' | sha256sum --check
+          unzip -p /tmp/validated.zip vitest.json > /tmp/vitest.json
+          python3 -c 'import json; r=json.load(open("/tmp/vitest.json")); assert r["numTotalTests"] == r["numPassedTests"] == 607 and r["numFailedTests"] == r["numPendingTests"] == r["numTodoTests"] == 0'
+          git apply --check /tmp/validated.patch
+          # Workflow changes will be applied using the GitHub connector, not
+          # by this write-enabled runner. It must not change any workflow.
+          git apply --index --exclude='.github/workflows/*' /tmp/validated.patch
+          test "$(git diff --cached --name-only | wc -l)" -eq 85
+          git diff --cached --check
+          git diff --cached --name-only
+          git diff --cached --name-only | python3 -c 'import sys; allowed={"DEVELOPMENT.md","angular.json","karma.conf.js","package.json","package-lock.json","scripts/prepare-glob-compat.cjs","scripts/test-dev-tool-security.test.cjs","scripts/test-lodash-security.test.cjs","scripts/test-semver-security.test.cjs","scripts/test-socketio-security.test.cjs","src/testing/component-test.module.ts","src/tsconfig.spec.json"}; paths=sys.stdin.read().splitlines(); assert all(p in allowed or (p.startswith("src/") and p.endswith(".spec.ts")) for p in paths)'
+      - name: Create isolated candidate ref only
         run: |
-          node scripts/prepare-vitest-cleanup.cjs manifest
-          npm install --package-lock-only --ignore-scripts --lockfile-version=2 --legacy-peer-deps --no-audit --no-fund
-          node scripts/prepare-vitest-cleanup.cjs configure
-          npm install --package-lock-only --ignore-scripts --lockfile-version=2 --legacy-peer-deps --no-audit --no-fund
-          node scripts/prepare-vitest-cleanup.cjs verify
-          git diff HEAD --binary > vitest-cleanup/candidate.patch
-          git diff HEAD --stat > vitest-cleanup/candidate-stat.txt
-          git diff HEAD --check
-      - name: Install and verify cleaned dependency graph
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends build-essential python3 pkg-config libudev-dev libusb-1.0-0-dev
-          npm ci --legacy-peer-deps --no-audit --no-fund
-          npx --no-install playwright install --with-deps chromium
-          npm run test:dev-tool-security
-          npm run test:socketio-security
-          npm run test:lodash-security
-          npm run test:nano-crypto-compat
-          npm run test:electron-updater-security
-          npm run test:semver-security
-          npm run test:tar-fs-security
-      - name: Run all 607 tests and require unchanged count
-        run: |
-          set -o pipefail
-          mkdir -p vitest-experiment
-          printf '607\n' > vitest-experiment/karma-count.txt
-          npm test -- --watch=false --progress=false --browsers=chromiumHeadless --reporters=default --reporters=json --output-file=vitest-experiment/vitest.json 2>&1 | tee vitest-cleanup/vitest.log
-          node scripts/experiment-vitest.cjs parity
-          cp vitest-experiment/vitest.json vitest-cleanup/vitest.json
-        shell: bash
-      - name: Validate application builds and remaining regression checks
-        run: |
-          npm run test:i18n
-          npm run wallet:build
-          node --test scripts/test-service-worker-config.test.cjs
-          npm run desktop:build
-          node scripts/test-ledger-bluetooth.js
-          node --test scripts/test-parity-static.test.cjs
-          npm run lint
-      - name: Publish reviewed input and cleanup candidate
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: nault-vitest-cleanup-candidate
-          path: vitest-cleanup/
-          if-no-files-found: warn
-          retention-days: 14
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Materialize verified 607-test Vitest cleanup candidate'
+          git push origin HEAD:refs/heads/candidate/vitest-cleanup-cf40d66
+          git rev-parse HEAD
