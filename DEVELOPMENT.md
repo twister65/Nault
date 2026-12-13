@@ -106,7 +106,7 @@ See [desktop preload and IPC](docs/desktop-preload-ipc.md), [Linux packaging](do
 
 ## Automated tests and code quality
 
-Run Angular unit tests (Jasmine/Karma):
+Run Angular unit tests (Vitest / Chromium):
 
 ```bash
 npm test
@@ -115,10 +115,10 @@ npm test
 For a single headless run:
 
 ```bash
-npm test -- --watch=false --browsers=ChromeHeadless --progress=false
+npm test -- --watch=false --browsers=chromiumHeadless --progress=false
 ```
 
-Set `CHROME_BIN` to the Chrome/Chromium executable if it is not automatically detected. CI uses the dedicated `ChromeHeadlessCI` launcher; its no-sandbox flags are for the hosted test runner, not for the Electron wallet.
+Install the Playwright Chromium browser once with `npx --no-install playwright install chromium` (on Linux CI, add `--with-deps`). Vitest runs the Angular suite in a real Chromium browser. Keep the existing Node.js regression scripts and separate Playwright E2E tests.
 
 Run the Playwright end-to-end tests:
 
@@ -189,7 +189,7 @@ Without an available and enabled backend, the frontend must remain usable and re
 Run the focused frontend tests:
 
 ```bash
-npm test -- --include=src/app/services/receivable-push.service.spec.ts --include=src/app/components/configure-app/configure-app.component.spec.ts --include=src/app/services/wallet.service.spec.ts --watch=false --browsers=ChromeHeadless --progress=false
+npm test -- --include=src/app/services/receivable-push.service.spec.ts --include=src/app/components/configure-app/configure-app.component.spec.ts --include=src/app/services/wallet.service.spec.ts --watch=false --browsers=chromiumHeadless --progress=false
 npm run test:i18n
 ```
 
