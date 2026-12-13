@@ -746,7 +746,11 @@ export class WalletService {
     this.wallet.seedBytes = this.util.hex.toUint8(seed);
     this.wallet.seed = seed;
 
-    await this.addWalletAccount();
+    // Account #0 is derived locally. Do not await a balance RPC here: a
+    // blocked/offline staging endpoint must not prevent encrypting and saving
+    // a newly generated wallet. The wizard refreshes balances only after the
+    // password-protected backup has been committed to localStorage.
+    await this.addWalletAccount(null, false);
 
     return this.wallet.seed;
   }
