@@ -8,11 +8,21 @@ under `@angular-devkit/build-angular` to Piscina 4.9.4, the patched 4.x release.
 Angular uses the supported `run()` worker API; production renderer builds and the
 full Angular test suite must pass before accepting the override.
 
-The transitive `tar` override is 7.5.22. It requires Node >=18; CI uses Node 22.
-This major upgrade affects native-module installation and Electron packaging.
-Validate clean installation, tar extraction through node-gyp/@electron/rebuild/
-app-builder-lib, and Linux, macOS and Windows packages before merging.
-Do not remove these overrides without a fresh audit and compatibility checks.
+The transitive `tar` override is 8.1.8, published on npm and above the 8.0.2
+minimum reported by Dependabot for 19 alerts. tar 8 drops the Node stream API
+and runtime dependencies of tar 7. Scope a node-gyp 13.2.0 override to
+@electron/rebuild, because node-gyp 12 uses the removed stream interface.
+node-gyp 13.2.0 supports tar 8 natively and requires Node ^22.22.2 ||
+^24.15.0 || >=26.0.0. Electron Builder and Electron versions are unchanged.
+The lockfile is updated from exact registry metadata, in both v2 sections;
+verify with npm ci, a targeted audit, the new extraction tests, native-module
+rebuilds (including cold header download), and Linux/Windows packaging before
+merging. The override of node-gyp across its declared major is not claimed to
+be compatible until these checks pass. Do not remove these overrides without
+a fresh audit and compatibility checks.
+
+References: https://github.com/isaacs/node-tar/blob/v8.1.8/CHANGELOG.md
+and https://github.com/nodejs/node-gyp/blob/v13.2.0/lib/install.js.
 
 Other scoped security fixes retain the existing major versions of cipher-base,
 pbkdf2, sha.js and form-data. `@types/ws` stays at 8.5.3 for TypeScript 4.5.
