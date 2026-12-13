@@ -704,12 +704,13 @@ describe('ConfigureAppComponent server settings', () => {
         expect((component as any).api.checkNodeAvailability).toHaveBeenCalledTimes(1);
         expect(websocket.forceReconnect).toHaveBeenCalledTimes(1);
     });
-    it('shows node stats immediately and does not probe a synthetic account with WS configured', async () => {
+    it('checks RPC health on a walletless manual selection even with WebSocket configured', async () => {
         wallet.wallet.accounts = [];
         wallet.isConfigured.mockReturnValue(false);
         await component.updateServerSettings();
         expect(component.updateNodeStats).toHaveBeenCalledTimes(1);
-        expect((component as any).api.checkNodeAvailability).not.toHaveBeenCalled();
+        // ApiService.checkNodeAvailability uses block_count, never a fake account.
+        expect((component as any).api.checkNodeAvailability).toHaveBeenCalledWith(true);
         expect(websocket.forceReconnect).toHaveBeenCalledTimes(1);
         expect(notifications.sendWarning).not.toHaveBeenCalled();
     });
