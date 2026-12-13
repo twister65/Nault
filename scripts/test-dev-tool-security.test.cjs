@@ -149,7 +149,7 @@ test('all node-tar copies are patched and Electron rebuild uses the compatible n
   assert.equal(gyp?.entry.version,'13.2.0');
   assert.equal(resolve(gyp.path,'tar')?.entry.version,'8.1.8');
   assert.equal(resolve('node_modules/app-builder-lib','tar')?.entry.version,'8.1.8');
-  assert.equal(resolve(gyp.path,'undici')?.entry.version,'8.4.1');
+  assert.equal(resolve(gyp.path,'undici')?.entry.version,'8.14.1');
   assert.equal(lock.dependencies.tar.version,'8.1.8');
   assert.equal(lock.dependencies['node-gyp'].version,'13.2.0');
 });
@@ -181,4 +181,46 @@ test('tar 8 extracts ordinary gzip archives through both consumer APIs',async()=
     assert.equal(gyp.status,0,gyp.stderr);
     assert.match(gyp.stdout,/v13\.2\.0/);
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('undici security patches preserve both consumer major lines',()=>{
+  assert.equal(pkg.overrides['@electron/get'].undici,'7.30.4');
+  assert.equal(pkg.overrides['node-gyp'].undici,'8.14.1');
+  for(const [parent,version] of [
+    ['node_modules/@electron/get','7.30.4'],
+    ['node_modules/node-gyp','8.14.1']
+  ]){
+    const resolved=resolve(parent,'undici');
+    assert.equal(resolved?.entry.version,version,parent);
+    assert.equal(resolved.entry.dev,true,parent);
+    assert.match(resolved.entry.integrity,/^sha512-/);
+    assert.equal(resolved.entry.resolved,'https://registry.npmjs.org/undici/-/undici-'+version+'.tgz');
+  }
+  for(const [key,entry] of Object.entries(pk).filter(([key])=>key.endsWith('/undici'))){
+    assert.ok(['7.30.4','8.14.1'].includes(entry.version),key);
+  }
+  assert.equal(lock.dependencies.undici.version,'7.30.4');
+  assert.equal(lock.dependencies['node-gyp'].dependencies.undici.version,'8.14.1');
+});
+
+test('both undici consumers can download and read a local HTTP response',async()=>{
+  const {createRequire}=require('node:module');
+  const http=require('node:http');
+  const server=http.createServer((req,res)=>{res.writeHead(200,{'content-type':'text/plain'});res.end('nault fixture');});
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+  try{
+    const url='http://127.0.0.1:'+server.address().port+'/fixture';
+    for(const parent of ['@electron/get','node-gyp']){
+      const req=createRequire(require.resolve(parent));
+      const undici=req('undici');
+      const response=await undici.request(url,{headersTimeout:5000,bodyTimeout:5000});
+      assert.equal(response.statusCode,200,parent);
+      assert.equal(await response.body.text(),'nault fixture',parent);
+      const fetched=await undici.fetch(url,{signal:AbortSignal.timeout(5000)});
+      assert.equal(await fetched.text(),'nault fixture',parent);
+    }
+  }finally{
+    server.closeAllConnections();
+    await new Promise(resolve=>server.close(resolve));
+  }
 });

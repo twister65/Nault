@@ -32,3 +32,15 @@ with 12 low, 52 moderate and 75 high findings still outstanding. This is not a
 claim that all dependencies are vulnerability-free. The complete npm audit report
 is uploaded by CI. Audit failures or incomplete reports block the required
 `Merge gate`; high and lower findings need separate dependency modernization.
+
+## undici follow-up (2026-12-13)
+
+Following PR #136, node-gyp 13.2.0 introduced undici 8.4.1. Pin undici
+8.14.1 for node-gyp and 7.30.4 for @electron/get, preserving their major
+lines. The latter also addresses newer advisories affecting 7.30.1.
+Both releases are published on npm; both lockfile v2 sections use registry
+integrity metadata. tar 8.1.8 and node-gyp 13.2.0 stay unchanged.
+Verify npm ci, consumer resolution and local HTTP smoke tests, native build
+and packaging, and the complete advisory report before merging.
+References: https://github.com/nodejs/undici/security/advisories/GHSA-xjj6-f33q-929c
+and https://github.com/nodejs/undici/security/advisories/GHSA-pj2v-wx4q-45vc.
