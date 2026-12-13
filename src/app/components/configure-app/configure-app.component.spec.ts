@@ -5,7 +5,8 @@ import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angul
 import { ConfigureAppComponent } from './configure-app.component';
 import { PoWVaultUnlockError } from '../../services/pow-api-key-vault.service';
 import { WebsocketService } from '../../services/websocket.service';
-import { TranslocoService } from '@jsverse/transloco';
+import { TRANSLOCO_LOADER, TranslocoService } from '@jsverse/transloco';
+import english from '../../../assets/i18n/en.json';
 import { firstValueFrom } from 'rxjs';
 
 describe('ConfigureAppComponent', () => {
@@ -25,6 +26,24 @@ describe('ConfigureAppComponent', () => {
         component = fixture.componentInstance;
         // Constructor smoke test; lifecycle scenarios supply explicit inputs and I/O mocks.
     });
+
+    // These DOM tests exercise real Transloco rendering and real dictionary
+    // values, not the browser's dynamic import transport. The production lazy
+    // loader is exercised separately by transloco-root.module.spec.ts.
+    async function loadSettingsTranslations(): Promise<TranslocoService> {
+        const transloco = TestBed.inject(TranslocoService);
+        const loader = TestBed.inject(TRANSLOCO_LOADER);
+        vi.spyOn(loader, 'getTranslation').mockImplementation(lang => {
+            expect(lang).toBe('en');
+            return Promise.resolve(structuredClone(english));
+        });
+        transloco.setActiveLang('en');
+        const started = performance.now();
+        await firstValueFrom(transloco.load('en'));
+        expect(transloco.translate('general.settings')).toBe(english.general.settings);
+        console.info('[Vitest timing] settings dictionary:', Math.round(performance.now() - started), 'ms');
+        return transloco;
+    }
 
     it('should create', () => {
         expect(component).toBeTruthy();
@@ -128,11 +147,12 @@ describe('ConfigureAppComponent', () => {
         vi.spyOn(component, 'ngOnInit').mockImplementation(() => {
           return undefined as never;
         });
-        const transloco = TestBed.inject(TranslocoService);
-        await firstValueFrom(transloco.load(transloco.getActiveLang()));
+        const transloco = await loadSettingsTranslations();
+        const renderStarted = performance.now();
         fixture.detectChanges();
         await fixture.whenStable();
         fixture.detectChanges();
+        console.info('[Vitest timing] settings initial render:', Math.round(performance.now() - renderStarted), 'ms');
 
         const details = fixture.nativeElement.querySelector('#pow-source-help') as HTMLDetailsElement;
         expect(details).toBeTruthy();
@@ -153,8 +173,8 @@ describe('ConfigureAppComponent', () => {
     });
 
     it('opens and closes the PoW API-key explanation on tap without a hover tooltip', async () => {
-        // The whole settings view is inside *transloco. Wait for its lazy-loaded
-        // language chunk so the actual browser <details> element is rendered.
+        // The whole settings view is inside *transloco. Load the real English
+        // dictionary through the isolated loader before checking native <details>.
         vi.spyOn(component, 'ngOnInit').mockImplementation(() => {
           return undefined as never;
         });
@@ -163,8 +183,7 @@ describe('ConfigureAppComponent', () => {
         settings.serverName = 'nano-to';
         settings.serverAPI = 'https://rpc.nano.to/';
         component.selectedPoWOption = 'nanoTo';
-        const transloco = TestBed.inject(TranslocoService);
-        await firstValueFrom(transloco.load(transloco.getActiveLang()));
+        const transloco = await loadSettingsTranslations();
         fixture.detectChanges();
         await fixture.whenStable();
         fixture.detectChanges();
@@ -201,8 +220,7 @@ describe('ConfigureAppComponent', () => {
             { value: 'rainstorm', api: 'https://rainstorm.city/api' },
             { value: 'nano-to', api: 'https://rpc.nano.to/' },
         ] as const;
-        const transloco = TestBed.inject(TranslocoService);
-        await firstValueFrom(transloco.load(transloco.getActiveLang()));
+        const transloco = await loadSettingsTranslations();
         component.selectedServer = null;
         // Mount Transloco's embedded settings view before exercising ngModel.
         // The test runner must not observe an empty, not-yet-rendered template.
@@ -325,8 +343,7 @@ describe('ConfigureAppComponent', () => {
         });
         const settings = (component as any).appSettings.settings;
         const hasKey = vi.spyOn(component.powApiKeyVault, 'hasKey').mockReturnValue(true);
-        const transloco = TestBed.inject(TranslocoService);
-        await firstValueFrom(transloco.load(transloco.getActiveLang()));
+        const transloco = await loadSettingsTranslations();
 
         settings.powSource = 'best';
         component.selectedPoWOption = 'best';
@@ -387,8 +404,7 @@ describe('ConfigureAppComponent', () => {
         const vault = component.powApiKeyVault;
         vi.spyOn(vault, 'hasVault', 'get').mockReturnValue(true);
         vi.spyOn(vault, 'isUnlocked', 'get').mockReturnValue(false);
-        const transloco = TestBed.inject(TranslocoService);
-        await firstValueFrom(transloco.load(transloco.getActiveLang()));
+        const transloco = await loadSettingsTranslations();
         // The view uses Eager change detection; explicitly mark changes made
         // directly in this test before checking conditional template content.
         fixture.changeDetectorRef.markForCheck();
@@ -451,8 +467,7 @@ describe('ConfigureAppComponent', () => {
         const hasVault = vi.spyOn(vault, 'hasVault', 'get').mockReturnValue(true);
         const isUnlocked = vi.spyOn(vault, 'isUnlocked', 'get').mockReturnValue(false);
         const unlock = vi.spyOn(vault, 'unlock').mockResolvedValue(undefined);
-        const transloco = TestBed.inject(TranslocoService);
-        await firstValueFrom(transloco.load(transloco.getActiveLang()));
+        const transloco = await loadSettingsTranslations();
         await render();
         await fixture.whenStable();
         await render();
@@ -514,8 +529,7 @@ describe('ConfigureAppComponent', () => {
         const vault = component.powApiKeyVault;
         const hasVault = vi.spyOn(vault, 'hasVault', 'get').mockReturnValue(false);
         const isUnlocked = vi.spyOn(vault, 'isUnlocked', 'get').mockReturnValue(false);
-        const transloco = TestBed.inject(TranslocoService);
-        await firstValueFrom(transloco.load(transloco.getActiveLang()));
+        const transloco = await loadSettingsTranslations();
         await render();
         await fixture.whenStable();
         await render();
