@@ -451,7 +451,7 @@ describe('ApiService bounded secure requests', () => {
             { errors: { [id]: 'Bad account number' } },
             { errors: { another_account: 'Account not found' } },
             { errors: { [id]: 'Account not found' }, balances: { [id]: { balance: 'NaN' } } },
-            { errors: { [id]: 'Account not found' }, frontiers: null }
+            { errors: { [id]: 'Account not found' }, balances: null }
         ]) {
             http.post.mockReturnValueOnce(of(invalid));
             await expect(api.accountsBalances([id])).rejects.toEqual(
