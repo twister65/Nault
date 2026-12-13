@@ -835,6 +835,10 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
   async updateServerSettings() {
     const newSettings: Partial<AppSettings> = {
       serverName: this.selectedServer ?? 'twister32-rsnano',
+      // Explicitly choosing a named node must not silently query other nodes.
+      // "The best" remains the opt-in automatic failover mode. An existing
+      // default selection is not pinned until the user actually saves it.
+      serverPinned: !!this.selectedServer && this.selectedServer !== 'random',
       serverAPI: null, serverWS: null, serverAuth: null
     };
     if (this.selectedServer === 'random') {
@@ -928,7 +932,7 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
 
     if (savedMode === selected.value) {
       // Removing the actual configured endpoint requires a safe fallback.
-      this.appSettings.setAppSettings({ serverName: 'twister32-rsnano' });
+      this.appSettings.setAppSettings({ serverName: 'twister32-rsnano', serverPinned: false });
       this.appSettings.loadServerSettings();
       this.appSettings.saveAppSettings();
     } else if (savedMode === 'random' && activeBefore === selected.api) {
