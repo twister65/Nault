@@ -40,8 +40,8 @@ export interface AppSettings {
   pendingOption: string;
   decentralizedAliasesOption: string;
   serverName: string;
-  // Set only by an explicit node selection in Settings. Legacy/default selections
-  // retain automatic recovery, while a manually chosen RPC must stay selected.
+  // Only private/custom/offline selections are pinned. A public node selected
+  // manually stays preferred while healthy, but can fail over if RPC fails.
   serverPinned: boolean;
   serverAPI: string | null;
   serverWS: string | null;
@@ -306,6 +306,13 @@ export class AppSettingsService {
 
   loadServerSettings() {
     const matching = this.serverOptions.find(node => node.value === this.settings.serverName);
+    // Migrate explicit public-node pins written by the earlier PR #147 Preview:
+    // these prevented failover even after both WS and RPC were unreachable.
+    // The preference remains selected until a real RPC failure occurs.
+    if (this.settings.serverName === 'random' ||
+        (matching?.allowFailover && matching.ws && !matching.auth)) {
+      this.settings.serverPinned = false;
+    }
     if (this.settings.serverName === 'random') {
       this.pendingBestStartupSelection = !this.rankedEndpoints?.length;
       const availableRank = this.getRankedFallbackEndpoints('');
@@ -343,7 +350,8 @@ export class AppSettingsService {
 
   // A successful RPC failover updates persisted settings and announces its
   // WebSocket endpoint. A stale in-flight request cannot undo another switch.
-  // Never rotate a user-configured private RPC or Offline Mode.
+  // Explicit public nodes may fail over on confirmed RPC failure; authenticated
+  // private/custom RPCs and Offline Mode never rotate to public alternatives.
   activateFailover(expectedName: string, expectedApi: string, nextApi: string): boolean {
     if (expectedName === 'custom' || expectedName === 'offline' ||
         this.settings.serverPinned === true) return false;
