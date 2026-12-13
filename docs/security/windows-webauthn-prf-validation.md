@@ -1,12 +1,14 @@
 # Windows PWA WebAuthn PRF — isolated validation (December 2026)
 
-**Status: test proposal; no Windows hardware results recorded. DO NOT MERGE until the acceptance gates below pass.**
+**Status: Windows Hello get() failed in the pre-correction build; enrollment self-check added, not yet validated on Windows hardware. DO NOT MERGE until the acceptance gates below pass.**
 
 This test branch removes only the November Windows browser/PWA exclusion from
 `DeviceUnlockService.isSupported()`. The existing HTTPS/localhost, secure context,
 platform authenticator, `userVerification: 'required'`, 32-byte PRF result,
 AES-256-GCM encrypted password envelope, resource binding, and password recovery
-requirements remain unchanged. The production restriction was introduced by
+requirements remain unchanged. This branch now requires **a fresh PRF assertion
+and successful AES-GCM decryption before persisting enrollment**. The production
+restriction was introduced by
 [Nault PR #109](https://github.com/twister65/Nault/pull/109).
 
 ## Evidence and scope
@@ -55,10 +57,10 @@ its own passing evidence.
 | ID | Action | Expected result |
 | --- | --- | --- |
 | W1 | Start fresh PWA/profile with software wallet and PoW vault both locked | Password unlock remains available; no automatic WebAuthn prompt |
-| W2 | Unlock software wallet by password and explicitly enroll device unlock | Windows Hello approval; PRF result is available during create or valid follow-up get, exactly 32 bytes; no plaintext secret persisted |
+| W2 | Unlock software wallet by password and explicitly enroll device unlock | Windows Hello create() then a fresh get() proof; a 32-byte PRF reproduces the AES-GCM key and decrypts the trial envelope **before** local enrollment is saved; expect another verification prompt |
 | W3 | Lock wallet, close all PWA windows, restart PWA, unlock with device | Same credential/PRF reliably unwraps password; correct wallet is unlocked |
 | W4 | Repeat W2–W3 for Nano.to PoW vault separately | PoW key can be used after unlock; wallet and PoW credentials are independent |
-| W5 | Cancel Hello prompt, provide incorrect verification or remove credential | No unlock; normal password works; cancellation never increments destructive PoW wrong-password counter |
+| W5 | Cancel Hello at either enrollment or unlock, provide incorrect verification or remove credential | Enrollment/unlock fails closed; any previously stored enrollment is unchanged; password still works; cancellation never increments destructive PoW wrong-password counter |
 | W6 | Reload, restart browser and PC, use offline/online as appropriate | Valid enrollment survives ordinary restart; device unlock does not silently bypass user verification |
 | W7 | Rotate wallet password/recreate vault/change encrypted binding | Old enrollment fails closed; password works; no stale credential bypass |
 | W8 | Corrupt/remove only test enrollment and verify password fallback | No secret leakage or irreversible loss of test wallet/vault |
@@ -73,16 +75,52 @@ the browser/OS metadata. If `prf.results.first` is absent, wrong-sized, or
 a different key, enrollment/unlock must reject and the password remains
 available.
 
-## Results (fill after real tests)
+## Windows Hello findings (13 December 2026, before enrollment self-check)
 
-| Environment | W1–W10 | OS build | Browser full version | Notes / issue link |
+- On the same staging origin `https://nault-tablet-css-test.vercel.app`,
+  Windows Hello **created** a Nault credential but **failed to use** it when
+  unlocking. This was not an origin/RP-ID mismatch.
+- Windows 11 Pro 26H2 build **26300.10253**, Chrome Stable
+  **159.0.8154.59**: Windows Security showed a passkey connection error.
+  Event log `Microsoft-Windows-WebAuthN/Operational`, event **1025**, recorded
+  **0x8009000B** (`NTE_BAD_KEY_STATE`) repeatedly.
+- Edge Stable exhibited the same symptom; exact Edge build was not recorded.
+- HTTP HAR and JavaScript console exports did not contain a useful WebAuthn
+  error; the OS WebAuthn operation is not an ordinary HTTP request.
+- These results reproduce the symptom class of Chromium
+  [#572750567](https://issues.chromium.org/issues/572750567), but do not prove
+  the root cause or the same underlying bug.
+- The post-create validation change does **not** repair Windows Hello; it
+  prevents Nault from claiming a usable device enrollment if get() fails.
+
+### New enrollment behavior
+
+- When create() yields PRF, use its 32-byte value to encrypt the existing
+  password, then require a fresh get() assertion to decrypt that same trial
+  AES-GCM envelope. An assertion with absent/wrong PRF or a mismatched key
+  fails without saving an enrollment record.
+- When create() does not yield PRF, obtain the initial key with get() and
+  perform a **second** independent get() for verification. One or two follow-up
+  Windows Hello / biometrics prompts may therefore occur after creation.
+- An existing Nault enrollment record is **not overwritten on failure**.
+  Existing wallet/vault password and ciphertext remain unchanged.
+- Windows can retain a newly created **unused** passkey even if Nault rejects
+  enrollment. Nault does not silently delete Windows passkeys; avoid repeated
+  registration attempts or resetting Windows Hello during diagnosis.
+- This is not a PRF equivalent to normal Windows Hello passkey sign-in:
+  unrelated services such as Vercel working with passkeys do not alone prove
+  successful PRF-derived decryption.
+
+## Results (update after the *new* build is actually deployed and tested)
+
+| Environment | Before self-check | After self-check | OS build / browser | Notes |
 | --- | --- | --- | --- | --- |
-| Windows 11 + Chrome Stable | NOT TESTED | — | — | — |
-| Windows 11 + Edge Stable | NOT TESTED | — | — | — |
-| Windows 10 + Chrome Stable | NOT TESTED | — | — | Separate compatibility decision |
-| Windows 10 + Edge Stable | NOT TESTED | — | — | Separate compatibility decision |
-| Android/ChromeOS regression | NOT TESTED | — | — | — |
-| Electron/Ledger regression | NOT TESTED | — | — | — |
+| Windows 11 + Chrome Stable | FAIL get() | NOT TESTED | 26300.10253 / Chrome 159.0.8154.59 | 1025, 0x8009000B |
+| Windows 11 + Edge Stable | FAIL get() | NOT TESTED | 26300.10253 / Edge version not recorded | Same Windows Hello symptom |
+| Windows 10 + Chrome Stable | NOT TESTED | NOT TESTED | — | Separate compatibility decision |
+| Windows 10 + Edge Stable | NOT TESTED | NOT TESTED | — | Separate compatibility decision |
+| Android/ChromeOS regression | Previously supported | NOT TESTED | — | Additional verification prompt expected |
+| Electron/Ledger regression | NOT TESTED | NOT TESTED | — | — |
 
 ## Release decision
 
