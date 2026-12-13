@@ -56,3 +56,13 @@ versions are unchanged. Validate npm ci, targeted npm audit, existing glob
 and Electron universal compatibility tests, literal escape matching, and
 Angular/Electron builds before merge. The v2 lockfile is updated using exact
 published npm metadata, not regenerated locally.
+
+## css-what follow-up (2026-12-13)
+
+Dependabot #292 requires css-what >=8.1.0. Pin 8.1.0 for the existing
+beasties and css-select consumers of Angular build. The release has no runtime
+dependencies and retains Node >=20.19.0. Preserve Angular and all other
+package versions. Verify consumer resolution, selector parse/stringify
+round trips, escaped structural delimiters, npm ci, targeted npm audit and
+Angular/Electron builds. The lockfile uses exact published npm metadata in
+both v2 sections; it was not regenerated locally.

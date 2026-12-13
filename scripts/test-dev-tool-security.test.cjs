@@ -249,3 +249,32 @@ test('minimatch patched modern consumers preserve literal escaping and ordinary 
     assert.equal(mm.minimatch('src/app/main.js','src/**/*.ts'),false,parent);
   }
 });
+
+test('css-what security patch resolves for both Angular CSS consumers',async()=>{
+  assert.equal(pkg.overrides['css-what'],'8.1.0');
+  const copies=Object.entries(pk).filter(([key])=>key.endsWith('/css-what'));
+  assert.ok(copies.length>0);
+  for(const [key,entry] of copies){
+    assert.equal(entry.version,'8.1.0',key);
+    assert.equal(entry.dev,true,key);
+    assert.match(entry.integrity,/^sha512-/);
+    assert.equal(entry.resolved,'https://registry.npmjs.org/css-what/-/css-what-8.1.0.tgz');
+  }
+  assert.equal(lock.dependencies['css-what'].version,'8.1.0');
+  const {createRequire}=require('node:module');
+  const {pathToFileURL}=require('node:url');
+  for(const parent of ['beasties','css-select']){
+    assert.equal(resolve('node_modules/'+parent,'css-what')?.entry.version,'8.1.0',parent);
+    const req=createRequire(path.resolve(__dirname,'../node_modules',parent,'package.json'));
+    const css=await import(pathToFileURL(req.resolve('css-what')).href);
+    for(const selector of ['.card > a:hover','[data-mode="dark"]','main, .panel']){
+      const parsed=css.parse(selector);
+      assert.deepEqual(css.parse(css.stringify(parsed)),parsed,parent);
+    }
+    const escaped=String.raw`.name\{sample\}`;
+    const parsed=css.parse(escaped);
+    const serialized=css.stringify(parsed);
+    assert.ok(serialized.includes(String.raw`\{`)&&serialized.includes(String.raw`\}`),parent);
+    assert.deepEqual(css.parse(serialized),parsed,parent);
+  }
+});
