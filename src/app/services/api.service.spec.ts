@@ -409,8 +409,8 @@ describe('ApiService bounded secure requests', () => {
         const api = new ApiService(http as any, node as any, settings as any);
         return { http, node, settings, api };
     }
-    it('does not contact fallback nodes after the user pins an explicit RPC choice', async () => {
-        const { api, http, settings } = setup('spynano');
+    it('does not contact public fallbacks for an authenticated custom RPC', async () => {
+        const { api, http, settings } = setup('custom');
         (settings.settings as any).serverPinned = true;
         await expect(api.accountsBalances(['nano_test'])).rejects.toEqual(
             expect.objectContaining({ status: 503 })
@@ -461,6 +461,31 @@ describe('ApiService bounded secure requests', () => {
         await expect(api.accountsBalances([id, 'nano_other'])).rejects.toEqual(
             expect.objectContaining({ isValidationFailure: true })
         );
+    });
+
+    it('retains a manually selected healthy public node without a needless fallback', async () => {
+        const { api, http, settings } = setup('spynano');
+        (settings.settings as any).serverPinned = false;
+        (settings.settings as any).serverAuth = null;
+        http.post.mockReturnValueOnce(of({ count: '120000000' }));
+        await expect(api.checkNodeAvailability(true)).resolves.toBeUndefined();
+        expect(vi.mocked(http.post).mock.calls.map(args => args[0])).toEqual(['https://a.invalid/rpc']);
+        expect(settings.activateFailover).not.toHaveBeenCalled();
+    });
+
+    it('recovers from an explicitly selected failed public RPC to a healthy backup', async () => {
+        const { api, http, settings } = setup('spynano');
+        (settings.settings as any).serverPinned = false;
+        (settings.settings as any).serverAuth = null;
+        settings.getRankedFallbackEndpoints.mockReturnValue([
+            'https://b.invalid/rpc', 'https://c.invalid/rpc'
+        ]);
+        http.post.mockReturnValueOnce(throwError({ status: 0 }))
+            .mockReturnValueOnce(of({ count: '120000000' }));
+        await expect(api.checkNodeAvailability(true)).resolves.toBeUndefined();
+        expect(vi.mocked(http.post).mock.calls.map(args => args[0])).toContain('https://b.invalid/rpc');
+        expect(settings.activateFailover).toHaveBeenCalledWith(
+            'spynano', 'https://a.invalid/rpc', 'https://b.invalid/rpc');
     });
 
     it('uses the best ranked fallback instead of choosing one at random', async () => {
