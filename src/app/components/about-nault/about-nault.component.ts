@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, VERSION } from '@angular/core';
 import { environment } from 'environments/environment';
 
 // Validate an embedded build-time identifier before showing or linking to it.
@@ -26,6 +26,12 @@ export function readPwaDomain(isDesktop: boolean, location: Pick<Location, 'prot
   return hostname || null;
 }
 
+// Electron exposes only its version string through the isolated preload.
+// Angular VERSION.full is the version actually bundled, not a package range.
+export function readFrameworkVersion(isDesktop: boolean, electronVersion: unknown): string | null {
+  return readBuildVersion({ version: isDesktop ? electronVersion : VERSION.full });
+}
+
 @Component({
   selector: 'app-about-nault',
   templateUrl: './about-nault.component.html',
@@ -34,12 +40,16 @@ export function readPwaDomain(isDesktop: boolean, location: Pick<Location, 'prot
 export class AboutNaultComponent implements OnInit {
   readonly isDesktop = environment.desktop;
   readonly applicationTypeKey = this.isDesktop ? 'about-nault.platform-desktop' : 'about-nault.platform-pwa';
+  readonly frameworkName = this.isDesktop ? 'Electron' : 'Angular';
+  frameworkVersion: string | null = null;
   pwaDomain: string | null = null;
   releaseVersion: string | null = null;
   commitShort: string | null = null;
   commitUrl: string | null = null;
 
   ngOnInit(): void {
+    this.frameworkVersion = readFrameworkVersion(this.isDesktop,
+      typeof window === 'undefined' ? undefined : window.naultDesktop?.electronVersion);
     this.pwaDomain = readPwaDomain(this.isDesktop, typeof window === 'undefined' ? null : window.location);
     // This is compiled into the JavaScript served by the PWA or Electron;
     // never fetch a separate JSON asset whose availability/cache may differ.

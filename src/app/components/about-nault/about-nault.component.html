@@ -30,6 +30,16 @@
           </div>
         </div>
         <div class="uk-margin">
+          <div class="uk-form-label">{{ frameworkName }}</div>
+          <div class="uk-form-controls">
+            @if (frameworkVersion) {
+              <code>{{ frameworkVersion }}</code>
+            } @else {
+              <span>{{ 'about-nault.unknown' | transloco }}</span>
+            }
+          </div>
+        </div>
+        <div class="uk-margin">
           <div class="uk-form-label">{{ 'about-nault.commit' | transloco }}</div>
           <div class="uk-form-controls">
             @if (commitUrl) {
