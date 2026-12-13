@@ -83,3 +83,17 @@ th.hidden-column, td.hidden-column {
 @media (max-width: 640px) {
   .accounts-mode-toggle { margin: 8px 0 0 20px; }
 }
+
+/* Preserve the incoming badge appearance while providing a real touch target. */
+.account-receive-button {
+  font-family: inherit;
+  border: 0;
+  cursor: pointer;
+  min-height: 36px;
+  vertical-align: middle;
+}
+.account-receive-button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.account-receive-button:disabled { opacity: .55; cursor: default; }
+@media (pointer: coarse) {
+  .account-receive-button { min-height: 44px; }
+}
