@@ -44,3 +44,15 @@ Verify npm ci, consumer resolution and local HTTP smoke tests, native build
 and packaging, and the complete advisory report before merging.
 References: https://github.com/nodejs/undici/security/advisories/GHSA-xjj6-f33q-929c
 and https://github.com/nodejs/undici/security/advisories/GHSA-pj2v-wx4q-45vc.
+
+## minimatch follow-up (2026-12-13)
+
+Dependabot #262 and #263 require minimatch >=11.0.8. Use the published
+11.0.13 release for the five existing modern resolutions, keeping the scoped
+9.x/10.x consumer overrides and the legacy 3.1.5 and 5.1.9 copies unchanged.
+The updated release requires @isaacs/nonrecursive-glob-match ^1.1.0;
+resolve 1.1.0, with no additional dependencies. Existing brace-expansion
+versions are unchanged. Validate npm ci, targeted npm audit, existing glob
+and Electron universal compatibility tests, literal escape matching, and
+Angular/Electron builds before merge. The v2 lockfile is updated using exact
+published npm metadata, not regenerated locally.
