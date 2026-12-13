@@ -661,6 +661,21 @@ describe('ConfigureAppComponent server settings', () => {
         expect(settings.settings.serverName).toBe('random');
     });
 
+    it('saves manually selected public RPC without a pin so a failed node can recover', async () => {
+        settings.serverOptions.push(
+            { value: 'twister32-rsnano', name: 'Twister32', api: 'https://twister32.changeip.net/proxy',
+              ws: 'wss://twister32.changeip.net/ws', auth: null, allowFailover: true },
+            { value: 'rainstorm', name: 'Rainstorm City', api: 'https://rainstorm.city/api',
+              ws: 'wss://rainstorm.city/websocket', auth: null, allowFailover: true }
+        );
+        component.selectedServer = 'twister32-rsnano';
+        component.showServerConfigs = () => false;
+        await component.updateServerSettings();
+        expect(settings.settings.serverPinned).toBe(false);
+        expect(settings.settings.serverName).toBe('twister32-rsnano');
+        expect(settings.settings.serverAPI).toBe('https://twister32.changeip.net/proxy');
+    });
+
     it('reconnects immediately even while the balance refresh is pending', async () => {
         let resolve!: () => void;
         wallet.reloadBalances.mockReturnValue(new Promise<void>(r => resolve = r));
