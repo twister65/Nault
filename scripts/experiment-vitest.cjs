@@ -13,6 +13,52 @@ const write = (file, value) => fs.writeFileSync(file, JSON.stringify(value, null
 const head = file => JSON.parse(execFileSync('git', ['show', 'HEAD:' + file], { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 }));
 const tracked = () => execFileSync('git', ['ls-files', '-z', 'src'], { encoding: 'utf8' }).split('\0').filter(Boolean);
 
+// Parse the test source instead of matching arbitrary comments with a regexp.
+// Only change empty arrow callbacks on the two known asynchronous spy methods.
+// Insertion preserves comments and leaves every existing nonempty callback intact.
+function repairAsyncStubs(source, file) {
+  const ts = require('typescript');
+  const ast = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+  const edits = [];
+  function visit(node) {
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
+        node.expression.name.text === 'mockImplementation' && node.arguments.length === 1) {
+      const spy = node.expression.expression;
+      const callback = node.arguments[0];
+      if (ts.isCallExpression(spy) && ts.isPropertyAccessExpression(spy.expression) &&
+          ts.isIdentifier(spy.expression.expression) && spy.expression.expression.text === 'vi' &&
+          spy.expression.name.text === 'spyOn' && spy.arguments.length === 2 &&
+          ts.isStringLiteral(spy.arguments[1]) &&
+          ['ngOnInit', 'checkNodeAvailability'].includes(spy.arguments[1].text) &&
+          ts.isArrowFunction(callback) && callback.parameters.length === 0 &&
+          ts.isBlock(callback.body) && callback.body.statements.length === 0) {
+        const closing = callback.body.end - 1;
+        assert.equal(source[closing], '}', 'Expected closing stub brace');
+        edits.push(closing);
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(ast);
+  for (const pos of edits.sort((a, b) => b - a)) {
+    source = source.slice(0, pos) + '\nreturn undefined as never;\n' + source.slice(pos);
+  }
+  return source;
+}
+
+function verifyAsyncStubRepair() {
+  const prefix = "vi.spyOn(component, 'ngOnInit').mockImplementation(() => {";
+  const comments = '/* fixture */'.repeat(2048);
+  const original = prefix + comments + '});';
+  const expected = prefix + comments + '\nreturn undefined as never;\n});';
+  assert.equal(repairAsyncStubs(original, 'fixture.spec.ts'), expected);
+  assert.equal(repairAsyncStubs(expected, 'fixture.spec.ts'), expected, 'Repair must be idempotent');
+  const realCallback = prefix + 'return Promise.resolve();});';
+  assert.equal(repairAsyncStubs(realCallback, 'fixture.spec.ts'), realCallback);
+  const unrelated = "vi.spyOn(component, 'other').mockImplementation(() => {});";
+  assert.equal(repairAsyncStubs(unrelated, 'fixture.spec.ts'), unrelated);
+}
+
 switch (process.argv[2]) {
 case 'verify-lock': {
   const prior = head('package.json');
@@ -57,6 +103,7 @@ case 'configure': {
   break;
 }
 case 'repair-known-types': {
+  verifyAsyncStubRepair();
   // The Angular schematic scans project-wide *.spec.ts files, including
   // Playwright E2E specs. They already use a different runner and must not
   // be converted. Preserve the exact tracked source from this CI checkout.
@@ -98,8 +145,7 @@ case 'repair-known-types': {
     }
     // Angular's schematic turns .and.stub() into a void callback; retain the
     // intentional undefined result for these typed async lifecycle/probe stubs.
-    repaired = repaired.replace(/(['"](?:ngOnInit|checkNodeAvailability)['"]\)\.mockImplementation\()\(\)\s*=>\s*\{(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*\}(\))/g,
-      '$1() => undefined as never$2');
+    repaired = repairAsyncStubs(repaired, file);
     if (file.endsWith('/receivable-push.service.spec.ts')) {
       repaired = repaired.replace(/\(service\.isInstalledPwa as Mock\)\.and\.callThrough\(\)/g,
         '(service.isInstalledPwa as Mock).mockImplementation(ReceivablePushService.prototype.isInstalledPwa)');
