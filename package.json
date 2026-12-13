@@ -265,7 +265,7 @@
       "vite": "8.3.3"
     },
     "@electron/get": {
-      "undici": "7.30.1"
+      "undici": "7.30.4"
     },
     "ajv": {
       "fast-uri": "3.1.9"
@@ -299,6 +299,9 @@
     "cross-spawn@^7.0.0": "7.1.2",
     "@electron/rebuild": {
       "node-gyp": "13.2.0"
+    },
+    "node-gyp": {
+      "undici": "8.14.1"
     }
   },
   "browser": {
