@@ -339,14 +339,37 @@ describe('AppSettingsService', () => {
         expect(onFailover).toHaveBeenCalledTimes(1);
     }));
 
-    it('pins an explicitly chosen public RPC without disabling The best mode', inject([AppSettingsService], (service: AppSettingsService) => {
-        service.settings.serverName = 'nano-to';
-        service.settings.serverPinned = true;
+    it('restores failover for old Preview public-node pins and switches on verified failure', inject([AppSettingsService], (service: AppSettingsService) => {
+        service.settings.serverName = 'twister32-rsnano';
+        service.settings.serverPinned = true; // Persisted by the initial PR #147 Preview
         service.loadServerSettings();
-        expect(service.settings.serverAPI).toBe('https://rpc.nano.to/');
-        expect(service.activateFailover('nano-to', 'https://rpc.nano.to/', 'https://twister32.changeip.net/proxy')).toBe(false);
-        expect(service.settings.serverName).toBe('nano-to');
-        expect(service.settings.serverAPI).toBe('https://rpc.nano.to/');
+        expect(service.settings.serverPinned).toBe(false);
+        expect(service.settings.serverAPI).toBe('https://twister32.changeip.net/proxy');
+        expect(service.activateFailover('twister32-rsnano', 'https://twister32.changeip.net/proxy', 'https://rainstorm.city/api')).toBe(true);
+        expect(service.settings.serverName).toBe('rainstorm');
+        expect(service.settings.serverAPI).toBe('https://rainstorm.city/api');
+        expect(service.settings.serverWS).toBe('wss://rainstorm.city/websocket');
+        expect(JSON.parse(localStorage.getItem(service.storeKey)!).serverPinned).toBe(false);
+    }));
+
+    it('keeps authenticated private nodes pinned despite the public failover change', inject([AppSettingsService], (service: AppSettingsService) => {
+        const previous = localStorage.getItem(service.storeKey);
+        const nodes = localStorage.getItem('nanovault-rpc-local-nodes');
+        try {
+            const id = service.saveLocalNode('Private RPC', 'https://private.example/rpc',
+                'wss://private.example/ws', 'secret');
+            service.settings.serverName = id;
+            service.settings.serverPinned = true;
+            service.loadServerSettings();
+            expect(service.settings.serverPinned).toBe(true);
+            expect(service.activateFailover(id, 'https://private.example/rpc',
+                'https://rainstorm.city/api')).toBe(false);
+        } finally {
+            if (previous === null) localStorage.removeItem(service.storeKey);
+            else localStorage.setItem(service.storeKey, previous);
+            if (nodes === null) localStorage.removeItem('nanovault-rpc-local-nodes');
+            else localStorage.setItem('nanovault-rpc-local-nodes', nodes);
+        }
     }));
 
     it('retains the selected fallback and best mode while ranked scans are unavailable', inject([AppSettingsService], (service: AppSettingsService) => {
