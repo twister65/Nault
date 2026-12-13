@@ -55,6 +55,31 @@ must not depend on Twister32.
 - No changes to private-key signing, WebAuthn, PoW, Ledger or encrypted wallet
   storage. This change is separate from PR #144.
 
+
+## Browser verification on stacked Preview
+
+TinyFish tested an isolated deployment of this branch at code commit
+`084b7a1` (subsequent commits only amended tests):
+https://agent.tinyfish.ai/runs/a436dd27-1de2-4f1b-b902-36ad2d9aef95
+
+- The agent selected and **saved** Rainstorm City. The dropdown remained
+  Rainstorm City after in-app navigation.
+- A brand-new disposable software wallet was created successfully. Its first
+  account **displayed 0 Ӿ / $0.00**, not a blank/loading balance.
+- No red CORS/504/RPC error toasts appeared during this test.
+- The wallet/account persisted after page reload; it was locked as expected.
+- Re-entering the test password was **inconclusive** because TinyFish could
+  not interact with the dynamic unlock dialog after reload.
+- The saved node selection after full reload and the absence of all
+  Twister32 network requests were **not independently verified**: the
+  browser tool could not inspect DevTools/Network. Confirm in Windows Chrome.
+- This is a Playwright-style browser automation and does not prove execution
+  on Windows Chrome. No real wallet secrets or funds were used.
+
+The latest commit `d2812a2` passed GitHub Merge Gate, lint, CodeQL,
+Electron and Docker checks; an additional Windows Chrome/network trace
+remains necessary before merging.
+
 ## Acceptance checks
 
 - [ ] CI: Angular/Vitest, lint, CodeQL/Merge Gate all green.
