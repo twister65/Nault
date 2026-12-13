@@ -523,6 +523,32 @@ describe('AppSettingsService', () => {
         }
     }));
 
+    it('never forwards a private RPC token when an existing local node endpoint changes', inject([AppSettingsService], (service: AppSettingsService) => {
+        const saved = localStorage.getItem('nanovault-rpc-local-nodes');
+        let id = '';
+        try {
+            id = service.saveLocalNode('Private RPC', 'https://trusted.example/rpc',
+                'wss://trusted.example/ws', 'Bearer exact-host-secret');
+            const edited = service.saveLocalNode('Updated endpoint', 'https://other.example/rpc',
+                'wss://other.example/ws', null, id);
+            expect(edited).toBe(id);
+            const node = service.serverOptions.find(candidate => candidate.value === id);
+            expect(node?.auth).toBeNull();
+            expect(node?.authRequired).toBe(true);
+            expect(node?.allowFailover).toBe(false);
+            expect(localStorage.getItem('nanovault-rpc-local-nodes')).not.toContain('exact-host-secret');
+
+            service.saveLocalNode('Updated endpoint', 'https://other.example/rpc',
+                'wss://other.example/ws', 'Bearer new-host-secret', id);
+            expect(service.serverOptions.find(candidate => candidate.value === id)?.auth)
+                .toBe('Bearer new-host-secret');
+        } finally {
+            if (id) service.removeLocalNode(id);
+            if (saved === null) localStorage.removeItem('nanovault-rpc-local-nodes');
+            else localStorage.setItem('nanovault-rpc-local-nodes', saved);
+        }
+    }));
+
     it('scrubs old cleartext credentials while retaining an authenticated local node as private', inject([AppSettingsService], (service: AppSettingsService) => {
         const previous = localStorage.getItem(service.storeKey);
         const nodes = localStorage.getItem('nanovault-rpc-local-nodes');
