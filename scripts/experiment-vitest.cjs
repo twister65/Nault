@@ -57,6 +57,17 @@ case 'configure': {
   break;
 }
 case 'repair-known-types': {
+  // The Angular schematic scans project-wide *.spec.ts files, including
+  // Playwright E2E specs. They already use a different runner and must not
+  // be converted. Preserve the exact tracked source from this CI checkout.
+  const e2e = 'e2e/wallet-launch.spec.ts';
+  const originalE2e = execFileSync('git', ['show', 'HEAD:' + e2e]);
+  assert.ok(originalE2e.toString('utf8').includes("from '@playwright/test'"), 'Expected Playwright E2E suite');
+  if (!fs.readFileSync(e2e).equals(originalE2e)) {
+    fs.writeFileSync(e2e, originalE2e);
+    console.log('Restored unchanged Playwright E2E suite: ' + e2e);
+  }
+  assert.ok(fs.readFileSync(e2e).equals(originalE2e), 'Playwright E2E source must remain unchanged');
   // The official schematic does not visit shared, non-spec test helpers.
   const helper = 'src/testing/component-test.module.ts';
   let code = fs.readFileSync(helper, 'utf8');
