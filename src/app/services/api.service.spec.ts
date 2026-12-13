@@ -413,12 +413,16 @@ describe('ApiService bounded secure requests', () => {
         const { api, http, settings } = setup('spynano');
         settings.settings.serverAuth = null;
         (settings.settings as any).serverPinned = true;
-        await expect(api.accountsBalances(['nano_test'])).rejects.toThrow();
+        await expect(api.accountsBalances(['nano_test'])).rejects.toEqual(
+            expect.objectContaining({ status: 503 })
+        );
         expect(vi.mocked(http.post).mock.calls.map(args => args[0])).toEqual(['https://a.invalid/rpc']);
         expect(settings.activateFailover).not.toHaveBeenCalled();
 
         http.post.mockClear();
-        await expect(api.checkNodeAvailability()).rejects.toThrow();
+        await expect(api.checkNodeAvailability()).rejects.toEqual(
+            expect.objectContaining({ status: 503 })
+        );
         expect(vi.mocked(http.post).mock.calls.map(args => args[0])).toEqual(['https://a.invalid/rpc']);
         expect(settings.activateFailover).not.toHaveBeenCalled();
     });
