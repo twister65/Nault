@@ -93,6 +93,11 @@ seed backup**. There is no remote recovery path.
 
 ### Temporary Windows browser/PWA restriction (November 2026)
 
+**Testing in progress:** a separate draft branch may remove this Windows gate
+for staging-only validation. See
+[Windows PRF test protocol](windows-webauthn-prf-validation.md).
+The following describes the existing `master` behavior, not the test branch.
+
 Until the Windows WebAuthn PRF interoperability issue is addressed upstream,
 **device unlock is disabled in Nault's Windows web runtime** (installed PWA
 and regular HTTPS browser tab). A centralized guard in
