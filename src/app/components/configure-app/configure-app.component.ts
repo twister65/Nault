@@ -835,10 +835,9 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
   async updateServerSettings() {
     const newSettings: Partial<AppSettings> = {
       serverName: this.selectedServer ?? 'twister32-rsnano',
-      // Explicitly choosing a named node must not silently query other nodes.
-      // "The best" remains the opt-in automatic failover mode. An existing
-      // default selection is not pinned until the user actually saves it.
-      serverPinned: !!this.selectedServer && this.selectedServer !== 'random',
+      // Set below, after any local node edits are saved and eligibility is
+      // known. Public nodes remain preferred while healthy but can fail over.
+      serverPinned: false,
       serverAPI: null, serverWS: null, serverAuth: null
     };
     if (this.selectedServer === 'random') {
@@ -865,6 +864,12 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
       }
     }
 
+    const selectedNode = this.appSettings.serverOptions.find(option =>
+      option.value === newSettings.serverName);
+    // A user-selected public node must not be stuck offline. Keep only
+    // private/authenticated, RPC-only, and Offline settings pinned.
+    newSettings.serverPinned = newSettings.serverName !== 'random' &&
+      !(selectedNode?.allowFailover && !!selectedNode.ws && !selectedNode.auth);
     this.appSettings.setAppSettings(newSettings);
     this.appSettings.loadAppSettings();
     this.pow.syncProviderFromSettings(true);
