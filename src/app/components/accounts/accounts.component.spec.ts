@@ -57,6 +57,7 @@ describe('AccountsComponent', () => {
       return { received: 1, failed: false, refreshFailed: false };
     });
     spyOn((component as any).notificationService, 'sendSuccess');
+    const action = spyOn(component, 'receiveAccountPending').and.callThrough();
     fixture.detectChanges();
     const buttons = () => Array.from(fixture.nativeElement.querySelectorAll('button.account-receive-button')) as HTMLButtonElement[];
     expect(buttons().length).toBeGreaterThan(0);
@@ -70,7 +71,12 @@ describe('AccountsComponent', () => {
     expect(buttons().every(item => item.disabled)).toBeTrue();
     buttons().forEach(item => item.click());
     expect(receive).toHaveBeenCalledTimes(1);
+    expect(action).toHaveBeenCalledTimes(1);
+    // Wait for the actual event handler's promise, not just fixture stability:
+    // the deferred mocked RPC is not itself an Angular pending task.
+    const completion = action.calls.mostRecent().returnValue;
     finish();
+    await completion;
     await fixture.whenStable();
     fixture.detectChanges();
     expect(buttons().length).toBe(0);

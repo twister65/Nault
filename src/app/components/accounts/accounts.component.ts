@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { WalletOverviewRefreshService } from '../../services/wallet-overview-refresh.service';
 import {Subject, timer} from 'rxjs';
 import {debounce} from 'rxjs/operators';
@@ -24,6 +24,7 @@ import type {WalletAccount} from '../../services/wallet.service';
 })
 export class AccountsComponent implements OnInit, OnDestroy {
   readonly overviewRefresh = inject(WalletOverviewRefreshService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private pullStart: { x: number; y: number; atTop: boolean } | null = null;
 
   onAccountsTouchStart(event: TouchEvent): void {
@@ -62,6 +63,7 @@ export class AccountsComponent implements OnInit, OnDestroy {
   async receiveAccountPending(account: WalletAccount): Promise<void> {
     if (this.receivingAccountId || this.walletService.processingPending || this.ledger.signingInProgress) return;
     this.receivingAccountId = account.id;
+    this.changeDetector.markForCheck();
     try {
       const result = await this.walletService.receivePendingForAccount(account);
       if (result.received) {
@@ -74,6 +76,9 @@ export class AccountsComponent implements OnInit, OnDestroy {
       this.notificationService.sendError(this.translocoService.translate('ui-notifications.receive-failed-detail', { error: error instanceof Error ? error.message : String(error) }));
     } finally {
       this.receivingAccountId = null;
+      // Receipt and balance refresh finish asynchronously. Notify Angular's
+      // scheduler explicitly so both responsive button instances update.
+      this.changeDetector.markForCheck();
     }
   }
 
