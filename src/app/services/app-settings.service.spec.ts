@@ -339,6 +339,28 @@ describe('AppSettingsService', () => {
         expect(onFailover).toHaveBeenCalledTimes(1);
     }));
 
+    it('pins an explicitly chosen public RPC without disabling The best mode', inject([AppSettingsService], (service: AppSettingsService) => {
+        service.settings.serverName = 'nano-to';
+        service.settings.serverPinned = true;
+        service.loadServerSettings();
+        expect(service.settings.serverAPI).toBe('https://rpc.nano.to/');
+        expect(service.activateFailover('nano-to', 'https://rpc.nano.to/', 'https://twister32.changeip.net/proxy')).toBe(false);
+        expect(service.settings.serverName).toBe('nano-to');
+        expect(service.settings.serverAPI).toBe('https://rpc.nano.to/');
+    }));
+
+    it('retains the selected fallback and best mode while ranked scans are unavailable', inject([AppSettingsService], (service: AppSettingsService) => {
+        service.settings.serverPinned = false;
+        service.settings.serverName = 'random';
+        service.settings.serverAPI = 'https://twister32.changeip.net/proxy';
+        expect(service.activateFailover('random', 'https://twister32.changeip.net/proxy', 'https://rainstorm.city/api')).toBe(true);
+        expect(service.settings.serverName).toBe('random');
+        expect(service.settings.serverAPI).toBe('https://rainstorm.city/api');
+        service.loadServerSettings();
+        expect(service.settings.serverName).toBe('random');
+        expect(service.settings.serverAPI).toBe('https://rainstorm.city/api');
+    }));
+
     it('never switches a custom RPC or explicit offline selection', inject([AppSettingsService], (service: AppSettingsService) => {
         service.settings.serverName = 'custom';
         service.settings.serverAPI = 'https://private.invalid/rpc';
