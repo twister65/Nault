@@ -411,7 +411,6 @@ describe('ApiService bounded secure requests', () => {
     }
     it('does not contact fallback nodes after the user pins an explicit RPC choice', async () => {
         const { api, http, settings } = setup('spynano');
-        settings.settings.serverAuth = null;
         (settings.settings as any).serverPinned = true;
         await expect(api.accountsBalances(['nano_test'])).rejects.toEqual(
             expect.objectContaining({ status: 503 })
