@@ -6,6 +6,8 @@ const allowedIncoming = new Set(['ledger', 'deeplink']);
 const allowedOutgoing = new Set(['ledger', 'deeplink-ready']);
 
 contextBridge.exposeInMainWorld('naultDesktop', {
+  // Read-only runtime metadata; no new IPC channel or privileged action.
+  electronVersion: process.versions.electron,
   on(channel: string, listener: (...args: any[]) => void): boolean {
     if (!allowedIncoming.has(channel) || typeof listener !== 'function') {
       return false;
@@ -24,8 +26,25 @@ contextBridge.exposeInMainWorld('naultDesktop', {
     ipcRenderer.send(channel, ...args);
     return true;
   },
+  // OS locale is read-only and used solely for the renderer's initial language.
+  getSystemLocale(): Promise<string> {
+    return ipcRenderer.invoke('app-system-locale');
+  },
+  // Narrow, validated IPC action for synchronizing Electron's native menu.
+  setMenuLanguage(language: string): Promise<boolean> {
+    return ipcRenderer.invoke('app-menu-language', language);
+  },
+  isNetworkOnline(): Promise<boolean> {
+    return ipcRenderer.invoke('app-network-online');
+  },
   // A single privileged, allowlisted action. No generic invoke is exposed.
   releaseLedgerUsb(): Promise<boolean> {
     return ipcRenderer.invoke('ledger-release-usb');
+  },
+  beginLedgerSigning(): Promise<boolean> {
+    return ipcRenderer.invoke('ledger-signing-start');
+  },
+  endLedgerSigning(): Promise<boolean> {
+    return ipcRenderer.invoke('ledger-signing-end');
   }
 });

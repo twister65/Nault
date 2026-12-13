@@ -1,11 +1,13 @@
 import 'core-js/stable';
 
-import { app, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent } from 'electron';
+import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import * as url from 'url';
 import * as path from 'path';
+import { accessSync, constants } from 'fs';
 import { initialize } from './lib/ledger';
 import { configureWebBluetooth } from './lib/web-bluetooth';
+import { desktopLabels } from './lib/desktop-locale';
 import * as settings from 'electron-settings';
 const log = require('electron-log');
 
@@ -23,6 +25,8 @@ process.on('uncaughtExceptionMonitor', (error, origin) => {
 // Too annoying if there would be long-term problems with the source
 // Error would pop up on every launch
 let showUpdateErrors = false;
+let manualUpdateCheck = false;
+let updatePromptOpen = false;
 let saveTimeout: ReturnType<typeof setTimeout> | null = null;
 let isDownloading = false;
 const nano_schemes = ['nano', 'nanorep', 'nanoseed', 'nanokey', 'nanosign', 'nanoprocess'];
@@ -107,61 +111,111 @@ function windowStateKeeper() {
   return { ...windowState, track };
 }
 
+// Match electron-updater's graphical elevation candidates; never fall back to
+// interactive terminal sudo when launched from a desktop menu.
+function hasGraphicalElevation(): boolean {
+  return ['gksudo', 'kdesudo', 'pkexec', 'beesu'].some(helper =>
+    (process.env.PATH || '').split(path.delimiter).filter(dir => path.isAbsolute(dir)).some(dir => {
+      try {
+        accessSync(path.join(dir, helper), constants.X_OK);
+        return true;
+      } catch {
+        return false;
+      }
+    })
+  );
+}
+
 class AppUpdater {
   constructor() {
-    // We want the user to proactively download the install
+    // Require explicit confirmation before downloading an update.
     autoUpdater.autoDownload = false;
+    autoUpdater.autoInstallOnAppQuit = false;
     autoUpdater.logger = log;
 
-    autoUpdater.on('update-available', (event, releaseNotes, releaseName) => {
-      if (isDownloading) return;
-      const dialogOpts = {
-        type: 'info' as const,
-        buttons: ['Update', 'Ask Later'],
-        title: 'New Version',
-        message: 'An update for Nault is available!',
-        detail: 'Do you want to download and install it?'
-      }
+    autoUpdater.on('update-available', (info) => {
+      manualUpdateCheck = false;
+      if (isDownloading || updatePromptOpen) return;
+      showUpdateErrors = false;
+      updatePromptOpen = true;
+      const t = desktopLabels(applicationMenuLocale ?? app.getLocale());
+      void dialog.showMessageBox({
+        type: 'info',
+        buttons: [t.update, t.askLater],
+        defaultId: 0,
+        cancelId: 1,
+        title: t.newVersion,
+        message: t.updateAvailable,
+        detail: `${t.downloadPrompt} ${info.version} ?`
+      }).then(({ response }) => {
+        updatePromptOpen = false;
+        if (response !== 0) return;
+        isDownloading = true;
+        showUpdateErrors = true;
+        // The updater emits its own error event; consume the rejected promise.
+        void autoUpdater.downloadUpdate().catch(error => {
+          log.warn('Update download failed:', error);
+        });
+      }).catch(error => {
+        updatePromptOpen = false;
+        log.warn('Could not display update dialog:', error);
+      });
+    });
 
-      isDownloading = true;
-      dialog.showMessageBox(dialogOpts).then((returnValue) => {
-        if (returnValue.response === 0) {
-          showUpdateErrors = true; // enable errors
-          autoUpdater.downloadUpdate();
-        } else {
-          isDownloading = false;
-        }
-      })
-    })
+    autoUpdater.on('update-not-available', () => {
+      const requestedManually = manualUpdateCheck;
+      manualUpdateCheck = false;
+      showUpdateErrors = false;
+      if (!requestedManually) return;
+      const t = desktopLabels(applicationMenuLocale ?? app.getLocale());
+      void dialog.showMessageBox({
+        type: 'info', buttons: [t.ok], title: t.upToDate, message: t.noUpdate
+      });
+    });
 
-    autoUpdater.on('update-downloaded', (event, releaseNotes, releaseName) => {
-      autoUpdater.quitAndInstall(true, true);
-    })
-
-    autoUpdater.on('download-progress', (progressObj) => {
-      sendStatusToWindow(progressObj);
-    })
-
-    autoUpdater.on('error', message => {
-      log.error('There was a problem updating the application');
-      log.error(message);
+    autoUpdater.on('update-downloaded', () => {
       isDownloading = false;
-
-      if (!showUpdateErrors) {
+      showUpdateErrors = true;
+      // Native Linux package installations require explicit OS authentication.
+      // Do not request a silent installation for deb, rpm or pacman.
+      // AppImage updates keep their existing user-space install behavior.
+      const isNativeLinuxPackage = process.platform === 'linux' && !process.env.APPIMAGE;
+      if (isNativeLinuxPackage && !hasGraphicalElevation()) {
+        log.warn('Native Linux update requires a graphical privilege helper (pkexec).');
+        showUpdateErrors = false;
+        mainWindow?.setTitle(`Nault - ${autoUpdater.currentVersion}`);
+        const t = desktopLabels(applicationMenuLocale ?? app.getLocale());
+        void dialog.showMessageBox({
+          type: 'error', buttons: [t.ok], title: t.updateError,
+          message: t.updateFailed, detail: t.linuxUpdateAuthRequired
+        }).catch(error => log.warn('Could not display update error:', error));
         return;
       }
-      mainWindow?.setTitle(`Nault - ${autoUpdater.currentVersion}`); // reset title
-      showUpdateErrors = false; // disable errors
-      const dialogOpts = {
-        type: 'error' as const,
-        buttons: ['OK'],
-        title: 'Update Error',
-        message: 'Something went wrong while downloading Nault.',
-        detail: `You will be notified again on next start.\nMore details in the log at: ${logLocation}`
-      }
+      autoUpdater.quitAndInstall(!isNativeLinuxPackage, true);
+    });
 
-      dialog.showMessageBox(dialogOpts).then((returnValue) => {})
-    })
+    autoUpdater.on('download-progress', progressObj => {
+      sendStatusToWindow(progressObj);
+    });
+
+    autoUpdater.on('error', error => {
+      log.error('There was a problem updating Nault:', error);
+      const shouldNotify = showUpdateErrors || manualUpdateCheck;
+      isDownloading = false;
+      manualUpdateCheck = false;
+      showUpdateErrors = false;
+      updatePromptOpen = false;
+      mainWindow?.setTitle(`Nault - ${autoUpdater.currentVersion}`);
+      if (!shouldNotify) return; // Keep automatic checks silent on network errors.
+      const t = desktopLabels(applicationMenuLocale ?? app.getLocale());
+      void dialog.showMessageBox({
+        type: 'error',
+        buttons: [t.ok],
+        title: t.updateError,
+        message: t.updateFailed,
+        detail: `${t.errorLog} ${logLocation}`
+      });
+    });
   }
 }
 new AppUpdater();
@@ -174,6 +228,13 @@ if (process.platform === 'darwin') {
   nano_schemes.forEach((scheme) => app.setAsDefaultProtocolClient(scheme, process.execPath, args));
 }
 
+// The user's wallet language overrides the OS locale for native menus.
+// Accept only registered wallet languages from the trusted renderer.
+const supportedMenuLanguages = new Set([
+  'en', 'fr', 'es', 'de', 'zh-HK',
+  'nb', 'da', 'nl', 'fi', 'pt-BR', 'it', 'ja', 'ko', 'zh-CN'
+]);
+let applicationMenuLocale: string | null = null;
 let mainWindow: BrowserWindow | null = null;
 
 // The desktop UI is bundled locally. Reject navigation and privileged IPC
@@ -205,6 +266,29 @@ function isTrustedLedgerSender(event: IpcMainEvent | IpcMainInvokeEvent): boolea
 // and signing requests. This does not replace transaction confirmation on
 // the physical Ledger display.
 initialize(isTrustedLedgerSender);
+
+// Read-only desktop locale bridge. Enforce the same main-frame/file origin
+// restrictions as Ledger IPC; never expose Electron or general IPC to Angular.
+ipcMain.handle('app-system-locale', event => {
+  if (!isTrustedLedgerSender(event)) throw new Error('Untrusted locale request');
+  return app.getLocale();
+});
+// Keep the native menu in sync with the wallet's selected (and saved) language.
+// This privileged action is confined to the trusted wallet main frame.
+ipcMain.handle('app-menu-language', (event, language: unknown) => {
+  if (!isTrustedLedgerSender(event)) throw new Error('Untrusted menu language request');
+  if (typeof language !== 'string' || !supportedMenuLanguages.has(language)) {
+    throw new Error('Unsupported menu language');
+  }
+  applicationMenuLocale = language;
+  Menu.setApplicationMenu(Menu.buildFromTemplate(getApplicationMenu()));
+  return true;
+});
+// Read-only native connectivity hint. Never expose generic IPC.
+ipcMain.handle('app-network-online', event => {
+  if (!isTrustedLedgerSender(event)) throw new Error('Untrusted network status request');
+  return net.isOnline();
+});
 
 function createWindow () {
   // Get window state
@@ -272,7 +356,8 @@ function createWindow () {
     callback();
   });
 
-  configureWebBluetooth(currentWindow, isTrustedWalletURL);
+  configureWebBluetooth(currentWindow, isTrustedWalletURL,
+    () => applicationMenuLocale ?? app.getLocale());
 
   // Track window state
   mainWindowStateKeeper.track(currentWindow);
@@ -392,10 +477,14 @@ if (!appLock) {
   });
 }
 
-async function checkForUpdates() {
+async function checkForUpdates(manual = false) {
   // Source checkouts have no packaged updater configuration. Never contact the
   // release feed while testing a development branch.
   if (!app.isPackaged) return;
+  if (manual) {
+    manualUpdateCheck = true;
+    showUpdateErrors = true;
+  }
 
   try {
     await autoUpdater.checkForUpdates();
@@ -407,76 +496,75 @@ async function checkForUpdates() {
 
 // Build up the menu bar options based on platform
 function getApplicationMenu() {
+  const t = desktopLabels(applicationMenuLocale ?? app.getLocale());
   const template: any = [
     {
-      label: 'Edit',
+      label: t.edit,
       submenu: [
-        {role: 'undo'},
-        {role: 'redo'},
+        {role: 'undo', label: t.undo},
+        {role: 'redo', label: t.redo},
         {type: 'separator'},
-        {role: 'cut'},
-        {role: 'copy'},
-        {role: 'paste'},
-        {role: 'pasteandmatchstyle'},
-        {role: 'delete'},
-        {role: 'selectall'}
+        {role: 'cut', label: t.cut},
+        {role: 'copy', label: t.copy},
+        {role: 'paste', label: t.paste},
+        {role: 'pasteandmatchstyle', label: t.pasteAndMatchStyle},
+        {role: 'delete', label: t.delete},
+        {role: 'selectall', label: t.selectAll}
       ]
     },
     {
-      label: 'View',
+      label: t.view,
       submenu: [
-        {role: 'reload'},
-        {role: 'forcereload'},
-        {role: 'toggledevtools'},
+        {role: 'reload', label: t.reload},
+        {role: 'forcereload', label: t.forceReload},
+        {role: 'toggledevtools', label: t.toggleDevTools},
         {type: 'separator'},
-        {role: 'resetzoom'},
-        {role: 'zoomin'},
-        {role: 'zoomout'},
+        {role: 'resetzoom', label: t.resetZoom},
+        {role: 'zoomin', label: t.zoomIn},
+        {role: 'zoomout', label: t.zoomOut},
         {type: 'separator'},
-        {role: 'togglefullscreen'}
+        {role: 'togglefullscreen', label: t.toggleFullScreen}
       ]
     },
     {
       role: 'window',
+      label: t.window,
       submenu: [
-        {role: 'minimize'},
-        {role: 'close'}
+        {role: 'minimize', label: t.minimize},
+        {role: 'close', label: t.close}
       ]
     },
     {
       role: 'help',
+      label: t.help,
       submenu: [
         {
-          label: 'Nault Help Docs',
+          label: t.docs,
           click () { loadExternal('https://docs.nault.cc/'); }
         },
         {
           label: 'Reddit (r/nanocurrency)',
           click () { loadExternal('https://www.reddit.com/r/nanocurrency'); }
         },
+        {type: 'separator'},
         {
-          label: 'Discord (#nault)',
-          click () { loadExternal('https://discord.nanocenter.org/'); }
+          label: t.github,
+          click () { loadExternal('https://github.com/twister65/Nault'); }
+        },
+        {
+          label: t.bug,
+          click () { loadExternal('https://github.com/twister65/Nault/issues/new'); }
+        },
+        {
+          label: t.releaseNotes,
+          click () { loadExternal('https://github.com/twister65/Nault/releases'); }
         },
         {type: 'separator'},
         {
-          label: 'View GitHub',
-          click () { loadExternal('https://github.com/Nault/Nault'); }
-        },
-        {
-          label: 'Submit a bug report',
-          click () { loadExternal('https://github.com/Nault/Nault/issues/new'); }
-        },
-        {
-          label: 'Release notes',
-          click () { loadExternal('https://github.com/Nault/Nault/releases'); }
-        },
-        {type: 'separator'},
-        {
-          label: `Check for Updates`,
+          label: t.checkUpdates,
           enabled: app.isPackaged,
           click () {
-            checkForUpdates();
+            void checkForUpdates(true);
           }
         },
       ]
@@ -487,23 +575,23 @@ function getApplicationMenu() {
     template.unshift({
       label: 'Nault',
       submenu: [
-        {role: 'about'},
+        {role: 'about', label: t.about},
         {type: 'separator'},
         {
-          label: `Check for Updates`,
+          label: t.checkUpdates,
           enabled: app.isPackaged,
           click () {
-            checkForUpdates();
+            void checkForUpdates(true);
           }
         },
         {type: 'separator'},
         // {role: 'services', submenu: []},
         // {type: 'separator'},
-        {role: 'hide'},
-        {role: 'hideothers'},
-        {role: 'unhide'},
+        {role: 'hide', label: t.hide},
+        {role: 'hideothers', label: t.hideOthers},
+        {role: 'unhide', label: t.unhide},
         {type: 'separator'},
-        {role: 'quit'}
+        {role: 'quit', label: t.quit}
       ]
     });
 
@@ -511,21 +599,21 @@ function getApplicationMenu() {
     template[1].submenu.push(
       {type: 'separator'},
       {
-        label: 'Speech',
+        label: t.speech,
         submenu: [
-          {role: 'startspeaking'},
-          {role: 'stopspeaking'}
+          {role: 'startspeaking', label: t.startSpeaking},
+          {role: 'stopspeaking', label: t.stopSpeaking}
         ]
       }
     );
 
     // Window menu
     template[3].submenu = [
-      {role: 'close'},
-      {role: 'minimize'},
-      {role: 'zoom'},
+      {role: 'close', label: t.close},
+      {role: 'minimize', label: t.minimize},
+      {role: 'zoom', label: t.zoom},
       {type: 'separator'},
-      {role: 'front'}
+      {role: 'front', label: t.front}
     ];
   }
 

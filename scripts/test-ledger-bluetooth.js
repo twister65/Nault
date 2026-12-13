@@ -27,7 +27,7 @@ function mainHarness() {
   const dialogs = [];
   const timers = new Map(); let next = 0;
   const code = fs.readFileSync(path.join(root, 'desktop-app/dist/lib/web-bluetooth.js'), 'utf8');
-  const { configureWebBluetooth } = load(code, { electron: { dialog: {
+  const { configureWebBluetooth } = load(code, { './desktop-locale': require(path.join(root, 'desktop-app/dist/lib/desktop-locale.js')), electron: { app: { getLocale: () => 'en-US' }, dialog: {
     showMessageBox(_window, options) { return new Promise(resolve => dialogs.push({ options, resolve })); }
   } }, 'electron-log': { info() {}, warn() {} } }, {
     setTimeout(fn, delay) { timers.set(++next, { fn, delay }); return next; },
@@ -94,6 +94,43 @@ async function main() {
     h.dialogs[1].resolve({ response: 1 }); await flush();
     assert.deepEqual(responses, [false]); h.cancel();
   });
+  await check('native HID model classification accepts only known Ledger hardware', async () => {
+    const { identifyNativeLedgerUsbModel, selectLedgerHidDescriptor } = require(path.join(root, 'desktop-app/dist/lib/ledger-usb-model.js'));
+    const linux = selectLedgerHidDescriptor([
+      { vendorId: 0x1234, productId: 0x5011, interface: 0, path: 'other' },
+      { vendorId: 0x2c97, productId: 0x5011, interface: 1, path: 'wrong-interface' },
+      { vendorId: 0x2c97, productId: 0x5011, interface: 0, path: 'selected-ledger' }
+    ], 'linux');
+    assert.equal(linux.path, 'selected-ledger', 'select the Ledger HID interface actually opened');
+    assert.equal(identifyNativeLedgerUsbModel({ deviceModel: null }, linux), 'nanoSPlus',
+      'read Linux USB model even if node-hid getDeviceInfo supplies no product metadata');
+    assert.equal(identifyNativeLedgerUsbModel({ deviceModel: { id: 'nanoX' } }, linux), 'nanoSPlus',
+      'the selected HID descriptor must win over stale name-based model hints');
+    const windows = selectLedgerHidDescriptor([
+      { vendorId: 0x2c97, productId: 0x4011, usagePage: 0xffa0, path: 'selected-x' }
+    ], 'win32');
+    assert.equal(identifyNativeLedgerUsbModel(null, windows), 'nanoX');
+    assert.equal(selectLedgerHidDescriptor([{ vendorId: 0x2c97, productId: 0x5011, interface: 1, path: 'not-hid' }], 'linux'), null);
+    assert.equal(identifyNativeLedgerUsbModel(null, {vendorId: 0x1234, productId: 0x5011}), null);
+    assert.equal(identifyNativeLedgerUsbModel({ deviceModel: { id: 'nanoSP' } }), 'nanoSPlus');
+    assert.equal(identifyNativeLedgerUsbModel({ deviceModel: { id: 'nanoS' } }), 'nanoS');
+    assert.equal(identifyNativeLedgerUsbModel({ deviceModel: { id: 'nanoX' } }), 'nanoX');
+    assert.equal(identifyNativeLedgerUsbModel({
+      device: { getDeviceInfo: () => ({ vendorId: 0x2c97, productId: 0x5011 }) }
+    }), 'nanoSPlus');
+    assert.equal(identifyNativeLedgerUsbModel({
+      device: { getDeviceInfo: () => ({ vendorId: 0x2c97, productId: 0x4011 }) }
+    }), 'nanoX');
+    assert.equal(identifyNativeLedgerUsbModel({
+      device: { getDeviceInfo: () => ({ vendorId: 0x2c97, productId: 0x1011 }) }
+    }), 'nanoS');
+    assert.equal(identifyNativeLedgerUsbModel({
+      device: { getDeviceInfo: () => ({ vendorId: 0x1234, productId: 0x5011 }) }
+    }), null, 'never classify a non-Ledger USB device');
+    assert.equal(identifyNativeLedgerUsbModel({ deviceModel: { id: 'unknown' } }), null);
+    assert.equal(identifyNativeLedgerUsbModel({ device: { getDeviceInfo: () => { throw Error('unavailable'); } } }), null);
+  });
+
   await check('native BLE IPC is rejected without importing Noble', async () => {
     const { LedgerService } = load(fs.readFileSync(path.join(root, 'desktop-app/dist/lib/ledger.js'), 'utf8'), {
       './ledger-hid-worker-transport': {}, 'hw-app-nano': {}, rxjs: require('rxjs'), electron: {}
@@ -113,7 +150,7 @@ async function main() {
     const { initialize, LedgerService: NativeLedgerService } = load(compiled, {
       './ledger-hid-worker-transport': { async open() {
         opens++;
-        return { async close() { closes++; } };
+        return { usbModel: 'nanoSPlus', async close() { closes++; } };
       } },
       'hw-app-nano': FakeNano,
       rxjs: require('rxjs'),
@@ -134,11 +171,186 @@ async function main() {
     for (let i = 0; i < 5; i++) await flush();
     assert.equal(opens, 1);
     assert.deepEqual(messages.filter(m => m.event === 'ledger-status').map(m => m.data.status), ['ready']);
+    assert.deepEqual(messages.filter(m => m.event === 'ledger-status').map(m => m.data.deviceModel), ['nanoSPlus'],
+      'a ready native HID session must forward the USB model through trusted IPC');
     await assert.rejects(handles['ledger-release-usb']({ sender: event.sender, trusted: false }),
       /Untrusted Ledger IPC sender/);
     assert.equal(closes, 0, 'untrusted frames must not touch the HID handle');
     await handles['ledger-release-usb']({ sender: event.sender, trusted: true });
     assert.equal(closes, 1, 'USB HID must finish closing before acknowledgement');
+  });
+
+  await check('native USB polls keep READY stable and still report real failures', async () => {
+    const { LedgerService: NativeLedgerService } = load(
+      fs.readFileSync(path.join(root, 'desktop-app/dist/lib/ledger.js'), 'utf8'), {
+        './ledger-hid-worker-transport': {}, 'hw-app-nano': {},
+        rxjs: require('rxjs'), electron: {}
+      }
+    );
+    const native = new NativeLedgerService();
+    const events = [];
+    native.ledger.status = 'ready';
+    native.pollingLedger = true;
+    native.ledgerStatus$.subscribe(event => events.push(event));
+    let polls = 0;
+    native.getLedgerAccount = async () => { polls++; return { address: 'nano_mock' }; };
+    await native.checkLedgerStatus();
+    await native.checkLedgerStatus();
+    assert.equal(polls, 2, 'hardware readiness is still checked periodically');
+    assert.deepEqual(events, [], 'repeated READY must not reach the renderer');
+    assert.equal(native.ledger.status, 'ready');
+
+    native.getLedgerAccount = async () => {
+      throw Object.assign(new Error('Ledger locked'), { statusCode: 0x6982 });
+    };
+    await native.checkLedgerStatus();
+    assert.deepEqual(events.map(event => event.status), ['locked'],
+      'a locked device must still notify the renderer');
+    assert.equal(native.pollingLedger, false);
+
+    native.ledger.status = 'ready';
+    native.pollingLedger = true;
+    native.getLedgerAccount = async () => { throw new Error('HID disconnected'); };
+    await native.checkLedgerStatus();
+    assert.deepEqual(events.map(event => event.status), ['locked', 'not-connected'],
+      'a real USB disconnection must still notify the renderer');
+    assert.equal(native.pollingLedger, false);
+  });
+
+  await check('renderer reservation pauses native polling across cache and signing', async () => {
+    const { LedgerService: NativeLedgerService } = load(
+      fs.readFileSync(path.join(root, 'desktop-app/dist/lib/ledger.js'), 'utf8'), {
+        './ledger-hid-worker-transport': {}, 'hw-app-nano': {},
+        rxjs: require('rxjs'), electron: {}
+      }
+    );
+    const native = new NativeLedgerService();
+    native.ledger.status = 'ready';
+    native.ledger.nano = {};
+    native.pollingLedger = true;
+    let releasePoll;
+    let count = 0;
+    native.getLedgerAccount = async () => {
+      count++;
+      await new Promise(resolve => { releasePoll = resolve; });
+    };
+    const polling = native.checkLedgerStatus();
+    let reservationCompleted = false;
+    const reserving = native.beginSigning().then(() => { reservationCompleted = true; });
+    assert.equal(reservationCompleted, false, 'must wait for an in-flight native probe');
+    assert.equal(count, 1);
+    releasePoll();
+    await polling;
+    await reserving;
+    assert.equal(reservationCompleted, true);
+    await native.checkLedgerStatus();
+    assert.equal(count, 1, 'new native probes must be suppressed during signing');
+    await assert.rejects(native.beginSigning(), /already in progress/);
+    native.endSigning();
+    native.getLedgerAccount = async () => { count++; };
+    await native.checkLedgerStatus();
+    assert.equal(count, 2, 'probes resume after a completed or rejected signature');
+  });
+
+  await check('native USB signing extends only the HID confirmation timeout', async () => {
+    const workerSource = fs.readFileSync(path.join(root, 'desktop-app/src/lib/ledger-hid-worker.ts'), 'utf8');
+    assert.match(workerSource, /const boundedRead\s*=\s*!signingMode/,
+      'human confirmation must have no arbitrary wall-clock deadline');
+    assert.match(workerSource, /boundedRead && Date\.now\(\) - started >= 30000/,
+      'ordinary HID health reads must still time out after 30 seconds');
+    assert.doesNotMatch(workerSource, /signingMode\s*\?\s*\d{4,}/,
+      'do not restore a finite signing deadline');
+    const { LedgerService: NativeLedgerService } = load(
+      fs.readFileSync(path.join(root, 'desktop-app/dist/lib/ledger.js'), 'utf8'), {
+        './ledger-hid-worker-transport': {}, 'hw-app-nano': {},
+        rxjs: require('rxjs'), electron: {}
+      }
+    );
+    const native = new NativeLedgerService();
+    const modes = [];
+    native.ledger.status = 'ready';
+    native.ledger.nano = {};
+    native.ledger.transport = { setSigningMode(enabled) { modes.push(enabled); } };
+    await native.beginSigning();
+    assert.deepEqual(modes, [true], 'the worker must enter signing mode before signing');
+    await assert.rejects(native.beginSigning(), /already in progress/);
+    native.endSigning();
+    assert.deepEqual(modes, [true, false], 'the original timeout must be restored afterward');
+  });
+
+  await check('address verification uses the same exclusive desktop HID signing reservation', async () => {
+    const code = fs.readFileSync(path.join(root, 'src/app/services/ledger.service.ts'), 'utf8');
+    assert.match(code, /showOnScreen\)\s*\{[\s\S]*?withSigningSession\(\(\) => this\.getLedgerAccountDesktop\(accountIndex, true\)\)/,
+      'on-screen USB addresses must hold the signing reservation across the entire confirmation');
+    assert.match(code, /eventType === 'account-details' && showOnScreen/,
+      'on-screen address IPC must not inherit the normal background read timeout');
+  });
+
+  await check('send confirmation cannot be dismissed while the Ledger signature is pending', async () => {
+    const confirmTemplate = fs.readFileSync(path.join(root, 'src/app/components/send/send.component.html'), 'utf8');
+    assert.match(confirmTemplate, /\(click\)="activePanel = 'send'"\s+\[disabled\]="confirmingTransaction"/,
+      'UI cancel must not hide a live Ledger signing operation');
+  });
+
+  await check('USB rejection 0x6985 preserves session and a subsequent signature succeeds', async () => {
+    const { LedgerService: NativeLedgerService, isLedgerUserRejection } = load(
+      fs.readFileSync(path.join(root, 'desktop-app/dist/lib/ledger.js'), 'utf8'), {
+        './ledger-hid-worker-transport': {}, 'hw-app-nano': {},
+        rxjs: require('rxjs'), electron: {}
+      }
+    );
+    assert.equal(isLedgerUserRejection({ statusCode: 0x6985, message: 'Conditions not satisfied' }), true);
+    assert.equal(isLedgerUserRejection(new Error('Ledger device: Condition of use not satisfied (0x6985)')), true);
+    assert.equal(isLedgerUserRejection(new Error('Ledger HID read timed out')), false);
+    assert.equal(isLedgerUserRejection({ statusCode: 0x6982, message: 'Locked' }), false);
+
+    const service = new NativeLedgerService();
+    let closes = 0;
+    const transport = { async close() { closes++; } };
+    const events = [];
+    const statuses = [];
+    service.ledger = {
+      transport, status: 'ready',
+      nano: {
+        signBlock: async () => {
+          throw Object.assign(new Error('Ledger device: Condition of use not satisfied (denied by the user?) (0x6985)'), { statusCode: 0x6985 });
+        },
+        cacheBlock: async () => { throw new Error('Ledger device: Condition of use not satisfied (0x6985)'); }
+      }
+    };
+    service.ledgerMessage$.subscribe(event => events.push(event));
+    service.ledgerStatus$.subscribe(status => statuses.push(status));
+
+    await service.signBlock(0, {});
+    assert.equal(events.at(-1).event, 'sign-block');
+    assert.equal(events.at(-1).data.error, true, 'the refused signature must still notify the renderer');
+    assert.match(events.at(-1).data.errorMessage, /0x6985/);
+    assert.strictEqual(service.ledger.transport, transport);
+    assert.equal(service.ledger.status, 'ready');
+    assert.equal(closes, 0);
+    assert.equal(statuses.length, 0, 'refusal must not notify disconnect');
+
+    await service.cacheBlock(0, {}, '');
+    assert.equal(events.at(-1).event, 'cache-block');
+    assert.equal(events.at(-1).data.error, true);
+    assert.strictEqual(service.ledger.transport, transport);
+    assert.equal(service.ledger.status, 'ready');
+    assert.equal(closes, 0);
+
+    service.ledger.nano.signBlock = async () => ({ signature: 'mock-signature' });
+    await service.signBlock(0, {});
+    assert.equal(events.at(-1).data.signature, 'mock-signature',
+      'the next signature succeeds on the original USB session');
+    assert.strictEqual(service.ledger.transport, transport);
+    assert.equal(closes, 0);
+
+    service.ledger.nano.signBlock = async () => { throw new Error('Ledger HID read timed out'); };
+    await service.signBlock(0, {});
+    assert.equal(events.at(-1).data.error, true);
+    await service.usbClosing;
+    assert.equal(closes, 1, 'a genuine HID failure still releases the transport');
+    assert.equal(service.ledger.status, 'not-connected');
+    assert.equal(statuses.at(-1).status, 'not-connected');
   });
 
   await check('BLE switch cancels a USB worker that is still opening', async () => {
@@ -465,8 +677,10 @@ async function main() {
   }, { navigator });
   const sends = []; let listener;
   const preferences = {};
+  const removedNotifications = [];
   const service = new LedgerService({}, { connect() {}, on(_channel, fn) { listener = fn; }, send(_channel, data) { sends.push(data); return true; } },
-    { sendWarning() {} }, { getAppSetting(key) { return preferences[key]; }, setAppSetting(key, value) { preferences[key] = value; } });
+    { sendWarning() {}, removeNotification(identifier) { removedNotifications.push(identifier); } },
+    { getAppSetting(key) { return preferences[key]; }, setAppSetting(key, value) { preferences[key] = value; } });
   service.pollLedgerStatus = () => {};
   await flush();
   await check('browser USB selects only WebUSB or WebHID, never legacy U2F', async () => {
@@ -537,6 +751,8 @@ async function main() {
   await check('desktop Bluetooth connects through renderer, not native IPC', async () => {
     service.enableBluetoothMode(true); sends.length = 0;
     assert.equal(await service.loadLedger(), true); assert.equal(service.ledger.status, 'ready'); assert.equal(sends.length, 0);
+    assert(removedNotifications.includes('ledger-connection-help'),
+      'successful reconnect must clear any previous Ledger readiness warning');
   });
   await check('address, cached block and signature use Web Bluetooth', async () => {
     calls.length = 0; await service.getLedgerAccount(0, true);
@@ -614,6 +830,51 @@ async function main() {
   await check('GATT opening failure returns disconnected, not ready', async () => {
     BLE.fail = true; assert.equal(await service.loadLedger(), false); assert.equal(service.ledger.status, 'not-connected'); BLE.fail = false;
   });
+  await check('cancelled Bluetooth chooser is silent and preserves the saved wallet', async () => {
+    const cancelled = Error('User cancelled the requestDevice selection');
+    cancelled.name = 'TransportOpenUserCancelled';
+    BLE.fail = cancelled;
+    const previousMode = service.transportMode;
+
+    let status;
+    let warnings = 0;
+    const oldWarning = service.notifications.sendWarning;
+    service.notifications.sendWarning = () => { warnings++; };
+    const sub = service.ledgerStatus$.subscribe(value => { status = value; });
+    try {
+      assert.equal(await service.loadLedger(), false);
+      assert.equal(status.status, 'not-connected');
+      assert.equal(status.statusText, '');
+      assert.equal(warnings, 0, 'cancelled chooser must not create an error toast');
+      assert.equal(service.lastBluetoothSelectionCancelled, true);
+      assert.equal(service.transportMode, previousMode);
+    } finally {
+      BLE.fail = false;
+      service.notifications.sendWarning = oldWarning;
+      sub.unsubscribe();
+    }
+  });
+  await check('Ledger WebUSB descriptors distinguish Nano S Plus from Nano X', async () => {
+    const source = ts.transpileModule(
+      fs.readFileSync(path.join(root, 'src/app/services/ledger.service.ts'), 'utf8'),
+      { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, experimentalDecorators: true } }
+    ).outputText;
+    const { identifyLedgerUsbModel } = load(source, {
+      './ledger-web-ble': { __esModule: true, default: BLE },
+      './ledger-ble-control': control,
+      '@angular/core': { Injectable: () => value => value },
+      'hw-app-nano': { __esModule: true, default: Nano },
+      '@ledgerhq/hw-transport-webusb': { __esModule: true, default: BLE },
+      '@ledgerhq/hw-transport-webhid': { __esModule: true, default: BLE },
+      rxjs: require('rxjs'), '../../environments/environment': { environment: { desktop: true } }
+    }, { navigator });
+    assert.equal(identifyLedgerUsbModel({deviceModel: {id: 'nanoSP'}}), 'nanoSPlus');
+    assert.equal(identifyLedgerUsbModel({device: {productId: 0x5011}}), 'nanoSPlus');
+    assert.equal(identifyLedgerUsbModel({deviceModel: {id: 'nanoX'}}), 'nanoX');
+    assert.equal(identifyLedgerUsbModel({device: {productId: 0x4011}}), 'nanoX');
+    assert.equal(identifyLedgerUsbModel({device: {productId: 0x0005}}), null);
+    assert.equal(identifyLedgerUsbModel(null), null);
+  });
   await check('Bluetooth adapter unavailable is not reported as device selection cancelled', async () => {
     const radioError = Error('Bluetooth adapter not available.');
     radioError.name = 'TransportOpenUserCancelled';
@@ -630,22 +891,55 @@ async function main() {
       BLE.fail = false;
     }
   });
+  await check('setup keeps alternate USB and Bluetooth choices visible when another Ledger is READY', async () => {
+    const template = fs.readFileSync(path.join(root,
+      'src/app/components/configure-wallet/configure-wallet.component.html'), 'utf8');
+    // These must not require NOT_CONNECTED: a Nano S Plus already READY via
+    // USB must not hide the option to explicitly import a Nano X via Bluetooth.
+    assert.match(template,
+      /@if \(selectedImportOption === 'ledger' && !ledgerService\.isAndroidWeb\) \{[\s\S]*?<button[^>]*\(click\)="connectLedgerByUsb\(\)"/);
+    assert.match(template,
+      /@if \(selectedImportOption === 'ledger'\) \{\s*<button[^>]*\(click\)="connectLedgerByBluetooth\(\)"/);
+    assert.match(template,
+      /@if \(selectedImportOption === 'ledger' && ledger\.status !== ledgerStatus\.NOT_CONNECTED\) \{\s*<button[^>]*\(click\)="refreshLedgerStatus\(\)"/);
+    assert.match(template, /switch-ledger-guide/);
+    assert.match(template, /\[disabled\]="ledgerSetupInProgress \|\| !ledgerService\.supportsBluetooth"/);
+    assert.match(template, /\[disabled\]="ledgerSetupInProgress \|\| !ledgerService\.supportsUSB"/);
+  });
+
+  await check('ChromeOS PWA sidebar offers both reconnect transports without overwriting wallet', async () => {
+    const template = fs.readFileSync(path.join(root,
+      'src/app/components/wallet-widget/wallet-widget.component.html'), 'utf8');
+    const component = fs.readFileSync(path.join(root,
+      'src/app/components/wallet-widget/wallet-widget.component.ts'), 'utf8');
+    // A Nano X configured over USB must be reconnectable via Bluetooth on ChromeOS.
+    assert.match(template, /@if \(canReconnectUsb\) \{\s*<a \(click\)="reconnectUsb\(\)"/);
+    assert.match(template, /@if \(canReconnectBluetooth\) \{\s*<a \(click\)="reconnectBluetooth\(\)"/);
+    assert.match(component, /return !this\.ledgerService\.isAndroidWeb && this\.ledgerService\.supportsUSB/);
+    assert.match(component, /return this\.ledgerService\.supportsBluetooth/);
+    assert.doesNotMatch(component, /async reconnectBluetooth\(\) \{\s*if \(!this\.ledgerService\.isDesktop/);
+    assert.doesNotMatch(component, /async reconnectUsb\(\) \{\s*if \(!this\.ledgerService\.isDesktop/);
+  });
+
   await check('wallet widget switches Bluetooth to native USB only on explicit click', async () => {
     const widgetCode = ts.transpileModule(
       fs.readFileSync(path.join(root, 'src/app/components/wallet-widget/wallet-widget.component.ts'), 'utf8'),
       { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, experimentalDecorators: true } }
     ).outputText;
     const { WalletWidgetComponent } = load(widgetCode, {
-      '@angular/core': { Component: () => value => value, ChangeDetectionStrategy: { Eager: 1 }, ViewChild: () => () => {} },
+      '@angular/core': { Component: () => value => value, ChangeDetectionStrategy: { Eager: 1 }, ViewChild: () => () => {}, inject: () => ({ translate: key => key }) },
       '../../services/wallet.service': {},
       '../../services/notification.service': {},
       '../../services/ledger.service': { LedgerStatus: { READY: 'ready', NOT_CONNECTED: 'not-connected' } },
       '../../services/app-settings.service': {},
-      '../../services/pow.service': {}
+      '../../services/pow.service': {},
+       '../../services/device-unlock.service': {},
+       '@jsverse/transloco': { TranslocoService: class {} }
     });
     const operations = [];
     const ledger = {
-      isDesktop: true, supportsBluetooth: true, transportMode: 'Bluetooth',
+      ledger: {status: 'ready'},
+      isDesktop: true, isAndroidWeb: false, supportsUSB: true, supportsBluetooth: true, transportMode: 'Bluetooth',
       enableBluetoothMode(enabled) {
         operations.push(['mode', enabled]);
         this.transportMode = enabled ? 'Bluetooth' : 'USB';
@@ -656,7 +950,7 @@ async function main() {
       sendInfo() {}, removeNotification() {}, sendSuccess() {}
     };
     const widget = new WalletWidgetComponent({ wallet: {} }, notifications, ledger, {}, {});
-    widget.ledgerStatus = { status: 'ready', statusText: '' };
+    widget.lastReportedLedgerStatus = { status: 'ready', statusText: '' };
     await widget.reconnectUsb();
     assert.equal(ledger.transportMode, 'USB');
     assert.deepEqual(operations, [['mode', false], ['load', false, false]]);
@@ -674,28 +968,31 @@ async function main() {
       { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, experimentalDecorators: true } }
     ).outputText;
     const { WalletWidgetComponent } = load(widgetCode, {
-      '@angular/core': { Component: () => value => value, ChangeDetectionStrategy: { Eager: 1 }, ViewChild: () => () => {} },
+      '@angular/core': { Component: () => value => value, ChangeDetectionStrategy: { Eager: 1 }, ViewChild: () => () => {}, inject: () => ({ translate: key => key }) },
       '../../services/wallet.service': {},
       '../../services/notification.service': {},
       '../../services/ledger.service': { LedgerStatus: { READY: 'ready', NOT_CONNECTED: 'not-connected' } },
       '../../services/app-settings.service': {},
-      '../../services/pow.service': {}
+      '../../services/pow.service': {},
+       '../../services/device-unlock.service': {},
+       '@jsverse/transloco': { TranslocoService: class {} }
     }, { window: { location: { reload() { reloads++; } } } });
-    const ledger = { isDesktop: true, transportMode: 'Bluetooth' };
+    const ledger = { ledger: {status: 'ready'}, isDesktop: true, transportMode: 'Bluetooth' };
     const widget = new WalletWidgetComponent({ wallet: {} }, {}, ledger, {}, {});
-    widget.ledgerStatus = { status: 'ready', statusText: 'MTU negotiation timed out' };
+    widget.lastReportedLedgerStatus = { status: 'ready', statusText: 'MTU negotiation timed out' };
     assert.equal(widget.canResetBluetoothSession, false);
     widget.resetBluetoothSession();
     ledger.transportMode = 'USB';
-    widget.ledgerStatus.status = 'not-connected';
+    ledger.ledger.status = 'not-connected';
+    widget.lastReportedLedgerStatus = { status: 'not-connected', statusText: 'MTU negotiation timed out' };
     assert.equal(widget.canResetBluetoothSession, false);
     widget.resetBluetoothSession();
     ledger.transportMode = 'Bluetooth';
-    widget.ledgerStatus.statusText = 'Ledger disconnected';
+    widget.lastReportedLedgerStatus.statusText = 'Ledger disconnected';
     assert.equal(widget.canResetBluetoothSession, false);
     widget.resetBluetoothSession();
     assert.equal(reloads, 0);
-    widget.ledgerStatus.statusText = 'Bluetooth connection failed: Ledger Bluetooth MTU negotiation timed out';
+    widget.lastReportedLedgerStatus.statusText = 'Bluetooth connection failed: Ledger Bluetooth MTU negotiation timed out';
     assert.equal(widget.canResetBluetoothSession, true);
     widget.resetBluetoothSession();
     assert.equal(reloads, 1);

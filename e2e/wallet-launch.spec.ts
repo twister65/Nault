@@ -5,3 +5,35 @@ test('Nault boots into its actual wallet shell, not its loading placeholder', as
   await expect(page.locator('app-root')).not.toContainText('Loading Nault...');
   await expect(page).toHaveTitle('Nault');
 });
+
+test('New software wallet advances from password to 24 BIP39 recovery words under Vite', async ({ page }) => {
+  // Playwright creates a fresh browser context: no saved wallet or secret is reused.
+  await page.goto('/configure-wallet');
+  const setup = page.locator('app-configure-wallet');
+  await setup.locator('button.wallet-option').first().click();
+  const passwords = setup.locator('input[type=password]');
+  await expect(passwords).toHaveCount(2);
+  await passwords.nth(0).fill('fictional-test-password-2026');
+  await passwords.nth(1).fill('fictional-test-password-2026');
+  await setup.locator('.uk-card-footer button').click();
+  await expect(setup.locator('#create-wallet')).toBeVisible();
+  await expect(setup.locator('.mne-word')).toHaveCount(24);
+  // Deliberately do not copy, log, export, or complete creation of the random seed.
+});
+
+test('Send and Receive are disabled and direct routes redirect without a wallet', async ({ page }) => {
+  // A new Playwright context starts without a saved wallet on both PWA and desktop shells.
+  await page.goto('/');
+  const disabledActions = page.locator('.left-nav > li > a.wallet-action-disabled');
+  await expect(disabledActions).toHaveCount(2);
+  for (const action of await disabledActions.all()) {
+    await expect(action).toHaveAttribute('aria-disabled', 'true');
+    await expect(action).not.toHaveAttribute('href', /.+/);
+    await expect(action).toHaveAttribute('tabindex', '-1');
+  }
+
+  await page.goto('/send');
+  await expect(page).toHaveURL(/\/configure-wallet(?:[?#]|$)/);
+  await page.goto('/receive');
+  await expect(page).toHaveURL(/\/configure-wallet(?:[?#]|$)/);
+});

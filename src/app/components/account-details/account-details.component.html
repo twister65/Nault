@@ -22,7 +22,7 @@
         <div class="account-balances">
           <ng-container *ngIf="!loadingAccountDetails else cardBalancesLoading">
             <div class="balance-container primary">
-              <div class="currency-name">XNO</div>
+              <div class="currency-name">Ӿ</div>
               <div class="amount-container">
                 <div class="amount-integer">{{ !account ? 0 : (account.balance || 0 | rai: 'mnano,true') | amountsplit: 0 }}</div>
                 <div class="amount-fractional">{{ !account ? 0 : (account.balance || 0 | rai: 'mnano,true') | amountsplit: 1 }}</div>
@@ -211,7 +211,7 @@
 
       </div>
 
-      <div class="uk-card-header uk-form-horizontal" *ngIf="settings.settings.serverAPI">
+      <div class="uk-card-header uk-form-horizontal" *ngIf="advancedFeaturesEnabled && settings.settings.serverAPI">
 
         <div class="details-header advanced-options-link" (click)="showAdvancedOptions = !showAdvancedOptions">
           {{ 'account-details.advanced-options' | transloco }}
@@ -238,7 +238,7 @@
 
       </div>
 
-      <div class="uk-card-header uk-form-horizontal" *ngIf="remoteVisible">
+      <div class="uk-card-header uk-form-horizontal" *ngIf="advancedFeaturesEnabled && remoteVisible">
 
         <div class="details-header">{{ 'account-details.block-signing' | transloco }}</div>
 
@@ -367,12 +367,12 @@
             <a [routerLink]="'/transaction/' + pending.hash" class="uk-link-text uk-text-small uk-text-muted uk-text-truncate block-hash block-hash-monospace" [title]="'general.view-details' | transloco" uk-tooltip>{{ pending.hash }}</a>
           </td>
           <ng-template #transactionActionsOrDate>
-            <ng-container *ngIf="(walletAccount || remoteVisible) else noActionsAvailable">
+            <ng-container *ngIf="(walletAccount || (advancedFeaturesEnabled && remoteVisible)) else noActionsAvailable">
               <div class="button-container" *ngIf="walletAccount">
                 <button *ngIf="!pending.loading" class="uk-button uk-button-primary uk-text-center uk-width-auto" type="button" (click)="receiveReceivableBlock(pending)">RECEIVE</button>
                 <button *ngIf="pending.loading" class="uk-button uk-button-secondary uk-disabled uk-button-small nlt-icon-button nlt-icon-button-inline"><span class="spinner" uk-spinner="ratio: 0.5;"></span> Receiving</button>
               </div>
-              <div class="button-container" *ngIf="remoteVisible">
+              <div class="button-container" *ngIf="advancedFeaturesEnabled && remoteVisible">
                 <button class="uk-button uk-button-primary uk-text-center uk-width-auto remote-sign" type="button" (click)="generateReceive(pending.hash)">SIGN BLOCK</button>
               </div>
             </ng-container>
@@ -391,7 +391,7 @@
             <span class="uk-text-small">{{ 'general.blockactions.ready-to-receive' | transloco }}</span><br>
             <span class="amount-integer">{{ pending.amount | rai: 'mnano,true' | amountsplit: 0 }}</span>
             <span class="amount-fractional">{{ pending.amount | rai: 'mnano,true' | amountsplit: 1 }}</span>
-            <span class="currency-name">XNO</span>
+            <span class="currency-name">Ӿ</span>
             <div class="compact-actions-date">
               <ng-template [ngTemplateOutlet]="transactionActionsOrDate"></ng-template>
             </div>
@@ -487,7 +487,7 @@
               </ng-container>
               <span class="amount-integer">{{ history.amount | rai: 'mnano,true' | amountsplit: 0 }}</span>
               <span class="amount-fractional">{{ history.amount | rai: 'mnano,true' | amountsplit: 1 }}</span>
-              <span class="currency-name">XNO</span>
+              <span class="currency-name">Ӿ</span>
               <div class="compact-actions-date text-half-muted">
                 <ng-template [ngTemplateOutlet]="transactionActionsOrDate"></ng-template>
               </div>
@@ -612,7 +612,7 @@
                   </div>
                   <div class="uk-width-1-1" style="margin-top: 10px;" *ngIf="settings.settings.displayCurrency">
                     <div class="uk-width-1-1 uk-inline">
-                      <a class="uk-form-icon uk-link-reset uk-link-muted" style="padding-left: 7px;" uk-tooltip title="Last Price: {{ price.price.lastPrice | fiat: settings.settings.displayCurrency }} / XNO">{{ settings.settings.displayCurrency | currencySymbol }}</a>
+                      <a class="uk-form-icon uk-link-reset uk-link-muted" style="padding-left: 7px;" uk-tooltip title="Last Price: {{ price.price.lastPrice | fiat: settings.settings.displayCurrency }} / Ӿ">{{ settings.settings.displayCurrency | currencySymbol }}</a>
                       <input [(ngModel)]="amountFiat" (input)="syncNanoPrice()" style="padding-left: 50px !important;" class="uk-input" id="form-horizontal-text-fiat" type="text" placeholder="Amount of {{ settings.settings.displayCurrency }} to send">
                     </div>
                   </div>
@@ -788,7 +788,7 @@
           <div
             class="menu-option"
             (click)="mobileTransactionMenuModal.hide(); generateReceive(mobileTransactionData.hash)"
-            *ngIf="remoteVisible"
+            *ngIf="advancedFeaturesEnabled && remoteVisible"
           >
             <span class="icon" uk-icon="icon: pencil; ratio: 1.3;" style="vertical-align: 2px;"></span>
             <span>Sign block</span>

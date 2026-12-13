@@ -61,7 +61,7 @@ import {MusigService} from './services/musig.service';
 
 // QR code module
 import { ZXingScannerModule } from '@zxing/ngx-scanner';
-import { DeeplinkService, NinjaService } from './services';
+import { DeeplinkService } from './services';
 import { ConverterComponent } from './components/converter/converter.component';
 import { QrGeneratorComponent } from './components/qr-generator/qr-generator.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
@@ -71,6 +71,8 @@ import { KeygeneratorComponent } from './components/keygenerator/keygenerator.co
 import { NanoTransactionMobileComponent } from './components/helpers/nano-transaction-mobile/nano-transaction-mobile.component';
 import { TranslocoRootModule } from './transloco/transloco-root.module';
 import { NoPaddingZerosPipe } from './pipes/no-padding-zeros.pipe';
+import { ReleaseNotesDialogComponent } from './components/release-notes-dialog/release-notes-dialog.component';
+import { AboutNaultComponent } from './components/about-nault/about-nault.component';
 
 @NgModule({ declarations: [
         AppComponent,
@@ -86,6 +88,7 @@ import { NoPaddingZerosPipe } from './pipes/no-padding-zeros.pipe';
         WalletWidgetComponent,
         ManageWalletComponent,
         ConfigureAppComponent,
+        AboutNaultComponent,
         AccountDetailsComponent,
         TransactionDetailsComponent,
         FiatPipe,
@@ -120,7 +123,7 @@ import { NoPaddingZerosPipe } from './pipes/no-padding-zeros.pipe';
         ZXingScannerModule,
         NgbModule,
         ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production && !environment.desktop }),
-        TranslocoRootModule], providers: [
+        TranslocoRootModule, ReleaseNotesDialogComponent], providers: [
         UtilService,
         WalletService,
         NotificationService,
@@ -138,7 +141,6 @@ import { NoPaddingZerosPipe } from './pipes/no-padding-zeros.pipe';
         LedgerService,
         DesktopService,
         RemoteSignService,
-        NinjaService,
         NgbActiveModal,
         QrModalService,
         DeeplinkService,

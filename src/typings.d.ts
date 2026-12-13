@@ -6,9 +6,15 @@ interface NodeModule {
 
 // The preload exposes only the desktop messages needed by the web renderer.
 interface NaultDesktopBridge {
+  readonly electronVersion?: string;
   on(channel: string, listener: (...args: any[]) => void): boolean;
   send(channel: string, ...args: any[]): boolean;
+  getSystemLocale(): Promise<string>;
+  setMenuLanguage(language: string): Promise<boolean>;
+  isNetworkOnline(): Promise<boolean>;
   releaseLedgerUsb(): Promise<boolean>;
+  beginLedgerSigning(): Promise<boolean>;
+  endLedgerSigning(): Promise<boolean>;
 }
 
 interface Window {
@@ -43,3 +49,9 @@ declare module 'hw-app-nano' {
     signBlock(path: string, blockData: NanoLedgerBlockData): Promise<{blockHash: string; signature: string}>;
   }
 }
+
+// Replaced with a full SHA by Angular's --define in npm build scripts.
+// Uncustomized ng serve / isolated tests use null from angular.json.
+declare const __NAULT_BUILD_COMMIT__: string | null;
+// The same package.json version is embedded into PWA and Electron bundles.
+declare const __NAULT_BUILD_VERSION__: string | null;

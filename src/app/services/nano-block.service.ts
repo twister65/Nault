@@ -5,9 +5,9 @@ import {WorkPoolService} from './work-pool.service';
 import BigNumber from 'bignumber.js';
 import {NotificationService} from './notification.service';
 import {AppSettingsService} from './app-settings.service';
-import {LedgerService, LedgerStatus} from './ledger.service';
+import {LedgerService, LedgerStatus, getLedgerSigningIssue} from './ledger.service';
 import { WalletAccount } from './wallet.service';
-import {BehaviorSubject} from 'rxjs';
+import {BehaviorSubject, Subject} from 'rxjs';
 import { tools as nanocurrencyWebTools } from 'nanocurrency-web';
 // The bundled Nano nacl shim exposes the existing detached-signature API.
 const nacl = (window as unknown as {
@@ -50,6 +50,16 @@ export class NanoBlockService {
 
   newOpenBlock$: BehaviorSubject<boolean|false> = new BehaviorSubject(false);
 
+  // A 0x6985 refusal is the user's decision, not a transport failure.
+  // WalletService must keep the source block receivable but stop asking for
+  // this same signature automatically until the user initiates another receive.
+  readonly ledgerReceiveRejected$ = new Subject<{ account: string; sourceBlock: string }>();
+
+  // All receive paths (automatic, manual, and merchant mode) share the same
+  // in-flight publication for a given account/source. A Nano source can only
+  // be received once; publishing two copies races into an "Old block" error.
+  private readonly inFlightReceives = new Map<string, Promise<string | null>>();
+
   constructor(
     private api: ApiService,
     private util: UtilService,
@@ -88,13 +98,15 @@ export class NanoBlockService {
       };
       try {
         this.sendLedgerNotification();
-        await this.ledgerService.updateCache(walletAccount.index, toAcct.frontier);
-        const sig = await this.ledgerService.signBlock(walletAccount.index, ledgerBlock);
+        const sig = await this.ledgerService.withSigningSession(async () => {
+          await this.ledgerService.updateCache(walletAccount.index, toAcct.frontier);
+          return this.ledgerService.signBlock(walletAccount.index, ledgerBlock);
+        });
         this.clearLedgerNotification();
         blockData.signature = sig.signature;
       } catch (err) {
         this.clearLedgerNotification();
-        this.sendLedgerDeniedNotification();
+        this.sendLedgerDeniedNotification(err);
         return;
       }
     } else {
@@ -239,8 +251,10 @@ export class NanoBlockService {
       };
       try {
         this.sendLedgerNotification();
-        await this.ledgerService.updateCache(walletAccount.index, fromAccount.frontier);
-        const sig = await this.ledgerService.signBlock(walletAccount.index, ledgerBlock);
+        const sig = await this.ledgerService.withSigningSession(async () => {
+          await this.ledgerService.updateCache(walletAccount.index, fromAccount.frontier);
+          return this.ledgerService.signBlock(walletAccount.index, ledgerBlock);
+        });
         this.clearLedgerNotification();
         blockData.signature = sig.signature;
       } catch (err) {
@@ -269,7 +283,23 @@ export class NanoBlockService {
     return processResponse.hash;
   }
 
-  async generateReceive(walletAccount: WalletAccount, sourceBlock: string, ledger = false) {
+  async generateReceive(walletAccount: WalletAccount, sourceBlock: string, ledger = false): Promise<string | null> {
+    const receiveKey = `${walletAccount.id}:${sourceBlock}`;
+    const pending = this.inFlightReceives.get(receiveKey);
+    if (pending) return pending;
+
+    const operation = this.generateReceiveOnce(walletAccount, sourceBlock, ledger);
+    this.inFlightReceives.set(receiveKey, operation);
+    try {
+      return await operation;
+    } finally {
+      if (this.inFlightReceives.get(receiveKey) === operation) {
+        this.inFlightReceives.delete(receiveKey);
+      }
+    }
+  }
+
+  private async generateReceiveOnce(walletAccount: WalletAccount, sourceBlock: string, ledger = false): Promise<string | null> {
     const toAcct = await this.api.accountInfo(walletAccount.id);
     const walletAccountPublicKey = this.util.account.getAccountPublicKey(walletAccount.id);
 
@@ -277,8 +307,8 @@ export class NanoBlockService {
 
     const openEquiv = !toAcct || !toAcct.frontier;
 
-    const previousBlock = toAcct.frontier || this.zeroHash;
-    const representative = toAcct.representative || (this.settings.settings.defaultRepresentative || this.getRandomRepresentative());
+    const previousBlock = toAcct?.frontier || this.zeroHash;
+    const representative = toAcct?.representative || (this.settings.settings.defaultRepresentative || this.getRandomRepresentative());
 
     const srcBlockInfo = await this.api.blocksInfo([sourceBlock]);
     const srcAmount = new BigNumber(srcBlockInfo.blocks[sourceBlock].amount);
@@ -313,15 +343,22 @@ export class NanoBlockService {
       }
       try {
         this.sendLedgerNotification();
-        // On new accounts, we do not need to cache anything
-        if (!openEquiv) {
-          await this.ledgerService.updateCache(walletAccount.index, toAcct.frontier);
-        }
-        const sig = await this.ledgerService.signBlock(walletAccount.index, ledgerBlock);
+        const sig = await this.ledgerService.withSigningSession(async () => {
+          // On new accounts, we do not need to cache anything.
+          if (!openEquiv) {
+            await this.ledgerService.updateCache(walletAccount.index, toAcct.frontier);
+          }
+          return this.ledgerService.signBlock(walletAccount.index, ledgerBlock);
+        });
         this.notifications.removeNotification('ledger-sign');
         blockData.signature = sig.signature.toUpperCase();
       } catch (err) {
         this.notifications.removeNotification('ledger-sign');
+        if (getLedgerSigningIssue(err) === 'rejected') {
+          // Do not automatically re-request an explicitly declined receive
+          // after a balance refresh, WebSocket event or BLE reconnect.
+          this.ledgerReceiveRejected$.next({ account: walletAccount.id, sourceBlock });
+        }
         if (this.ledgerService.isUnavailableError(err)) {
           this.ledgerService.handleUnavailableReceive();
         } else {
@@ -406,17 +443,18 @@ export class NanoBlockService {
       }
       try {
         this.sendLedgerNotification();
-        // On new accounts, we do not need to cache anything
-        if (!openEquiv) {
-          if (prevBlock === null) {
-            throw new Error('The previous block is required for Ledger signing.');
+        const sig = await this.ledgerService.withSigningSession(async () => {
+          // On new accounts, we do not need to cache anything.
+          if (!openEquiv) {
+            if (prevBlock === null) {
+              throw new Error('The previous block is required for Ledger signing.');
+            }
+            try {
+              await this.ledgerService.updateCacheOffline(accountIndex, prevBlock);
+            } catch (err) { console.log(err); }
           }
-          try {
-            // await this.ledgerService.updateCache(accountIndex, block.previous);
-            await this.ledgerService.updateCacheOffline(accountIndex, prevBlock);
-          } catch (err) {console.log(err); }
-        }
-        const sig = await this.ledgerService.signBlock(accountIndex, ledgerBlock);
+          return this.ledgerService.signBlock(accountIndex, ledgerBlock);
+        });
         this.clearLedgerNotification();
         block.signature = sig.signature;
       } catch (err) {
@@ -526,10 +564,19 @@ export class NanoBlockService {
   }
 
   sendLedgerDeniedNotification(err: unknown = null) {
-    const message = err !== null && typeof err === 'object' && 'message' in err
-      ? err.message
-      : null;
-    this.notifications.sendWarning(message ? String(message) : 'Transaction denied on Ledger device');
+    const issue = getLedgerSigningIssue(err);
+    // Safe diagnostics: category only; never log APDUs, addresses or raw errors.
+    console.warn('[Ledger signing] interrupted', { reason: issue });
+    const message = issue === 'rejected'
+      ? 'Transaction denied on Ledger device'
+      : issue === 'busy'
+        ? 'Ledger is busy. Wait a moment and try signing again.'
+        : issue === 'not-ready'
+          ? 'Ledger is not ready. Unlock your Ledger, open the Nano app, then click Reconnect.'
+          : issue === 'timed-out'
+            ? 'Ledger confirmation timed out. Check the device, reconnect and try again.'
+            : 'Ledger signing failed. Check the connection and try again.';
+    this.notifications.sendWarning(message);
   }
   sendLedgerNotification() {
     this.notifications.sendInfo(`Waiting for confirmation on Ledger Device...`, { identifier: 'ledger-sign', length: 0 });

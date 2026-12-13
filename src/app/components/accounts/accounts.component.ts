@@ -1,4 +1,5 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
+import { WalletOverviewRefreshService } from '../../services/wallet-overview-refresh.service';
 import {Subject, timer} from 'rxjs';
 import {debounce} from 'rxjs/operators';
 import {Router} from '@angular/router';
@@ -21,12 +22,100 @@ import type {WalletAccount} from '../../services/wallet.service';
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class AccountsComponent implements OnInit {
+export class AccountsComponent implements OnInit, OnDestroy {
+  readonly overviewRefresh = inject(WalletOverviewRefreshService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private pullStart: { x: number; y: number; atTop: boolean } | null = null;
+
+  onAccountsTouchStart(event: TouchEvent): void {
+    this.pullStart = null;
+    if (event.touches.length !== 1) return;
+    const scroll = (event.currentTarget as HTMLElement).closest('.content-container');
+    this.pullStart = {
+      x: event.touches[0].clientX,
+      y: event.touches[0].clientY,
+      atTop: !!scroll && scroll.scrollTop <= 3
+    };
+  }
+
+  onAccountsTouchEnd(event: TouchEvent): void {
+    const start = this.pullStart;
+    this.pullStart = null;
+    if (!start || !start.atTop || event.changedTouches.length !== 1) return;
+    const scroll = (event.currentTarget as HTMLElement).closest('.content-container');
+    if (!scroll || scroll.scrollTop > 3) return;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    if (dy > 75 && dy > Math.abs(dx) * 1.5) void this.overviewRefresh.refresh();
+  }
+
+  onAccountsTouchCancel(): void {
+    this.pullStart = null;
+  }
   accounts = this.walletService.wallet.accounts;
   isLedgerWallet = this.walletService.isLedgerWallet();
   isSingleKeyWallet = this.walletService.isSingleKeyWallet();
   viewAdvanced = false;
   newAccountIndex = null;
+  confirmingAccountManagement = false;
+  receivingAccountId: string | null = null;
+
+  async receiveAccountPending(account: WalletAccount): Promise<void> {
+    if (this.receivingAccountId || this.walletService.processingPending || this.ledger.signingInProgress) return;
+    this.receivingAccountId = account.id;
+    this.changeDetector.markForCheck();
+    try {
+      const result = await this.walletService.receivePendingForAccount(account);
+      if (result.received) {
+        this.notificationService.removeNotification('success-receive');
+        this.notificationService.sendSuccess(this.translocoService.translate('ui-notifications.receive-success'), { identifier: 'success-receive' });
+      }
+      if (result.failed) this.notificationService.sendError(this.translocoService.translate('ui-notifications.receive-failed'));
+      if (result.refreshFailed) this.notificationService.sendWarning(this.translocoService.translate('ui-shell.balance-refresh-failed'));
+    } catch (error) {
+      this.notificationService.sendError(this.translocoService.translate('ui-notifications.receive-failed-detail', { error: error instanceof Error ? error.message : String(error) }));
+    } finally {
+      this.receivingAccountId = null;
+      // Receipt and balance refresh finish asynchronously. Notify Angular's
+      // scheduler explicitly so both responsive button instances update.
+      this.changeDetector.markForCheck();
+    }
+  }
+
+  /**
+   * Live WebSocket events may have been missed while managing accounts.
+   * Explicit validation restores the simple view and reconciles confirmed
+   * receivables through RPC before showing any pending-funds notice.
+   */
+  async toggleAccountManagementMode(): Promise<void> {
+    if (this.confirmingAccountManagement) return;
+
+    this.viewAdvanced = !this.viewAdvanced;
+    this.walletService.setAccountManagementMode(this.viewAdvanced);
+    if (this.viewAdvanced) return;
+
+    this.newAccountIndex = null; // discard any unsubmitted manual index
+    if (!this.walletService.isConfigured()) return;
+
+    this.confirmingAccountManagement = true;
+    try {
+      await this.walletService.reloadBalances();
+      // The same refreshed state drives the Receive menu's NEW badge.
+      this.walletService.notifyPendingAfterAccountManagement();
+    } catch {
+      // An RPC failure is not evidence that the incoming balance is zero.
+      this.notificationService.sendWarning(
+        this.translocoService.translate('ui-shell.balance-refresh-failed')
+      );
+    } finally {
+      this.confirmingAccountManagement = false;
+    }
+  }
+
+  ngOnDestroy(): void {
+    // Do not leave incoming notices suppressed after navigating away.
+    this.walletService.setAccountManagementMode(false);
+  }
 
   // When we change the accounts, redetect changable reps (Debounce by 5 seconds)
   accountsChanged$ = new Subject();
@@ -39,7 +128,7 @@ export class AccountsComponent implements OnInit {
     public settings: AppSettingsService,
     private representatives: RepresentativeService,
     private router: Router,
-    private ledger: LedgerService,
+    public ledger: LedgerService,
     private translocoService: TranslocoService) { }
 
   async ngOnInit() {

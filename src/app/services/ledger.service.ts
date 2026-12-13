@@ -14,6 +14,8 @@ import { AppSettingsService } from './app-settings.service';
 
 export const STATUS_CODES = {
   SECURITY_STATUS_NOT_SATISFIED: 0x6982,
+  DEVICE_LOCKED: 0x5515,
+  NANO_APP_NOT_OPEN: 0x6e01,
   CONDITIONS_OF_USE_NOT_SATISFIED: 0x6985,
   INVALID_SIGNATURE: 0x6a81,
   CACHE_MISS: 0x6a82
@@ -25,11 +27,45 @@ export const LedgerStatus = {
   READY: 'ready',
 };
 
+// A device's USB descriptor can identify its model *after* the user authorizes
+// it. It cannot identify an unselected device, nor prove the Nano account seed.
+export type LedgerUsbModel = 'nanoS' | 'nanoSPlus' | 'nanoX';
+
+export function identifyLedgerUsbModel(transport: unknown): LedgerUsbModel | null {
+  if (!transport || typeof transport !== 'object') return null;
+  const details = transport as {
+    deviceModel?: {id?: string} | null;
+    device?: {productId?: number} | null;
+  };
+  const modelId = details.deviceModel?.id;
+  if (modelId === 'nanoSP') return 'nanoSPlus';
+  if (modelId === 'nanoX') return 'nanoX';
+  if (modelId === 'nanoS') return 'nanoS';
+  const productId = details.device?.productId;
+  if (typeof productId !== 'number') return null;
+  // Ledger's WebUSB/WebHID IDs encode the model in the high byte in
+  // modern firmware, but some descriptors expose the short model ID.
+  const modelCode = productId > 0xff ? ((productId >> 8) & 0xff) : productId;
+  if (modelCode === 0x50) return 'nanoSPlus';
+  if (modelCode === 0x40) return 'nanoX';
+  if (modelCode === 0x10) return 'nanoS';
+  return null; // Do not guess capabilities for other Ledger models.
+}
+
+
 // Not a rejected transaction: the device cannot currently sign a receive block.
 export class LedgerNotReadyError extends Error {
   constructor() {
     super('Ledger is not ready. Unlock your Ledger, open the Nano app, then click Reconnect.');
     this.name = 'LedgerNotReadyError';
+  }
+}
+
+// A second user-initiated signing request must not interrupt the first.
+export class LedgerSigningBusyError extends Error {
+  constructor() {
+    super('Ledger signing already in progress');
+    this.name = 'LedgerSigningBusyError';
   }
 }
 
@@ -62,6 +98,37 @@ function ledgerErrorFields(error: unknown): {
     : {};
 }
 
+// Only these known APDU responses identify an unavailable device/app.
+// Preserve other transport errors, including user-denied signatures, unchanged.
+export function getLedgerReadinessIssue(error: unknown): 'locked' | 'app-not-open' | null {
+  const detail = ledgerErrorFields(error);
+  const message = String(detail.message || '');
+  if (detail.statusCode === STATUS_CODES.DEVICE_LOCKED || /0x5515\b/i.test(message)) return 'locked';
+  if (detail.statusCode === STATUS_CODES.NANO_APP_NOT_OPEN || /0x6e01\b/i.test(message)) return 'app-not-open';
+  return null;
+}
+
+// Report only a stable category to the UI. Never expose raw BLE/native errors.
+export function getLedgerSigningIssue(error: unknown): 'rejected' | 'busy' | 'not-ready' | 'timed-out' | 'failed' {
+  const detail = ledgerErrorFields(error);
+  const message = String(detail.message || '');
+  if (detail.statusCode === STATUS_CODES.CONDITIONS_OF_USE_NOT_SATISFIED ||
+      /0x6985\b/i.test(message) || message === 'Transaction denied on Ledger device') return 'rejected';
+  if (error instanceof LedgerNotReadyError || getLedgerReadinessIssue(error)) return 'not-ready';
+  if (detail.name === 'LedgerSigningBusyError' ||
+      detail.name === 'TransportRaceCondition' || detail.id === 'TransportRaceCondition' ||
+      detail.name === 'TransportLocked' || detail.id === 'TransportLocked' ||
+      /\b(?:ledger|device|transport) (?:is )?busy\b/i.test(message)) return 'busy';
+  if (/^(?:Ledger HID read timed out|Desktop Ledger (?:sign-block|cache-block) response timed out)$/.test(message)) return 'timed-out';
+  return 'failed';
+}
+
+function ledgerReadinessMessage(issue: 'locked' | 'app-not-open'): string {
+  return issue === 'locked'
+    ? 'Ledger locked. Unlock your Ledger, open the Nano app, then click Reconnect.'
+    : 'Nano app is not open on your Ledger. Open the Nano app, then click Reconnect.';
+}
+
 // This app uses Web Bluetooth, rather than experimental WebUSB, on Android browsers.
 export function isAndroidBrowser(userAgent: string): boolean {
   return /\bAndroid\b/i.test(userAgent || '');
@@ -77,6 +144,9 @@ export class LedgerService {
   pollInterval = 5000;
 
   pollingLedger = false;
+  // Status probes and cache/sign APDUs must never overlap on a BLE transport.
+  private statusCheckInFlight: Promise<void> | null = null;
+  private signingSessionActive = false;
 
   ledger: LedgerData = {
     status: LedgerStatus.NOT_CONNECTED,
@@ -84,12 +154,60 @@ export class LedgerService {
     transport: null,
   };
 
+  private desktopUsbModel: LedgerUsbModel | null = null;
+
+  get connectedDeviceModel(): LedgerUsbModel | null {
+    if (this.transportMode === 'Bluetooth') return 'nanoX';
+    // Electron's native HID handle lives in a worker, not in ledger.transport.
+    if (this.isDesktop) return this.desktopUsbModel;
+    return identifyLedgerUsbModel(this.ledger?.transport);
+  }
+
   // isDesktop = true;
   isDesktop = environment.desktop;
   readonly isAndroidWeb = !this.isDesktop && typeof navigator !== 'undefined' && isAndroidBrowser(navigator.userAgent);
+  // WalletService supplies the expected account without injecting it here (avoids a service cycle).
+  configuredWalletAccount: (() => { index: number; id: string } | null) | null = null;
+  // The wallet layer may remember the model of the device that has *passed*
+  // account verification; a different-seed Ledger must never update this hint.
+  onVerifiedDeviceModel: ((model: LedgerUsbModel) => void) | null = null;
+  // The explicit setup screen may select a different physical device.
+  configuringWallet = false;
+
+  async verifyConnectedWallet(): Promise<void> {
+    if (this.configuringWallet) return;
+    const expected = this.configuredWalletAccount?.();
+    if (!expected) return;
+    const account = await this.getLedgerAccount(expected.index);
+    if (account.address.replace(/^xrb_/, 'nano_') !== expected.id) {
+      throw new Error('Ledger does not match the configured wallet.');
+    }
+    const deviceModel = this.connectedDeviceModel;
+    if (deviceModel) this.onVerifiedDeviceModel?.(deviceModel);
+  }
+
+  private reportWalletMismatch(): void {
+    const message = 'Ledger does not match the configured wallet.';
+    this.resetLedger();
+    this.ledger.status = LedgerStatus.NOT_CONNECTED;
+    this.ledgerStatus$.next({ status: this.ledger.status, statusText: message });
+    this.notifications.sendWarning(message, { identifier: 'ledger-wallet-mismatch', length: 10000 });
+  }
+
+  // Browser USB/HID selection can be dismissed by the user without a
+  // transport error. Setup must not show a misleading connection failure.
+  lastUsbSelectionCancelled = false;
+  lastBluetoothSelectionCancelled = false;
+
   queryingDesktopLedger = false;
+  private desktopRequestId = 0;
   private bluetoothConnecting = false;
   private bluetoothGeneration = 0;
+  // WebUSB/WebHID connects must not overlap, including calls from other views.
+  // resetLedger() is synchronous for callers, but its close is asynchronous.
+  private usbConnectionInFlight: Promise<any> | null = null;
+  private usbClosePending: Promise<void> = Promise.resolve();
+  private usbGeneration = 0;
   private pendingReconnectNotified = false;
   // Human-readable pairing advice for the Configure Wallet flow (not a raw native error).
   bluetoothErrorMessage = '';
@@ -100,7 +218,7 @@ export class LedgerService {
     if (this.pendingReconnectNotified) return;
     this.pendingReconnectNotified = true;
     this.notifications.sendWarning(
-      'Incoming XNO is waiting. Unlock your Ledger, open the Nano app, then click Reconnect to receive it.',
+      'Incoming Ӿ is waiting. Unlock your Ledger, open the Nano app, then click Reconnect to receive it.',
       { identifier: 'ledger-pending-reconnect', length: 0 }
     );
   }
@@ -115,7 +233,8 @@ export class LedgerService {
   isUnavailableError(err: any): boolean {
     if (this.ledger.status !== LedgerStatus.READY || err instanceof LedgerNotReadyError) return true;
     const message = String((err && err.message) || err || '');
-    return /0x6e01|Cannot read properties of null \(reading '(?:cacheBlock|signBlock)'\)/i.test(message);
+    return getLedgerReadinessIssue(err) !== null ||
+      /Cannot read properties of null \(reading '(?:cacheBlock|signBlock)'\)/i.test(message);
   }
 
   handleUnavailableReceive(): void {
@@ -130,6 +249,7 @@ export class LedgerService {
   }
 
   private async requireReadyForSigning(): Promise<void> {
+    if (this.configuringWallet) throw new LedgerNotReadyError();
     if (this.ledger.status !== LedgerStatus.READY) {
       await this.loadLedger(true);
     }
@@ -169,13 +289,25 @@ export class LedgerService {
 
   // Scraps binding to any existing transport/nano object
   resetLedger() {
+    this.desktopUsbModel = null;
     const transport = this.ledger.transport;
     this.ledger.transport = null;
     this.ledger.nano = null;
     this.pollingLedger = false;
     this.bluetoothGeneration++;
+    this.usbGeneration = (this.usbGeneration || 0) + 1;
     if (transport) {
-      Promise.resolve(transport.close()).catch(() => {});
+      if (!this.isDesktop && this.transportMode !== 'Bluetooth') {
+        // Keep close operations ordered. The next USB open waits for the
+        // previous browser interface release instead of racing with it.
+        const previousClose = this.usbClosePending || Promise.resolve();
+        this.usbClosePending = previousClose.then(() => transport.close()).then(
+          () => {}, () => {}
+        );
+      } else {
+        // Preserve the existing immediate close for Bluetooth and Electron.
+        Promise.resolve(transport.close()).catch(() => {});
+      }
     }
   }
 
@@ -189,8 +321,30 @@ export class LedgerService {
       if (!message || !message.event || !this.usesDesktopUsb) return;
       switch (message.event) {
         case 'ledger-status':
-          this.ledger.status = message.data.status;
-          this.ledgerStatus$.next({ status: message.data.status, statusText: message.data.statusText });
+          // Trust only known non-secret model values from the main process.
+          // Never overwrite the saved wallet until its address has been checked.
+          const model: unknown = message.data.deviceModel;
+          this.desktopUsbModel = message.data.status === LedgerStatus.READY &&
+            (model === 'nanoS' || model === 'nanoSPlus' || model === 'nanoX')
+            ? model : null;
+          if (message.data.status === LedgerStatus.READY && !this.configuringWallet) {
+            // Desktop USB also requires device/account matching before exposing READY.
+            this.ledger.status = LedgerStatus.NOT_CONNECTED;
+            void this.verifyConnectedWallet().then(() => {
+              this.ledger.status = LedgerStatus.READY;
+              this.ledgerStatus$.next({ status: LedgerStatus.READY, statusText: message.data.statusText });
+            }).catch((error) => {
+              if ((error as Error)?.message === 'Ledger does not match the configured wallet.') {
+                this.reportWalletMismatch();
+              } else {
+                this.ledger.status = LedgerStatus.NOT_CONNECTED;
+                this.ledgerStatus$.next({ status: this.ledger.status, statusText: String(error) });
+              }
+            });
+          } else {
+            this.ledger.status = message.data.status;
+            this.ledgerStatus$.next({ status: message.data.status, statusText: message.data.statusText });
+          }
           break;
 
         case 'account-details':
@@ -248,6 +402,9 @@ export class LedgerService {
   enableBluetoothMode(enabled: boolean) {
     // Disallow accidental USB selection from old wallet state or indirect UI paths.
     if (this.isAndroidWeb && !enabled) return;
+    // A Bluetooth app/pairing error belongs to that transport session only.
+    // Never show it after the user explicitly switches back to USB.
+    this.bluetoothErrorMessage = '';
     if ((this.transportMode === 'Bluetooth') !== enabled) {
       this.resetLedger();
       this.ledger.status = LedgerStatus.NOT_CONNECTED;
@@ -273,35 +430,56 @@ export class LedgerService {
    * @param {any} filterFn
    * @returns {Promise<any>}
    */
-  async getDesktopResponse(eventType: string, filterFn?: (data: {accountIndex: number}) => boolean): Promise<any> {
+  // Correlate replies with commands, not just account indices: background HID
+  // polls and late replies from a previous command must never resolve a new one.
+  // Unlike account/status probes, hardware confirmations (including address
+  // display) wait for explicit device approval/refusal, transport failure or
+  // disconnection, without a deadline.
+  async getDesktopResponse(eventType: string, requestId: number, showOnScreen = false): Promise<any> {
     return new Promise((resolve, reject) => {
-      const sub = this.desktopMessage$
-        .subscribe((response: any) => {
-          // Listen to all desktop messages until one passes our filters
-          if (response.event !== eventType) {
-            return; // Not the event we want.
+      let settled = false;
+      let subscription: { unsubscribe(): void } | null = null;
+      // A human may spend minutes reviewing a block or displayed address.
+      // Only ordinary background account/status reads retain a 45-second limit.
+      // Genuine USB worker failures still report through IPC.
+      const awaitingHardwareDecision = eventType === 'sign-block' || eventType === 'cache-block' ||
+        (eventType === 'account-details' && showOnScreen);
+      const timeout = awaitingHardwareDecision ? null : setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        subscription?.unsubscribe();
+        reject(new Error('Desktop Ledger ' + eventType + ' response timed out'));
+      }, 45000);
+      const clearDeadline = () => {
+        if (timeout !== null) clearTimeout(timeout);
+      };
+
+      subscription = this.desktopMessage$.subscribe((response: any) => {
+        if (settled || response?.event !== eventType ||
+            response.data?.requestId !== requestId) return;
+        settled = true;
+        clearDeadline();
+        subscription?.unsubscribe();
+        if (response.data.error === true) {
+          const error = new Error(String(response.data.errorMessage || 'Ledger command failed')) as Error & { statusCode?: number };
+          // Only APDU status codes, never native errors or HID identifiers.
+          if (Number.isInteger(response.data.statusCode) &&
+              response.data.statusCode >= 0 && response.data.statusCode <= 0xffff) {
+            error.statusCode = response.data.statusCode;
           }
-
-          if (filterFn) {
-            const shouldSkip = filterFn(response.data); // This function should return boolean
-            if (!shouldSkip) return; // This is not the message the subscriber wants
-          }
-
-          sub.unsubscribe(); // This is a message we want, safe to unsubscribe to further messages now.
-
-          if (response.data && response.data.error === true) {
-            return reject(new Error(response.data.errorMessage)); // Request failed!
-          }
-
+          reject(error);
+        } else {
           resolve(response.data);
-        }, err => {
-          console.log(`Desktop message got error!`, err);
-          reject(err);
-        });
+        }
+      }, error => {
+        if (settled) return;
+        settled = true;
+        clearDeadline();
+        subscription?.unsubscribe();
+        reject(error);
+      });
     });
-
   }
-
 
 
   async getLedgerAccountDesktop(accountIndex: number, showOnScreen: boolean) {
@@ -310,10 +488,12 @@ export class LedgerService {
     }
     this.queryingDesktopLedger = true;
 
-    this.desktop.send('ledger', { event: 'account-details', data: { accountIndex, showOnScreen } });
-
+    const requestId = ++this.desktopRequestId;
     try {
-      const details = await this.getDesktopResponse('account-details', a => a.accountIndex === accountIndex);
+      if (!this.desktop.send('ledger', { event: 'account-details', data: { accountIndex, showOnScreen, requestId } })) {
+        throw new Error('Electron Ledger IPC is unavailable');
+      }
+      const details = await this.getDesktopResponse('account-details', requestId, showOnScreen);
       this.queryingDesktopLedger = false;
 
       return details;
@@ -329,16 +509,18 @@ export class LedgerService {
     }
     this.queryingDesktopLedger = true;
 
-    this.desktop.send('ledger', { event: 'cache-block', data: { accountIndex, cacheData, signature } });
-
+    const requestId = ++this.desktopRequestId;
     try {
-      const details = await this.getDesktopResponse('cache-block', a => a.accountIndex === accountIndex);
+      if (!this.desktop.send('ledger', { event: 'cache-block', data: { accountIndex, cacheData, signature, requestId } })) {
+        throw new Error('Electron Ledger IPC is unavailable');
+      }
+      const details = await this.getDesktopResponse('cache-block', requestId);
       this.queryingDesktopLedger = false;
 
       return details;
     } catch (err) {
       this.queryingDesktopLedger = false;
-      throw new Error(`Error caching block: ${ledgerErrorFields(err).message ?? err}`);
+      throw err; // Preserve the structured APDU refusal classification.
     }
   }
 
@@ -348,30 +530,42 @@ export class LedgerService {
     }
     this.queryingDesktopLedger = true;
 
-    this.desktop.send('ledger', { event: 'sign-block', data: { accountIndex, blockData } });
-
+    const requestId = ++this.desktopRequestId;
     try {
-      const details = await this.getDesktopResponse('sign-block', a => a.accountIndex === accountIndex);
+      if (!this.desktop.send('ledger', { event: 'sign-block', data: { accountIndex, blockData, requestId } })) {
+        throw new Error('Electron Ledger IPC is unavailable');
+      }
+      const details = await this.getDesktopResponse('sign-block', requestId);
       this.queryingDesktopLedger = false;
 
       return details;
     } catch (err) {
       this.queryingDesktopLedger = false;
-      throw new Error(`Error signing block: ${ledgerErrorFields(err).message ?? err}`);
+      throw err; // Do not erase statusCode (notably the user's 0x6985 refusal).
     }
   }
 
   async loadTransport() {
-    return new Promise((resolve, reject) => {
-      this.DynamicTransport.create(3000, this.waitTimeout).then(trans => {
-
-        // LedgerLogs.listen((log: LedgerLog) => console.log(`Ledger: ${log.type}: ${log.message}`));
-        this.ledger.transport = trans;
-        this.ledger.nano = new Nano(this.ledger.transport);
-
-        resolve(this.ledger.transport);
-      }).catch(reject);
-    });
+    const browserUsb = !this.isDesktop && this.transportMode !== 'Bluetooth';
+    const generation = this.usbGeneration || 0;
+    if (browserUsb) {
+      await (this.usbClosePending || Promise.resolve());
+      if (generation !== (this.usbGeneration || 0) || this.transportMode === 'Bluetooth') {
+        throw new Error('USB connection cancelled');
+      }
+    }
+    const trans = await this.DynamicTransport.create(3000, this.waitTimeout);
+    if (browserUsb && (generation !== (this.usbGeneration || 0) || this.transportMode === 'Bluetooth')) {
+      // A reset or transport switch happened while Chromium was opening the
+      // interface. Never publish a stale transport as the active wallet.
+      const previousClose = this.usbClosePending || Promise.resolve();
+      this.usbClosePending = previousClose.then(() => trans.close()).then(() => {}, () => {});
+      await this.usbClosePending;
+      throw new Error('USB connection cancelled');
+    }
+    this.ledger.transport = trans;
+    this.ledger.nano = new Nano(trans);
+    return trans;
   }
 
 
@@ -381,6 +575,24 @@ export class LedgerService {
    * @returns {Promise<any>}
    */
   async loadLedger(hideNotifications = false, forceBluetoothReconnect = false) {
+    // Share one browser USB connection attempt between manual import,
+    // reconnect and readiness checks. BLE and native Electron are unaffected.
+    if (!this.isDesktop && !this.isAndroidWeb && this.transportMode !== 'Bluetooth') {
+      if (this.usbConnectionInFlight) return this.usbConnectionInFlight;
+      const attempt = this.loadLedgerSession(hideNotifications, forceBluetoothReconnect);
+      this.usbConnectionInFlight = attempt;
+      try {
+        return await attempt;
+      } finally {
+        if (this.usbConnectionInFlight === attempt) this.usbConnectionInFlight = null;
+      }
+    }
+    return this.loadLedgerSession(hideNotifications, forceBluetoothReconnect);
+  }
+
+  private async loadLedgerSession(hideNotifications = false, forceBluetoothReconnect = false) {
+    this.lastUsbSelectionCancelled = false;
+    this.lastBluetoothSelectionCancelled = false;
     if (this.isAndroidWeb && this.transportMode !== 'Bluetooth') {
       this.ledger.status = LedgerStatus.NOT_CONNECTED;
       this.ledgerStatus$.next({
@@ -436,7 +648,9 @@ export class LedgerService {
           await this.loadTransport();
         } catch (err) {
           const detail = ledgerErrorFields(err);
-          if (detail.name !== 'TransportOpenUserCancelled') {
+          // Ledger WebUSB/WebHID wraps a dismissed browser picker in this error.
+          this.lastUsbSelectionCancelled = detail.name === 'TransportOpenUserCancelled';
+          if (!this.lastUsbSelectionCancelled) {
             console.log(`Error loading ${this.transportMode} transport `, err);
             this.ledger.status = LedgerStatus.NOT_CONNECTED;
             this.ledgerStatus$.next({ status: this.ledger.status, statusText: `Unable to load Ledger transport: ${detail.message || err}` });
@@ -492,6 +706,7 @@ export class LedgerService {
       // Attempt to load account 0 - which confirms the app is unlocked and ready
       try {
         const accountDetails = await this.getLedgerAccount(0);
+        await this.verifyConnectedWallet();
         this.ledger.status = LedgerStatus.READY;
         this.ledgerStatus$.next({ status: this.ledger.status, statusText: `Nano Ledger application connected` });
 
@@ -500,13 +715,25 @@ export class LedgerService {
           this.pollLedgerStatus();
         }
       } catch (err) {
-        console.log(`Error on account details: `, err);
-        if (ledgerErrorFields(err).statusCode === STATUS_CODES.SECURITY_STATUS_NOT_SATISFIED) {
-          this.ledger.status = LedgerStatus.LOCKED;
-          if (!hideNotifications) {
-            this.notifications.sendWarning(`Ledger device locked.  Unlock and open the nano application`);
-          }
+        if ((err as Error)?.message === 'Ledger does not match the configured wallet.') {
+          this.reportWalletMismatch();
+          return resolve(false);
         }
+        // Reading the first account is the actual USB readiness check. A
+        // failed address read must not resolve successfully or start scanning
+        // accounts on a transport that isn't ready yet.
+        console.log('Error on account details: ', err);
+        const readinessIssue = getLedgerReadinessIssue(err);
+        this.ledger.status = readinessIssue === 'locked'
+          ? LedgerStatus.LOCKED : LedgerStatus.NOT_CONNECTED;
+        const message = readinessIssue
+          ? ledgerReadinessMessage(readinessIssue)
+          : 'Unable to read Ledger account. Check the Nano app and retry the connection.';
+        this.ledgerStatus$.next({ status: this.ledger.status, statusText: message });
+        if (!hideNotifications) {
+          this.notifications.sendWarning(message);
+        }
+        return resolve(false);
       }
 
       resolve(true);
@@ -590,6 +817,7 @@ export class LedgerService {
       await this.ledger.nano.getAppConfiguration();
       console.info('[Ledger BLE] reading account address');
       await this.ledger.nano.getAddress(this.ledgerPath(0), false);
+      await this.verifyConnectedWallet();
       console.info('[Ledger BLE] account address read successfully');
     };
     try {
@@ -600,6 +828,7 @@ export class LedgerService {
       if (generation !== this.bluetoothGeneration) return false;
       console.info('[Ledger BLE] reconnect successful');
       this.bluetoothErrorMessage = '';
+      this.notifications.removeNotification('ledger-connection-help');
       this.appSettings.setAppSetting('ledgerReconnect', 'bluetooth');
       this.ledger.status = LedgerStatus.READY;
       this.ledgerStatus$.next({ status: this.ledger.status, statusText: 'Nano Ledger application connected via Bluetooth' });
@@ -612,31 +841,83 @@ export class LedgerService {
       console.error('[Ledger BLE] reconnect failed', error);
       const failure = ledgerErrorFields(error);
       if (generation !== this.bluetoothGeneration) return false;
+      if ((error as Error)?.message === 'Ledger does not match the configured wallet.') {
+        this.reportWalletMismatch();
+        return false;
+      }
       this.resetLedger();
-      this.ledger.status = LedgerStatus.NOT_CONNECTED;
+      const readinessIssue = getLedgerReadinessIssue(error);
+      this.ledger.status = readinessIssue === 'locked' ? LedgerStatus.LOCKED : LedgerStatus.NOT_CONNECTED;
       const detail = String(failure.message || error || '');
       const adapterUnavailable = failure.name === 'TransportOpenUserCancelled' &&
         /bluetooth adapter not available|adapter not available|bluetooth unavailable|bluetooth is disabled/i.test(detail);
+      // Closing the browser's Bluetooth chooser is not a connection failure.
+      // Do not show a warning, and do not confuse it with a disabled adapter.
+      const chooserCancelled = failure.name === 'TransportOpenUserCancelled' && !adapterUnavailable;
+      if (chooserCancelled) {
+        this.lastBluetoothSelectionCancelled = true;
+        this.ledgerStatus$.next({ status: this.ledger.status, statusText: '' });
+        return false;
+      }
       const pairingAdvice = 'Ledger Nano X Bluetooth authentication failed. Your device may not be paired correctly. ' +
         'Re-pair it in your computer Bluetooth settings (Linux: bluetoothctl), then click Reconnect.';
       const authenticationFailed = failure.name === 'LedgerBluetoothAuthenticationError' ||
         /pin or key missing|authentication failed/i.test(detail);
       const possiblePairing = failure.name === 'DisconnectedDevice' &&
         /pairing may be missing or invalid/i.test(detail);
-      if (authenticationFailed) this.bluetoothErrorMessage = pairingAdvice;
+      if (readinessIssue) this.bluetoothErrorMessage = ledgerReadinessMessage(readinessIssue);
+      else if (authenticationFailed) this.bluetoothErrorMessage = pairingAdvice;
       else if (possiblePairing) this.bluetoothErrorMessage = detail;
+      else if (detail === 'Ledger Bluetooth MTU negotiation timed out; reconnect the device' ||
+               detail === 'Bluetooth connection timed out') {
+        // Give the setup panel an actionable timeout message without changing
+        // the established no-pairing-advice behavior for a generic disconnect.
+        this.bluetoothErrorMessage = `Bluetooth connection failed: ${detail}`;
+      }
       const message = adapterUnavailable
         ? 'Bluetooth unavailable. Check Bluetooth on your computer and Ledger, or choose Reconnect via USB.'
-        : failure.name === 'TransportOpenUserCancelled'
-          ? 'Bluetooth selection cancelled'
-          : this.bluetoothErrorMessage || `Bluetooth connection failed: ${detail}`;
+        : this.bluetoothErrorMessage || `Bluetooth connection failed: ${detail}`;
       this.ledgerStatus$.next({ status: this.ledger.status, statusText: message });
-      if (!hideNotifications) this.notifications.sendWarning(message);
+      if (!hideNotifications) {
+        this.notifications.sendWarning(message, readinessIssue
+          ? { identifier: 'ledger-connection-help', length: 10000 }
+          : undefined);
+      }
       return false;
     } finally {
       active = false;
       clearTimeout(timeout);
       this.bluetoothConnecting = false;
+    }
+  }
+
+  get signingInProgress(): boolean { return this.signingSessionActive; }
+
+  // Reserve the device before awaiting the current status probe. This covers
+  // cacheBlock + signBlock as one unit, including failures and user refusal.
+  // Never retry a signature or blockchain submission automatically.
+  async withSigningSession<T>(operation: () => Promise<T>): Promise<T> {
+    if (this.signingSessionActive) throw new LedgerSigningBusyError();
+    this.signingSessionActive = true;
+    const generation = this.bluetoothGeneration;
+    let nativeReserved = false;
+    try {
+      if (this.statusCheckInFlight) await this.statusCheckInFlight;
+      // A disconnect/reconnect while waiting invalidates the pending action.
+      if (generation !== this.bluetoothGeneration) throw new LedgerNotReadyError();
+      if (this.usesDesktopUsb) {
+        await this.desktop.beginLedgerSigning();
+        nativeReserved = true;
+      }
+      if (generation !== this.bluetoothGeneration) throw new LedgerNotReadyError();
+      return await operation();
+    } finally {
+      if (nativeReserved) {
+        try { await this.desktop.endLedgerSigning(); } catch (error) {
+          console.warn('Unable to release native Ledger signing reservation', error);
+        }
+      }
+      this.signingSessionActive = false;
     }
   }
 
@@ -701,7 +982,14 @@ export class LedgerService {
 
   async getLedgerAccount(accountIndex: number, showOnScreen = false) {
     if (this.usesDesktopUsb) {
-      return await this.getLedgerAccountDesktop(accountIndex, showOnScreen);
+      if (showOnScreen) {
+        // Address confirmation needs the same exclusive USB/HID reservation as
+        // transaction signing: pause renderer + native health probes and keep
+        // the worker's HID read alive until the user approves or rejects.
+        // A second user action must not replace the pending device request.
+        return await this.withSigningSession(() => this.getLedgerAccountDesktop(accountIndex, true));
+      }
+      return await this.getLedgerAccountDesktop(accountIndex, false);
     } else {
       return await this.getLedgerAccountWeb(accountIndex, showOnScreen);
     }
@@ -718,14 +1006,25 @@ export class LedgerService {
     }, this.pollInterval);
   }
 
-  async checkLedgerStatus() {
-    if (this.ledger.status !== LedgerStatus.READY) {
-      return;
+  async checkLedgerStatus(): Promise<void> {
+    if (this.signingSessionActive || this.ledger.status !== LedgerStatus.READY) return;
+    if (this.statusCheckInFlight) return this.statusCheckInFlight;
+    const pending = this.checkLedgerStatusOnce();
+    this.statusCheckInFlight = pending;
+    try {
+      await pending;
+    } finally {
+      if (this.statusCheckInFlight === pending) this.statusCheckInFlight = null;
     }
+  }
 
+  private async checkLedgerStatusOnce(): Promise<void> {
     const generation = this.bluetoothGeneration;
+    let statusText = '';
     try {
       const accountDetails = await this.getLedgerAccount(0);
+      if (this.configuringWallet) return;
+      await this.verifyConnectedWallet();
       if (generation !== this.bluetoothGeneration) return;
       this.ledger.status = LedgerStatus.READY;
     } catch (err) {
@@ -736,17 +1035,26 @@ export class LedgerService {
       // the device disconnected: resetting here interrupts the pending signature.
       if (failure.name === 'TransportRaceCondition' || failure.id === 'TransportRaceCondition' ||
           failure.id === 'TransportLocked') return;
+      if ((err as Error)?.message === 'Ledger does not match the configured wallet.') {
+        this.reportWalletMismatch();
+        return;
+      }
       console.log('Check ledger status failed ', JSON.stringify(err));
-      if (failure.statusCode === STATUS_CODES.SECURITY_STATUS_NOT_SATISFIED) {
+      const readinessIssue = getLedgerReadinessIssue(err);
+      if (failure.statusCode === STATUS_CODES.SECURITY_STATUS_NOT_SATISFIED || readinessIssue === 'locked') {
         this.ledger.status = LedgerStatus.LOCKED;
       } else {
         this.ledger.status = LedgerStatus.NOT_CONNECTED;
+      }
+      if (readinessIssue) {
+        statusText = ledgerReadinessMessage(readinessIssue);
+        this.notifications.sendWarning(statusText, { identifier: 'ledger-connection-help', length: 10000 });
       }
       this.pollingLedger = false;
       this.resetLedger();
     }
 
-    this.ledgerStatus$.next({ status: this.ledger.status, statusText: `` });
+    this.ledgerStatus$.next({ status: this.ledger.status, statusText });
   }
 
 

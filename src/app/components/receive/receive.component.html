@@ -8,8 +8,8 @@
         (click)="merchantModeEnable()"
         >
         <span class="nlt-icon" uk-icon="icon: cart;"></span>
-        <span class="merchant-mode-text-full">Switch to Merchant Mode</span>
-        <span class="merchant-mode-text-short">Merchant Mode</span>
+        <span class="merchant-mode-text-full">{{ 'ui-receive.merchant-switch' | transloco }}</span>
+        <span class="merchant-mode-text-short">{{ 'ui-receive.merchant-mode' | transloco }}</span>
       </button>
     </ng-template>
 
@@ -25,7 +25,7 @@
           (cbOnSuccess)="copiedPaymentUri()"
           >
           <span class="nlt-icon" uk-icon="icon: copy;"></span>
-          {{ recentlyCopiedPaymentUri ? 'Copied!' : 'Copy payment link' }}
+          {{ recentlyCopiedPaymentUri ? ('ui-receive-extra.copied' | transloco) : ('ui-receive-extra.copy-payment-link' | transloco) }}
         </button>
       }
     </ng-template>
@@ -44,13 +44,13 @@
           (cbOnSuccess)="copiedAccountAddress()"
           >
           <span class="nlt-icon" uk-icon="icon: copy;"></span>
-          {{ recentlyCopiedAccountAddress ? 'Copied!' : 'Copy address' }}
+          {{ recentlyCopiedAccountAddress ? ('ui-receive-extra.copied' | transloco) : ('ui-receive-extra.copy-address-short' | transloco) }}
         </button>
       }
     </ng-template>
 
     <div class="uk-margin-bottom uk-flex uk-flex-between">
-      <h2 class="uk-flex-1 uk-heading-divider uk-margin-remove">Receive Nano</h2>
+      <h2 class="uk-flex-1 uk-heading-divider uk-margin-remove">{{ 'ui-receive.receive-nano' | transloco }}</h2>
       <div class="uk-flex-none uk-visible@s uk-flex uk-flex-top uk-margin-medium-left">
         <ng-container *ngTemplateOutlet="switchToMerchantModeButton"></ng-container>
       </div>
@@ -62,29 +62,29 @@
 
           <div class="uk-flex-1">
             <div class="uk-margin">
-              <label for="form-horizontal-select" class="uk-form-label label-block">Account</label>
+              <label for="form-horizontal-select" class="uk-form-label label-block">{{ 'general.account' | transloco }}</label>
               <div class="form-account">
                 <select id="form-horizontal-select" class="uk-select" [(ngModel)]="pendingAccountModel" (change)="onSelectedAccountChange(pendingAccountModel)">
-                  <option [value]="0">All Accounts</option>
+                  <option [value]="0">{{ 'ui-receive.all-accounts' | transloco }}</option>
                   @for (account of accounts; track account) {
-                    <option [value]="account.id">{{account.addressBookName ? account.addressBookName + ' - ' : '#' + account.index + ' - ' }} {{ account.id | squeeze }} ({{ account.balance | rai: 'mnano,true' | amountsplit: 0 }}{{ account.balance | rai: 'mnano,true' | amountsplit: 1 }} XNO)</option>
+                    <option [value]="account.id">{{account.addressBookName ? account.addressBookName + ' - ' : '#' + account.index + ' - ' }} {{ account.id | squeeze }} ({{ account.balance | rai: 'mnano,true' | amountsplit: 0 }}{{ account.balance | rai: 'mnano,true' | amountsplit: 1 }} Ӿ)</option>
                   }
                 </select>
               </div>
             </div>
 
             <div class="uk-margin">
-              <label for="form-horizontal-amount" class="uk-form-label label-block">Requested Amount <span class="uk-text-muted label-optional">optional</span></label>
+              <label for="form-horizontal-amount" class="uk-form-label label-block">{{ 'ui-receive.requested-amount' | transloco }} <span class="uk-text-muted label-optional">{{ 'ui-receive.optional' | transloco }}</span></label>
               <div class="form-amount">
                 <div class="uk-width-1-1 uk-inline">
                   <label class="uk-form-icon uk-link-reset uk-link-muted xno-symbol" for="form-horizontal-amount"></label>
-                  <input [(ngModel)]="amountNano" [ngClass]="{ 'uk-form-danger': !validNano }" [attr.disabled]="pendingAccountModel == '0' || null" autocomplete="off" class="uk-input" id="form-horizontal-amount" (input)="nanoAmountChange()" style="padding-left: 52px !important;" type="number" step="any" placeholder="Amount of XNO" maxlength="40">
+                  <input [(ngModel)]="amountNano" [ngClass]="{ 'uk-form-danger': !validNano }" [attr.disabled]="pendingAccountModel == '0' || null" autocomplete="off" class="uk-input" id="form-horizontal-amount" (input)="nanoAmountChange()" style="padding-left: 52px !important;" type="number" step="any" [placeholder]="'ui-receive.amount-xno' | transloco" maxlength="40">
                 </div>
                 @if (settings.settings.displayCurrency) {
                   <div style="margin-top: 10px;">
                     <div class="uk-width-1-1 uk-inline">
-                      <a class="uk-form-icon uk-link-reset uk-link-muted fiat-currency-ticker" uk-tooltip title="Last Price: {{ price.price.lastPrice | fiat: settings.settings.displayCurrency }} / XNO">{{ settings.settings.displayCurrency | currencySymbol }}</a>
-                      <input [(ngModel)]="amountFiat" [ngClass]="{ 'uk-form-danger': !validFiat }" [attr.disabled]="pendingAccountModel == '0' || null" autocomplete="off" (input)="fiatAmountChange()" style="padding-left: 52px !important;" class="uk-input" id="form-horizontal-text-fiat" type="number" step="any" placeholder="Amount of {{ settings.settings.displayCurrency }}">
+                      <a class="uk-form-icon uk-link-reset uk-link-muted fiat-currency-ticker" uk-tooltip title="{{ 'ui-receive-extra.last-price' | transloco }}: {{ price.price.lastPrice | fiat: settings.settings.displayCurrency }} / Ӿ">{{ settings.settings.displayCurrency | currencySymbol }}</a>
+                      <input [(ngModel)]="amountFiat" [ngClass]="{ 'uk-form-danger': !validFiat }" [attr.disabled]="pendingAccountModel == '0' || null" autocomplete="off" (input)="fiatAmountChange()" style="padding-left: 52px !important;" class="uk-input" id="form-horizontal-text-fiat" type="number" step="any" [placeholder]="'ui-receive-extra.amount-of-currency' | transloco:{ currency: settings.settings.displayCurrency }">
                     </div>
                   </div>
                 }
@@ -108,7 +108,7 @@
                   <img class="uk-position-absolute" [src]="qrCodeImage" alt="QR code">
                   <div class="qr-confirmation" [class]="qrSuccessClass">
                     <div uk-icon="icon: check; ratio: 5"></div>
-                    <span class="uk-text-large uk-text-center">Nano Received</span>
+                    <span class="uk-text-large uk-text-center">{{ 'ui-receive.nano-received' | transloco }}</span>
                   </div>
                   <div style="padding-top: 100%"></div>
                 </div>
@@ -116,7 +116,7 @@
             } @else {
               <div class="qr-code qr-placeholder">
                 @if ((pendingAccountModel === '0')) {
-                  <div class="uk-position-absolute text-half-muted">Select an account<br/>to view QR code</div>
+                  <div class="uk-position-absolute text-half-muted">{{ 'ui-receive.select-qr' | transloco }}</div>
                 }
                 @if ((pendingAccountModel !== '0')) {
                   <div class="uk-position-absolute text-half-muted"><div uk-spinner="ratio: 3;"></div></div>
@@ -143,7 +143,7 @@
     </div>
 
     <div class="transactions-list-header uk-width-1-1 uk-flex uk-flex-center uk-flex-middle uk-margin-small-bottom">
-      <h3 class="uk-margin-remove-bottom">Incoming Transactions</h3>
+      <h3 class="uk-margin-remove-bottom">{{ 'ui-receive.incoming-transactions' | transloco }}</h3>
       <ul class="uk-width-auto uk-iconnav uk-margin-remove-left" style="margin-top: -1px;">
         <li>
           @if (loadingIncomingTxList) {
@@ -152,7 +152,7 @@
               class="icon-transactions-refresh spinner"
             ></div>
           } @else {
-            <a uk-icon="icon: refresh;" class="icon-transactions-refresh" (click)="getPending()" uk-tooltip title="Reload incoming transactions from the network"></a>
+            <a uk-icon="icon: refresh;" class="icon-transactions-refresh" (click)="getPending()" uk-tooltip [title]="'ui-receive.reload-incoming' | transloco"></a>
           }
         </li>
       </ul>
@@ -192,14 +192,14 @@
             <div class="rounded-area">
               <div style="text-align: center;">{{
                 (pendingAccountModel === '0')
-                ? 'No new incoming transactions'
-                : 'No new incoming transactions for selected account'
+                ? ('ui-receive-extra.none' | transloco)
+                : ('ui-receive-extra.none-account' | transloco)
               }}</div>
             </div>
           }
           @if (loadingIncomingTxList) {
             <div class="rounded-area">
-              <div style="text-align: center;"><span class="uk-margin-right" uk-spinner></span> Loading incoming transactions...</div>
+              <div style="text-align: center;"><span class="uk-margin-right" uk-spinner></span> {{ 'ui-receive.loading-incoming' | transloco }}</div>
             </div>
           }
         </div>
@@ -208,9 +208,9 @@
           <thead>
             <tr>
               <th scope="col" class="type-column"></th>
-              <th scope="col" class="account-column">Account / Block</th>
-              <th scope="col" class="amount-column">Amount</th>
-              <th scope="col" class="date-column">Actions</th>
+              <th scope="col" class="account-column">{{ 'ui-receive.account-block' | transloco }}</th>
+              <th scope="col" class="amount-column">{{ 'general.amount' | transloco }}</th>
+              <th scope="col" class="date-column">{{ 'general.actions' | transloco }}</th>
             </tr>
           </thead>
           <tbody>
@@ -222,7 +222,7 @@
                 <td class="account-column uk-visible-toggle uk-text-truncate">
                   <div uk-grid class="uk-flex-nowrap">
                     <div class="uk-width-auto uk-text-truncate" style="max-width: calc(100% - 35px);">
-                      <a [routerLink]="'/account/' + pending.account" class="account-container uk-text-truncate" title="View Account Details" uk-tooltip>
+                      <a [routerLink]="'/account/' + pending.account" class="account-container uk-text-truncate" [title]="'ui-receive-extra.view-account' | transloco" uk-tooltip>
                         <div class="identicon-name-row uk-text-truncate">
                           @if ((settings.settings.identiconsStyle !== 'none')) {
                             <app-nano-identicon scale="6" [accountID]="pending.account" [settingIdenticonsStyle]="settings.settings.identiconsStyle" class="nano-identicon"></app-nano-identicon>
@@ -238,18 +238,18 @@
                     </div>
                     <div class="nano-address-actions uk-width-auto uk-flex uk-flex-bottom">
                       <ul class="uk-iconnav">
-                        <li><a ngxClipboard [cbContent]="pending.account" (cbOnSuccess)="copied()" uk-icon="icon: copy" title="Copy Account Address" uk-tooltip></a></li>
+                        <li><a ngxClipboard [cbContent]="pending.account" (cbOnSuccess)="copied()" uk-icon="icon: copy" [title]="'ui-send.copy-address' | transloco" uk-tooltip></a></li>
                       </ul>
                     </div>
                   </div>
-                  <a [routerLink]="'/transaction/' + pending.hash" class="uk-link-text uk-text-small uk-text-muted uk-text-truncate block-hash block-hash-monospace" title="View Block Details" uk-tooltip>{{ pending.hash }}</a>
+                  <a [routerLink]="'/transaction/' + pending.hash" class="uk-link-text uk-text-small uk-text-muted uk-text-truncate block-hash block-hash-monospace" [title]="'ui-receive-extra.view-block' | transloco" uk-tooltip>{{ pending.hash }}</a>
                   @if ((pendingAccountModel === '0')) {
                     <div class="arrow-down">
                       <div class="icon" uk-icon="icon: chevron-down; ratio: 1.2;"></div>
                     </div>
                     <div uk-grid class="uk-flex-nowrap">
                       <div class="uk-width-auto uk-text-truncate" style="max-width: calc(100% - 35px);">
-                        <a [routerLink]="'/account/' + pending.destination" class="account-container uk-text-truncate" title="View Account Details" uk-tooltip>
+                        <a [routerLink]="'/account/' + pending.destination" class="account-container uk-text-truncate" [title]="'ui-receive-extra.view-account' | transloco" uk-tooltip>
                           <div class="identicon-name-row uk-text-truncate">
                             @if ((settings.settings.identiconsStyle !== 'none')) {
                               <app-nano-identicon scale="6" [accountID]="pending.destination" [settingIdenticonsStyle]="settings.settings.identiconsStyle" class="nano-identicon"></app-nano-identicon>
@@ -265,7 +265,7 @@
                       </div>
                       <div class="nano-address-actions uk-width-auto uk-flex uk-flex-bottom">
                         <ul class="uk-iconnav">
-                          <li><a ngxClipboard [cbContent]="pending.destination" (cbOnSuccess)="copied()" uk-icon="icon: copy" title="Copy Account Address" uk-tooltip></a></li>
+                          <li><a ngxClipboard [cbContent]="pending.destination" (cbOnSuccess)="copied()" uk-icon="icon: copy" [title]="'ui-send.copy-address' | transloco" uk-tooltip></a></li>
                         </ul>
                       </div>
                     </div>
@@ -274,18 +274,18 @@
                 <ng-template #transactionActions>
                   <div class="button-container">
                     @if (!pending.loading) {
-                      <button class="uk-button uk-button-primary uk-text-center uk-width-auto" type="button" (click)="receiveReceivableBlock(pending)">RECEIVE</button>
+                      <button class="uk-button uk-button-primary uk-text-center uk-width-auto" type="button" (click)="receiveReceivableBlock(pending)">{{ 'ui-receive-extra.receive-button' | transloco }}</button>
                     }
                     @if (pending.loading) {
-                      <button class="uk-button uk-button-secondary uk-disabled uk-button-small nlt-icon-button nlt-icon-button-inline"><span class="spinner" uk-spinner="ratio: 0.5;"></span> Receiving</button>
+                      <button class="uk-button uk-button-secondary uk-disabled uk-button-small nlt-icon-button nlt-icon-button-inline"><span class="spinner" uk-spinner="ratio: 0.5;"></span> {{ 'ui-receive.receiving' | transloco }}</button>
                     }
                   </div>
                 </ng-template>
-                <td class="amount-column uk-text-middle uk-text-muted" [title]="('Incoming Transaction') + ( (pending.amountRaw && (pending.amountRaw > 0) ) ? ( ', +' + ( pending.amountRaw.toString(10) ) + ' raw' ) : '' )">
-                  <span class="uk-text-small">Ready to receive</span><br>
+                <td class="amount-column uk-text-middle uk-text-muted" [title]="('ui-receive-extra.incoming' | transloco) + ( (pending.amountRaw && (pending.amountRaw > 0) ) ? ( ', +' + ( pending.amountRaw.toString(10) ) + ' raw' ) : '' )">
+                  <span class="uk-text-small">{{ 'ui-receive.ready-to-receive' | transloco }}</span><br>
                   <span class="amount-integer">{{ pending.amount | rai: 'mnano,true' | amountsplit: 0 }}</span>
                   <span class="amount-fractional">{{ pending.amount | rai: 'mnano,true' | amountsplit: 1 }}</span>
-                  <span class="currency-name">XNO</span>
+                  <span class="currency-name">Ӿ</span>
                   <div class="compact-actions-date">
                     <ng-template [ngTemplateOutlet]="transactionActions"></ng-template>
                   </div>
@@ -299,14 +299,14 @@
               <tr>
                 <td colspan="4" style="text-align: center;">{{
                   (pendingAccountModel === '0')
-                  ? 'No new incoming transactions'
-                  : 'No new incoming transactions for selected account'
+                  ? ('ui-receive-extra.none' | transloco)
+                  : ('ui-receive-extra.none-account' | transloco)
                 }}</td>
               </tr>
             }
             @if (loadingIncomingTxList) {
               <tr>
-                <td colspan="4" style="text-align: center;"><span class="uk-margin-right" uk-spinner></span> Loading incoming transactions...</td>
+                <td colspan="4" style="text-align: center;"><span class="uk-margin-right" uk-spinner></span> {{ 'ui-receive.loading-incoming' | transloco }}</td>
               </tr>
             }
           </table>
@@ -315,11 +315,11 @@
             <table class="uk-table uk-table-striped uk-table-small">
               <thead>
                 <tr class="uk-alert uk-alert-primary missing-accounts-hint">
-                  <td colspan="4" style="text-align: center;"><span uk-icon="icon: info"></span> Minimum Receive is set to @if (( util.nano.mnanoToRaw(this.settings.settings.minimumReceive).toFixed().length > 24 )) {
-                  <a class="hint-action" routerLink="/configure-app" routerLinkActive="active">{{ util.nano.mnanoToRaw(this.settings.settings.minimumReceive).toFixed() | rai: 'mnano,true' | amountsplit: 0 }}{{ util.nano.mnanoToRaw(this.settings.settings.minimumReceive).toFixed() | rai: 'mnano,true' | amountsplit: 1 }} XNO</a>
+                  <td colspan="4" style="text-align: center;"><span uk-icon="icon: info"></span> {{ 'ui-receive-extra.min-prefix' | transloco }} @if (( util.nano.mnanoToRaw(this.settings.settings.minimumReceive).toFixed().length > 24 )) {
+                  <a class="hint-action" routerLink="/configure-app" routerLinkActive="active">{{ util.nano.mnanoToRaw(this.settings.settings.minimumReceive).toFixed() | rai: 'mnano,true' | amountsplit: 0 }}{{ util.nano.mnanoToRaw(this.settings.settings.minimumReceive).toFixed() | rai: 'mnano,true' | amountsplit: 1 }} Ӿ</a>
                 } @else {
                   <a class="hint-action" routerLink="/configure-app" routerLinkActive="active">{{ util.nano.mnanoToRaw(this.settings.settings.minimumReceive).toFixed() }} raw</a>
-                }, transactions below this amount will be hidden.</td>
+                }{{ 'ui-receive-extra.min-suffix' | transloco }}</td>
               </tr>
             </thead>
           </table>
@@ -357,10 +357,10 @@
                 ></span>
               }
               @if (!mobileTransactionData.received && !mobileTransactionData.loading) {
-                <span>Receive funds</span>
+                <span>{{ 'ui-receive.receive-funds' | transloco }}</span>
               }
               @if (!mobileTransactionData.received && mobileTransactionData.loading) {
-                <span>Receiving...</span>
+                <span>{{ 'ui-receive.receiving' | transloco }}</span>
               }
               @if (mobileTransactionData.received) {
                 <span
@@ -369,7 +369,7 @@
                 ></span>
               }
               @if (mobileTransactionData.received) {
-                <span>Received!</span>
+                <span>{{ 'ui-receive.received' | transloco }}</span>
               }
             </div>
             <div
@@ -378,7 +378,7 @@
               (click)="mobileTransactionMenuModal.hide()"
               >
               <span class="icon" uk-icon="icon: search; ratio: 1.3;" style="vertical-align: 2px;"></span>
-              <span>View transaction details</span>
+              <span>{{ 'ui-receive.view-transaction' | transloco }}</span>
             </div>
           </div>
         }
@@ -400,14 +400,14 @@
           (click)="inMerchantModeQR ? merchantModeHideQR() : merchantModeDisable()"
           >
           <span uk-icon="icon: close; ratio: 1.4;" class="uk-margin-small-right" style="margin-top: 2px;"></span>
-          <span class="label">{{ inMerchantModeQR ? 'Cancel Payment' : 'Exit Merchant Mode' }}</span>
+          <span class="label">{{ (inMerchantModeQR ? 'ui-receive.cancel-payment' : 'ui-receive.merchant-exit') | transloco }}</span>
         </div>
       </div>
       <div class="merchant-centered-container uk-flex-1 uk-width-1-1 uk-flex uk-flex-column uk-flex-center uk-flex-middle uk-text-center">
         @if ((inMerchantModePaymentComplete === false) && (inMerchantModeQR === false) && (pendingAccountModel === '0')) {
           <div class="uk-width-1-1 uk-card uk-card-default uk-margin-bottom">
             <div class="uk-card-body">
-              <p class="uk-text-large">Select the <span class="uk-text-primary">destination account</span></p>
+              <p class="uk-text-large">{{ 'ui-receive-extra.select-the' | transloco }} <span class="uk-text-primary">{{ 'ui-receive-extra.destination-account' | transloco }}</span></p>
               <select id="form-horizontal-select" class="uk-select" [(ngModel)]="pendingAccountModel" (change)="onSelectedAccountChange(pendingAccountModel)">
                 <option [value]="0">–</option>
                 @for (account of accounts; track account) {
@@ -431,25 +431,32 @@
             (click)="unsetSelectedAccount()"
             >
             <span class="nlt-icon" uk-icon="icon: pencil;"></span>
-            Change account
+            {{ 'ui-receive.merchant-change-account' | transloco }}
           </button>
           <div
             class="uk-width-1-1 uk-card uk-card-default uk-margin-bottom"
             style="margin-top: 60px;"
             >
             <div class="uk-card-body">
-              <p class="uk-text-large">Enter the <span class="uk-text-primary">requested amount</span></p>
+              <p class="uk-text-large">{{ 'ui-receive.merchant-enter-the' | transloco }} <span class="uk-text-primary">{{ 'ui-receive.merchant-amount-to-receive' | transloco }}</span></p>
               <div class="form-amount">
                 <div class="uk-width-1-1 uk-inline">
-                  <label class="uk-form-icon uk-link-reset uk-link-muted xno-symbol" for="form-horizontal-amount"></label>
-                  <input [(ngModel)]="amountNano" [ngClass]="{ 'uk-form-danger': !validNano }" [attr.disabled]="pendingAccountModel == '0' || null" autocomplete="off" class="uk-input" id="form-horizontal-amount" (input)="nanoAmountChange()" style="padding-left: 52px !important;" type="number" step="any" placeholder="Amount of XNO" maxlength="40">
+                  <label class="uk-form-icon uk-link-reset uk-link-muted merchant-mode-symbol-icon" for="form-horizontal-amount" aria-label="nano">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 820" width="18" height="24" fill="currentColor" aria-hidden="true" focusable="false">
+                      <g transform="translate(-229.8 -130.61)">
+                        <path d="m839.59 940.22h-62.2l-236.05-367.69-239.65 367.69h-61.686l268.59-416.56-244.67-382.66h63.411l215.01 336.58 219.56-336.58h59.497l-247.3 381.57z"/>
+                        <path d="m298.99 499.31h483.62v45.456h-483.62zm0 136.37h483.64v45.457h-483.66z"/>
+                      </g>
+                    </svg>
+                  </label>
+                  <input [(ngModel)]="amountNano" [ngClass]="{ 'uk-form-danger': !validNano }" [attr.disabled]="pendingAccountModel == '0' || null" autocomplete="off" class="uk-input" id="form-horizontal-amount" (input)="nanoAmountChange()" style="padding-left: 52px !important;" type="number" step="any" [placeholder]="'ui-receive.merchant-amount-placeholder' | transloco" maxlength="40">
                 </div>
                 @if (settings.settings.displayCurrency) {
                   <div style="margin-top: 10px;">
-                    <p class="text-half-muted" style="margin: 0 0 14px 0;">or</p>
+                    <p class="text-half-muted" style="margin: 0 0 14px 0;">{{ 'ui-receive.merchant-or' | transloco }}</p>
                     <div class="uk-width-1-1 uk-inline">
-                      <a class="uk-form-icon uk-link-reset uk-link-muted fiat-currency-ticker" uk-tooltip title="Last Price: {{ price.price.lastPrice | fiat: settings.settings.displayCurrency }} / XNO">{{ settings.settings.displayCurrency | currencySymbol }}</a>
-                      <input [(ngModel)]="amountFiat" [ngClass]="{ 'uk-form-danger': !validFiat }" [attr.disabled]="pendingAccountModel == '0' || null" autocomplete="off" (input)="fiatAmountChange()" style="padding-left: 52px !important;" class="uk-input" id="form-horizontal-text-fiat" type="number" step="any" placeholder="Amount of {{ settings.settings.displayCurrency }}">
+                      <a class="uk-form-icon uk-link-reset uk-link-muted fiat-currency-ticker" uk-tooltip title="{{ 'ui-receive-extra.last-price' | transloco }}: {{ price.price.lastPrice | fiat: settings.settings.displayCurrency }} / Ӿ">{{ settings.settings.displayCurrency | currencySymbol }}</a>
+                      <input [(ngModel)]="amountFiat" [ngClass]="{ 'uk-form-danger': !validFiat }" [attr.disabled]="pendingAccountModel == '0' || null" autocomplete="off" (input)="fiatAmountChange()" style="padding-left: 52px !important;" class="uk-input" id="form-horizontal-text-fiat" type="number" step="any" [placeholder]="'ui-receive-extra.amount-of-currency' | transloco:{ currency: settings.settings.displayCurrency }">
                     </div>
                   </div>
                 }
@@ -460,30 +467,41 @@
                 (click)="merchantModeShowQR()"
                 >
                 <span class="merchant-mode-icon-qr-code"></span>
-                Create QR code
+                {{ 'ui-receive.merchant-create-qr' | transloco }}
               </button>
             </div>
           </div>
         }
         @if ((inMerchantModeQR === true)) {
-          <p class="uk-text-large uk-margin-remove-bottom">Send</p>
-          @if ((amountNano === '')) {
-            <p class="uk-text-large uk-text-primary uk-margin-remove-top">
-              <span class="merchant-mode-currency-name">XNO</span>
-            </p>
-          }
+          <div class="merchant-mode-payment-heading">
+            <a href="https://nano.org" target="_blank" rel="noopener noreferrer"
+               [attr.aria-label]="'ui-receive.merchant-accepted-badge-alt' | transloco">
+              @if (!merchantModeAcceptedBadgeLoadFailed) {
+                <img class="merchant-mode-accepted-badge"
+                     [src]="merchantModeAcceptedBadgeUrl"
+                     [alt]="'ui-receive.merchant-accepted-badge-alt' | transloco"
+                     width="320" height="90"
+                     (error)="merchantModeHandleBadgeLoadError()">
+              } @else {
+                <span class="merchant-mode-accepted-badge-fallback">
+                  <img src="assets/img/nano-circle-badge-blue.svg" width="42" height="42" alt="" aria-hidden="true">
+                  <span>{{ 'ui-receive.merchant-accepted-badge-alt' | transloco }}</span>
+                </span>
+              }
+            </a>
+          </div>
           @if ((amountNano !== '')) {
             <p class="uk-text-large uk-text-primary uk-margin-remove-top">
+              <span class="merchant-mode-currency-symbol" role="img" aria-label="nano">Ӿ</span>
               <span
                 class="merchant-mode-amount-integer"
               >{{ merchantModeRawRequestedQR | rai: 'mnano,true' | amountsplit: 0 }}</span>
               <span
                 class="merchant-mode-amount-fractional"
               >{{ merchantModeRawRequestedQR | rai: 'mnano,true' | amountsplit: 1 }}</span>
-              <span class="merchant-mode-currency-name merchant-mode-currency-margin">XNO</span>
             </p>
           }
-          <p class="text-half-muted" style="margin: -16px 0 10px 0;">to</p>
+          <p class="text-half-muted merchant-mode-pay-to" [class.merchant-mode-pay-to-no-amount]="amountNano === ''">{{ 'ui-receive.merchant-to' | transloco }}</p>
           <app-nano-account-id
             [accountID]="pendingAccountModel" middle="break"
             class="nano-address-monospace uk-width-auto"
@@ -494,7 +512,7 @@
             style="margin-bottom: 40px;"
             >
             @if (qrCodeImage) {
-              <img class="merchant-mode-qr-code" [src]="qrCodeImage" alt="QR code">
+              <img class="merchant-mode-qr-code" [src]="qrCodeImage" [alt]="'ui-receive.merchant-qr-alt' | transloco">
             }
             @if (!qrCodeImage) {
               <div class="merchant-mode-qr-code"><div uk-spinner="ratio: 2;"></div></div>
@@ -509,21 +527,21 @@
                   <p
                     class="uk-text-large text-half-muted uk-margin-remove-bottom"
                     >
-                    Received
+                    {{ 'ui-receive.merchant-received' | transloco }}
                   </p>
                 }
                 @if ((amountNano !== '') && prompt.moreThanRequested) {
                   <p
                     class="uk-text-large text-half-muted uk-margin-remove-bottom"
                     >
-                    Received <span class="uk-text-success">more</span> than requested
+                    {{ 'ui-receive-extra.received-more' | transloco }} <span class="uk-text-success">{{ 'ui-receive-extra.more-than' | transloco }}</span> {{ 'ui-receive-extra.than-requested' | transloco }}
                   </p>
                 }
                 @if ((amountNano !== '') && prompt.lessThanRequested) {
                   <p
                     class="uk-text-large text-half-muted uk-margin-remove-bottom"
                     >
-                    Received <span class="uk-text-warning">less</span> than requested
+                    {{ 'ui-receive-extra.received-more' | transloco }} <span class="uk-text-warning">{{ 'ui-receive-extra.less-than' | transloco }}</span> {{ 'ui-receive-extra.than-requested' | transloco }}
                   </p>
                 }
                 <p
@@ -531,13 +549,13 @@
                   [class.uk-text-success]="prompt.moreThanRequested"
                   [class.uk-text-warning]="prompt.lessThanRequested"
                   >
+                  <span class="merchant-mode-currency-symbol" role="img" aria-label="nano">Ӿ</span>
                   <span
                     class="merchant-mode-amount-integer"
                   >{{ prompt.amountRaw | rai: 'mnano,true' | amountsplit: 0 }}</span>
                   <span
                     class="merchant-mode-amount-fractional"
                   >{{ prompt.amountRaw | rai: 'mnano,true' | amountsplit: 1 }}</span>
-                  <span class="merchant-mode-currency-name merchant-mode-currency-margin">XNO</span>
                 </p>
                 @if (prompt.amountHiddenRaw.gt(0)) {
                   <div
@@ -554,7 +572,7 @@
                     (click)="merchantModeMarkCompleteFromPrompt(prompt)"
                     >
                     <span class="nlt-icon" uk-icon="icon: check;" style="margin-top: -2px;"></span>
-                    Mark Payment Complete
+                    {{ 'ui-receive.merchant-mark-complete' | transloco }}
                   </button>
                 }
                 @if (prompt.lessThanRequested) {
@@ -564,7 +582,7 @@
                     (click)="merchantModeSubtractAmountFromPrompt(prompt, promptIdx)"
                     >
                     <span class="nlt-icon" uk-icon="icon: pencil;" style="margin-top: -2px;"></span>
-                    Subtract From Amount
+                    {{ 'ui-receive.merchant-subtract-amount' | transloco }}
                   </button>
                 }
                 <button
@@ -573,13 +591,13 @@
                   (click)="merchantModeDiscardPrompt(promptIdx)"
                   >
                   <span class="nlt-icon" uk-icon="icon: close;" style="margin-top: -2px;"></span>
-                  Discard As Unrelated
+                  {{ 'ui-receive.merchant-discard-unrelated' | transloco }}
                 </button>
               </div>
             </div>
           }
           @if (merchantModePrompts.length === 0) {
-            <p class="uk-text-large uk-margin-top text-half-muted">Awaiting payment...</p>
+            <p class="uk-text-large uk-margin-top text-half-muted">{{ 'ui-receive.awaiting-payment' | transloco }}</p>
             <button
               class="uk-width-auto uk-button uk-text-center nlt-icon-button"
               [class.uk-button-primary]="!loadingIncomingTxList"
@@ -594,7 +612,7 @@
               @if (loadingIncomingTxList) {
                 <span class="spinner" uk-spinner="ratio: 0.5;"></span>
               }
-              {{ loadingIncomingTxList ? 'Checking Payment...' : 'Check Payment' }}
+              {{ (loadingIncomingTxList ? 'ui-receive.merchant-checking-payment' : 'ui-receive.merchant-check-payment') | transloco }}
             </button>
           }
           <div
@@ -603,19 +621,19 @@
             (click)="merchantModeHideQR()"
             >
             <span uk-icon="icon: close; ratio: 1.4;" class="uk-margin-small-right" style="margin-top: 2px;"></span>
-            <span class="label">Cancel Payment</span>
+            <span class="label">{{ 'ui-receive.cancel-payment' | transloco }}</span>
           </div>
         }
         @if ((inMerchantModePaymentComplete === true)) {
-          <p class="uk-text-large uk-margin-remove-bottom uk-text-success">Received</p>
+          <p class="uk-text-large uk-margin-remove-bottom uk-text-success">{{ 'general.blockactions.received' | transloco }}</p>
           <p class="uk-text-large uk-text-success uk-margin-remove-top">
+            <span class="merchant-mode-currency-symbol" role="img" aria-label="nano">Ӿ</span>
             <span
               class="merchant-mode-amount-integer"
             >{{ merchantModeRawReceivedTotal | rai: 'mnano,true' | amountsplit: 0 }}</span>
             <span
               class="merchant-mode-amount-fractional"
             >{{ merchantModeRawReceivedTotal | rai: 'mnano,true' | amountsplit: 1 }}</span>
-            <span class="merchant-mode-currency-name merchant-mode-currency-margin">XNO</span>
           </p>
           @if (merchantModeRawReceivedTotalHiddenRaw.gt(0)) {
             <div
@@ -632,23 +650,21 @@
               type="button"
               ngxClipboard
             [cbContent]="(
-                  'Amount Requested: '
+                  ('ui-receive.merchant-summary-requested' | transloco) + ': Ӿ '
                 + ( merchantModeRawRequestedTotal | rai: 'mnano,true' | amountsplit: 0 )
                 + ( merchantModeRawRequestedTotal | rai: 'mnano,true' | amountsplit: 1 )
-                + ' XNO'
                 + '\n\n'
-                + 'Amount Paid: '
+                + ('ui-receive.merchant-summary-paid' | transloco) + ': Ӿ '
                 + ( merchantModeRawReceivedTotal | rai: 'mnano,true' | amountsplit: 0 )
                 + ( merchantModeRawReceivedTotal | rai: 'mnano,true' | amountsplit: 1 )
-                + ' XNO'
                 + '\n\n'
-                + 'Transaction ID\'s:'
+                + ('ui-receive.merchant-summary-transactions' | transloco) + ':'
                 + '\n- '
                 + merchantModeTransactionHashes.join('\n- ')
             )"
               >
               <span class="nlt-icon" uk-icon="icon: copy;"></span>
-              Copy Payment Information
+              {{ 'ui-receive.merchant-copy-info' | transloco }}
             </button>
           </p>
           <ul class="uk-width-1-1">
@@ -667,7 +683,7 @@
             (click)="merchantModeResetState()"
             >
             <span uk-icon="icon: plus-circle; ratio: 1.4;" class="uk-margin-small-right" style="margin-top: 2px;"></span>
-            <span class="label">New Payment</span>
+            <span class="label">{{ 'ui-receive.new-payment' | transloco }}</span>
           </div>
         }
       </div>

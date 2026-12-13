@@ -1,0 +1,101 @@
+'use strict';
+
+// First stage of the migration only: keep Karma and security overrides intact.
+// Run against a disposable checkout, not a production wallet.
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const root = path.resolve(__dirname, '..');
+process.chdir(root);
+const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+const write = (file, value) => fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
+const head = file => JSON.parse(execFileSync('git', ['show', 'HEAD:' + file], { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 }));
+const tracked = () => execFileSync('git', ['ls-files', '-z', 'src'], { encoding: 'utf8' }).split('\0').filter(Boolean);
+
+switch (process.argv[2]) {
+case 'verify-lock': {
+  const prior = head('package.json');
+  const current = read('package.json');
+  assert.deepEqual(current.dependencies, prior.dependencies, 'Production declarations changed');
+  assert.deepEqual(current.overrides, prior.overrides, 'Security overrides changed');
+  assert.deepEqual(current.scripts, prior.scripts, 'Existing lifecycle/security scripts changed');
+  for (const [name, version] of Object.entries(prior.devDependencies)) {
+    assert.equal(current.devDependencies[name], version, 'Existing dev declaration changed: ' + name);
+  }
+  const old = head('package-lock.json');
+  const lock = read('package-lock.json');
+  assert.equal(lock.lockfileVersion, 2, 'Preserve both lockfile sections for existing security tests');
+  for (const [name, entry] of Object.entries(old.packages)) {
+    if (!name || entry.dev) continue;
+    assert.equal(lock.packages[name]?.version, entry.version, 'Production lock version/path changed: ' + name);
+    assert.equal(lock.packages[name]?.integrity, entry.integrity, 'Production integrity changed: ' + name);
+  }
+  const changes = Object.entries(lock.packages).filter(([name, entry]) => old.packages[name]?.version !== entry.version).map(([name, entry]) => [name, old.packages[name]?.version || null, entry.version]);
+  write('vitest-experiment/lock-changes.json', changes);
+  break;
+}
+case 'configure': {
+  const a = read('angular.json');
+  const architect = a.projects.nault.architect;
+  const opts = architect.test.options;
+  assert.equal(architect.test.builder, '@angular/build:unit-test');
+  assert.equal(opts.runner, 'karma');
+  opts.runner = 'vitest';
+  delete opts.runnerConfig;
+  opts.browsers = ['chromiumHeadless'];
+  const poly = architect.build.configurations.testing.polyfills;
+  assert.ok(poly.includes('zone.js/testing'));
+  if (!poly.includes('zone.js/plugins/vitest-patch')) poly.push('zone.js/plugins/vitest-patch');
+  write('angular.json', a);
+  const ts = read('src/tsconfig.spec.json');
+  ts.compilerOptions.types = ['vitest/globals', 'node'];
+  // Root tsconfig limits typeRoots to @types and src/typings. Vitest's own
+  // declarations live in node_modules/vitest, not in @types.
+  ts.compilerOptions.typeRoots = ['../node_modules/@types', './typings', '../node_modules'];
+  write('src/tsconfig.spec.json', ts);
+  break;
+}
+case 'repair-known-types': {
+  // The official schematic does not visit shared, non-spec test helpers.
+  const helper = 'src/testing/component-test.module.ts';
+  let code = fs.readFileSync(helper, 'utf8');
+  assert.ok(code.includes("spyOn(LedgerService.prototype, 'checkBrowserSupport').and.returnValue(Promise.resolve());"));
+  assert.ok(code.includes("spyOn(MusigService.prototype, 'getWASM').and.returnValue(EMPTY);"));
+  code = "import { vi } from 'vitest';\n" + code
+    .replace("spyOn(LedgerService.prototype, 'checkBrowserSupport').and.returnValue(Promise.resolve());", "vi.spyOn(LedgerService.prototype, 'checkBrowserSupport').mockReturnValue(Promise.resolve());")
+    .replace("spyOn(MusigService.prototype, 'getWASM').and.returnValue(EMPTY);", "vi.spyOn(MusigService.prototype, 'getWASM').mockReturnValue(EMPTY);");
+  fs.writeFileSync(helper, code);
+  // Address the exact patterns reported by the previous experiment. An absent
+  // lastCall still throws at runtime, as it did with Jasmine mostRecent().args.
+  for (const file of tracked().filter(file => file.endsWith('.spec.ts'))) {
+    const source = fs.readFileSync(file, 'utf8');
+    const fixed = source
+      .replace(/\.mockResolvedValue\(\)/g, '.mockResolvedValue(undefined)')
+      .replace(/vi\.spyOn<any>\(\s*service\s*,/g, 'vi.spyOn(service as any,')
+      .replace(/\.mock\.lastCall\[/g, '.mock.lastCall![');
+    if (fixed !== source) fs.writeFileSync(file, fixed);
+  }
+  // No test exclusions, assertion removal or changes to production code.
+  const changed = execFileSync('git', ['diff', '--name-only', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean);
+  for (const file of changed) assert.ok(
+    ['package.json', 'package-lock.json', 'angular.json', 'src/tsconfig.spec.json', helper].includes(file) ||
+    file.startsWith('src/') && file.endsWith('.spec.ts'),
+    'Unexpected schematic change: ' + file
+  );
+  break;
+}
+case 'parity': {
+  const expected = Number(fs.readFileSync('vitest-experiment/karma-count.txt', 'utf8'));
+  const r = read('vitest-experiment/vitest.json');
+  assert.ok(expected >= 607);
+  assert.equal(r.numTotalTests, expected, 'Number of discovered tests changed');
+  assert.equal(r.numPassedTests, expected, 'All original tests must pass');
+  assert.equal(r.numFailedTests, 0);
+  assert.equal(r.numPendingTests || 0, 0, 'No skipped tests');
+  assert.equal(r.numTodoTests || 0, 0, 'No TODO tests');
+  console.log('Karma / Vitest parity:', expected, '/', r.numPassedTests);
+  break;
+}
+default: throw Error('Expected verify-lock, configure, repair-known-types or parity');
+}

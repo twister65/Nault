@@ -1,6 +1,6 @@
 {
   "name": "nault",
-  "version": "1.18.3",
+  "version": "1.19.10",
   "license": "MIT",
   "description": "Wallet for interacting with nano",
   "author": "The Nano Community / Andrew Steele",
@@ -8,35 +8,51 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
+    "build": "node scripts/build-with-revision.cjs",
     "test": "ng test",
     "lint": "ng lint",
     "e2e": "playwright test",
-    "publish": "build -wml --x64 -p always",
+    "publish": "electron-builder --win --linux --x64 -p always",
     "release": "npm run desktop:build && electron-builder",
     "wallet:dev": "ng serve --open",
     "wallet:dev-ssl": "ng serve --ssl --open",
-    "wallet:build": "ng build --configuration production",
-    "wallet:build-desktop": "ng build --configuration=desktop --base-href ",
+    "wallet:build": "node scripts/build-with-revision.cjs production",
+    "wallet:build-desktop": "node scripts/build-with-revision.cjs desktop",
     "desktop:compile": "cd desktop-app && tsc && cd ..",
     "desktop:build": "npm run wallet:build-desktop && npm run desktop:compile",
     "desktop:build-local": "npm run desktop:build && npm run desktop:local",
     "desktop:dev": "npm run desktop:compile && electron desktop-app/dist/desktop-app.js",
     "desktop:local": "electron-builder -p never -c.npmRebuild=false",
     "test:ledger-bluetooth": "npm run desktop:compile && node scripts/test-ledger-bluetooth.js",
-    "lint:flat": "eslint \"src/**/*.{ts,html}\""
+    "test:i18n": "node scripts/check-i18n.cjs",
+    "lint:flat": "eslint \"src/**/*.{ts,html}\"",
+    "test:nano-crypto-compat": "node --test scripts/test-nanocurrency-web-compat.test.cjs",
+    "test:build-info": "node --test scripts/test-build-info.test.cjs",
+    "test:electron-updater-security": "node --test scripts/test-electron-updater-security.test.cjs",
+    "test:semver-security": "node --test scripts/test-semver-security.test.cjs",
+    "test:tar-fs-security": "node --test scripts/test-tar-fs-security.test.cjs",
+    "test:lodash-security": "node --test scripts/test-lodash-security.test.cjs",
+    "test:socketio-security": "node --test scripts/test-socketio-security.test.cjs",
+    "test:dev-tool-security": "node --test scripts/test-dev-tool-security.test.cjs scripts/test-cross-spawn-security.test.cjs",
+    "test:cross-spawn-security": "node --test scripts/test-cross-spawn-security.test.cjs",
+    "postinstall": "node scripts/prepare-glob-compat.cjs && node scripts/prepare-nanocurrency-web-compat.cjs",
+    "prepare:glob-compat": "node scripts/prepare-glob-compat.cjs",
+    "pretest": "npm run prepare:glob-compat",
+    "predesktop:local": "npm run prepare:glob-compat",
+    "prerelease": "npm run prepare:glob-compat",
+    "pretest:dev-tool-security": "npm run prepare:glob-compat"
   },
   "private": true,
   "dependencies": {
-    "@angular-devkit/core": "^22.2.4",
-    "@angular/common": "^22.2.3",
-    "@angular/compiler": "^22.2.3",
-    "@angular/core": "^22.2.3",
-    "@angular/forms": "^22.2.3",
-    "@angular/localize": "^22.2.3",
-    "@angular/platform-browser": "^22.2.3",
-    "@angular/router": "^22.2.3",
-    "@angular/service-worker": "^22.2.3",
+    "@angular-devkit/core": "^22.3.1",
+    "@angular/common": "^22.3.3",
+    "@angular/compiler": "^22.3.3",
+    "@angular/core": "^22.3.3",
+    "@angular/forms": "^22.3.3",
+    "@angular/localize": "^22.3.3",
+    "@angular/platform-browser": "^22.3.3",
+    "@angular/router": "^22.3.3",
+    "@angular/service-worker": "^22.3.3",
     "@jsverse/transloco": "^8.4.0",
     "@ledgerhq/devices": "7.0.2",
     "@ledgerhq/hw-transport": "^6.27.1",
@@ -62,12 +78,12 @@
     "crypto-js": "^4.2.0",
     "electron-log": "^4.3.1",
     "electron-settings": "^4.0.4",
-    "electron-updater": "^4.3.5",
+    "electron-updater": "6.8.12",
     "hermes-channel": "0.0.6",
     "hw-app-nano": "^1.3.0",
     "nano-base32": "^1.0.1",
     "nanocurrency": "^2.5.0",
-    "nanocurrency-web": "^1.4.3",
+    "nanocurrency-web": "^2.0.0",
     "ngx-clipboard": "16.0.0",
     "node-hid": "^2.2.0",
     "qrcode": "^1.4.4",
@@ -87,10 +103,10 @@
     "@angular-eslint/eslint-plugin-template": "^22.6.0",
     "@angular-eslint/schematics": "^22.6.0",
     "@angular-eslint/template-parser": "^22.6.0",
-    "@angular/build": "^22.2.4",
-    "@angular/cli": "^22.2.4",
-    "@angular/compiler-cli": "^22.2.3",
-    "@angular/language-service": "^22.2.3",
+    "@angular/build": "^22.3.1",
+    "@angular/cli": "^22.3.1",
+    "@angular/compiler-cli": "^22.3.3",
+    "@angular/language-service": "^22.3.3",
     "@playwright/test": "^1.64.1",
     "@types/bip39": "^2.4.0",
     "@types/jasmine": "~3.6.0",
@@ -101,12 +117,12 @@
     "@typescript-eslint/eslint-plugin": "8.72.0",
     "@typescript-eslint/parser": "8.72.0",
     "angular-eslint": "22.6.0",
-    "electron": "44.7.0",
+    "electron": "45.7.0",
     "electron-builder": "^26.18.0",
     "eslint": "10.13.0",
     "istanbul-lib-instrument": "^6.0.3",
     "jasmine-core": "~3.6.0",
-    "karma": "~6.3.9",
+    "karma": "6.4.4",
     "karma-chrome-launcher": "~3.1.0",
     "karma-cli": "~2.0.0",
     "karma-coverage": "^2.2.1",
@@ -117,9 +133,15 @@
     "ts-node": "~3.2.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.0",
-    "uikit": "^3.9.4"
+    "uikit": "^3.9.4",
+    "brace-expansion": "1.1.21"
   },
   "build": {
+    "publish": {
+      "provider": "github",
+      "owner": "twister65",
+      "repo": "Nault"
+    },
     "appId": "cc.nault",
     "buildVersion": "1.0.0",
     "productName": "Nault",
@@ -129,8 +151,14 @@
       "buildResources": "desktop-app/assets",
       "app": "./"
     },
+    "nsis": {
+      "artifactName": "Nault-Windows-Setup-${version}.${ext}"
+    },
     "mac": {
-      "target": "dmg",
+      "target": [
+        "dmg",
+        "zip"
+      ],
       "category": "public.app-category.finance",
       "extendInfo": {
         "CFBundleURLTypes": [
@@ -141,14 +169,33 @@
             ]
           }
         ]
-      }
+      },
+      "artifactName": "Nault-macOS-${version}-${arch}.${ext}"
     },
     "linux": {
-      "target": "AppImage",
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm",
+        "pacman"
+      ],
       "icon": "desktop-app/assets/linux",
+      "executableName": "nault",
+      "category": "Office;Finance;",
+      "synopsis": "Nano cryptocurrency wallet",
+      "description": "Nault desktop wallet for Nano with Ledger USB and Bluetooth support",
+      "syncDesktopName": true,
       "desktop": {
-        "GenericName": "Nano Wallet"
-      }
+        "entry": {
+          "Name": "Nault",
+          "GenericName": "Nano wallet",
+          "Comment": "Nano cryptocurrency wallet",
+          "Keywords": "Nano;Ӿ;Ledger;Wallet;",
+          "Terminal": "false"
+        }
+      },
+      "maintainer": "Twister32 <26852967+twister65@users.noreply.github.com>",
+      "artifactName": "Nault-Linux-${version}-${arch}.${ext}"
     },
     "protocols": {
       "name": "nano",
@@ -161,18 +208,117 @@
         "nanoprocess"
       ],
       "role": "Viewer"
+    },
+    "pacman": {
+      "compression": "zstd",
+      "artifactName": "Nault-Linux-Arch-Manjaro-${version}-${arch}.pkg.tar.zst",
+      "depends": [
+        "gtk3",
+        "libnotify",
+        "nss",
+        "libxss",
+        "libxtst",
+        "xdg-utils",
+        "at-spi2-core",
+        "libsecret",
+        "alsa-lib",
+        "mesa"
+      ]
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "libgbm1",
+        "libasound2",
+        "pkexec | policykit-1"
+      ],
+      "artifactName": "Nault-Linux-Debian-Ubuntu-Mint-${version}-${arch}.${ext}"
+    },
+    "rpm": {
+      "depends": [
+        "libgtk-3.so.0()(64bit)",
+        "libnotify.so.4()(64bit)",
+        "libnss3.so()(64bit)",
+        "libXss.so.1()(64bit)",
+        "libXtst.so.6()(64bit)",
+        "xdg-utils",
+        "libatspi.so.0()(64bit)",
+        "libuuid.so.1()(64bit)",
+        "libsecret-1.so.0()(64bit)",
+        "libgbm.so.1()(64bit)",
+        "libasound.so.2()(64bit)"
+      ],
+      "artifactName": "Nault-Linux-Fedora-openSUSE-${version}-${arch}.${ext}"
+    },
+    "appImage": {
+      "artifactName": "Nault-Linux-Portable-${version}-${arch}.${ext}"
     }
   },
   "overrides": {
     "cipher-base": "1.0.5",
     "pbkdf2": "3.1.7",
     "sha.js": "2.4.12",
-    "app-builder-lib": {
-      "form-data": "4.0.6"
+    "tar": "8.1.8",
+    "@angular/build": {
+      "vite": "8.3.3"
     },
-    "tar": "7.5.22"
+    "@electron/get": {
+      "undici": "7.30.4"
+    },
+    "ajv": {
+      "fast-uri": "3.1.9"
+    },
+    "@ledgerhq/devices": {
+      "semver": "7.8.5"
+    },
+    "tiny-async-pool": {
+      "semver": "5.7.2"
+    },
+    "make-dir@2.1.0": {
+      "semver": "5.7.2"
+    },
+    "make-dir@3.1.0": {
+      "semver": "6.3.1"
+    },
+    "node-abi@2.30.1": {
+      "semver": "5.7.2"
+    },
+    "tar-fs": "2.1.4",
+    "lodash": "4.18.1",
+    "engine.io": "6.6.12",
+    "socket.io-parser": "4.2.7",
+    "ws": "8.21.0",
+    "tmp": "0.2.7",
+    "body-parser": "1.20.9",
+    "diff": "3.5.1",
+    "follow-redirects": "1.16.2",
+    "minimatch@^10.0.0": "11.0.13",
+    "minimatch@^9.0.3": "11.0.13",
+    "cross-spawn@^7.0.0": "7.1.2",
+    "@electron/rebuild": {
+      "node-gyp": "13.2.0"
+    },
+    "node-gyp": {
+      "undici": "8.14.1"
+    },
+    "css-what": "8.1.0",
+    "glob": {
+      ".": "14.0.9",
+      "minimatch": "11.0.13",
+      "path-scurry": "3.0.1",
+      "minipass": "7.1.3"
+    }
   },
   "browser": {
     "stream": "stream-browserify"
-  }
+  },
+  "desktopName": "cc.nault.desktop"
 }

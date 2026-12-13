@@ -15,7 +15,8 @@ import BigNumber from 'bignumber.js';
 import {RepresentativeService, FullRepresentativeOverview, StoredRepresentative} from '../../services/representative.service';
 import {BehaviorSubject, Subscription} from 'rxjs';
 import * as nanocurrency from 'nanocurrency';
-import {NinjaService} from '../../services/ninja.service';
+import { RepresentativeMonitorService } from '../../services/representative-monitor.service';
+import { getDirectoryRepresentatives, getDirectoryRepresentativeName } from '../../services/representative-directory';
 import { QrModalService } from '../../services/qr-modal.service';
 import type {QRType} from '../qr-modal/qr-modal.component';
 import { TranslocoService } from '@jsverse/transloco';
@@ -72,6 +73,8 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
   loadingAccountDetails = false;
   loadingIncomingTxList = false;
   loadingTxList = false;
+  // Advanced tools are temporarily hidden while their flows are being finalized.
+  readonly advancedFeaturesEnabled = false;
   showAdvancedOptions = false;
   showEditAddressBook = false;
   addressBookModel = '';
@@ -85,6 +88,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
 
   routerSub: Subscription | null = null;
   priceSub: Subscription | null = null;
+  balanceRefreshSub: Subscription | null = null;
 
   initialLoadDone = false;
   manualRefreshAllowed = true;
@@ -99,7 +103,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
   showAddressBook = false;
   addressBookMatch = '';
   amounts = [
-    { name: 'XNO', shortName: 'XNO', value: 'mnano' },
+    { name: 'Ӿ', shortName: 'Ӿ', value: 'mnano' },
     { name: 'knano', shortName: 'knano', value: 'knano' },
     { name: 'nano', shortName: 'nano', value: 'nano' },
   ];
@@ -142,7 +146,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
     public settings: AppSettingsService,
     private nanoBlock: NanoBlockService,
     private qrModalService: QrModalService,
-    private ninja: NinjaService,
+    private representativeMonitor: RepresentativeMonitorService,
     private translocoService: TranslocoService) {
       // to detect when the account changes if the view is already active
       route.events.subscribe((val) => {
@@ -154,7 +158,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
 
   async ngOnInit() {
     const params = this.router.snapshot.queryParams;
-    if ('sign' in params) {
+    if (this.advancedFeaturesEnabled && 'sign' in params) {
       this.remoteVisible = params.sign === '1';
       this.showAdvancedOptions = params.sign === '1';
     }
@@ -187,7 +191,16 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
     const mobileTransactionMenuModal = UIkit.modal('#mobile-transaction-menu-modal');
     this.mobileTransactionMenuModal = mobileTransactionMenuModal;
 
-    await this.loadAccountDetails();
+    // Recover account history when a wallet RPC reconciliation succeeds after reconnect.
+    this.balanceRefreshSub = this.wallet.wallet.refresh$.subscribe(refreshed => {
+      if (refreshed && this.initialLoadDone) this.loadAccountDetailsThrottled();
+    });
+
+    try {
+      await this.loadAccountDetails();
+    } catch (_) {
+      // First launch may be offline; the next successful wallet refresh retries it.
+    }
     this.initialLoadDone = true;
     this.addressBook.loadAddressBook();
 
@@ -205,26 +218,14 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
   }
 
   async populateRepresentativeList() {
-    // add trusted/regular local reps to the list
-    const localReps = this.repService.getSortedRepresentatives();
-    this.representativeList.push( ...localReps.filter(rep => (!rep.warn)) );
-
-    if (this.settings.settings.serverAPI) {
-      const verifiedReps = await this.ninja.recommendedRandomized();
-
-      // add random recommended reps to the list
-      for (const representative of verifiedReps) {
-        const temprep = {
-          id: representative.account,
-          name: representative.alias
-        };
-
-        this.representativeList.push(temprep);
-      }
-    }
-
-    // add untrusted local reps to the list
-    this.representativeList.push( ...localReps.filter(rep => (rep.warn)) );
+    const local = this.repService.getSortedRepresentatives();
+    const snapshot = await this.representativeMonitor.getSnapshot();
+    const remote: StoredRepresentative[] = (snapshot?.representatives ?? [])
+      .filter(rep => !!rep.name).map(rep => ({id: rep.account, name: rep.name!}));
+    const combined = [...local.filter(rep => !rep.warn), ...remote,
+      ...getDirectoryRepresentatives(), ...local.filter(rep => rep.warn)];
+    this.representativeList = combined.filter((rep, index) =>
+      combined.findIndex(item => item.id.toLowerCase() === rep.id.toLowerCase()) === index);
   }
 
   clearAccountVars() {
@@ -465,12 +466,17 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
   }
 
   async loadAccountDetails() {
+    if (this.loadingAccountDetails) {
+      this.shouldQueueAutoRefresh = true;
+      return;
+    }
     this.onAccountDetailsLoadStart();
 
     this.pendingBlocks = [];
 
     this.clearAccountVars();
     this.loadingAccountDetails = true;
+    try {
 
     const accountID = this.router.snapshot.params.account;
     this.accountID = accountID;
@@ -484,13 +490,11 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
 
     if (accountID !== this.accountID) {
       // Navigated to a different account while account info was loading
-      this.onAccountDetailsLoadDone();
       return;
     }
 
     if (!this.account) {
       this.loadingAccountDetails = false;
-      this.onAccountDetailsLoadDone();
       return;
     }
 
@@ -514,8 +518,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
 
       if (accountID !== this.accountID) {
         // Navigated to a different account while incoming tx were loading
-        this.onAccountDetailsLoadDone();
-        return;
+          return;
       }
 
       this.loadingIncomingTxList = false;
@@ -579,12 +582,18 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
 
     if (accountID !== this.accountID) {
       // Navigated to a different account while account history was loading
-      this.onAccountDetailsLoadDone();
       return;
     }
 
-    this.loadingAccountDetails = false;
-    this.onAccountDetailsLoadDone();
+    } catch (error) {
+      // Offline RPC failures must not leave the account or history spinners running.
+      console.warn('Unable to load account details; retry after network recovery.', error);
+    } finally {
+      this.loadingAccountDetails = false;
+      this.loadingIncomingTxList = false;
+      this.loadingTxList = false;
+      this.onAccountDetailsLoadDone();
+    }
   }
 
   getAccountLabel(accountID: string, defaultLabel: string | null): string | null {
@@ -606,6 +615,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
     if (this.priceSub) {
       this.priceSub.unsubscribe();
     }
+    this.balanceRefreshSub?.unsubscribe();
   }
 
   async generateReceiveQR(accountID: string) {
@@ -627,6 +637,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
     }
 
     this.loadingTxList = true;
+    try {
     this.updateTodayYesterdayDateStrings();
 
     const history = await this.api.accountHistory(accountID, this.pageSize, true);
@@ -735,7 +746,9 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
       this.accountHistory = [];
     }
 
-    this.loadingTxList = false;
+    } finally {
+      this.loadingTxList = false;
+    }
   }
 
   async loadMore() {
@@ -753,7 +766,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
       // Check for deleting an entry in the address book
       if (this.addressBookEntry) {
         this.addressBook.deleteAddress(this.accountID);
-        this.notifications.sendSuccess(`Successfully removed address book entry!`);
+        this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.addressbook-entry-removed'));
         this.addressBookEntry = null;
       }
 
@@ -824,21 +837,16 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const rep = this.repService.getRepresentative(this.representativeModel);
-    const ninjaRep = await this.ninja.getAccount(this.representativeModel);
-
-    if (rep) {
-      this.representativeListMatch = rep.name;
-    } else if (ninjaRep) {
-      this.representativeListMatch = ninjaRep.alias;
-    } else {
-      this.representativeListMatch = '';
-    }
+    const local = this.repService.getRepresentative(this.representativeModel);
+    const cachedName = this.representativeList.find(item =>
+      item.id.toLowerCase() === this.representativeModel.toLowerCase())?.name;
+    this.representativeListMatch = local?.name || cachedName ||
+      getDirectoryRepresentativeName(this.representativeModel) || '';
   }
 
   copied() {
     this.notifications.removeNotification('success-copied');
-    this.notifications.sendSuccess(`Successfully copied to clipboard!`, { identifier: 'success-copied' });
+    this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.clipboard-copied'), { identifier: 'success-copied' });
   }
 
   get isLedgerWallet(): boolean {
@@ -1007,7 +1015,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
   async receiveReceivableBlock(receivableBlock: ReceivableHistoryItem) {
     const walletAccount = this.walletAccount;
     if (!walletAccount) {
-      this.notifications.sendWarning('Select a wallet account before receiving funds.');
+      this.notifications.sendWarning(this.translocoService.translate('ui-notifications.account-select-receive'));
       return;
     }
     const sourceBlock = receivableBlock.hash;
@@ -1029,7 +1037,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
       createdReceiveBlockHash =
         await this.nanoBlock.generateReceive(walletAccount, sourceBlock, this.wallet.isLedgerWallet());
     } catch (err) {
-      this.notifications.sendError('Error receiving transaction: ' + (err instanceof Error ? err.message : String(err)));
+      this.notifications.sendError(this.translocoService.translate('ui-notifications.receive-failed-detail', { error: err instanceof Error ? err.message : String(err) }));
       hasShownErrorNotification = true;
     }
 
@@ -1037,13 +1045,13 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
       receivableBlock.received = true;
       this.mobileTransactionMenuModal.hide();
       this.notifications.removeNotification('success-receive');
-      this.notifications.sendSuccess(`Successfully received nano!`, { identifier: 'success-receive' });
+      this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.receive-success'), { identifier: 'success-receive' });
       // clear the list of pending blocks. Updated again with reloadBalances()
       this.wallet.clearPendingBlocks();
     } else {
       if (hasShownErrorNotification === false) {
         if (!this.wallet.isLedgerWallet()) {
-          this.notifications.sendError(`Error receiving transaction, please try again`, {length: 10000});
+          this.notifications.sendError(this.translocoService.translate('ui-notifications.receive-failed'), {length: 10000});
         }
       }
     }
@@ -1057,15 +1065,15 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
 
   async generateSend() {
     const isValid = this.util.account.isValidAccount(this.toAccountID);
-    if (!isValid) return this.notifications.sendWarning(`To account address is not valid`);
-    if (!this.accountID || !this.toAccountID) return this.notifications.sendWarning(`From and to account are required`);
-    if (!this.validateAmount()) return this.notifications.sendWarning(`Invalid XNO Amount`);
+    if (!isValid) return this.notifications.sendWarning(this.translocoService.translate('ui-notifications.send-address-invalid'));
+    if (!this.accountID || !this.toAccountID) return this.notifications.sendWarning(this.translocoService.translate('ui-notifications.send-addresses-required'));
+    if (!this.validateAmount()) return this.notifications.sendWarning(this.translocoService.translate('ui-notifications.send-amount-invalid'));
 
     this.qrCodeImageBlock = null;
 
     const from = await this.api.accountInfo(this.accountID);
     const to = await this.api.accountInfo(this.toAccountID);
-    if (!from) return this.notifications.sendError(`From account not found`);
+    if (!from) return this.notifications.sendError(this.translocoService.translate('ui-notifications.send-from-not-found'));
 
     from.balanceBN = new BigNumber(from.balance || 0);
     to.balanceBN = new BigNumber(to.balance || 0);
@@ -1078,8 +1086,8 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
 
     const nanoAmount = this.rawAmount.div(this.nano);
 
-    if (Number(this.amount ?? 0) < 0 || rawAmount.lessThan(0)) return this.notifications.sendWarning(`Amount is invalid`);
-    if (from.balanceBN.minus(rawAmount).lessThan(0)) return this.notifications.sendError(`From account does not have enough XNO`);
+    if (Number(this.amount ?? 0) < 0 || rawAmount.lessThan(0)) return this.notifications.sendWarning(this.translocoService.translate('ui-notifications.send-amount-invalid'));
+    if (from.balanceBN.minus(rawAmount).lessThan(0)) return this.notifications.sendError(this.translocoService.translate('ui-notifications.send-balance-insufficient'));
 
     // Determine a proper raw amount to show in the UI, if a decimal was entered
     this.amountRaw = this.rawAmount.mod(this.nano);
@@ -1111,7 +1119,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
 
     // Previous block info
     const previousBlockInfo = await this.api.blockInfo(blockData.previous);
-    if (!('contents' in previousBlockInfo)) return this.notifications.sendError(`Previous block not found`);
+    if (!('contents' in previousBlockInfo)) return this.notifications.sendError(this.translocoService.translate('ui-notifications.previous-block-missing'));
     const jsonBlock = JSON.parse(previousBlockInfo.contents);
     const blockDataPrevious = {
       account: jsonBlock.account.replace('xrb_', 'nano_').toLowerCase(),
@@ -1172,7 +1180,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
     let blockDataPrevious = null;
     if (!openEquiv) {
       const previousBlockInfo = await this.api.blockInfo(blockData.previous);
-      if (!('contents' in previousBlockInfo)) return this.notifications.sendError(`Previous block not found`);
+      if (!('contents' in previousBlockInfo)) return this.notifications.sendError(this.translocoService.translate('ui-notifications.previous-block-missing'));
       const jsonBlock = JSON.parse(previousBlockInfo.contents);
       blockDataPrevious = {
         account: jsonBlock.account.replace('xrb_', 'nano_').toLowerCase(),
@@ -1204,14 +1212,14 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
   }
 
   async generateChange() {
-    if (!this.util.account.isValidAccount(this.representativeModel)) return this.notifications.sendError(`Not a valid representative account`);
+    if (!this.util.account.isValidAccount(this.representativeModel)) return this.notifications.sendError(this.translocoService.translate('ui-notifications.rep-invalid'));
     this.qrCodeImageBlock = null;
     this.blockHash = null;
     this.qrString = null;
 
     const account = await this.api.accountInfo(this.accountID);
 
-    if (!account || !('frontier' in account)) return this.notifications.sendError(`Account must be opened first!`);
+    if (!account || !('frontier' in account)) return this.notifications.sendError(this.translocoService.translate('ui-notifications.rep-account-unopened'));
 
     const balance = new BigNumber(account.balance);
     const balanceDecimal = balance.toString(10);
@@ -1236,7 +1244,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
 
     // Previous block info
     const previousBlockInfo = await this.api.blockInfo(blockData.previous);
-    if (!('contents' in previousBlockInfo)) return this.notifications.sendError(`Previous block not found`);
+    if (!('contents' in previousBlockInfo)) return this.notifications.sendError(this.translocoService.translate('ui-notifications.previous-block-missing'));
     const jsonBlock = JSON.parse(previousBlockInfo.contents);
     const blockDataPrevious = {
       account: jsonBlock.account.replace('xrb_', 'nano_').toLowerCase(),
@@ -1254,7 +1262,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
   }
 
   showRemote(state: boolean) {
-    this.remoteVisible = !state;
+    this.remoteVisible = this.advancedFeaturesEnabled && !state;
   }
 
   showRemoteModal() {

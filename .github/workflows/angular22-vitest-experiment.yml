@@ -2,97 +2,86 @@ name: Experiment Angular 22 Karma to Vitest migration
 on:
   push:
     branches: [experiment/angular22-vitest]
-    paths: [.github/workflows/angular22-vitest-experiment.yml]
+    paths:
+      - .github/workflows/angular22-vitest-experiment.yml
+      - scripts/experiment-vitest.cjs
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: vitest-experiment
+  cancel-in-progress: true
 jobs:
   migrate-and-validate:
-    if: github.repository == 'twister65/Nault'
+    if: github.repository == 'twister65/Nault' && github.ref == 'refs/heads/experiment/angular22-vitest'
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
       CI: 'true'
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
       NPM_CONFIG_LEGACY_PEER_DEPS: 'true'
+      NODE_OPTIONS: --openssl-legacy-provider
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          ref: experiment/angular22-vitest
-          persist-credentials: true
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@v7
         with:
-          node-version: '24.15.0'
+          node-version: '22'
           cache: npm
-      - name: Install native prerequisites and baseline
+      - name: Install native prerequisites and locked baseline
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential python3 pkg-config libudev-dev libusb-1.0-0-dev
           npm ci --legacy-peer-deps --no-audit --no-fund
-      - name: Configure Vitest using official Angular 22 migration instructions
+          mkdir -p vitest-experiment
+          git rev-parse HEAD | tee vitest-experiment/base.txt
+      - name: Record actual Karma baseline in Chrome
+        shell: bash
         run: |
-          npm install --save-dev --legacy-peer-deps --no-audit --no-fund vitest jsdom
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          p=Path('angular.json')
-          project=json.loads(p.read_text())
-          architect=project['projects']['nault']['architect']
-          options=architect['test']['options']
-          assert architect['test']['builder']=='@angular/build:unit-test'
-          assert options['runner']=='karma'
-          options['runner']='vitest'
-          options.pop('runnerConfig',None)
-          # Keep the same test compilation target used for Karma.
-          testing=architect['build']['configurations']['testing']
-          poly=testing['polyfills']
-          assert 'zone.js/testing' in poly
-          if 'zone.js/plugins/vitest-patch' not in poly:
-              poly.append('zone.js/plugins/vitest-patch')
-          p.write_text(json.dumps(project,indent=2)+'\n')
-          p=Path('src/tsconfig.spec.json')
-          conf=json.loads(p.read_text())
-          conf['compilerOptions']['types']=['vitest/globals','node']
-          p.write_text(json.dumps(conf,indent=2)+'\n')
-          PY
-          ./node_modules/.bin/ng generate @schematics/angular:refactor-jasmine-vitest --project=nault --add-imports --interactive=false --verbose
-          echo "Remaining Jasmine API references:"
-          rg -n "jasmine\.|spyOn\(|\\.and\.returnValue|\\.and\.callFake" src --glob "*.spec.ts" || true
-      - name: Test all migrated unit tests in Vitest DOM emulator
+          set -o pipefail
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROME_BIN"
+          npm test -- --watch=false --browsers=ChromeHeadlessCI --progress=false 2>&1 | tee vitest-experiment/karma.log
+          grep -oE 'TOTAL: [0-9]+ SUCCESS' vitest-experiment/karma.log | tail -1 | awk '{print $2}' > vitest-experiment/karma-count.txt
+          test "$(cat vitest-experiment/karma-count.txt)" -ge 607
+      - name: Resolve pinned Vitest dependencies without removing Karma
         run: |
-          npm test -- --watch=false --progress=false
-      - name: Remove unused Karma and Jasmine packages after test parity
-        run: |
-          npm uninstall --save-dev --legacy-peer-deps --no-audit --no-fund \
-            karma karma-cli karma-chrome-launcher karma-coverage karma-coverage-istanbul-reporter \
-            karma-jasmine karma-jasmine-html-reporter jasmine-core @types/jasmine
-          rm -f karma.conf.js src/test.ts
+          npm install --package-lock-only --ignore-scripts --save-dev --save-exact --lockfile-version=2 --legacy-peer-deps --no-audit --no-fund vitest@5.1.2 @vitest/browser-playwright@5.1.2 jsdom@31.3.0
+          node scripts/experiment-vitest.cjs verify-lock
           npm ci --legacy-peer-deps --no-audit --no-fund
-          npm test -- --watch=false --progress=false
-      - name: Verify full application and browser regression checks
+          npx --no-install playwright install --with-deps chromium
+      - name: Configure and convert the existing tests
         run: |
+          node scripts/experiment-vitest.cjs configure
+          ./node_modules/.bin/ng generate @schematics/angular:refactor-jasmine-vitest --project=nault --add-imports --browser-mode --interactive=false --verbose
+          node scripts/experiment-vitest.cjs repair-known-types
+          git diff --check
+          git diff --binary > vitest-experiment/candidate.patch
+          git diff --stat > vitest-experiment/candidate-stat.txt
+          git grep -nE 'jasmine\.|(^|[^.[:alnum:]_])spyOn(<|[(])|\.and\.(returnValue|callFake|stub)|\.(only|skip|todo)\(' -- 'src/*.ts' 'src/**/*.ts' > vitest-experiment/review.txt || true
+      - name: Run full Vitest suite in real Chromium and enforce parity
+        shell: bash
+        run: |
+          set -o pipefail
+          npm test -- --watch=false --progress=false --browsers=chromiumHeadless --reporters=default --reporters=json --output-file=vitest-experiment/vitest.json 2>&1 | tee vitest-experiment/vitest.log
+          node scripts/experiment-vitest.cjs parity
+      - name: Check existing crypto and packaging security and application builds
+        run: |
+          npm run test:nano-crypto-compat
+          npm run test:dev-tool-security
+          npm run test:socketio-security
+          npm run test:lodash-security
           npm run wallet:build
-          node -e "const s=require('./dist/ngsw.json');if(!s.assetGroups?.length)throw Error('Missing PWA')"
+          node --test scripts/test-service-worker-config.test.cjs
           npm run desktop:build
-          npm run lint
-          npm run lint:flat
           node scripts/test-ledger-bluetooth.js
-          npm test -- --watch=false --progress=false \
-            --include=src/app/services/api.service.spec.ts \
-            --include=src/app/services/wallet.service.spec.ts \
-            --include=src/app/services/websocket.service.spec.ts \
-            --include=src/app/services/rpc-transport.service.spec.ts \
-            --include=src/app/services/endpoint-policy.service.spec.ts
-          CHROME_BIN="$(command -v google-chrome || command -v chromium)"
-          export CHROME_BIN
-          npm run e2e
-      - name: Publish migration to experimental branch only after green checks
-        run: |
-          set -euo pipefail
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A package.json package-lock.json angular.json src/tsconfig.spec.json src/app karma.conf.js src/test.ts
-          git diff --cached --check
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'test(angular22): migrate Karma Jasmine suite to Vitest'
-          git push origin HEAD:refs/heads/experiment/angular22-vitest
+          npm run lint
+      - name: Publish candidate and diagnostics for review (no branch writes)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nault-vitest-candidate
+          path: vitest-experiment/
+          if-no-files-found: warn
+          retention-days: 14

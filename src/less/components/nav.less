@@ -41,6 +41,7 @@
 	height: 100vh;
 	overflow-x: hidden;
 	overflow-y: auto;
+	overscroll-behavior-y: contain; // Prevent native PWA reload during pull refresh
 
 	@mobile-top-bar-height: 50px;
 
@@ -584,6 +585,15 @@
 				color: @global-primary-background;
 			}
 
+			&.wallet-action-disabled,
+			&.wallet-action-disabled:hover,
+			&.wallet-action-disabled:focus {
+				color: #9395A0;
+				border-left-color: transparent;
+				cursor: default;
+				pointer-events: none;
+			}
+
 			> .uk-grid-stack {
 				flex: 1;
 			}
@@ -869,4 +879,95 @@
 			}
 		}
 	}
+}
+
+
+// The sidebar used to remain dark regardless of the selected theme.
+// Keep the existing dark palette as the default and apply a matching light
+// palette only when Night Mode is disabled.
+.light-mode {
+  .nav-container {
+    background: #F4FAFF;
+    color: #535B72;
+    scrollbar-color: #B6C6DD #F4FAFF;
+
+    &::-webkit-scrollbar-track { background: #F4FAFF; }
+    &::-webkit-scrollbar-thumb {
+      background: #B6C6DD;
+      border-color: #F4FAFF;
+    }
+
+    .left-nav > li {
+      > a {
+        color: #303D57;
+        border-bottom-color: #DCE9F9;
+        &:focus { color: #303D57; }
+        &:hover {
+          color: #2367AD;
+          background: #E8F2FF;
+        }
+        &.active {
+          color: #2367AD;
+          background: #DDEBFD;
+          font-weight: 600;
+        }
+        &.wallet-action-disabled,
+        &.wallet-action-disabled:hover,
+        &.wallet-action-disabled:focus {
+          color: #7D8899;
+          background: transparent;
+          border-left-color: transparent;
+        }
+        &:focus-visible {
+          outline: 2px solid #2367AD;
+          outline-offset: -2px;
+        }
+      }
+      &.uk-parent.uk-open > a { color: #535B72; }
+      .uk-nav-sub {
+        border-bottom-color: #DCE9F9;
+        > li > a {
+          color: #303D57;
+          &:hover { color: #3379CA; }
+          &.active { color: @global-primary-background; }
+        }
+      }
+    }
+
+    .nav-separator-top,
+    .nav-status-row,
+    .nav-representative-info { border-color: #DCE9F9; }
+
+    .nav-action-receive > .label,
+    .nav-representative-info > .representative > h2 { color: #535B72; }
+
+    .nav-representative-info > .representative > .representative-name-row {
+      > .name, > .weight-total { color: #303D57; }
+    }
+
+    .nav-search {
+      background: #E4EFFC;
+      box-shadow: inset 0 0 0 1px #CDDFF3;
+      input {
+        color: #303D57;
+        &::placeholder { color: #526782; }
+      }
+    }
+
+    // Status text must remain readable on the pale sidebar surface.
+    .nav-status-row {
+      .uk-text-warning { color: #A65018 !important; }
+      .uk-text-success { color: #0D7854 !important; }
+      > .status-labels > .secondary > a { color: #2367AD; }
+    }
+
+    > .footer {
+      .section-caption { color: #535B72; }
+      &.footer-actions::after { background: #DCE9F9; }
+      &.footer-attribution > .attribution > a {
+        color: #2367AD;
+        &:hover { border-color: #2367AD; }
+      }
+    }
+  }
 }
