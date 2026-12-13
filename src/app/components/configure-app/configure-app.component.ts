@@ -890,11 +890,12 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     try {
       if (this.walletService.wallet?.accounts?.length) {
         await this.walletService.reloadBalances();
-      } else if (this.appSettings.settings.serverAPI && !this.appSettings.settings.serverWS) {
-        // For RPC-only nodes, check availability without a configured wallet.
-        // With WS configured, wait for an actual WS failure before probing:
-        // the user's selected node may already be answering node stats, and
-        // a synthetic burn-account query is not a reliable failure signal.
+      } else if (this.appSettings.settings.serverAPI) {
+        // Explicitly saving a server must validate its RPC even if its WebSocket
+        // appears connected: WS liveness alone does not prove wallet RPC health.
+        // This is a bounded block_count probe, NOT a synthetic account query.
+        // Share the pending probe with the WebSocket failure handler to avoid
+        // parallel failovers or redundant requests.
         await this.api.checkNodeAvailability(!this.walletService.isConfigured());
       }
     } catch (_) {
