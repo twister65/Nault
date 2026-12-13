@@ -1,23 +1,21 @@
-name: Experiment Angular 22 Karma to Vitest migration
+name: Prepare Vitest cleanup from validated candidate
 on:
   push:
     branches: [experiment/angular22-vitest]
     paths:
       - .github/workflows/angular22-vitest-experiment.yml
-      - scripts/experiment-vitest.cjs
+      - scripts/prepare-vitest-cleanup.cjs
   pull_request:
     branches: [master]
-    paths:
-      - .github/workflows/angular22-vitest-experiment.yml
-      - scripts/experiment-vitest.cjs
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: vitest-experiment
+  group: vitest-cleanup-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  migrate-and-validate:
+  cleanup-and-validate:
     if: github.repository == 'twister65/Nault' && (github.ref == 'refs/heads/experiment/angular22-vitest' || (github.event_name == 'pull_request' && github.head_ref == 'experiment/angular22-vitest' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 65
@@ -34,60 +32,67 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - name: Install native prerequisites and locked baseline
+      - name: Fetch and verify exact previously validated candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p vitest-cleanup
+          gh api repos/twister65/Nault/actions/artifacts/16675821600/zip > /tmp/nault-vitest-candidate.zip
+          echo '0d5e5ebb455519d4d3d298cd76fbab2adfd65c36b60dd08d0ac2fcf9833326e4  /tmp/nault-vitest-candidate.zip' | sha256sum --check
+          unzip -p /tmp/nault-vitest-candidate.zip candidate.patch > /tmp/validated-vitest.patch
+          echo 'feeb4b1015e4fbf35dd360c3d5e1920080323d46d9a526228c657210f1207866  /tmp/validated-vitest.patch' | sha256sum --check
+          unzip -p /tmp/nault-vitest-candidate.zip vitest.json > vitest-cleanup/original-vitest.json
+          node -e "const a=require('./vitest-cleanup/original-vitest.json'); if(a.numTotalTests!==607 || a.numPassedTests!==607 || a.numFailedTests!==0 || a.numPendingTests!==0 || a.numTodoTests!==0) throw Error('Original candidate not validated')"
+          git apply --check /tmp/validated-vitest.patch
+          git apply --index /tmp/validated-vitest.patch
+          test "$(git diff --cached --name-only | wc -l)" -eq 78
+          git diff --cached --name-only > vitest-cleanup/imported-files.txt
+      - name: Generate npm lockfile without Karma and Jasmine
+        run: |
+          node scripts/prepare-vitest-cleanup.cjs manifest
+          npm install --package-lock-only --ignore-scripts --lockfile-version=2 --legacy-peer-deps --no-audit --no-fund
+          node scripts/prepare-vitest-cleanup.cjs configure
+          npm install --package-lock-only --ignore-scripts --lockfile-version=2 --legacy-peer-deps --no-audit --no-fund
+          node scripts/prepare-vitest-cleanup.cjs verify
+          git diff HEAD --binary > vitest-cleanup/candidate.patch
+          git diff HEAD --stat > vitest-cleanup/candidate-stat.txt
+          git diff HEAD --check
+      - name: Install and verify cleaned dependency graph
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential python3 pkg-config libudev-dev libusb-1.0-0-dev
           npm ci --legacy-peer-deps --no-audit --no-fund
-          mkdir -p vitest-experiment
-          git rev-parse HEAD | tee vitest-experiment/base.txt
-      - name: Record actual Karma baseline in Chrome
-        shell: bash
-        run: |
-          set -o pipefail
-          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
-          test -x "$CHROME_BIN"
-          npm test -- --watch=false --browsers=ChromeHeadlessCI --progress=false 2>&1 | tee vitest-experiment/karma.log
-          grep -oE 'TOTAL: [0-9]+ SUCCESS' vitest-experiment/karma.log | tail -1 | awk '{print $2}' > vitest-experiment/karma-count.txt
-          test "$(cat vitest-experiment/karma-count.txt)" -ge 607
-      - name: Resolve pinned Vitest dependencies without removing Karma
-        run: |
-          npm install --package-lock-only --ignore-scripts --save-dev --save-exact --lockfile-version=2 --legacy-peer-deps --no-audit --no-fund vitest@5.1.2 @vitest/browser-playwright@5.1.2 jsdom@31.3.0
-          git diff --binary -- package.json package-lock.json > vitest-experiment/dependency-candidate.patch
-          node scripts/experiment-vitest.cjs verify-lock
-          npm ci --legacy-peer-deps --no-audit --no-fund
           npx --no-install playwright install --with-deps chromium
-      - name: Configure and convert the existing tests
-        run: |
-          node scripts/experiment-vitest.cjs configure
-          ./node_modules/.bin/ng generate @schematics/angular:refactor-jasmine-vitest --project=nault --add-imports --browser-mode --interactive=false --verbose
-          node scripts/experiment-vitest.cjs repair-known-types
-          git diff --check
-          git diff --binary > vitest-experiment/candidate.patch
-          git diff --stat > vitest-experiment/candidate-stat.txt
-          git grep -nE 'jasmine\.|(^|[^.[:alnum:]_])spyOn(<|[(])|\.and\.(returnValue|callFake|stub)|\.(only|skip|todo)\(' -- 'src/*.ts' 'src/**/*.ts' > vitest-experiment/review.txt || true
-      - name: Run full Vitest suite in real Chromium and enforce parity
-        shell: bash
-        run: |
-          set -o pipefail
-          npm test -- --watch=false --progress=false --browsers=chromiumHeadless --reporters=default --reporters=json --output-file=vitest-experiment/vitest.json 2>&1 | tee vitest-experiment/vitest.log
-          node scripts/experiment-vitest.cjs parity
-      - name: Check existing crypto and packaging security and application builds
-        run: |
-          npm run test:nano-crypto-compat
           npm run test:dev-tool-security
           npm run test:socketio-security
           npm run test:lodash-security
+          npm run test:nano-crypto-compat
+          npm run test:electron-updater-security
+          npm run test:semver-security
+          npm run test:tar-fs-security
+      - name: Run all 607 tests and require unchanged count
+        run: |
+          set -o pipefail
+          mkdir -p vitest-experiment
+          printf '607\n' > vitest-experiment/karma-count.txt
+          npm test -- --watch=false --progress=false --browsers=chromiumHeadless --reporters=default --reporters=json --output-file=vitest-experiment/vitest.json 2>&1 | tee vitest-cleanup/vitest.log
+          node scripts/experiment-vitest.cjs parity
+          cp vitest-experiment/vitest.json vitest-cleanup/vitest.json
+        shell: bash
+      - name: Validate application builds and remaining regression checks
+        run: |
+          npm run test:i18n
           npm run wallet:build
           node --test scripts/test-service-worker-config.test.cjs
           npm run desktop:build
           node scripts/test-ledger-bluetooth.js
+          node --test scripts/test-parity-static.test.cjs
           npm run lint
-      - name: Publish candidate and diagnostics for review (no branch writes)
+      - name: Publish reviewed input and cleanup candidate
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: nault-vitest-candidate
-          path: vitest-experiment/
+          name: nault-vitest-cleanup-candidate
+          path: vitest-cleanup/
           if-no-files-found: warn
           retention-days: 14
