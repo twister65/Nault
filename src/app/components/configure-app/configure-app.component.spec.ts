@@ -5,8 +5,8 @@ import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angul
 import { ConfigureAppComponent } from './configure-app.component';
 import { PoWVaultUnlockError } from '../../services/pow-api-key-vault.service';
 import { WebsocketService } from '../../services/websocket.service';
-import { TRANSLOCO_LOADER, TranslocoService } from '@jsverse/transloco';
-import english from '../../../assets/i18n/en.json';
+import { TranslocoService } from '@jsverse/transloco';
+import { RepresentativeMonitorService } from '../../services/representative-monitor.service';
 import { firstValueFrom } from 'rxjs';
 
 describe('ConfigureAppComponent', () => {
@@ -27,20 +27,21 @@ describe('ConfigureAppComponent', () => {
         // Constructor smoke test; lifecycle scenarios supply explicit inputs and I/O mocks.
     });
 
-    // These DOM tests exercise real Transloco rendering and real dictionary
-    // values, not the browser's dynamic import transport. The production lazy
-    // loader is exercised separately by transloco-root.module.spec.ts.
+    // The PoW DOM tests do not depend on the public representative monitor.
+    // Angular may capture the original lifecycle hook before an instance spy
+    // is installed. Its 500 ms delayed refresh can otherwise leave a mocked
+    // HTTP request pending until the service's 7 s network timeout.
+    // Isolate only that unrelated I/O boundary; keep the actual component,
+    // language loader, change detection and native browser interactions.
     async function loadSettingsTranslations(): Promise<TranslocoService> {
-        const transloco = TestBed.inject(TranslocoService);
-        const loader = TestBed.inject(TRANSLOCO_LOADER);
-        vi.spyOn(loader, 'getTranslation').mockImplementation(lang => {
-            expect(lang).toBe('en');
-            return Promise.resolve(structuredClone(english));
+        const monitor = TestBed.inject(RepresentativeMonitorService);
+        vi.spyOn(monitor, 'getSnapshot').mockImplementation(async () => {
+            console.info('[Vitest timing] isolated representative monitor request');
+            return null;
         });
-        transloco.setActiveLang('en');
+        const transloco = TestBed.inject(TranslocoService);
         const started = performance.now();
-        await firstValueFrom(transloco.load('en'));
-        expect(transloco.translate('general.settings')).toBe(english.general.settings);
+        await firstValueFrom(transloco.load(transloco.getActiveLang()));
         console.info('[Vitest timing] settings dictionary:', Math.round(performance.now() - started), 'ms');
         return transloco;
     }
@@ -173,8 +174,8 @@ describe('ConfigureAppComponent', () => {
     });
 
     it('opens and closes the PoW API-key explanation on tap without a hover tooltip', async () => {
-        // The whole settings view is inside *transloco. Load the real English
-        // dictionary through the isolated loader before checking native <details>.
+        // The whole settings view is inside *transloco. Wait for its lazy-loaded
+        // language chunk so the actual browser <details> element is rendered.
         vi.spyOn(component, 'ngOnInit').mockImplementation(() => {
           return undefined as never;
         });
