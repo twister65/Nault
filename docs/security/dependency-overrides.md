@@ -66,3 +66,28 @@ package versions. Verify consumer resolution, selector parse/stringify
 round trips, escaped structural delimiters, npm ci, targeted npm audit and
 Angular/Electron builds. The lockfile uses exact published npm metadata in
 both v2 sections; it was not regenerated locally.
+
+## glob follow-up (2026-12-13)
+
+Dependabot #286 requires glob >=14.0.6. Use the published 14.0.9 release
+(14.x maintenance line); upstream src/ignore.ts escapes root braces with
+magicalBraces and applies the 10,000 default brace expansion limit. Keep
+minimatch 11.0.13 for glob, with path-scurry 3.0.1 and minipass 7.1.3.
+Remove orphan glob 7 dependencies fs.realpath, inflight and path-is-absolute.
+
+Karma 6.4.4, ASAR 3.4.1 and rimraf 2/3 still use callbacks or synchronous
+Glob.found. The version-checked postinstall script rewrites only five known
+consumer imports to a local compatibility adapter, which delegates matching
+to the patched glob. It does not patch glob, use a loader hook, or alter
+wallet runtime. It is idempotent and rejects unexpected imports/versions.
+After npm ci --ignore-scripts, explicitly run npm run prepare:glob-compat
+before invoking legacy consumers directly. Standard npm test, desktop:local,
+release and test:dev-tool-security scripts also run the preparation step.
+Docker copies the two scripts before installation. The v2 lockfile uses
+published registry metadata, not a local npm regeneration.
+
+Validate clean npm ci, targeted audit, literal braced-root absolute ignores,
+callback/sync compatibility, ASAR and rimraf smoke tests, full Karma suite,
+Linux/Windows packaging, and Docker before merging. Treat this as a temporary
+bridge until the legacy consumers can migrate to native modern glob APIs.
+Reference: https://github.com/isaacs/node-glob/blob/v14.0.9/src/ignore.ts

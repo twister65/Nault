@@ -278,3 +278,70 @@ test('css-what security patch resolves for both Angular CSS consumers',async()=>
     assert.deepEqual(css.parse(serialized),parsed,parent);
   }
 });
+
+test('all glob consumers resolve the patched 14.x release',()=>{
+  assert.equal(pkg.overrides.glob['.'],'14.0.9');
+  const copies=Object.entries(pk).filter(([key])=>key.endsWith('/glob'));
+  assert.ok(copies.length>0);
+  for(const [key,entry] of copies){
+    assert.equal(entry.version,'14.0.9',key);
+    assert.equal(entry.dev,true,key);
+    assert.match(entry.integrity,/^sha512-/);
+  }
+  for(const parent of ['node_modules/karma','node_modules/@electron/asar','node_modules/rimraf','node_modules/istanbul-lib-source-maps/node_modules/rimraf']){
+    assert.equal(resolve(parent,'glob')?.entry.version,'14.0.9',parent);
+  }
+  assert.equal(resolve('node_modules/glob','minimatch')?.entry.version,'11.0.13');
+  assert.equal(resolve('node_modules/glob','path-scurry')?.entry.version,'3.0.1');
+  assert.equal(resolve('node_modules/glob','minipass')?.entry.version,'7.1.3');
+  assert.equal(lock.dependencies.glob.version,'14.0.9');
+});
+
+test('glob honors absolute ignore in a literal braced root', {skip: process.platform==='win32'}, async()=>{
+  const {glob,globSync}=require('glob');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nault-glob-'));
+  try{
+    for(const name of ['root','root{7,8}']){
+      const root=path.join(dir,name);
+      fs.mkdirSync(root);
+      fs.writeFileSync(path.join(root,'keep.txt'),'fixture');
+      fs.writeFileSync(path.join(root,'skip.log'),'fixture');
+      const options={cwd:root,root,ignore:['/skip.log'],platform:'posix'};
+      assert.deepEqual(await glob('*',options),['keep.txt'],name);
+      assert.deepEqual(globSync('*',options),['keep.txt'],name);
+    }
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('legacy glob adapter and both rimraf versions use patched matching',async()=>{
+  const compat=require('./glob-legacy-compat.cjs');
+  const {promisify}=require('node:util');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nault-glob-'));
+  try{
+    fs.writeFileSync(path.join(dir,'keep.txt'),'fixture');
+    fs.writeFileSync(path.join(dir,'skip.log'),'fixture');
+    assert.deepEqual(await promisify(compat.glob)('*',{cwd:dir,ignore:['*.log']}),['keep.txt']);
+    assert.deepEqual(new compat.Glob('*.txt',{cwd:dir,sync:true,nodir:true}).found,['keep.txt']);
+    assert.equal(compat.hasMagic('*.txt'),true);
+    for(const module of ['rimraf','istanbul-lib-source-maps/node_modules/rimraf']){
+      const rimraf=require(path.resolve(__dirname,'../node_modules',module));
+      const target=path.join(dir,'delete.tmp');
+      fs.writeFileSync(target,'fixture');
+      await promisify(rimraf)(path.join(dir,'*.tmp'));
+      assert.equal(fs.existsSync(target),false,module);
+      assert.equal(fs.existsSync(path.join(dir,'keep.txt')),true,module);
+    }
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('legacy ASAR creates an archive using patched glob',async()=>{
+  const asar=require('@electron/asar');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nault-asar-'));
+  try{
+    const source=path.join(dir,'source'),archive=path.join(dir,'fixture.asar');
+    fs.mkdirSync(source);
+    fs.writeFileSync(path.join(source,'keep.txt'),'fixture');
+    await asar.createPackage(source,archive);
+    assert.equal(asar.extractFile(archive,'keep.txt').toString(),'fixture');
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});

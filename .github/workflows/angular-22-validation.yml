@@ -89,7 +89,7 @@ jobs:
 
       - name: Verify patched tmp and brace-expansion development dependencies
         run: npm run test:dev-tool-security
-      - name: Audit patched minimatch and CSS parser dependencies
+      - name: Audit patched glob, minimatch and CSS parser dependencies
         shell: bash
         run: |
           npm audit --json > /tmp/nault-targeted-audit.json || true
@@ -98,7 +98,7 @@ jobs:
           const report = JSON.parse(fs.readFileSync('/tmp/nault-targeted-audit.json', 'utf8'));
           if (report.error || !report.vulnerabilities || !report.metadata?.vulnerabilities) throw Error('Incomplete npm audit');
           const affected = Object.entries(report.vulnerabilities).filter(([name]) =>
-            ['minimatch', '@isaacs/nonrecursive-glob-match', 'css-what'].includes(name));
+            ['minimatch', '@isaacs/nonrecursive-glob-match', 'css-what', 'glob', 'path-scurry', 'minipass', 'lru-cache'].includes(name));
           console.log(JSON.stringify({totals: report.metadata.vulnerabilities, affected}, null, 2));
           if (affected.length) process.exitCode = 1;
           NODE
