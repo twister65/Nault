@@ -158,6 +158,10 @@ token with a hardcoded key, or downgrade private RPCs to public fallbacks:
 - After reloading the PWA, an authenticated RPC may need its Authorization
   credential to be **re-entered**. Until then, it is excluded from automatic
   public fallback, and no secret is forwarded to another endpoint.
+- Credentials are bound to their **exact RPC URL** in session memory, and
+  are never prefilled into the server settings form. Editing an authenticated
+  node to point at another URL requires entering its token again; keeping
+  the existing URL retains the session token without rewriting it to storage.
 - Tests cover no plaintext credentials in either storage key, existing
   in-session authentication, and a legacy token migration that preserves
   the chosen private node without silently enabling failover.
