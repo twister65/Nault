@@ -339,8 +339,9 @@
 	}
 }
 
-/* Manual refresh on the balance card (both light and dark modes). */
-.nano-card > .card-contents > .account-name-container > .balance-refresh-button {
+/* Compact balance card actions (both light and dark modes). */
+.nano-card > .card-contents > .account-name-container > .balance-refresh-button,
+.nano-card > .card-contents > .account-name-container > .balance-qr-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -348,21 +349,29 @@
   width: 30px;
   height: 30px;
   padding: 0;
-  margin: -3px 2px -3px auto;
+  margin: -3px 2px -3px 0;
   border: 1px solid currentColor;
   border-radius: 50%;
   background: transparent;
   color: #FFF;
   cursor: pointer;
 }
+.nano-card > .card-contents > .account-name-container > .balance-refresh-button {
+  margin-left: auto;
+}
+.nano-card > .card-contents > .account-name-container > .balance-qr-button:hover {
+  background: rgba(128, 128, 128, .15);
+}
 .nano-card > .card-contents > .account-name-container > .balance-refresh-button:disabled {
   opacity: .5;
   cursor: default;
 }
-.nano-card > .card-contents > .account-name-container > .balance-refresh-button:focus-visible {
+.nano-card > .card-contents > .account-name-container > .balance-refresh-button:focus-visible,
+.nano-card > .card-contents > .account-name-container > .balance-qr-button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
-.light-mode .nano-card > .card-contents > .account-name-container > .balance-refresh-button {
+.light-mode .nano-card > .card-contents > .account-name-container > .balance-refresh-button,
+.light-mode .nano-card > .card-contents > .account-name-container > .balance-qr-button {
   color: #2367AD;
 }

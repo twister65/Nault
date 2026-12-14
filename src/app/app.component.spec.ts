@@ -5,6 +5,7 @@ import { ApiService } from './services/api.service';
 import { WebsocketService } from './services/websocket.service';
 import { DesktopService } from './services/desktop.service';
 import { AppComponent } from './app.component';
+import { environment } from 'environments/environment';
 import { WalletService } from './services/wallet.service';
 import { WalletOverviewRefreshService } from './services/wallet-overview-refresh.service';
 import { NotificationService } from './services/notification.service';
@@ -128,6 +129,25 @@ describe('AppComponent', () => {
         expect(refresh).toHaveBeenCalledTimes(1);
         expect(refresh).toHaveBeenCalledWith(true);
         expect(notify).toHaveBeenCalledTimes(1);
+    });
+
+    it('offers the QR shortcut only on the web/PWA total balance card', () => {
+        const app = TestBed.inject(AppComponent);
+        const desktop = environment.desktop;
+        const selectedAccount = app.wallet.selectedAccount;
+        try {
+            environment.desktop = false;
+            app.wallet.selectedAccount = null;
+            expect(app.showQrScanShortcut).toBe(true);
+            app.wallet.selectedAccount = {} as NonNullable<typeof selectedAccount>;
+            expect(app.showQrScanShortcut).toBe(false);
+            app.wallet.selectedAccount = null;
+            environment.desktop = true;
+            expect(app.showQrScanShortcut).toBe(false);
+        } finally {
+            environment.desktop = desktop;
+            app.wallet.selectedAccount = selectedAccount;
+        }
     });
 
     it('constructs the application with its real dependency graph', () => {

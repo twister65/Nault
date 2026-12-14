@@ -72,6 +72,11 @@ export class AppComponent implements OnInit, OnDestroy {
   @ViewChild('accountsDropdown') accountsDropdown!: ElementRef<HTMLElement>;
 
   wallet = this.walletService.wallet;
+
+  // The standalone scanner shortcut belongs to the web/PWA total-balance card only.
+  get showQrScanShortcut(): boolean {
+    return !environment.desktop && this.wallet.selectedAccount === null;
+  }
   node = this.nodeService.node;
   nanoPrice = this.price.price;
   fiatTimeout = 5 * 60 * 1000; // Update fiat prices every 5 minutes

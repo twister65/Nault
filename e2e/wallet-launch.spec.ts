@@ -37,3 +37,39 @@ test('Send and Receive are disabled and direct routes redirect without a wallet'
   await page.goto('/receive');
   await expect(page).toHaveURL(/\/configure-wallet(?:[?#]|$)/);
 });
+
+test('Wallet setup offers five direct cards and preserves advanced recovery paths', async ({ page }) => {
+  await page.goto('/configure-wallet');
+  const setup = page.locator('app-configure-wallet');
+  const cards = setup.locator('button.wallet-option');
+  await expect(cards).toHaveCount(5);
+  await cards.nth(3).click();
+  await expect(setup.locator('textarea')).toHaveCount(1);
+  await setup.locator('a').filter({ hasText: 'BIP39' }).click();
+  await expect(setup.locator('input[maxlength="10"]')).toBeVisible();
+  await setup.locator('.import-panel-navigation').click();
+  await expect(cards).toHaveCount(5);
+  await cards.nth(4).click();
+  await expect(setup.locator('input[type="file"]')).toHaveCount(1);
+  await setup.locator('.import-panel-navigation').click();
+  await cards.nth(2).click();
+  await expect(setup.locator('.advanced-private-key')).toBeVisible();
+  await expect(setup.locator('.advanced-expanded-key')).toBeVisible();
+  await setup.locator('.advanced-expanded-key').click();
+  await expect(setup.locator('.uk-card-body input[type="text"]')).toHaveCount(1);
+  await setup.locator('.import-panel-navigation').click();
+  await cards.nth(2).click();
+  await setup.locator('.advanced-private-key').click();
+  await expect(setup.locator('.uk-card-body input[type="text"]')).toHaveCount(1);
+});
+
+test('Web QR scanner is reachable from the total balance card, not the menu', async ({ page }) => {
+  await page.goto('/configure-wallet');
+  await expect(page.locator('.left-nav a[href="/qr-scan"]')).toHaveCount(0);
+  const camera = page.locator('.nano-card.is-wallet .balance-qr-button');
+  await expect(camera).toBeVisible();
+  await expect(camera).toHaveAttribute('aria-label', /.+/);
+  await camera.click();
+  await expect(page).toHaveURL(/\/qr-scan(?:[?#]|$)/);
+  await expect(page.locator('app-qr-scan')).toBeVisible();
+});
