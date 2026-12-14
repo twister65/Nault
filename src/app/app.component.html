@@ -128,7 +128,8 @@
                       <span *ngIf="!overviewRefresh.refreshing && !wallet.updatingBalance" uk-icon="icon: refresh; ratio: 0.9;"></span>
                     </button>
                     <button *ngIf="showQrScanShortcut" type="button" class="balance-qr-button"
-                      routerLink="/qr-scan"
+                      [disabled]="!canScanQr"
+                      (click)="openQrScanner()"
                       [attr.aria-label]="'general.scan-qr-code' | transloco"
                       [title]="'general.scan-qr-code' | transloco">
                       <span uk-icon="icon: camera; ratio: 0.9;" aria-hidden="true"></span>

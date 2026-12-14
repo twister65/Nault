@@ -1,6 +1,7 @@
 import { expect, vi } from "vitest";
 import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { Renderer2 } from '@angular/core';
+import { Router } from '@angular/router';
 import { ApiService } from './services/api.service';
 import { WebsocketService } from './services/websocket.service';
 import { DesktopService } from './services/desktop.service';
@@ -148,6 +149,55 @@ describe('AppComponent', () => {
             environment.desktop = desktop;
             app.wallet.selectedAccount = selectedAccount;
         }
+    });
+
+    it('requires both a configured wallet and a detected video input before opening QR scan', async () => {
+        const app = TestBed.inject(AppComponent);
+        const configured = vi.spyOn(TestBed.inject(WalletService), 'isConfigured').mockReturnValue(false);
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        const enumerateDevices = vi.fn<MediaDevices['enumerateDevices']>().mockResolvedValue([
+            { kind: 'videoinput' } as MediaDeviceInfo
+        ]);
+        const media = { enumerateDevices } as unknown as MediaDevices;
+        expect(app.canScanQr).toBe(false);
+        await app.refreshQrCameraAvailability(media);
+        expect(app.canScanQr).toBe(false);
+        app.openQrScanner();
+        expect(navigate).not.toHaveBeenCalled();
+
+        configured.mockReturnValue(true);
+        expect(app.canScanQr).toBe(true);
+        app.openQrScanner();
+        expect(navigate).toHaveBeenCalledWith(['/qr-scan']);
+        navigate.mockClear();
+
+        enumerateDevices.mockResolvedValue([{ kind: 'audioinput' } as MediaDeviceInfo]);
+        await app.refreshQrCameraAvailability(media);
+        expect(app.canScanQr).toBe(false);
+        app.openQrScanner();
+        expect(navigate).not.toHaveBeenCalled();
+
+        enumerateDevices.mockResolvedValue([{ kind: 'videoinput' } as MediaDeviceInfo]);
+        await app.refreshQrCameraAvailability(media);
+        expect(app.canScanQr).toBe(true);
+        enumerateDevices.mockRejectedValue(new Error('Permission denied'));
+        await app.refreshQrCameraAvailability(media);
+        expect(app.canScanQr).toBe(false);
+    });
+
+    it('ignores a stale camera enumeration after a newer device check', async () => {
+        const app = TestBed.inject(AppComponent);
+        vi.spyOn(TestBed.inject(WalletService), 'isConfigured').mockReturnValue(true);
+        let resolveFirst!: (devices: MediaDeviceInfo[]) => void;
+        const enumerateDevices = vi.fn<MediaDevices['enumerateDevices']>()
+            .mockReturnValueOnce(new Promise<MediaDeviceInfo[]>(resolve => { resolveFirst = resolve; }))
+            .mockResolvedValueOnce([]);
+        const media = { enumerateDevices } as unknown as MediaDevices;
+        const first = app.refreshQrCameraAvailability(media);
+        await app.refreshQrCameraAvailability(media);
+        resolveFirst([{ kind: 'videoinput' } as MediaDeviceInfo]);
+        await first;
+        expect(app.canScanQr).toBe(false);
     });
 
     it('constructs the application with its real dependency graph', () => {

@@ -63,13 +63,22 @@ test('Wallet setup offers five direct cards and preserves advanced recovery path
   await expect(setup.locator('.uk-card-body input[type="text"]')).toHaveCount(1);
 });
 
-test('Web QR scanner is reachable from the total balance card, not the menu', async ({ page }) => {
+test('Web QR shortcut is visible but disabled without a configured wallet, even with a camera', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: {
+        enumerateDevices: async () => [{ kind: 'videoinput', deviceId: 'test-camera' }],
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      },
+    });
+  });
   await page.goto('/configure-wallet');
   await expect(page.locator('.left-nav a[href="/qr-scan"]')).toHaveCount(0);
   const camera = page.locator('.nano-card.is-wallet .balance-qr-button');
   await expect(camera).toBeVisible();
   await expect(camera).toHaveAttribute('aria-label', /.+/);
-  await camera.click();
-  await expect(page).toHaveURL(/\/qr-scan(?:[?#]|$)/);
-  await expect(page.locator('app-qr-scan')).toBeVisible();
+  await expect(camera).toBeDisabled();
+  await expect(page).toHaveURL(/\/configure-wallet(?:[?#]|$)/);
 });
