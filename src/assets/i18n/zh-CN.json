@@ -1,4 +1,15 @@
 {
+  "wallet-qr": {
+    "export": "导出为二维码",
+    "import": "从二维码导入",
+    "scan-help": "在目标设备上打开 Nault 并扫描加密二维码。需要源钱包密码。请妥善保管二维码，不要分享。",
+    "password-help": "输入导出钱包的密码，在本地解密。",
+    "replace-confirm": "我已备份当前钱包，并确认替换。",
+    "unlock-destination": "替换前请先解锁当前钱包。",
+    "export-failed": "无法生成安全二维码，请改用文件导出。",
+    "import-failed": "无法导入二维码。请检查密码和数据；现有钱包未被替换。",
+    "ledger-replace": "导入软件钱包会替换当前 Ledger 配置。之后可以重新连接 Ledger。"
+  },
   "device-unlock": {
     "title": "使用设备安全解锁",
     "help": "可选使用设备的生物识别或屏幕锁定验证进行快速解锁。 Nault 使用 WebAuthn PRF 密钥加密现有密码的本地副本。此设置特定于该应用程序来源和设备凭据。保留密码和恢复种子：设备解锁不是备份，某些设备允许使用系统 PIN 码而不是生物识别技术。",

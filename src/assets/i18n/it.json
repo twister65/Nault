@@ -1,4 +1,15 @@
 {
+  "wallet-qr": {
+    "export": "Esporta come codice QR",
+    "import": "Importa da codice QR",
+    "scan-help": "Apri Nault sul dispositivo di destinazione e scansiona il codice QR cifrato. Serve la password del portafoglio di origine. Mantieni riservato il codice QR.",
+    "password-help": "Inserisci la password del portafoglio esportato per decifrarlo localmente.",
+    "replace-confirm": "Ho salvato il portafoglio attuale e confermo la sostituzione.",
+    "unlock-destination": "Sblocca il portafoglio attuale prima di sostituirlo.",
+    "export-failed": "Impossibile generare il codice QR sicuro. Esporta un file.",
+    "import-failed": "Importazione QR non riuscita. Controlla password e dati; il portafoglio esistente non è stato sostituito.",
+    "ledger-replace": "L’importazione di un portafoglio software sostituisce la configurazione Ledger. Potrai ricollegare Ledger in seguito."
+  },
   "device-unlock": {
     "title": "Sblocca con la sicurezza del dispositivo",
     "help": "Sblocco rapido opzionale utilizzando la verifica biometrica o del blocco schermo del dispositivo. Nault crittografa una copia locale della password esistente utilizzando una chiave PRF WebAuthn. Questa impostazione è specifica per l'origine dell'app e le credenziali del dispositivo. Conserva la password e il seed di ripristino: lo sblocco del dispositivo non è un backup e alcuni dispositivi consentono un PIN di sistema anziché i dati biometrici.",

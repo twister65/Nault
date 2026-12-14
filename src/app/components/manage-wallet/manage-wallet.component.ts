@@ -50,6 +50,8 @@ export class ManageWalletComponent implements OnInit, OnDestroy {
   showQRExport = false;
   QRExportUrl = '';
   QRExportImg = '';
+  qrExportBusy = false;
+  private qrExportRevision = 0;
   seedMnemonicValue = '';
   private mnemonicSubscription: Subscription | null = null;
   private accountSubscription: Subscription | null = null;
@@ -86,10 +88,10 @@ export class ManageWalletComponent implements OnInit, OnDestroy {
     // Subscribe before any asynchronous capability check, so a lock cannot
     // leave a previously entered password in this component.
     this.mnemonicSubscription = this.wallet.locked$.subscribe(locked => {
-      if (locked) this.clearPasswordChange();
+      if (locked) { this.clearPasswordChange(); this.clearQrExport(); }
       void this.refreshSeedMnemonic(locked);
     });
-    this.walletReplacementSubscription = this.wallet.newWallet$.subscribe(() => this.clearPasswordChange());
+    this.walletReplacementSubscription = this.wallet.newWallet$.subscribe(() => { this.clearPasswordChange(); this.clearQrExport(); });
     this.deviceUnlockSupported = await this.deviceUnlock.isSupported();
     if (this.destroyed) return;
 
@@ -182,9 +184,7 @@ export class ManageWalletComponent implements OnInit, OnDestroy {
       await this.walletService.setSoftwareWalletPassword(this.newPassword);
       this.clearPasswordChange();
       this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.password-updated'));
-      this.showQRExport = false;
-      this.QRExportUrl = '';
-      this.QRExportImg = '';
+      this.clearQrExport();
     } catch {
       this.clearPasswordChange();
       this.notifications.sendError(this.translocoService.translate('ui-notifications.wallet-encryption-failed'));
@@ -193,19 +193,31 @@ export class ManageWalletComponent implements OnInit, OnDestroy {
     }
   }
 
-  async exportWallet() {
-    if (this.walletService.isLocked()) {
-      const wasUnlocked = await this.walletService.requestWalletUnlock();
+  clearQrExport(): void {
+    ++this.qrExportRevision;
+    this.showQRExport = false;
+    this.QRExportUrl = '';
+    this.QRExportImg = '';
+  }
 
-      if (wasUnlocked === false) {
-        return;
+  async exportWallet(): Promise<void> {
+    if (this.qrExportBusy || this.destroyed || !this.walletService.canExportPortableWalletQr()) return;
+    this.clearQrExport();
+    const revision = this.qrExportRevision;
+    this.qrExportBusy = true;
+    try {
+      const code = await this.walletService.generatePortableWalletQr();
+      const image = await QRCode.toDataURL(code, { errorCorrectionLevel: 'M', scale: 8, margin: 4 });
+      if (this.destroyed || revision !== this.qrExportRevision || this.walletService.isLocked()) return;
+      this.QRExportImg = image;
+      this.showQRExport = true;
+    } catch {
+      if (!this.destroyed && revision === this.qrExportRevision) {
+        this.notifications.sendError(this.translocoService.translate('wallet-qr.export-failed'));
       }
+    } finally {
+      this.qrExportBusy = false;
     }
-
-    const exportUrl = this.walletService.generateExportUrl();
-    this.QRExportUrl = exportUrl;
-    this.QRExportImg = await QRCode.toDataURL(exportUrl, { errorCorrectionLevel: 'M', scale: 8 });
-    this.showQRExport = true;
   }
 
   copied(kind: 'mnemonic' | 'seed' | 'privateKey' | 'export' = 'seed'): void {
@@ -237,6 +249,7 @@ export class ManageWalletComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.destroyed = true;
     this.clearPasswordChange();
+    this.clearQrExport();
     this.accountSubscription?.unsubscribe();
     this.walletReplacementSubscription?.unsubscribe();
     this.mnemonicGeneration++;

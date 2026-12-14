@@ -1,4 +1,15 @@
 {
+  "wallet-qr": {
+    "export": "Exportar como código QR",
+    "import": "Importar desde código QR",
+    "scan-help": "Abre Nault en el dispositivo de destino y escanea este código QR cifrado. Necesitarás la contraseña de la cartera de origen. Mantén el código en privado.",
+    "password-help": "Introduce la contraseña de la cartera exportada para descifrarla localmente.",
+    "replace-confirm": "He guardado una copia de la cartera actual y confirmo su sustitución.",
+    "unlock-destination": "Desbloquea la cartera actual antes de sustituirla.",
+    "export-failed": "No se pudo generar el código QR seguro. Exporta un archivo.",
+    "import-failed": "No se pudo importar el código QR. Comprueba la contraseña y los datos; no se ha sustituido la cartera existente.",
+    "ledger-replace": "Importar una cartera de software sustituye la configuración de Ledger. Puedes volver a conectar Ledger más tarde."
+  },
   
     "device-unlock": {
       "title": "Desbloqueo con seguridad del dispositivo",

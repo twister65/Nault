@@ -1,4 +1,15 @@
 {
+  "wallet-qr": {
+    "export": "Vie QR-koodina",
+    "import": "Tuo QR-koodista",
+    "scan-help": "Avaa Nault kohdelaitteessa ja skannaa salattu QR-koodi. Tarvitset lähdelompakon salasanan. Pidä QR-koodi yksityisenä.",
+    "password-help": "Anna viedyn lompakon salasana paikallista salauksen purkua varten.",
+    "replace-confirm": "Olen varmuuskopioinut nykyisen lompakon ja vahvistan sen korvaamisen.",
+    "unlock-destination": "Avaa nykyisen lompakon lukitus ennen sen korvaamista.",
+    "export-failed": "Turvallisen QR-koodin luominen epäonnistui. Vie tiedosto.",
+    "import-failed": "QR-tuonti epäonnistui. Tarkista salasana ja tiedot; nykyistä lompakkoa ei korvattu.",
+    "ledger-replace": "Ohjelmistolompakon tuonti korvaa Ledger-asetukset. Voit yhdistää Ledgerin myöhemmin uudelleen."
+  },
   "device-unlock": {
     "title": "Avaa lukitus laitteen suojauksella",
     "help": "Valinnainen pikalukituksen avaaminen käyttämällä laitteesi biometristä tai näytön lukituksen vahvistusta. Nault salaa paikallisen kopion olemassa olevasta salasanasta WebAuthn PRF-avaimella. Tämä asetus koskee tämän sovelluksen alkuperää ja laitteen kirjautumistietoja. Säilytä salasanasi ja palautussiemenesi: laitteen lukituksen avaaminen ei ole varmuuskopio, ja jotkin laitteet sallivat järjestelmän PIN-koodin biometristen tietojen sijaan.",

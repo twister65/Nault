@@ -1,4 +1,15 @@
 {
+  "wallet-qr": {
+    "export": "Eksportér som QR-kode",
+    "import": "Importér fra QR-kode",
+    "scan-help": "Åbn Nault på målenheden, og scan den krypterede QR-kode. Kildetegnebogens adgangskode er nødvendig. Hold QR-koden privat.",
+    "password-help": "Indtast den eksporterede tegnebogs adgangskode for at dekryptere lokalt.",
+    "replace-confirm": "Jeg har sikkerhedskopieret den aktuelle tegnebog og bekræfter udskiftningen.",
+    "unlock-destination": "Lås den aktuelle tegnebog op, før den udskiftes.",
+    "export-failed": "Den sikre QR-kode kunne ikke oprettes. Eksportér en fil.",
+    "import-failed": "QR-import mislykkedes. Kontrollér adgangskode og data; den eksisterende tegnebog er ikke udskiftet.",
+    "ledger-replace": "Import af en softwaretegnebog erstatter Ledger-konfigurationen. Du kan tilslutte Ledger igen senere."
+  },
   "device-unlock": {
     "title": "Lås op med enhedssikkerhed",
     "help": "Valgfri hurtig oplåsning ved hjælp af din enheds biometriske eller skærmlåsebekræftelse. Nault krypterer en lokal kopi af den eksisterende adgangskode ved hjælp af en WebAuthn PRF-nøgle. Denne indstilling er specifik for denne app-oprindelse og enhedslegitimationsoplysninger. Behold din adgangskode og gendannelsesseed: Enhedsoplåsning er ikke en sikkerhedskopi, og nogle enheder tillader en system-PIN i stedet for biometri.",

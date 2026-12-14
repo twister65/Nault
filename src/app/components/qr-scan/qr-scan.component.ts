@@ -3,6 +3,9 @@ import { BarcodeFormat } from '@zxing/library';
 import { NotificationService } from 'app/services';
 import { BehaviorSubject } from 'rxjs';
 import { DeeplinkService } from '../../services/deeplink.service';
+import { WALLET_QR_PREFIX } from '../../services/wallet-qr-transfer';
+import { inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
     selector: 'app-qr-scan',
@@ -13,6 +16,8 @@ import { DeeplinkService } from '../../services/deeplink.service';
 })
 export class QrScanComponent implements OnInit {
   [x: string]: any;
+  private readonly transloco = inject(TranslocoService);
+  private transferNavigationStarted = false;
 
   availableDevices: MediaDeviceInfo[] = [];
   currentDevice: MediaDeviceInfo | null = null;
@@ -50,10 +55,13 @@ export class QrScanComponent implements OnInit {
   }
 
   onCodeResult(resultString: string) {
-    this.qrResultString = resultString;
-
+    if (this.transferNavigationStarted) return;
+    const transfer = resultString.startsWith(WALLET_QR_PREFIX);
+    this.qrResultString = transfer ? null : resultString;
     if (!this.deeplinkService.navigate(resultString)) {
-      this.notificationService.sendWarning('This QR code is not recognized.', { length: 5000, identifier: 'qr-not-recognized' });
+      this.notificationService.sendWarning(this.transloco.translate('ui-notifications.qr-unrecognized'), { length: 5000, identifier: 'qr-not-recognized' });
+    } else if (transfer) {
+      this.transferNavigationStarted = true;
     }
   }
 
