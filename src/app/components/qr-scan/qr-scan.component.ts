@@ -8,6 +8,8 @@ import { inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { ZXingScannerComponent } from '@zxing/ngx-scanner';
 import { stopQrCamera } from '../../services/qr-camera-stop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { environment } from 'environments/environment';
 
 @Component({
     selector: 'app-qr-scan',
@@ -21,6 +23,9 @@ export class QrScanComponent implements OnInit, OnDestroy {
   private readonly transloco = inject(TranslocoService);
   @ViewChild(ZXingScannerComponent) scanner?: ZXingScannerComponent;
   private stopped = false;
+  readonly walletTransferOnly = inject(ActivatedRoute).snapshot.data['walletTransferOnly'] === true;
+  private readonly router = inject(Router);
+  readonly scannerAllowed = !environment.desktop;
 
   availableDevices: MediaDeviceInfo[] = [];
   currentDevice: MediaDeviceInfo | null = null;
@@ -58,13 +63,26 @@ export class QrScanComponent implements OnInit, OnDestroy {
   }
 
   onCodeResult(resultString: string) {
-    if (this.stopped) return;
+    if (this.stopped || !this.scannerAllowed) return;
     const transfer = resultString.startsWith(WALLET_QR_PREFIX);
+    if (this.walletTransferOnly && !transfer) {
+      this.notificationService.sendWarning(this.transloco.translate('ui-notifications.qr-unrecognized'), { length: 5000, identifier: 'qr-not-recognized' });
+      return;
+    }
     this.qrResultString = transfer ? null : resultString;
     if (!this.deeplinkService.navigate(resultString)) {
       this.notificationService.sendWarning(this.transloco.translate('ui-notifications.qr-unrecognized'), { length: 5000, identifier: 'qr-not-recognized' });
     } else if (transfer) {
       this.stopCamera();
+    }
+  }
+
+  cancelScan(): void {
+    this.stopCamera();
+    if (this.walletTransferOnly) {
+      void this.router.navigate(['configure-wallet'], { state: { walletQrReturn: true }, replaceUrl: true });
+    } else {
+      void this.router.navigate(['accounts']);
     }
   }
 

@@ -3,7 +3,7 @@ import { ComponentTestModule, isolateConstructorIO } from '../../../testing/comp
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { QrScanComponent } from './qr-scan.component';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { encodeWalletQr } from '../../services/wallet-qr-transfer';
 
 describe('QrScanComponent', () => {
@@ -74,6 +74,24 @@ describe('QrScanComponent', () => {
         component.onCodeResult('nault-wallet-qr:v1:{}');
         expect(navigate).not.toHaveBeenCalled();
         expect(component.qrResultString).toBeNull();
+    });
+
+    it('restricts wallet import to encrypted QR payloads and returns to setup on cancellation', async () => {
+        const route = TestBed.inject(ActivatedRoute);
+        const previousData = route.snapshot.data;
+        route.snapshot.data = { walletTransferOnly: true };
+        const dedicated = TestBed.createComponent(QrScanComponent).componentInstance;
+        route.snapshot.data = previousData;
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        const stop = vi.fn();
+        dedicated.scanner = { enable: true, previewElemRef: { nativeElement: { srcObject: { getTracks: () => [{ stop }] }, pause: vi.fn() } } } as any;
+        dedicated.onCodeResult('nano_1111111111111111111111111111111111111111111111111111hifc8npp');
+        dedicated.onCodeResult('a'.repeat(64));
+        dedicated.onCodeResult('nault-wallet-qr:v1:{}');
+        expect(navigate).not.toHaveBeenCalled();
+        dedicated.cancelScan();
+        expect(stop).toHaveBeenCalledTimes(1);
+        expect(navigate).toHaveBeenCalledWith(['configure-wallet'], { state: { walletQrReturn: true }, replaceUrl: true });
     });
 
     it('releases the camera on departure and ignores repeated teardown', () => {

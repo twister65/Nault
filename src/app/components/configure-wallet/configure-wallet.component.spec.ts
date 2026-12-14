@@ -3,10 +3,8 @@ import { ComponentTestModule, isolateConstructorIO } from '../../../testing/comp
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { entropyToMnemonic } from '../../services/bip39-browser';
-import { encodeWalletQr } from '../../services/wallet-qr-transfer';
 import { environment } from 'environments/environment';
 import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
-import { QrModalService } from '../../services/qr-modal.service';
 
 import { ConfigureWalletComponent } from './configure-wallet.component';
 
@@ -33,32 +31,23 @@ describe('ConfigureWalletComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('opens only encrypted QR imports from the file panel on web with video hardware', async () => {
+    it('opens the dedicated encrypted QR route only from the file panel on web with video hardware', async () => {
         const original = environment.desktop;
         const camera = TestBed.inject(QrCameraAvailabilityService);
-        const code = await encodeWalletQr('00'.repeat(32), 'Disposable QR test password', 'seed', [0]);
-        const open = vi.spyOn(TestBed.inject(QrModalService), 'openQR').mockResolvedValue({
-            reference: 'wallet-transfer', content: code
-        });
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
         try {
             environment.desktop = false;
             component.setPanel(component.panels.import);
             component.selectedImportOption = 'file';
             await component.openWalletQr();
-            expect(open).not.toHaveBeenCalled();
+            expect(navigate).not.toHaveBeenCalled();
             await camera.refresh({ enumerateDevices: async () => [{ kind: 'videoinput' } as MediaDeviceInfo] } as unknown as MediaDevices);
             component.selectedImportOption = 'seed';
             await component.openWalletQr();
-            expect(open).not.toHaveBeenCalled();
+            expect(navigate).not.toHaveBeenCalled();
             component.selectedImportOption = 'file';
             await component.openWalletQr();
-            expect(open).toHaveBeenCalledWith('wallet-transfer', 'walletTransfer', expect.any(AbortSignal));
-            expect(navigate).toHaveBeenCalledWith(['import-wallet'], { info: { walletQr: code } });
-            open.mockResolvedValue({ reference: 'wallet-transfer', content: 'a'.repeat(64) });
-            navigate.mockClear();
-            await component.openWalletQr();
-            expect(navigate).not.toHaveBeenCalled();
+            expect(navigate).toHaveBeenCalledWith(['qr-scan', 'wallet']);
             environment.desktop = true;
             expect(component.showImportCamera).toBe(false);
             expect(component.canScanImportQr).toBe(false);
@@ -66,6 +55,13 @@ describe('ConfigureWalletComponent', () => {
             environment.desktop = original;
             camera.stop();
         }
+    });
+
+    it('returns to the file import panel after cancelling the camera', () => {
+        vi.mocked(TestBed.inject(Router).getCurrentNavigation).mockReturnValue({ extras: { state: { walletQrReturn: true } } } as any);
+        const returned = TestBed.createComponent(ConfigureWalletComponent).componentInstance;
+        expect(returned.activePanel).toBe(returned.panels.import);
+        expect(returned.selectedImportOption).toBe('file');
     });
 
     it('remasks recovery fields on navigation without a raw-secret QR import path', () => {
