@@ -974,6 +974,8 @@
     "password-empty": "Salasana ei voi olla tyhjä.",
     "password-updated": "Lompakon salasana päivitetty onnistuneesti.",
     "wallet-seed-copied": "Lompakon siemen kopioitu leikepöydälle!",
+    "wallet-private-key-copied": "Yksityinen avain kopioitu leikepöydälle!",
+    "wallet-export-copied": "Lompakon vientitiedot kopioitu leikepöydälle!",
     "wallet-export-downloaded": "Lompakon vienti ladattu!",
     "history-server-limit": "Jos haluat viedä lisää tapahtumia, käytä mukautettua Nault-palvelinta.",
     "history-invalid-limit": "Virheellinen tapahtumaraja.",

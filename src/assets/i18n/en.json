@@ -920,6 +920,8 @@
     "password-empty": "Password cannot be empty.",
     "password-updated": "Wallet password updated successfully.",
     "wallet-seed-copied": "Wallet seed copied to clipboard!",
+    "wallet-private-key-copied": "Private key copied to clipboard!",
+    "wallet-export-copied": "Wallet export copied to clipboard!",
     "wallet-export-downloaded": "Wallet export downloaded!",
     "history-server-limit": "To export more transactions, use a custom Nault server.",
     "history-invalid-limit": "Invalid transaction limit.",

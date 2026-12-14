@@ -974,6 +974,8 @@
     "password-empty": "La password non può essere vuota.",
     "password-updated": "Password del portafoglio aggiornata correttamente.",
     "wallet-seed-copied": "Seme del portafoglio copiato negli appunti!",
+    "wallet-private-key-copied": "Chiave privata copiata negli appunti!",
+    "wallet-export-copied": "Esportazione del portafoglio copiata negli appunti!",
     "wallet-export-downloaded": "Esportazione del portafoglio scaricata!",
     "history-server-limit": "Per esportare più transazioni, utilizzare un server Nault personalizzato.",
     "history-invalid-limit": "Limite di transazione non valido.",

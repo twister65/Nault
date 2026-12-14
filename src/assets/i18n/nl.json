@@ -974,6 +974,8 @@
     "password-empty": "Wachtwoord mag niet leeg zijn.",
     "password-updated": "Wallet-wachtwoord is succesvol bijgewerkt.",
     "wallet-seed-copied": "Portemonnee-zaad gekopieerd naar klembord!",
+    "wallet-private-key-copied": "Privésleutel gekopieerd naar het klembord!",
+    "wallet-export-copied": "Wallet-export gekopieerd naar het klembord!",
     "wallet-export-downloaded": "Portemonnee-export gedownload!",
     "history-server-limit": "Gebruik een aangepaste Nault-server om meer transacties te exporteren.",
     "history-invalid-limit": "Ongeldige transactielimiet.",

@@ -974,6 +974,8 @@
     "password-empty": "Adgangskoden må ikke være tom.",
     "password-updated": "Wallet-adgangskoden blev opdateret.",
     "wallet-seed-copied": "Tegnebogsfrø kopieret til udklipsholder!",
+    "wallet-private-key-copied": "Privat nøgle kopieret til udklipsholderen!",
+    "wallet-export-copied": "Tegnebogseksport kopieret til udklipsholderen!",
     "wallet-export-downloaded": "Tegnebogseksport downloadet!",
     "history-server-limit": "Brug en brugerdefineret Nault-server for at eksportere flere transaktioner.",
     "history-invalid-limit": "Ugyldig transaktionsgrænse.",

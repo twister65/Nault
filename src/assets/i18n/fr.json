@@ -920,6 +920,8 @@
     "password-empty": "Le mot de passe ne peut pas être vide.",
     "password-updated": "Mot de passe du portefeuille mis à jour avec succès.",
     "wallet-seed-copied": "Seed du portefeuille copiée dans le presse-papiers !",
+    "wallet-private-key-copied": "Clé privée copiée dans le presse-papiers !",
+    "wallet-export-copied": "Exportation du portefeuille copiée dans le presse-papiers !",
     "wallet-export-downloaded": "Exportation du portefeuille téléchargée !",
     "history-server-limit": "Pour exporter davantage de transactions, utilisez un serveur Nault personnalisé.",
     "history-invalid-limit": "Limite de transactions invalide.",

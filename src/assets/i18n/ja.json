@@ -974,6 +974,8 @@
     "password-empty": "パスワードを空にすることはできません。",
     "password-updated": "ウォレットのパスワードが正常に更新されました。",
     "wallet-seed-copied": "ウォレット シードがクリップボードにコピーされました!",
+    "wallet-private-key-copied": "秘密鍵をクリップボードにコピーしました！",
+    "wallet-export-copied": "ウォレットのエクスポートデータをクリップボードにコピーしました！",
     "wallet-export-downloaded": "ウォレットエクスポートをダウンロードしました！",
     "history-server-limit": "さらに多くのトランザクションをエクスポートするには、カスタム Nault サーバーを使用します。",
     "history-invalid-limit": "取引限度額が無効です。",

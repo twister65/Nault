@@ -272,6 +272,8 @@
     "password-empty": "Das Passwort darf nicht leer sein.",
     "password-updated": "Wallet-Passwort erfolgreich aktualisiert.",
     "wallet-seed-copied": "Wallet-Seed in die Zwischenablage kopiert!",
+    "wallet-private-key-copied": "Privater Schlüssel in die Zwischenablage kopiert!",
+    "wallet-export-copied": "Wallet-Export in die Zwischenablage kopiert!",
     "wallet-export-downloaded": "Wallet-Export heruntergeladen!",
     "history-server-limit": "Verwenden Sie zum Exportieren weiterer Transaktionen einen benutzerdefinierten Nault-Server.",
     "history-invalid-limit": "Ungültiges Transaktionslimit.",

@@ -974,6 +974,8 @@
     "password-empty": "A senha não pode ficar vazia.",
     "password-updated": "Senha da carteira atualizada com sucesso.",
     "wallet-seed-copied": "Semente da carteira copiada para a área de transferência!",
+    "wallet-private-key-copied": "Chave privada copiada para a área de transferência!",
+    "wallet-export-copied": "Exportação da carteira copiada para a área de transferência!",
     "wallet-export-downloaded": "Exportação de carteira baixada!",
     "history-server-limit": "Para exportar mais transações, use um servidor Nault customizado.",
     "history-invalid-limit": "Limite de transação inválido.",

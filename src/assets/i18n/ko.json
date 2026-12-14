@@ -974,6 +974,8 @@
     "password-empty": "비밀번호는 비워둘 수 없습니다.",
     "password-updated": "지갑 비밀번호가 업데이트되었습니다.",
     "wallet-seed-copied": "지갑 시드가 클립보드에 복사되었습니다!",
+    "wallet-private-key-copied": "개인 키가 클립보드에 복사되었습니다!",
+    "wallet-export-copied": "지갑 내보내기 데이터가 클립보드에 복사되었습니다!",
     "wallet-export-downloaded": "지갑 내보내기 다운로드 완료!",
     "history-server-limit": "더 많은 거래를 내보내려면 맞춤 Nault 서버를 사용하세요.",
     "history-invalid-limit": "거래 한도가 잘못되었습니다.",

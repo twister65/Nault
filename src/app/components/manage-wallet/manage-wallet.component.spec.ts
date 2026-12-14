@@ -1,4 +1,5 @@
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
+import { TranslocoService } from "@jsverse/transloco";
 import { ComponentTestModule, isolateConstructorIO } from '../../../testing/component-test.module';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
@@ -24,6 +25,23 @@ describe('ManageWalletComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
+    });
+
+    it('localizes each clipboard confirmation without exposing recovery material', () => {
+        const translate = vi.spyOn(TestBed.inject(TranslocoService), 'translate').mockImplementation((key: any) => key);
+        const success = vi.spyOn(component.notifications, 'sendSuccess').mockImplementation(() => {});
+        const remove = vi.spyOn(component.notifications, 'removeNotification').mockImplementation(() => {});
+        for (const [kind, key] of [
+            ['mnemonic', 'configure-wallet.new-wallet.successfully-copied-secret-recovery-mnemonic'],
+            ['seed', 'ui-notifications.wallet-seed-copied'],
+            ['privateKey', 'ui-notifications.wallet-private-key-copied'],
+            ['export', 'ui-notifications.wallet-export-copied'],
+        ] as const) {
+            component.copied(kind);
+            expect(translate).toHaveBeenLastCalledWith(key);
+            expect(remove).toHaveBeenLastCalledWith('success-copied');
+            expect(success).toHaveBeenLastCalledWith(key, { identifier: 'success-copied' });
+        }
     });
 
     it('generates a compatible 24-word backup without Node stream hashing', async () => {

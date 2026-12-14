@@ -974,6 +974,8 @@
     "password-empty": "Passordet kan ikke være tomt.",
     "password-updated": "Lommebokpassord ble oppdatert.",
     "wallet-seed-copied": "Lommebokfrø kopiert til utklippstavlen!",
+    "wallet-private-key-copied": "Privat nøkkel kopiert til utklippstavlen!",
+    "wallet-export-copied": "Lommebokeksport kopiert til utklippstavlen!",
     "wallet-export-downloaded": "Lommebokeksport lastet ned!",
     "history-server-limit": "For å eksportere flere transaksjoner, bruk en tilpasset Nault-server.",
     "history-invalid-limit": "Ugyldig transaksjonsgrense.",

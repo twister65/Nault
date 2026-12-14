@@ -974,6 +974,8 @@
     "password-empty": "密碼不可留空。",
     "password-updated": "已成功更新錢包密碼。",
     "wallet-seed-copied": "已將錢包種子複製到剪貼簿！",
+    "wallet-private-key-copied": "私鑰已複製到剪貼簿！",
+    "wallet-export-copied": "錢包匯出資料已複製到剪貼簿！",
     "wallet-export-downloaded": "已下載錢包匯出檔！",
     "history-server-limit": "如需匯出更多交易，請使用自訂 Nault 伺服器。",
     "history-invalid-limit": "交易數量上限無效。",

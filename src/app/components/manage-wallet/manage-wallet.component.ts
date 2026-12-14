@@ -178,9 +178,15 @@ export class ManageWalletComponent implements OnInit, OnDestroy {
     this.showQRExport = true;
   }
 
-  copied() {
+  copied(kind: 'mnemonic' | 'seed' | 'privateKey' | 'export' = 'seed'): void {
+    const keys = {
+      mnemonic: 'configure-wallet.new-wallet.successfully-copied-secret-recovery-mnemonic',
+      seed: 'ui-notifications.wallet-seed-copied',
+      privateKey: 'ui-notifications.wallet-private-key-copied',
+      export: 'ui-notifications.wallet-export-copied',
+    } as const;
     this.notifications.removeNotification('success-copied');
-    this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.wallet-seed-copied'), { identifier: 'success-copied' });
+    this.notifications.sendSuccess(this.translocoService.translate(keys[kind]), { identifier: 'success-copied' });
   }
 
   private async refreshSeedMnemonic(locked: boolean): Promise<void> {

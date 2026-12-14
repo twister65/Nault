@@ -71,17 +71,17 @@
           }
           @if (!wallet.locked && wallet.type === 'seed' && seedMnemonicValue) {
             <p>
-              {{ 'ui-manage-wallet.backup-mnemonic' | transloco }} <a [title]="('configure-wallet.new-wallet.copy-secret-recovery-mnemonic' | transloco)" ngxClipboard [cbContent]="seedMnemonicValue" (cbOnSuccess)="notifications.sendSuccess('Wallet mnemonic copied to clipboard!')" uk-tooltip>{{ 'ui-manage-wallet.click' | transloco }}</a> {{ 'ui-manage-wallet.copy-suffix' | transloco }}
+              {{ 'ui-manage-wallet.backup-mnemonic' | transloco }} <a [title]="('configure-wallet.new-wallet.copy-secret-recovery-mnemonic' | transloco)" ngxClipboard [cbContent]="seedMnemonicValue" (cbOnSuccess)="copied('mnemonic')" uk-tooltip>{{ 'ui-manage-wallet.click' | transloco }}</a> {{ 'ui-manage-wallet.copy-suffix' | transloco }}
             </p>
           }
           @if (!wallet.locked && wallet.type === 'seed') {
             <p>
-              {{ 'ui-manage-wallet.backup-seed' | transloco }} <a [title]="( 'configure-wallet.new-wallet.copy-secret-recovery-seed' | transloco )" ngxClipboard [cbContent]="wallet.seed" (cbOnSuccess)="notifications.sendSuccess('Wallet seed copied to clipboard!')" uk-tooltip>{{ 'ui-manage-wallet.click' | transloco }}</a> {{ 'ui-manage-wallet.copy-suffix' | transloco }}<br>
+              {{ 'ui-manage-wallet.backup-seed' | transloco }} <a [title]="( 'configure-wallet.new-wallet.copy-secret-recovery-seed' | transloco )" ngxClipboard [cbContent]="wallet.seed" (cbOnSuccess)="copied('seed')" uk-tooltip>{{ 'ui-manage-wallet.click' | transloco }}</a> {{ 'ui-manage-wallet.copy-suffix' | transloco }}<br>
             </p>
           }
           @if (!wallet.locked && (wallet.type === 'privateKey' || wallet.type === 'expandedKey')) {
             <p>
-              {{ 'ui-manage-wallet.backup-key' | transloco }} <a [title]="'ui-wallet-setup.import-private-key' | transloco" ngxClipboard [cbContent]="wallet.seed" (cbOnSuccess)="notifications.sendSuccess('Private Key copied to clipboard!')" uk-tooltip>{{ 'ui-manage-wallet.click' | transloco }}</a> {{ 'ui-manage-wallet.copy-suffix' | transloco }}<br>
+              {{ 'ui-manage-wallet.backup-key' | transloco }} <a [title]="'ui-wallet-setup.import-private-key' | transloco" ngxClipboard [cbContent]="wallet.seed" (cbOnSuccess)="copied('privateKey')" uk-tooltip>{{ 'ui-manage-wallet.click' | transloco }}</a> {{ 'ui-manage-wallet.copy-suffix' | transloco }}<br>
             </p>
           }
         </div>
@@ -131,7 +131,7 @@
                           <br><br>
                           <input type="text" class="uk-input" style="max-width: 750px;" value="{{ QRExportUrl }}">
                           <div class="nlt-button-group uk-margin-small-top">
-                            <button ngxClipboard [cbContent]="QRExportUrl" (cbOnSuccess)="notifications.sendSuccess('Wallet export copied to clipboard!')" class="uk-button uk-button-secondary" style="margin-left: 0;">{{ 'ui-manage-wallet.copy' | transloco }}</button>
+                            <button ngxClipboard [cbContent]="QRExportUrl" (cbOnSuccess)="copied('export')" class="uk-button uk-button-secondary" style="margin-left: 0;">{{ 'ui-manage-wallet.copy' | transloco }}</button>
                             <button (click)="exportToFile()" class="uk-button uk-button-primary">{{ 'ui-manage-wallet.export-file' | transloco }}</button>
                           </div>
                         </div>
