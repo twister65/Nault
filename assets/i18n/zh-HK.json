@@ -1,4 +1,15 @@
 {
+  "wallet-qr": {
+    "export": "匯出為 QR 碼",
+    "import": "從 QR 碼匯入",
+    "scan-help": "在目標裝置開啟 Nault 並掃描加密 QR 碼。需要來源錢包密碼。請妥善保管 QR 碼，不要分享。",
+    "password-help": "輸入匯出錢包的密碼，在本機解密。",
+    "replace-confirm": "我已備份目前錢包並確認取代。",
+    "unlock-destination": "取代前請先解鎖目前錢包。",
+    "export-failed": "無法產生安全 QR 碼，請改用檔案匯出。",
+    "import-failed": "無法匯入 QR 碼。請檢查密碼和資料；現有錢包未被取代。",
+    "ledger-replace": "匯入軟體錢包會取代目前 Ledger 設定。之後可重新連接 Ledger。"
+  },
   "device-unlock": {
     "title": "使用裝置安全功能解鎖",
     "help": "可選擇使用裝置的生物辨識或螢幕鎖定驗證快速解鎖。Nault 會使用 WebAuthn PRF 金鑰加密現有密碼的本機副本。此設定只適用於目前應用程式來源及裝置憑證。請妥善保管密碼及復原種子：裝置解鎖並非備份，部分裝置可能允許使用系統 PIN 碼代替生物辨識。",

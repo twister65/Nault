@@ -1,4 +1,15 @@
 {
+  "wallet-qr": {
+    "export": "Exporteren als QR-code",
+    "import": "Importeren via QR-code",
+    "scan-help": "Open Nault op het doelapparaat en scan deze versleutelde QR-code. Het wachtwoord van de bronwallet is vereist. Houd de QR-code privé.",
+    "password-help": "Voer het wachtwoord van de geëxporteerde wallet in om deze lokaal te ontsleutelen.",
+    "replace-confirm": "Ik heb een back-up van de huidige wallet gemaakt en bevestig de vervanging.",
+    "unlock-destination": "Ontgrendel de huidige wallet voordat je deze vervangt.",
+    "export-failed": "Kan de beveiligde QR-code niet maken. Exporteer een bestand.",
+    "import-failed": "QR-import mislukt. Controleer wachtwoord en gegevens; de bestaande wallet is niet vervangen.",
+    "ledger-replace": "Importeren van een softwarewallet vervangt de huidige Ledger-configuratie. Je kunt Ledger later opnieuw verbinden."
+  },
   "device-unlock": {
     "title": "Ontgrendel met apparaatbeveiliging",
     "help": "Optionele snelle ontgrendeling met behulp van de biometrische of schermvergrendelingsverificatie van uw apparaat. Nault codeert een lokale kopie van het bestaande wachtwoord met behulp van een WebAuthn PRF-sleutel. Deze instelling is specifiek voor deze app-oorsprong en apparaatreferentie. Bewaar uw wachtwoord en herstelgegevens: apparaatontgrendeling is geen back-up en sommige apparaten staan ​​een systeempincode toe in plaats van biometrie.",

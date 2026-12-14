@@ -1,4 +1,15 @@
 {
+  "wallet-qr": {
+    "export": "Exporter en QR code",
+    "import": "Importer depuis un QR code",
+    "scan-help": "Sur l’autre appareil, ouvrez Nault et scannez ce QR code chiffré. Le mot de passe du portefeuille source sera nécessaire. Gardez le QR code confidentiel.",
+    "password-help": "Saisissez le mot de passe du portefeuille exporté pour le déchiffrer localement.",
+    "replace-confirm": "J’ai sauvegardé le portefeuille actuel et je confirme son remplacement.",
+    "unlock-destination": "Déverrouillez le portefeuille actuel avant de le remplacer.",
+    "export-failed": "Impossible de générer le QR code sécurisé. Utilisez plutôt l’exportation dans un fichier.",
+    "import-failed": "Impossible d’importer le QR code. Vérifiez le mot de passe et les données ; le portefeuille existant n’a pas été remplacé.",
+    "ledger-replace": "L’importation d’un portefeuille logiciel remplace la configuration Ledger actuelle. Vous pourrez reconnecter votre Ledger ultérieurement."
+  },
   
     "device-unlock": {
       "title": "Déverrouillage avec l'appareil",

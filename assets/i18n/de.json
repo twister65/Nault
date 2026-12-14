@@ -1,4 +1,15 @@
 {
+  "wallet-qr": {
+    "export": "Als QR-Code exportieren",
+    "import": "Aus QR-Code importieren",
+    "scan-help": "Öffnen Sie Nault auf dem Zielgerät und scannen Sie den verschlüsselten QR-Code. Das Passwort der Quell-Wallet ist erforderlich. Halten Sie den QR-Code geheim.",
+    "password-help": "Geben Sie das Passwort der exportierten Wallet ein, um sie lokal zu entschlüsseln.",
+    "replace-confirm": "Ich habe die aktuelle Wallet gesichert und bestätige den Austausch.",
+    "unlock-destination": "Entsperren Sie die aktuelle Wallet vor dem Austausch.",
+    "export-failed": "Sicherer QR-Code konnte nicht erstellt werden. Exportieren Sie stattdessen eine Datei.",
+    "import-failed": "QR-Import fehlgeschlagen. Prüfen Sie Passwort und Daten; die bestehende Wallet wurde nicht ersetzt.",
+    "ledger-replace": "Der Import einer Software-Wallet ersetzt die aktuelle Ledger-Konfiguration. Sie können Ledger später erneut verbinden."
+  },
   
     "device-unlock": {
       "title": "Mit Geräteschutz entsperren",
