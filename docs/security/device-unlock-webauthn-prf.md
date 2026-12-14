@@ -42,6 +42,11 @@ claim to enforce biometrics-only authentication.
 WebAuthn credential with `userVerification: required` and requests the
 `prf` extension. Registration is rejected if the device cannot produce a
 PRF result, including a follow-up assertion if creation did not return one.
+Since PR #144, enrollment additionally requires a fresh WebAuthn get() with
+the same PRF salt and a successful authenticated decryption of the actual
+trial password envelope before storing the local record. If create() does
+not return PRF, this requires two independent get() assertions. Failure or
+cancellation preserves any existing enrollment and password fallback.
 
 Each local record (`nault-device-unlock-prf-v1-{wallet|pow}`) contains:
 the credential ID, a random 32-byte PRF salt, a random 12-byte AES-GCM IV,
@@ -91,7 +96,7 @@ removing the system passkey, or updating the wallet/vault password may remove
 quick unlock. **Keep the normal wallet password, vault password and an offline
 seed backup**. There is no remote recovery path.
 
-### Temporary Windows browser/PWA restriction (November 2026)
+### Temporary Windows browser/PWA restriction (November 2026, retained December 2026)
 
 Until the Windows WebAuthn PRF interoperability issue is addressed upstream,
 **device unlock is disabled in Nault's Windows web runtime** (installed PWA
@@ -107,6 +112,13 @@ Existing encrypted device-unlock records are **not deleted**; they remain
 unusable on Windows until the workaround is removed. Android, ChromeOS, Linux
 and macOS web runtimes retain their existing capability-based behavior.
 Electron Desktop remains outside the current WebAuthn PRF scope.
+
+The isolated December 2026 Windows test did not validate PRF-on-get. The
+restriction is retained; enrollment verification is strengthened for supported
+platforms. The maintainer reported successful biometric wallet enrollment and
+device unlock on a smartphone with the verification change. See the
+[Windows validation record](windows-webauthn-prf-validation.md) for precise
+scope, evidence and remaining tests.
 
 Regression checks: a Windows Chrome/Edge PWA must not offer the option in
 wallet settings, the unlock modal, PoW settings, or the startup vault prompt.
