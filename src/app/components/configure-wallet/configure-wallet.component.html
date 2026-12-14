@@ -184,7 +184,7 @@
                 [attr.aria-label]="'ui-send.scan-qr' | transloco" [title]="'ui-send.scan-qr' | transloco">
                 <span uk-icon="icon: camera" aria-hidden="true"></span>
               </button>
-              <input [type]="maskSecret ? 'password' : 'text'" class="uk-input recovery-secret-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importSeedModel" [placeholder]="'ui-wallet-setup.seed-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.seed-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" [class.uk-form-danger]="seedLength > 0 && !seedValid" [attr.aria-invalid]="seedLength > 0 && !seedValid" aria-describedby="seed-format-status">
+              <input [type]="maskSecret ? 'password' : 'text'" class="uk-input recovery-secret-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importSeedModel" (paste)="pasteRecoveryHex($event, 'importSeedModel')" [placeholder]="'ui-wallet-setup.seed-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.seed-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" [class.uk-form-danger]="seedLength > 0 && !seedValid" [attr.aria-invalid]="seedLength > 0 && !seedValid" aria-describedby="seed-format-status">
             </div>
             <p id="seed-format-status" class="uk-text-small uk-margin-small-top recovery-format-status" aria-live="polite">
               <span [class.uk-text-success]="seedValid">{{ seedLength }} / 64 · {{ 'ui-wallet-setup.hex64' | transloco }}</span>
@@ -385,7 +385,7 @@
                   [attr.aria-label]="'ui-send.scan-qr' | transloco" [title]="'ui-send.scan-qr' | transloco">
                   <span uk-icon="icon: camera" aria-hidden="true"></span>
                 </button>
-                <input [type]="maskSecret ? 'password' : 'text'" class="uk-input recovery-secret-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importPrivateKeyModel" [placeholder]="'ui-wallet-setup.private-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.private-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" [class.uk-form-danger]="privateKeyLength > 0 && !privateKeyValid" [attr.aria-invalid]="privateKeyLength > 0 && !privateKeyValid" aria-describedby="private-format-status">
+                <input [type]="maskSecret ? 'password' : 'text'" class="uk-input recovery-secret-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importPrivateKeyModel" (paste)="pasteRecoveryHex($event, 'importPrivateKeyModel')" [placeholder]="'ui-wallet-setup.private-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.private-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" [class.uk-form-danger]="privateKeyLength > 0 && !privateKeyValid" [attr.aria-invalid]="privateKeyLength > 0 && !privateKeyValid" aria-describedby="private-format-status">
               </div>
               <p id="private-format-status" class="uk-text-small uk-margin-small-top recovery-format-status" aria-live="polite">
                 <span [class.uk-text-success]="privateKeyValid">{{ privateKeyLength }} / 64 · {{ 'ui-wallet-setup.hex64' | transloco }}</span>
@@ -409,7 +409,7 @@
                   [attr.aria-label]="'ui-send.scan-qr' | transloco" [title]="'ui-send.scan-qr' | transloco">
                   <span uk-icon="icon: camera" aria-hidden="true"></span>
                 </button>
-                <input [type]="maskSecret ? 'password' : 'text'" class="uk-input recovery-secret-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importExpandedKeyModel" [placeholder]="'ui-wallet-setup.expanded-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.expanded-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" [class.uk-form-danger]="expandedKeyLength > 0 && !expandedKeyValid" [attr.aria-invalid]="expandedKeyLength > 0 && !expandedKeyValid" aria-describedby="expanded-format-status">
+                <input [type]="maskSecret ? 'password' : 'text'" class="uk-input recovery-secret-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importExpandedKeyModel" (paste)="pasteRecoveryHex($event, 'importExpandedKeyModel')" [placeholder]="'ui-wallet-setup.expanded-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.expanded-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" [class.uk-form-danger]="expandedKeyLength > 0 && !expandedKeyValid" [attr.aria-invalid]="expandedKeyLength > 0 && !expandedKeyValid" aria-describedby="expanded-format-status">
               </div>
               <p id="expanded-format-status" class="uk-text-small uk-margin-small-top recovery-format-status" aria-live="polite">
                 <span [class.uk-text-success]="expandedKeyValid">{{ expandedKeyLength }} · {{ 'ui-wallet-setup.hex64or128' | transloco }}</span>

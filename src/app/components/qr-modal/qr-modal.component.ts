@@ -67,11 +67,21 @@ export class QrModalComponent implements OnInit {
       type = 'mnemonic';
       content = resultString;
     } else if (resultString.length === 128) {
-      // includes deterministic R value material which we ignore
-      resultString = resultString.substring(0, 64);
-      if (this.util.nano.isValidHash(resultString)) {
-        type = 'hash';
-        content = resultString;
+      // Never silently turn a 128-character expanded key into a 64-character
+      // seed or ordinary private key in the recovery forms. Preserve the full
+      // expanded key for validation before its existing import transformation.
+      if (this.reference === 'expanded1') {
+        if (/^[0-9a-fA-F]{128}$/.test(resultString)) {
+          type = 'hash';
+          content = resultString;
+        }
+      } else if (this.reference !== 'seed1' && this.reference !== 'priv1') {
+        // Preserve the legacy handling of other scanner callers.
+        resultString = resultString.substring(0, 64);
+        if (this.util.nano.isValidHash(resultString)) {
+          type = 'hash';
+          content = resultString;
+        }
       }
     } else if (this.util.nano.isValidHash(resultString)) {
       type = 'hash';

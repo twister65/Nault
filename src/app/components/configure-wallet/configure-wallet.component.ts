@@ -131,6 +131,20 @@ export class ConfigureWalletComponent implements OnInit {
     this.maskMnemonic = masked;
   }
 
+  // Password inputs strip line breaks. Preserve interior line breaks as
+  // spaces when pasting hexadecimal secrets, so an invalid string is not
+  // silently transformed into a different valid seed or key.
+  pasteRecoveryHex(event: ClipboardEvent, field: 'importSeedModel' | 'importPrivateKeyModel' | 'importExpandedKeyModel'): void {
+    const input = event.target as HTMLInputElement;
+    const text = event.clipboardData?.getData('text');
+    if (!text || !/[\r\n]/.test(text)) return;
+    event.preventDefault();
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+    input.setRangeText(text.replace(/\r\n|\r|\n/g, ' '), start, end, 'end');
+    this[field] = input.value;
+  }
+
   // Password inputs strip newlines. Preserve word boundaries when pasting
   // a multiline backup, without storing or logging clipboard data.
   pasteMnemonic(event: ClipboardEvent, bip39 = false): void {
