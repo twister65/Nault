@@ -1,4 +1,4 @@
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 import { ComponentTestModule, isolateConstructorIO } from '../../../testing/component-test.module';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
@@ -24,5 +24,17 @@ describe('AddressBookComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
+    });
+
+    it('releases the camera on departure and ignores repeated teardown', () => {
+        const disable = vi.fn();
+        const stop = vi.fn();
+        const preview = { srcObject: { getTracks: () => [{ stop }] }, pause: vi.fn() };
+        component.scanner = { set enable(value: boolean) { disable(value); }, previewElemRef: { nativeElement: preview } } as any;
+        component.stopCamera();
+        component.ngOnDestroy();
+        expect(disable).toHaveBeenCalledWith(false);
+        expect(stop).toHaveBeenCalledTimes(1);
+        expect(preview.srcObject).toBeNull();
     });
 });

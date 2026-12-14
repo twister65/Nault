@@ -116,8 +116,24 @@ test('Web QR shortcut is visible but disabled without a configured wallet, even 
   await expect(camera).toHaveAttribute('aria-label', /.+/);
   await expect(camera).toBeDisabled();
   await expect(page).toHaveURL(/\/configure-wallet(?:[?#]|$)/);
-  await page.locator('app-configure-wallet button.wallet-option').nth(3).click();
-  await expect(page.locator('app-configure-wallet .import-qr-button')).toBeEnabled();
+  const setup = page.locator('app-configure-wallet');
+  const cards = setup.locator('button.wallet-option');
+  await cards.nth(3).click();
+  await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
+  await setup.locator('a').filter({ hasText: 'BIP39' }).click();
+  await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
+  await setup.locator('.import-panel-navigation').click();
+  await cards.nth(2).click();
+  await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
+  await setup.locator('.advanced-private-key').click();
+  await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
+  await setup.locator('.import-panel-navigation').click();
+  await cards.nth(2).click();
+  await setup.locator('.advanced-expanded-key').click();
+  await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
+  await setup.locator('.import-panel-navigation').click();
+  await cards.nth(4).click();
+  await expect(setup.locator('.wallet-transfer-qr-button')).toBeEnabled();
 });
 
 test('Import camera stays disabled when there is no video input', async ({ page }) => {
@@ -132,8 +148,8 @@ test('Import camera stays disabled when there is no video input', async ({ page 
     });
   });
   await page.goto('/configure-wallet');
-  await page.locator('app-configure-wallet button.wallet-option').nth(3).click();
-  await expect(page.locator('app-configure-wallet .import-qr-button')).toBeDisabled();
+  await page.locator('app-configure-wallet button.wallet-option').nth(4).click();
+  await expect(page.locator('app-configure-wallet .wallet-transfer-qr-button')).toBeDisabled();
 });
 
 test('Recovery import requires valid seed format and a valid 24-word Nano checksum', async ({ page }) => {

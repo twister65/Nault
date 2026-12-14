@@ -173,21 +173,6 @@ pre.mnemonic span.mnemonic-word::before {
   margin-left: 5px;
 }
 
-/* Native disabled controls prevent camera activation by mouse and keyboard. */
-.import-qr-button {
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.import-qr-button:disabled {
-  opacity: .4;
-  cursor: default;
-  pointer-events: none;
-}
-.import-qr-button:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -3px;
-}
 .mnemonic-secret-input {
   width: 100%;
 }

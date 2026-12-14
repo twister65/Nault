@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { environment } from 'environments/environment';
 import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
 import { parseWalletQr } from '../../services/wallet-qr-transfer';
@@ -9,7 +9,6 @@ import { entropyToMnemonic, mnemonicToEntropy, mnemonicToSeedHex, validateMnemon
 import {LedgerService, LedgerStatus, getLedgerReadinessIssue} from '../../services/ledger.service';
 import {localizeNotificationMessage} from '../../services/notification-message';
 import { QrModalService } from '../../services/qr-modal.service';
-import type { QRType } from '../qr-modal/qr-modal.component';
 import {UtilService} from '../../services/util.service';
 import { wallet } from 'nanocurrency-web';
 import { TranslocoService } from '@jsverse/transloco';
@@ -46,7 +45,7 @@ function validRecoveryHex(value: string, expanded = false): boolean {
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class ConfigureWalletComponent implements OnInit {
+export class ConfigureWalletComponent implements OnInit, OnDestroy {
   panels = panels;
   activePanel = panels.landing;
   wallet = this.walletService.wallet;
@@ -115,6 +114,8 @@ export class ConfigureWalletComponent implements OnInit {
   maskMnemonic = true;
   maskSecret = true;
   private readonly qrCamera = inject(QrCameraAvailabilityService);
+  walletQrBusy = false;
+  private walletQrAbort?: AbortController;
 
   get showImportCamera(): boolean {
     return !environment.desktop;
@@ -565,6 +566,7 @@ export class ConfigureWalletComponent implements OnInit {
   }
 
   setPanel(panel: panels) {
+    this.walletQrAbort?.abort();
     this.setMnemonicMask(true);
     this.maskSecret = true;
     this.activePanel = panel;
@@ -618,43 +620,35 @@ export class ConfigureWalletComponent implements OnInit {
     reader.readAsText(file);
   }
 
-  // open qr reader modal
-  openQR(reference: string, type: QRType) {
-    if (!this.canScanImportQr) return;
-    const qrResult = this.qrModalService.openQR(reference, type);
-    qrResult.then((data) => {
-      this.maskSecret = true;
-      switch (data.reference) {
-        case 'wallet-transfer':
-          try {
-            parseWalletQr(data.content);
-            if (this.activePanel === panels.import && this.selectedImportOption === 'file') {
-              void this.route.navigate(['import-wallet'], { info: { walletQr: data.content } });
-            }
-          } catch {
-            this.notifications.sendError(this.translocoService.translate('ui-notifications.import-data-bad'));
-          }
-          break;
-        case 'seed1':
-          this.importSeedModel = data.content;
-          break;
-        case 'mnemo1':
-          this.importSeedMnemonicModel = data.content;
-          this.setMnemonicMask(true);
-          break;
-        case 'mnemo2':
-          this.importSeedBip39MnemonicModel = data.content;
-          this.setMnemonicMask(true);
-          break;
-        case 'priv1':
-          this.importPrivateKeyModel = data.content;
-          break;
-        case 'expanded1':
-          this.importExpandedKeyModel = data.content;
-          break;
+  // Only encrypted wallet transfers can be scanned from wallet setup.
+  async openWalletQr(): Promise<void> {
+    if (!this.canScanImportQr || this.walletQrBusy ||
+        this.activePanel !== panels.import || this.selectedImportOption !== 'file') return;
+    this.walletQrBusy = true;
+    const controller = new AbortController();
+    this.walletQrAbort = controller;
+    try {
+      const data = await this.qrModalService.openQR('wallet-transfer', 'walletTransfer', controller.signal);
+      if (controller.signal.aborted || this.activePanel !== panels.import ||
+          this.selectedImportOption !== 'file' || data.reference !== 'wallet-transfer') return;
+      try {
+        parseWalletQr(data.content);
+      } catch {
+        this.notifications.sendError(this.translocoService.translate('ui-notifications.import-data-bad'));
+        return;
       }
-    }, () => {}
-    );
+      void this.route.navigate(['import-wallet'], { info: { walletQr: data.content } });
+    } catch { /* cancellation or unavailable scanner */ }
+    finally {
+      if (this.walletQrAbort === controller) {
+        this.walletQrAbort = undefined;
+        this.walletQrBusy = false;
+      }
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.walletQrAbort?.abort();
   }
 
   accountIndexChange(index: string) {
