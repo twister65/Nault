@@ -1,7 +1,7 @@
 import type { ZXingScannerComponent } from '@zxing/ngx-scanner';
 
-/** Stop decoding and release only the preview streams belonging to this reader.
- * The fallback still runs if ZXing's stop path throws during camera teardown.
+/** Stop decoding using ZXing's public control, with a fallback scoped to this
+ * reader's preview if ZXing's stop path throws during camera teardown.
  */
 export function stopQrCamera(scanner?: ZXingScannerComponent): void {
   if (!scanner) return;
@@ -17,8 +17,8 @@ export function stopQrCamera(scanner?: ZXingScannerComponent): void {
       }
     }
     if (preview) {
-      preview.pause();
-      preview.srcObject = null;
+      try { preview.pause(); } catch { /* detached preview */ }
+      try { preview.srcObject = null; } catch { /* detached preview */ }
     }
   }
 }

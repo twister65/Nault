@@ -23,11 +23,17 @@ export class QrModalService {
   openQR(reference: string, type: QRType, signal?: AbortSignal): Promise<QRScanResult> {
     if (signal?.aborted) return Promise.reject(new Error('QR scanner cancelled'));
     const response = this.getDeferredPromise();
-    const modalRef = this.modalService.open(QrModalComponent, {windowClass: 'scanner-modal'});
-    modalRef.componentInstance.reference = reference;
-    modalRef.componentInstance.type = type;
+    let component: QrModalComponent | undefined;
+    const modalRef = this.modalService.open(QrModalComponent, {
+      windowClass: 'scanner-modal',
+      beforeDismiss: () => { component?.stopCamera(); return true; },
+    });
+    const instance: QrModalComponent = modalRef.componentInstance;
+    component = instance;
+    instance.reference = reference;
+    instance.type = type;
     const abort = () => {
-      modalRef.componentInstance.stopCamera();
+      instance.stopCamera();
       modalRef.dismiss('QR scanner cancelled');
     };
     signal?.addEventListener('abort', abort, { once: true });
