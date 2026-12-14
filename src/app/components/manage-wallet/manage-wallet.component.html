@@ -48,6 +48,7 @@
             <button type="button" class="uk-button uk-button-default" [disabled]="deviceUnlockBusy"
               (click)="disableWalletDeviceUnlock()">{{ 'device-unlock.disable' | transloco }}</button>
           } @else {
+            <p class="uk-text-meta">{{ 'device-unlock.enrollment-hint' | transloco }}</p>
             <button type="button" class="uk-button uk-button-primary"
               [disabled]="deviceUnlockBusy || wallet.locked || !wallet.password"
               (click)="enableWalletDeviceUnlock()">{{ 'device-unlock.enable' | transloco }}</button>
