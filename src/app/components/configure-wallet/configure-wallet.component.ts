@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { environment } from 'environments/environment';
 import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
+import { parseWalletQr } from '../../services/wallet-qr-transfer';
 import { MIN_WALLET_PASSWORD_LENGTH, isStrongWalletPassword } from '../../services/wallet-encryption';
 import {WalletService, NotificationService, RepresentativeService} from '../../services';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -624,6 +625,16 @@ export class ConfigureWalletComponent implements OnInit {
     qrResult.then((data) => {
       this.maskSecret = true;
       switch (data.reference) {
+        case 'wallet-transfer':
+          try {
+            parseWalletQr(data.content);
+            if (this.activePanel === panels.import && this.selectedImportOption === 'file') {
+              void this.route.navigate(['import-wallet'], { info: { walletQr: data.content } });
+            }
+          } catch {
+            this.notifications.sendError(this.translocoService.translate('ui-notifications.import-data-bad'));
+          }
+          break;
         case 'seed1':
           this.importSeedModel = data.content;
           break;

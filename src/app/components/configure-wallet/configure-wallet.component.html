@@ -423,6 +423,9 @@
       </div>
       <div class="uk-card-footer uk-text-right nlt-button-group">
         @if (selectedImportOption === 'file') {
+          @if (showImportCamera) {
+            <button type="button" class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" [disabled]="!canScanImportQr" (click)="openQR('wallet-transfer', 'walletTransfer')"><span uk-icon="icon: camera" aria-hidden="true"></span> {{ 'wallet-qr.import' | transloco }}</button>
+          }
           <div class="js-upload uk-width-auto@s uk-width-1-1" uk-form-custom style="display: inline-block;">
             <input type="file" id="import-from-file" (change)="importFromFile($event.target.files)" multiple>
             <button class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" type="button" tabindex="-1">{{ 'ui-wallet-setup.import-from-file' | transloco }}</button>

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -6,6 +6,7 @@ import {NotificationService} from '../../services/notification.service';
 import { decryptWalletSecret } from '../../services/wallet-encryption';
 import {WalletService, WalletType} from '../../services/wallet.service';
 import {UtilService} from '../../services/util.service';
+import { parseWalletQr } from '../../services/wallet-qr-transfer';
 
 @Component({
     selector: 'app-import-wallet',
@@ -14,7 +15,7 @@ import {UtilService} from '../../services/util.service';
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class ImportWalletComponent implements OnInit {
+export class ImportWalletComponent implements OnInit, OnDestroy {
   private readonly translocoService = inject(TranslocoService);
 
   activePanel = 'error';
@@ -23,11 +24,31 @@ export class ImportWalletComponent implements OnInit {
   validImportData = false;
   importData: any = null;
   hostname = '';
+  private walletQr: string | null = null;
+  replaceConfirmed = false;
+  importBusy = false;
+  private destroyed = false;
+  get portableImport(): boolean { return this.walletQr !== null; }
+  get canImport(): boolean {
+    return this.validImportData && !this.importBusy && !!this.walletPassword &&
+      (!this.portableImport || !this.walletService.isConfigured() || (this.replaceConfirmed && !this.walletService.isLocked()));
+  }
 
-  constructor(private route: ActivatedRoute, private notifications: NotificationService, private walletService: WalletService,
-    private router: Router, private util: UtilService) { }
+  constructor(private route: ActivatedRoute, private notifications: NotificationService, public walletService: WalletService,
+    private router: Router, private util: UtilService) {
+    const info = this.router.getCurrentNavigation()?.extras.info as { walletQr?: unknown } | undefined;
+    if (typeof info?.walletQr === 'string') this.walletQr = info.walletQr;
+  }
 
   ngOnInit() {
+    if (this.walletQr !== null) {
+      try {
+        parseWalletQr(this.walletQr);
+        this.validImportData = true;
+        this.activePanel = 'import';
+      } catch { this.importDataError(this.translocoService.translate('ui-notifications.import-data-bad')); }
+      return;
+    }
     const importData = this.route.snapshot.fragment;
     const queryData = this.route.snapshot.queryParams;
     if (!importData || !importData.length) {
@@ -35,9 +56,8 @@ export class ImportWalletComponent implements OnInit {
     }
 
     if ('hostname' in queryData) this.hostname = queryData.hostname;
-    const decodedData = atob(importData);
-
     try {
+      const decodedData = atob(importData);
       const importBlob = JSON.parse(decodedData);
       if (!importBlob || (!importBlob.seed && !importBlob.privateKey && !importBlob.expandedKey)) {
         return this.importDataError(this.translocoService.translate('ui-notifications.import-data-link-bad'));
@@ -56,6 +76,24 @@ export class ImportWalletComponent implements OnInit {
   }
 
   async decryptWallet() {
+    if (!this.canImport || this.destroyed) return;
+    if (this.walletQr !== null) {
+      this.importBusy = true;
+      try {
+        const code = this.walletQr;
+        await this.walletService.importPortableWalletQr(code, this.walletPassword, this.replaceConfirmed, () => !this.destroyed && this.walletQr === code);
+        this.walletPassword = '';
+        this.walletQr = null;
+        this.validImportData = false;
+        this.walletService.informNewWallet();
+        await this.router.navigate(['accounts']);
+        this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.wallet-imported'));
+      } catch {
+        this.walletPassword = '';
+        if (!this.destroyed) this.notifications.sendError(this.translocoService.translate('wallet-qr.import-failed'));
+      } finally { this.importBusy = false; }
+      return;
+    }
     // Attempt to decrypt the seed value using the password
     try {
       await new Promise(resolve => setTimeout(resolve, 500)); // brute force delay
@@ -104,4 +142,10 @@ export class ImportWalletComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.destroyed = true;
+    this.walletQr = null;
+    this.walletPassword = '';
+    this.importData = null;
+  }
 }

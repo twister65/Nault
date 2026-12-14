@@ -14,6 +14,8 @@ import {PriceService} from './price.service';
 import {LedgerService, LedgerStatus, LedgerUsbModel} from './ledger.service';
 import { NoPaddingZerosPipe } from 'app/pipes/no-padding-zeros.pipe';
 import { DeviceUnlockService } from './device-unlock.service';
+import { encodeWalletQr, decryptWalletQr, MAX_WALLET_QR_ACCOUNTS } from './wallet-qr-transfer';
+import { isStrongWalletPassword } from './wallet-encryption';
 
 export type WalletType = 'seed' | 'ledger' | 'privateKey' | 'expandedKey';
 
@@ -582,6 +584,74 @@ export class WalletService {
     }
   }
 
+  canExportPortableWalletQr(): boolean {
+    return this.wallet.type !== 'ledger' && !this.wallet.locked && !!this.wallet.seed &&
+      isModernWalletCiphertext(this.walletCiphertext || '') &&
+      isStrongWalletPassword(this.wallet.password) &&
+      this.wallet.accounts.length > 0 && this.wallet.accounts.length <= MAX_WALLET_QR_ACCOUNTS;
+  }
+
+  async generatePortableWalletQr(): Promise<string> {
+    if (!this.canExportPortableWalletQr() || this.wallet.type === 'ledger') throw new Error('Unlocked modern wallet required');
+    const revision = this.walletSecurityRevision;
+    const binding = this.walletCiphertext;
+    const indexes = this.wallet.accounts.map(a => a.index);
+    const code = await encodeWalletQr(this.wallet.seed, this.wallet.password, this.wallet.type, indexes);
+    if (revision !== this.walletSecurityRevision || this.wallet.locked ||
+        binding !== this.walletCiphertext || JSON.stringify(indexes) !== JSON.stringify(this.wallet.accounts.map(a => a.index))) {
+      throw new Error('Wallet changed during QR export');
+    }
+    return code;
+  }
+
+  /** Stage all cryptography and account derivation before touching the destination. */
+  async importPortableWalletQr(code: string, password: string, replaceConfirmed: boolean,
+      stillActive: () => boolean): Promise<void> {
+    const canReplace = () => !this.isConfigured() || (replaceConfirmed && !this.isLocked());
+    if (!canReplace() || this.passwordWriteInProgress || !stillActive()) throw new Error('Wallet replacement not authorized');
+    const revision = this.walletSecurityRevision;
+    const binding = this.walletCiphertext;
+    const { transfer, secret } = await decryptWalletQr(code, password);
+    // Transfer AAD is domain-separated; the stored wallet uses normal v2 AAD.
+    const ciphertext = await encryptWalletSecret(secret, password, transfer.kind);
+    const seedBytes = this.util.hex.toUint8(secret);
+    const accounts = transfer.indexes.map(index => {
+      const accountBytes = transfer.kind === 'seed'
+        ? this.util.account.generateAccountSecretKeyBytes(seedBytes, index) : seedBytes;
+      const keyPair = this.util.account.generateAccountKeyPair(accountBytes, transfer.kind === 'expandedKey');
+      return this.createKeyedAccount(index, accountBytes, keyPair);
+    });
+    if (!stillActive() || !canReplace() || this.passwordWriteInProgress ||
+        revision !== this.walletSecurityRevision || binding !== this.walletCiphertext) {
+      throw new Error('Wallet changed during QR import');
+    }
+    // A storage error must happen before the current wallet is reset.
+    if (this.appSettings.settings.walletStore === 'none') {
+      localStorage.removeItem(this.storeKey);
+    } else {
+      localStorage.setItem(this.storeKey, JSON.stringify({
+        type: transfer.kind, accounts: accounts.map(a => ({ id: a.id, index: a.index })),
+        selectedAccountId: null, ciphertext, locked: true,
+      }));
+    }
+    const previousIds = this.wallet.accounts.map(a => a.id);
+    this.resetWallet(false);
+    this.walletCiphertext = ciphertext;
+    this.wallet.type = transfer.kind;
+    this.wallet.seed = secret;
+    this.wallet.seedBytes = seedBytes;
+    this.wallet.password = password;
+    this.wallet.accounts = accounts;
+    // The previous device binding no longer matches even if removing it fails.
+    try { DeviceUnlockService.removeStored('wallet'); } catch { /* storage unavailable */ }
+    try {
+      if (previousIds.length) this.websocket.unsubscribeAccounts(previousIds);
+      this.websocket.subscribeAccounts(accounts.map(a => a.id));
+    } catch { /* transport failure cannot undo the committed local wallet */ }
+    this.accountsChanged$?.next();
+    void this.reloadBalances().catch(() => { /* offline import remains successful */ });
+  }
+
   /** Binds device unlock to the actual encrypted wallet, never to a seed or a Ledger. */
   getDeviceUnlockBinding(): string | null {
     return this.wallet.type !== 'ledger' && this.walletCiphertext
@@ -935,9 +1005,9 @@ export class WalletService {
   /**
    * Reset wallet to a base state, without changing reference to the main object
    */
-  resetWallet() {
+  resetWallet(unsubscribe = true) {
     this.walletSecurityRevision = (this.walletSecurityRevision ?? 0) + 1;
-    if (this.wallet.accounts.length) {
+    if (unsubscribe && this.wallet.accounts.length) {
       this.websocket.unsubscribeAccounts(this.wallet.accounts.map(a => a.id)); // Unsubscribe from old accounts
     }
     this.wallet.type = 'seed';
