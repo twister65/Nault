@@ -22,8 +22,8 @@
         <div class="uk-margin">
           <div class="uk-form-label">{{ 'about-nault.version' | transloco }}</div>
           <div class="uk-form-controls">
-            @if (releaseVersion) {
-              <code>{{ releaseVersion }}</code>
+            @if (releaseVersion && releaseUrl) {
+              <a [href]="releaseUrl" target="_blank" rel="noopener noreferrer"><code>{{ releaseVersion }}</code></a>
             } @else {
               <span>{{ 'about-nault.unknown' | transloco }}</span>
             }
@@ -32,8 +32,8 @@
         <div class="uk-margin">
           <div class="uk-form-label">{{ frameworkName }}</div>
           <div class="uk-form-controls">
-            @if (frameworkVersion) {
-              <code>{{ frameworkVersion }}</code>
+            @if (frameworkVersion && frameworkUrl) {
+              <a [href]="frameworkUrl" target="_blank" rel="noopener noreferrer"><code>{{ frameworkVersion }}</code></a>
             } @else {
               <span>{{ 'about-nault.unknown' | transloco }}</span>
             }

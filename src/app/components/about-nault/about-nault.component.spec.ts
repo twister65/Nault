@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import { AboutNaultComponent, readBuildCommit, readBuildVersion, readPwaDomain, readFrameworkVersion } from './about-nault.component';
+import { AboutNaultComponent, readBuildCommit, readBuildVersion, readPwaDomain, readFrameworkVersion, readReleaseUrl, readFrameworkUrl } from './about-nault.component';
 
 import { VERSION } from '@angular/core';
 
@@ -9,6 +9,21 @@ describe('Nault build commit', () => {
         expect(readFrameworkVersion(true, '45.7.0')).toBe('45.7.0');
         expect(readFrameworkVersion(true, undefined)).toBeNull();
         expect(readFrameworkVersion(true, '<script>')).toBeNull();
+    });
+
+    it('links the displayed versions to their exact GitHub releases', () => {
+        expect(readReleaseUrl('1.20.0')).toBe('https://github.com/twister65/Nault/releases/tag/v1.20.0');
+        expect(readReleaseUrl('1.20.0-rc.1')).toBe('https://github.com/twister65/Nault/releases/tag/v1.20.0-rc.1');
+        expect(readFrameworkUrl(false, '22.3.3')).toBe('https://github.com/angular/angular/releases/tag/22.3.3');
+        expect(readFrameworkUrl(true, '45.7.0')).toBe('https://github.com/electron/electron/releases/tag/v45.7.0');
+    });
+
+    it('does not link missing, malformed or URL-like version metadata', () => {
+        for (const invalid of [null, undefined, 1200, '', '<script>', 'javascript:alert(1)', '1.20.0/../../other', '1.20.0?redirect=https://example.com']) {
+            expect(readReleaseUrl(invalid)).toBeNull();
+            expect(readFrameworkUrl(false, invalid)).toBeNull();
+            expect(readFrameworkUrl(true, invalid)).toBeNull();
+        }
     });
 
     it('accepts a full commit SHA and normalizes its case', () => {
@@ -53,6 +68,8 @@ describe('Nault build commit', () => {
         if (component.releaseVersion !== null) {
             expect(component.releaseVersion).toMatch(/^\d+\.\d+\.\d+/);
         }
+        expect(component.releaseUrl).toBe(readReleaseUrl(component.releaseVersion));
+        expect(component.frameworkUrl).toBe(readFrameworkUrl(component.isDesktop, component.frameworkVersion));
         if (component.commitShort !== null) {
             expect(component.commitShort).toMatch(/^[0-9a-f]{7}$/);
             expect(component.commitUrl).toContain('/commit/');

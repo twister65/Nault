@@ -32,6 +32,20 @@ export function readFrameworkVersion(isDesktop: boolean, electronVersion: unknow
   return readBuildVersion({ version: isDesktop ? electronVersion : VERSION.full });
 }
 
+// Construct links only from validated versions and fixed official hosts.
+export function readReleaseUrl(version: unknown): string | null {
+  const valid = readBuildVersion({ version });
+  return valid ? `https://github.com/twister65/Nault/releases/tag/v${valid}` : null;
+}
+
+export function readFrameworkUrl(isDesktop: boolean, version: unknown): string | null {
+  const valid = readBuildVersion({ version });
+  if (!valid) return null;
+  return isDesktop
+    ? `https://github.com/electron/electron/releases/tag/v${valid}`
+    : `https://github.com/angular/angular/releases/tag/${valid}`;
+}
+
 @Component({
   selector: 'app-about-nault',
   templateUrl: './about-nault.component.html',
@@ -42,14 +56,17 @@ export class AboutNaultComponent implements OnInit {
   readonly applicationTypeKey = this.isDesktop ? 'about-nault.platform-desktop' : 'about-nault.platform-pwa';
   readonly frameworkName = this.isDesktop ? 'Electron' : 'Angular';
   frameworkVersion: string | null = null;
+  frameworkUrl: string | null = null;
   pwaDomain: string | null = null;
   releaseVersion: string | null = null;
+  releaseUrl: string | null = null;
   commitShort: string | null = null;
   commitUrl: string | null = null;
 
   ngOnInit(): void {
     this.frameworkVersion = readFrameworkVersion(this.isDesktop,
       typeof window === 'undefined' ? undefined : window.naultDesktop?.electronVersion);
+    this.frameworkUrl = readFrameworkUrl(this.isDesktop, this.frameworkVersion);
     this.pwaDomain = readPwaDomain(this.isDesktop, typeof window === 'undefined' ? null : window.location);
     // This is compiled into the JavaScript served by the PWA or Electron;
     // never fetch a separate JSON asset whose availability/cache may differ.
@@ -59,6 +76,7 @@ export class AboutNaultComponent implements OnInit {
     const buildVersion = typeof __NAULT_BUILD_VERSION__ === 'undefined'
       ? null : __NAULT_BUILD_VERSION__;
     this.releaseVersion = readBuildVersion({ version: buildVersion });
+    this.releaseUrl = readReleaseUrl(this.releaseVersion);
     const sha = readBuildCommit({ commit: buildSha });
     this.commitShort = sha ? sha.slice(0, 7) : null;
     this.commitUrl = sha ? `https://github.com/twister65/Nault/commit/${sha}` : null;
