@@ -2,6 +2,9 @@ import { expect, vi } from "vitest";
 import { ComponentTestModule, isolateConstructorIO } from '../../../testing/component-test.module';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { environment } from 'environments/environment';
+import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
+import { QrModalService } from '../../services/qr-modal.service';
 
 import { ConfigureWalletComponent } from './configure-wallet.component';
 
@@ -26,6 +29,42 @@ describe('ConfigureWalletComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
+    });
+
+    it('only opens import scanners on web with detected video hardware, without a configured wallet', async () => {
+        const original = environment.desktop;
+        const camera = TestBed.inject(QrCameraAvailabilityService);
+        const open = vi.spyOn(TestBed.inject(QrModalService), 'openQR').mockResolvedValue({
+            reference: 'mnemo1', content: 'fictional test words'
+        });
+        try {
+            environment.desktop = false;
+            expect(component.maskMnemonic).toBe(true);
+            expect(component.canScanImportQr).toBe(false);
+            component.openQR('mnemo1', 'mnemonic');
+            expect(open).not.toHaveBeenCalled();
+            await camera.refresh({ enumerateDevices: async () => [{ kind: 'videoinput' } as MediaDeviceInfo] } as unknown as MediaDevices);
+            expect(component.canScanImportQr).toBe(true);
+            component.maskMnemonic = false;
+            component.openQR('mnemo1', 'mnemonic');
+            await Promise.resolve();
+            expect(open).toHaveBeenCalledWith('mnemo1', 'mnemonic');
+            expect(component.maskMnemonic).toBe(true);
+            expect(component.importSeedMnemonicModel).toBe('fictional test words');
+            environment.desktop = true;
+            expect(component.showImportCamera).toBe(false);
+            expect(component.canScanImportQr).toBe(false);
+        } finally {
+            environment.desktop = original;
+            camera.stop();
+        }
+    });
+
+    it('preserves word boundaries when hiding multiline mnemonic input', () => {
+        component.importSeedMnemonicModel = 'fictional\ntest   words';
+        component.setMnemonicMask(true);
+        expect(component.importSeedMnemonicModel).toBe('fictional test words');
+        expect(component.maskMnemonic).toBe(true);
     });
 
     it('completes secure wallet creation before attempting an unavailable RPC refresh', async () => {

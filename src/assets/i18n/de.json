@@ -899,6 +899,7 @@
     "bip-passphrase-tip": "Nur nötig, wenn Ihre BIP39-Phrase durch eine zusätzliche Passphrase geschützt ist.",
     "optional": "Optional",
     "seed-placeholder": "Hexadezimaler Wiederherstellungs-Seed mit 64 Zeichen",
+    "mask-mnemonic": "Wiederherstellungsphrase verbergen",
     "mnemonic-placeholder": "Wiederherstellungsphrase mit 24 Wörtern",
     "bip-placeholder": "BIP39-Wiederherstellungsphrase (12, 15, 18, 21 oder 24 Wörter)",
     "index-placeholder": "0 bis {{max}}",

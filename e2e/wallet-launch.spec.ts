@@ -44,9 +44,20 @@ test('Wallet setup offers five direct cards and preserves advanced recovery path
   const cards = setup.locator('button.wallet-option');
   await expect(cards).toHaveCount(5);
   await cards.nth(3).click();
-  await expect(setup.locator('textarea')).toHaveCount(1);
+  const mask = setup.locator('.mnemonic-mask-toggle');
+  const secret = setup.locator('.mnemonic-secret-input');
+  await expect(mask).toBeChecked();
+  await expect(secret).toHaveAttribute('type', 'password');
+  await secret.fill('fictional test words');
+  await mask.uncheck();
+  await expect(setup.locator('textarea.mnemonic-secret-input')).toHaveValue('fictional test words');
+  await mask.check();
+  await expect(secret).toHaveAttribute('type', 'password');
+  await expect(secret).toHaveValue('fictional test words');
   await setup.locator('a').filter({ hasText: 'BIP39' }).click();
   await expect(setup.locator('input[maxlength="10"]')).toBeVisible();
+  await expect(setup.locator('.mnemonic-mask-toggle')).toBeChecked();
+  await expect(setup.locator('.mnemonic-secret-input')).toHaveAttribute('type', 'password');
   await setup.locator('.import-panel-navigation').click();
   await expect(cards).toHaveCount(5);
   await cards.nth(4).click();
@@ -81,4 +92,22 @@ test('Web QR shortcut is visible but disabled without a configured wallet, even 
   await expect(camera).toHaveAttribute('aria-label', /.+/);
   await expect(camera).toBeDisabled();
   await expect(page).toHaveURL(/\/configure-wallet(?:[?#]|$)/);
+  await page.locator('app-configure-wallet button.wallet-option').nth(3).click();
+  await expect(page.locator('app-configure-wallet .import-qr-button')).toBeEnabled();
+});
+
+test('Import camera stays disabled when there is no video input', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: {
+        enumerateDevices: async () => [{ kind: 'audioinput', deviceId: 'test-microphone' }],
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      },
+    });
+  });
+  await page.goto('/configure-wallet');
+  await page.locator('app-configure-wallet button.wallet-option').nth(3).click();
+  await expect(page.locator('app-configure-wallet .import-qr-button')).toBeDisabled();
 });

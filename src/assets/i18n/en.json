@@ -746,6 +746,7 @@
     "bip-passphrase-tip": "Only required if your BIP39 phrase has an additional passphrase.",
     "optional": "Optional",
     "seed-placeholder": "64-character hexadecimal recovery seed",
+    "mask-mnemonic": "Hide recovery phrase",
     "mnemonic-placeholder": "24-word recovery phrase",
     "bip-placeholder": "BIP39 recovery phrase (12, 15, 18, 21 or 24 words)",
     "index-placeholder": "0 to {{max}}",

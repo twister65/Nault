@@ -800,6 +800,7 @@
     "bip-passphrase-tip": "Alleen vereist als uw BIP39-zin een extra wachtwoordzin heeft.",
     "optional": "Optioneel",
     "seed-placeholder": "Hexadecimaal herstelzaad van 64 tekens",
+    "mask-mnemonic": "Herstelzin verbergen",
     "mnemonic-placeholder": "Herstelzin van 24 woorden",
     "bip-placeholder": "BIP39-herstelzin (12, 15, 18, 21 of 24 woorden)",
     "index-placeholder": "0 tot {{max}}",

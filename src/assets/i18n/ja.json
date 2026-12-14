@@ -800,6 +800,7 @@
     "bip-passphrase-tip": "BIP39 フレーズに追加のパスフレーズがある場合にのみ必要です。",
     "optional": "オプション",
     "seed-placeholder": "64 文字の 16 進数のリカバリ シード",
+    "mask-mnemonic": "復元フレーズを隠す",
     "mnemonic-placeholder": "24 単語のリカバリーフレーズ",
     "bip-placeholder": "BIP39 リカバリフレーズ (12、15、18、21、または 24 ワード)",
     "index-placeholder": "0 ～ {{max}}",

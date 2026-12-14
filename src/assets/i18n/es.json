@@ -746,6 +746,7 @@
     "bip-passphrase-tip": "Solo es necesaria si tu frase BIP39 está protegida por una contraseña adicional.",
     "optional": "Opcional",
     "seed-placeholder": "Semilla de recuperación: 64 caracteres hexadecimales",
+    "mask-mnemonic": "Ocultar frase de recuperación",
     "mnemonic-placeholder": "Frase de recuperación de 24 palabras",
     "bip-placeholder": "Frase BIP39 (12, 15, 18, 21 o 24 palabras)",
     "index-placeholder": "0 a {{max}}",

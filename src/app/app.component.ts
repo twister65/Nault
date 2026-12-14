@@ -1,5 +1,6 @@
-import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject, signal} from '@angular/core';
+import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject} from '@angular/core';
 import { DeviceUnlockService } from './services/device-unlock.service';
+import { QrCameraAvailabilityService } from './services/qr-camera-availability.service';
 import { ReceivablePushService } from './services/receivable-push.service';
 import { WalletOverviewRefreshService } from './services/wallet-overview-refresh.service';
 import {WalletService, WalletAccount} from './services/wallet.service';
@@ -78,37 +79,14 @@ export class AppComponent implements OnInit, OnDestroy {
     return !environment.desktop && this.wallet.selectedAccount === null;
   }
 
-  private readonly qrCameraAvailable = signal(false);
-  private qrCameraCheckId = 0;
-  private qrMediaDevices?: MediaDevices;
-  private readonly onQrDevicesChanged = () => {
-    void this.refreshQrCameraAvailability();
-  };
+  private readonly qrCamera = inject(QrCameraAvailabilityService);
 
   get canScanQr(): boolean {
-    return this.showQrScanShortcut && !!this.walletService.isConfigured() && this.qrCameraAvailable();
+    return this.showQrScanShortcut && !!this.walletService.isConfigured() && this.qrCamera.available();
   }
 
-  // Enumeration does not open a camera or request permission. If the browser
-  // cannot report a video input, keep the shortcut disabled.
-  async refreshQrCameraAvailability(devices = navigator.mediaDevices): Promise<void> {
-    const checkId = ++this.qrCameraCheckId;
-    let available = false;
-    try {
-      if (!environment.desktop && devices?.enumerateDevices) {
-        available = (await devices.enumerateDevices()).some(device => device.kind === 'videoinput');
-      }
-    } catch {
-      // Permission restrictions or unavailable hardware must fail closed.
-    }
-    if (checkId === this.qrCameraCheckId) this.qrCameraAvailable.set(available);
-  }
-
-  private startQrCameraMonitor(): void {
-    if (environment.desktop) return;
-    this.qrMediaDevices = navigator.mediaDevices;
-    this.qrMediaDevices?.addEventListener?.('devicechange', this.onQrDevicesChanged);
-    void this.refreshQrCameraAvailability(this.qrMediaDevices);
+  refreshQrCameraAvailability(devices = navigator.mediaDevices): Promise<void> {
+    return this.qrCamera.refresh(devices);
   }
 
   @HostListener('window:focus')
@@ -324,9 +302,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.qrMediaDevices?.removeEventListener?.('devicechange', this.onQrDevicesChanged);
-    ++this.qrCameraCheckId;
-    this.qrCameraAvailable.set(false);
+    this.qrCamera.stop();
     if (this.nativeNetworkTimer !== null) {
       clearInterval(this.nativeNetworkTimer);
       this.nativeNetworkTimer = null;
@@ -454,7 +430,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
-    this.startQrCameraMonitor();
+    this.qrCamera.start();
     void this.deviceUnlock.isSupported().then(supported => this.deviceUnlockSupported = supported);
     this.onWindowResize(window);
     // Resolve Electron's native OS locale before choosing the initial Angular

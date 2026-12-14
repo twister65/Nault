@@ -179,7 +179,11 @@
               {{ 'ui-wallet-setup.seed-description' | transloco }}
             </p>
             <div class="uk-inline uk-width-1-1">
-              <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('seed1','hash')" uk-tooltip [title]="'ui-send.scan-qr' | transloco"></a>
+              <button *ngIf="showImportCamera" type="button" class="uk-form-icon uk-form-icon-flip import-qr-button"
+                [disabled]="!canScanImportQr" (click)="openQR('seed1','hash')"
+                [attr.aria-label]="'ui-send.scan-qr' | transloco" [title]="'ui-send.scan-qr' | transloco">
+                <span uk-icon="icon: camera" aria-hidden="true"></span>
+              </button>
               <input type="text" class="uk-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importSeedModel" [placeholder]="'ui-wallet-setup.seed-placeholder' | transloco">
             </div>
           </div>
@@ -190,12 +194,21 @@
           <div class="uk-width-1-1">
             <h3>{{ 'ui-wallet-setup.import-secret-mnemonic' | transloco }}</h3>
             <p>
-              {{ 'ui-wallet-setup.mnemonic-description' | transloco }}<br>{{ 'ui-wallet-setup.mnemonic-ledger' | transloco }} <a (click)="selectedImportOption = 'bip39-mnemonic';">{{ 'ui-wallet-setup.bip39-mnemonic' | transloco }}</a> {{ 'ui-wallet-setup.mnemonic-import-suffix' | transloco }}
+              {{ 'ui-wallet-setup.mnemonic-description' | transloco }}<br>{{ 'ui-wallet-setup.mnemonic-ledger' | transloco }} <a (click)="setMnemonicMask(true); selectedImportOption = 'bip39-mnemonic';">{{ 'ui-wallet-setup.bip39-mnemonic' | transloco }}</a> {{ 'ui-wallet-setup.mnemonic-import-suffix' | transloco }}
             </p>
             <div class="uk-inline uk-width-1-1">
-              <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('mnemo1','mnemonic')" uk-tooltip [title]="'ui-send.scan-qr' | transloco"></a>
-              <textarea class="uk-textarea" rows="3" [(ngModel)]="importSeedMnemonicModel" [placeholder]="'ui-wallet-setup.mnemonic-placeholder' | transloco"></textarea>
+              <button *ngIf="showImportCamera" type="button" class="uk-form-icon uk-form-icon-flip import-qr-button"
+                [disabled]="!canScanImportQr" (click)="openQR('mnemo1','mnemonic')"
+                [attr.aria-label]="'ui-send.scan-qr' | transloco" [title]="'ui-send.scan-qr' | transloco">
+                <span uk-icon="icon: camera" aria-hidden="true"></span>
+              </button>
+              @if (maskMnemonic) {
+                <input type="password" class="uk-input mnemonic-secret-input" [(ngModel)]="importSeedMnemonicModel" [placeholder]="'ui-wallet-setup.mnemonic-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.mnemonic-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" (paste)="pasteMnemonic($event)">
+              } @else {
+                <textarea class="uk-textarea mnemonic-secret-input" rows="3" [(ngModel)]="importSeedMnemonicModel" [placeholder]="'ui-wallet-setup.mnemonic-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.mnemonic-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+              }
             </div>
+            <label class="uk-display-block uk-margin-small-top"><input type="checkbox" class="uk-checkbox mnemonic-mask-toggle" [ngModel]="maskMnemonic" (ngModelChange)="setMnemonicMask($event)"> {{ 'ui-wallet-setup.mask-mnemonic' | transloco }}</label>
           </div>
         </div>
       }
@@ -204,16 +217,25 @@
           <div class="uk-width-1-1">
             <h3>{{ 'ui-wallet-setup.import-bip39' | transloco }}</h3>
             <p>
-              {{ 'ui-wallet-setup.bip-description' | transloco }}<br>{{ 'ui-wallet-setup.bip-nault' | transloco }} <a (click)="selectedImportOption = 'mnemonic';">{{ 'ui-wallet-setup.nano-mnemonic' | transloco }}</a> {{ 'ui-wallet-setup.mnemonic-import-suffix' | transloco }}
+              {{ 'ui-wallet-setup.bip-description' | transloco }}<br>{{ 'ui-wallet-setup.bip-nault' | transloco }} <a (click)="setMnemonicMask(true); selectedImportOption = 'mnemonic';">{{ 'ui-wallet-setup.nano-mnemonic' | transloco }}</a> {{ 'ui-wallet-setup.mnemonic-import-suffix' | transloco }}
             </p>
             <div class="uk-form-horizontal">
               <div class="uk-margin">
                 <label class="uk-form-label" for="form-horizontal-select">{{ 'ui-wallet-setup.bip39-mnemonic' | transloco }}</label>
                 <div class="uk-form-controls">
                   <div class="uk-inline uk-width-expand">
-                    <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('mnemo2','mnemonic')" uk-tooltip [title]="'ui-send.scan-qr' | transloco"></a>
-                    <textarea class="uk-textarea" rows="2" [(ngModel)]="importSeedBip39MnemonicModel" [placeholder]="'ui-wallet-setup.bip-placeholder' | transloco" autocomplete="off"></textarea>
+                    <button *ngIf="showImportCamera" type="button" class="uk-form-icon uk-form-icon-flip import-qr-button"
+                      [disabled]="!canScanImportQr" (click)="openQR('mnemo2','mnemonic')"
+                      [attr.aria-label]="'ui-send.scan-qr' | transloco" [title]="'ui-send.scan-qr' | transloco">
+                      <span uk-icon="icon: camera" aria-hidden="true"></span>
+                    </button>
+                    @if (maskMnemonic) {
+                      <input type="password" class="uk-input mnemonic-secret-input" [(ngModel)]="importSeedBip39MnemonicModel" [placeholder]="'ui-wallet-setup.bip-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.bip-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" (paste)="pasteMnemonic($event, true)">
+                    } @else {
+                      <textarea class="uk-textarea mnemonic-secret-input" rows="2" [(ngModel)]="importSeedBip39MnemonicModel" [placeholder]="'ui-wallet-setup.bip-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.bip-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+                    }
                   </div>
+                  <label class="uk-display-block uk-margin-small-top"><input type="checkbox" class="uk-checkbox mnemonic-mask-toggle" [ngModel]="maskMnemonic" (ngModelChange)="setMnemonicMask($event)"> {{ 'ui-wallet-setup.mask-mnemonic' | transloco }}</label>
                 </div>
               </div>
             </div>
@@ -342,7 +364,11 @@
                 {{ 'ui-wallet-setup.private-description' | transloco }}
               </p>
               <div class="uk-inline uk-width-1-1">
-                <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('priv1','hash')" uk-tooltip [title]="'ui-send.scan-qr' | transloco"></a>
+                <button *ngIf="showImportCamera" type="button" class="uk-form-icon uk-form-icon-flip import-qr-button"
+                  [disabled]="!canScanImportQr" (click)="openQR('priv1','hash')"
+                  [attr.aria-label]="'ui-send.scan-qr' | transloco" [title]="'ui-send.scan-qr' | transloco">
+                  <span uk-icon="icon: camera" aria-hidden="true"></span>
+                </button>
                 <input type="text" class="uk-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importPrivateKeyModel" [placeholder]="'ui-wallet-setup.private-placeholder' | transloco">
               </div>
             </div>
@@ -356,7 +382,11 @@
                 {{ 'ui-wallet-setup.expanded-description' | transloco }}
               </p>
               <div class="uk-inline uk-width-1-1">
-                <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('expanded1','hash')" uk-tooltip [title]="'ui-send.scan-qr' | transloco"></a>
+                <button *ngIf="showImportCamera" type="button" class="uk-form-icon uk-form-icon-flip import-qr-button"
+                  [disabled]="!canScanImportQr" (click)="openQR('expanded1','hash')"
+                  [attr.aria-label]="'ui-send.scan-qr' | transloco" [title]="'ui-send.scan-qr' | transloco">
+                  <span uk-icon="icon: camera" aria-hidden="true"></span>
+                </button>
                 <input type="text" class="uk-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importExpandedKeyModel" [placeholder]="'ui-wallet-setup.expanded-placeholder' | transloco">
               </div>
             </div>

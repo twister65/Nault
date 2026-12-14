@@ -1,4 +1,6 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { environment } from 'environments/environment';
+import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
 import { MIN_WALLET_PASSWORD_LENGTH, isStrongWalletPassword } from '../../services/wallet-encryption';
 import {WalletService, NotificationService, RepresentativeService} from '../../services';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -52,6 +54,39 @@ export class ConfigureWalletComponent implements OnInit {
   importPrivateKeyModel = '';
   importExpandedKeyModel = '';
   importSeedMnemonicModel = '';
+  maskMnemonic = true;
+  private readonly qrCamera = inject(QrCameraAvailabilityService);
+
+  get showImportCamera(): boolean {
+    return !environment.desktop;
+  }
+
+  get canScanImportQr(): boolean {
+    return this.showImportCamera && this.qrCamera.available();
+  }
+
+  setMnemonicMask(masked: boolean): void {
+    if (masked) {
+      this.importSeedMnemonicModel = this.importSeedMnemonicModel.replace(/\s+/g, ' ');
+      this.importSeedBip39MnemonicModel = this.importSeedBip39MnemonicModel.replace(/\s+/g, ' ');
+    }
+    this.maskMnemonic = masked;
+  }
+
+  // Password inputs strip newlines. Preserve word boundaries when pasting
+  // a multiline backup, without storing or logging clipboard data.
+  pasteMnemonic(event: ClipboardEvent, bip39 = false): void {
+    const input = event.target as HTMLInputElement;
+    const text = event.clipboardData?.getData('text');
+    if (!text || !/\s/.test(text)) return;
+    event.preventDefault();
+    const normalized = text.replace(/\s+/g, ' ');
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+    input.setRangeText(normalized, start, end, 'end');
+    if (bip39) this.importSeedBip39MnemonicModel = input.value;
+    else this.importSeedMnemonicModel = input.value;
+  }
   importSeedBip39MnemonicModel = '';
   importSeedBip39MnemonicIndexModel = '0';
   importSeedBip39MnemonicPasswordModel = '';
@@ -282,8 +317,8 @@ export class ConfigureWalletComponent implements OnInit {
           if (existingSeed.length !== 64 || !this.util.nano.isValidSeed(existingSeed)) return this.notifications.sendError(this.translocoService.translate('ui-notifications.seed-invalid'));
           this.importSeed = existingSeed;
         } else if (this.selectedImportOption === 'mnemonic') {
-          // Clean the value by trimming it and removing newlines
-          const mnemonic = this.importSeedMnemonicModel.toLowerCase().trim().replace(/\n/g, ``);
+          // Preserve word boundaries in pasted multiline recovery phrases.
+          const mnemonic = this.importSeedMnemonicModel.toLowerCase().trim().replace(/\s+/g, ' ');
 
           const words = mnemonic.split(' ');
           if (words.length < 20) return this.notifications.sendError(this.translocoService.translate('ui-notifications.mnemonic-short'));
@@ -321,7 +356,8 @@ export class ConfigureWalletComponent implements OnInit {
         }
       } else if (this.selectedImportOption === 'bip39-mnemonic') {
         // If bip39, import wallet as a single private key
-        if (!await validateMnemonic(this.importSeedBip39MnemonicModel)) {
+        const mnemonic = this.importSeedBip39MnemonicModel.trim().replace(/\s+/g, ' ');
+        if (!await validateMnemonic(mnemonic)) {
           return this.notifications.sendError(this.translocoService.translate('ui-notifications.mnemonic-invalid'));
         }
         if (!this.validIndex) {
@@ -330,7 +366,7 @@ export class ConfigureWalletComponent implements OnInit {
 
         // Native WebCrypto PBKDF2 retains the previous 2048-round SHA-512 derivation.
         const bip39Seed = await mnemonicToSeedHex(
-          this.importSeedBip39MnemonicModel, this.importSeedBip39MnemonicPasswordModel
+          mnemonic, this.importSeedBip39MnemonicPasswordModel
         );
 
         // derive private key from bip39 seed using the account index provided
@@ -448,6 +484,7 @@ export class ConfigureWalletComponent implements OnInit {
   }
 
   setPanel(panel: panels) {
+    this.setMnemonicMask(true);
     this.activePanel = panel;
     if (panel === panels.landing) {
       this.isNewWallet = true;
@@ -501,6 +538,7 @@ export class ConfigureWalletComponent implements OnInit {
 
   // open qr reader modal
   openQR(reference: string, type: QRType) {
+    if (!this.canScanImportQr) return;
     const qrResult = this.qrModalService.openQR(reference, type);
     qrResult.then((data) => {
       switch (data.reference) {
@@ -509,9 +547,11 @@ export class ConfigureWalletComponent implements OnInit {
           break;
         case 'mnemo1':
           this.importSeedMnemonicModel = data.content;
+          this.setMnemonicMask(true);
           break;
         case 'mnemo2':
           this.importSeedBip39MnemonicModel = data.content;
+          this.setMnemonicMask(true);
           break;
         case 'priv1':
           this.importPrivateKeyModel = data.content;

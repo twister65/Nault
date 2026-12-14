@@ -800,6 +800,7 @@
     "bip-passphrase-tip": "只有 BIP39 助記詞設定了額外密碼詞時才需要。",
     "optional": "可選填",
     "seed-placeholder": "64 字元十六進位復原種子",
+    "mask-mnemonic": "隱藏復原助記詞",
     "mnemonic-placeholder": "24 字詞復原助記詞",
     "bip-placeholder": "BIP39 復原助記詞（12、15、18、21 或 24 個字詞）",
     "index-placeholder": "0 至 {{max}}",
