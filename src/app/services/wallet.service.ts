@@ -592,13 +592,18 @@ export class WalletService {
   }
 
   async generatePortableWalletQr(): Promise<string> {
-    if (!this.canExportPortableWalletQr() || this.wallet.type === 'ledger') throw new Error('Unlocked modern wallet required');
+    const { seed, password, type } = this.wallet;
+    if (!seed || type === 'ledger' || !this.canExportPortableWalletQr() || this.passwordWriteInProgress) {
+      throw new Error('Unlocked modern wallet required');
+    }
     const revision = this.walletSecurityRevision;
     const binding = this.walletCiphertext;
     const indexes = this.wallet.accounts.map(a => a.index);
-    const code = await encodeWalletQr(this.wallet.seed, this.wallet.password, this.wallet.type, indexes);
+    const code = await encodeWalletQr(seed, password, type, indexes);
     if (revision !== this.walletSecurityRevision || this.wallet.locked ||
-        binding !== this.walletCiphertext || JSON.stringify(indexes) !== JSON.stringify(this.wallet.accounts.map(a => a.index))) {
+        this.wallet.seed !== seed || this.wallet.password !== password || this.wallet.type !== type ||
+        this.passwordWriteInProgress || binding !== this.walletCiphertext ||
+        JSON.stringify(indexes) !== JSON.stringify(this.wallet.accounts.map(a => a.index))) {
       throw new Error('Wallet changed during QR export');
     }
     return code;

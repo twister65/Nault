@@ -4,6 +4,7 @@ import { of, Subject, BehaviorSubject } from 'rxjs';
 import { LedgerStatus } from './ledger.service';
 import { WalletService } from './wallet.service';
 import { decryptWalletSecret } from './wallet-encryption';
+import { decryptWalletQr } from './wallet-qr-transfer';
 import { PublishedSend } from './api.service';
 import { fakeAsync, tick, flushMicrotasks } from '@angular/core/testing';
 
@@ -972,6 +973,23 @@ describe('WalletService new-wallet setup without RPC dependency', () => {
         expect(service.getDeviceUnlockBinding()).toBe(binding);
         expect(localStorage.getItem(service.storeKey)).toBe(previous);
         expect(await decryptWalletSecret(JSON.parse(previous!).ciphertext, password, 'seed')).toBe(seed);
+    });
+
+    it('requires a non-null unlocked seed and rejects stale QR exports after locking', async () => {
+        const { service, wallet } = setup();
+        await service.createNewWallet(seed);
+        await service.setSoftwareWalletPassword(password);
+
+        const code = await service.generatePortableWalletQr();
+        expect((await decryptWalletQr(code, password)).secret).toBe(seed);
+        wallet.seed = null;
+        await expect(service.generatePortableWalletQr()).rejects.toThrow('Unlocked modern wallet required');
+        wallet.seed = seed;
+
+        const pending = service.generatePortableWalletQr();
+        expect(service.lockWallet()).toBe(true);
+        await expect(pending).rejects.toThrow('Wallet changed during QR export');
+        await expect(service.generatePortableWalletQr()).rejects.toThrow('Unlocked modern wallet required');
     });
 
     it('retains the previous encrypted backup when a storage write fails', async () => {
