@@ -2,6 +2,7 @@ import { expect, vi } from "vitest";
 import { ComponentTestModule, isolateConstructorIO } from '../../../testing/component-test.module';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { entropyToMnemonic } from '../../services/bip39-browser';
 import { environment } from 'environments/environment';
 import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
 import { QrModalService } from '../../services/qr-modal.service';
@@ -89,6 +90,61 @@ describe('ConfigureWalletComponent', () => {
             environment.desktop = original;
             camera.stop();
         }
+    });
+
+    it('checks exact hexadecimal lengths and rejects invalid characters in every secret field', () => {
+        for (const [model, valid] of [
+            ['importSeedModel', 'seedValid'],
+            ['importPrivateKeyModel', 'privateKeyValid'],
+            ['importExpandedKeyModel', 'expandedKeyValid'],
+        ] as const) {
+            for (const value of ['', 'a'.repeat(63), 'a'.repeat(65), 'g'.repeat(64), 'a'.repeat(32) + ' ' + 'a'.repeat(31)]) {
+                component[model] = value;
+                expect(component[valid]).toBe(false);
+            }
+            component[model] = '  ' + 'aB09'.repeat(16) + ' ';
+            expect(component[valid]).toBe(true);
+        }
+        component.importSeedModel = 'a'.repeat(128);
+        expect(component.seedValid).toBe(false);
+        component.importExpandedKeyModel = 'a'.repeat(128);
+        expect(component.expandedKeyValid).toBe(true);
+        component.importExpandedKeyModel = 'a'.repeat(64) + 'g'.repeat(64);
+        expect(component.expandedKeyValid).toBe(false);
+    });
+
+    it('validates Nano word count, dictionary and checksum while rejecting stale results', async () => {
+        const phrase = await entropyToMnemonic('00'.repeat(32)); // public test vector only
+        component.importSeedMnemonicModel = phrase.split(' ').slice(0, 23).join(' ');
+        expect(component.nanoWordCount).toBe(23);
+        expect(component.nanoMnemonicStatus).toBe('invalid');
+        component.importSeedMnemonicModel = phrase + ' abandon';
+        expect(component.nanoMnemonicStatus).toBe('invalid');
+        component.importSeedMnemonicModel = 'notaword ' + phrase.split(' ').slice(1).join(' ');
+        await vi.waitFor(() => expect(component.nanoMnemonicStatus).toBe('invalid'));
+        component.importSeedMnemonicModel = Array(24).fill('abandon').join(' ');
+        await vi.waitFor(() => expect(component.nanoMnemonicStatus).toBe('invalid'));
+        component.importSeedMnemonicModel = phrase.replace(/ /g, '\n  ').toUpperCase();
+        expect(component.nanoWordCount).toBe(24);
+        await vi.waitFor(() => expect(component.nanoMnemonicStatus).toBe('valid'));
+        component.importSeedMnemonicModel = phrase;
+        component.importSeedMnemonicModel = '';
+        await Promise.resolve();
+        expect(component.nanoMnemonicStatus).toBe('idle');
+    });
+
+    it('keeps the supported BIP39 lengths without accepting them as native Nano phrases', async () => {
+        for (const bytes of [16, 20, 24, 28, 32]) {
+            const phrase = await entropyToMnemonic('00'.repeat(bytes));
+            component.importSeedBip39MnemonicModel = phrase;
+            await vi.waitFor(() => expect(component.bip39MnemonicStatus).toBe('valid'));
+            if (bytes !== 32) {
+                component.importSeedMnemonicModel = phrase;
+                expect(component.nanoMnemonicStatus).toBe('invalid');
+            }
+        }
+        component.importSeedBip39MnemonicModel = 'abandon';
+        expect(component.bip39MnemonicStatus).toBe('invalid');
     });
 
     it('preserves word boundaries when hiding multiline mnemonic input', () => {

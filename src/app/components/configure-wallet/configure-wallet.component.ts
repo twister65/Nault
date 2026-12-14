@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { environment } from 'environments/environment';
 import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
 import { MIN_WALLET_PASSWORD_LENGTH, isStrongWalletPassword } from '../../services/wallet-encryption';
@@ -22,6 +22,21 @@ enum panels {
 }
 
 const INDEX_MAX = 4294967295; // seed index
+const BIP39_WORD_COUNTS = [12, 15, 18, 21, 24];
+type MnemonicStatus = 'idle' | 'pending' | 'invalid' | 'valid';
+
+function normalizeRecoveryMnemonic(value: string, bip39: boolean): string {
+  const normalized = value.trim().replace(/\s+/g, ' ');
+  return bip39 ? normalized : normalized.toLowerCase();
+}
+
+function countMnemonicWords(value: string): number {
+  return value ? value.split(' ').length : 0;
+}
+
+function validRecoveryHex(value: string, expanded = false): boolean {
+  return /^[0-9a-fA-F]{64}$/.test(value) || (expanded && /^[0-9a-fA-F]{128}$/.test(value));
+}
 
 @Component({
     selector: 'app-configure-wallet',
@@ -53,7 +68,49 @@ export class ConfigureWalletComponent implements OnInit {
   importSeedModel = '';
   importPrivateKeyModel = '';
   importExpandedKeyModel = '';
-  importSeedMnemonicModel = '';
+  private nanoMnemonic = '';
+  private bip39Mnemonic = '';
+  private readonly mnemonicChecks = { nano: 0, bip39: 0 };
+  private readonly nanoValidation = signal<MnemonicStatus>('idle');
+  private readonly bip39Validation = signal<MnemonicStatus>('idle');
+  get importSeedMnemonicModel(): string { return this.nanoMnemonic; }
+  set importSeedMnemonicModel(value: string) {
+    this.nanoMnemonic = value;
+    void this.checkImportMnemonic(value, false);
+  }
+  get importSeedBip39MnemonicModel(): string { return this.bip39Mnemonic; }
+  set importSeedBip39MnemonicModel(value: string) {
+    this.bip39Mnemonic = value;
+    void this.checkImportMnemonic(value, true);
+  }
+  get nanoWordCount(): number { return countMnemonicWords(normalizeRecoveryMnemonic(this.nanoMnemonic, false)); }
+  get bip39WordCount(): number { return countMnemonicWords(normalizeRecoveryMnemonic(this.bip39Mnemonic, true)); }
+  get nanoMnemonicStatus(): MnemonicStatus { return this.nanoValidation(); }
+  get bip39MnemonicStatus(): MnemonicStatus { return this.bip39Validation(); }
+
+  private async checkImportMnemonic(value: string, bip39: boolean): Promise<void> {
+    const kind = bip39 ? 'bip39' : 'nano';
+    const revision = ++this.mnemonicChecks[kind];
+    const status = bip39 ? this.bip39Validation : this.nanoValidation;
+    const mnemonic = normalizeRecoveryMnemonic(value, bip39);
+    const count = countMnemonicWords(mnemonic);
+    if (!count) { status.set('idle'); return; }
+    if (bip39 ? !BIP39_WORD_COUNTS.includes(count) : count !== 24) {
+      status.set('invalid');
+      return;
+    }
+    status.set('pending');
+    const valid = await validateMnemonic(mnemonic);
+    // Ignore stale checks after any further edit, paste or QR import.
+    if (revision === this.mnemonicChecks[kind]) status.set(valid ? 'valid' : 'invalid');
+  }
+
+  get seedLength(): number { return this.importSeedModel.trim().length; }
+  get seedValid(): boolean { return validRecoveryHex(this.importSeedModel.trim()); }
+  get privateKeyLength(): number { return this.importPrivateKeyModel.trim().length; }
+  get privateKeyValid(): boolean { return validRecoveryHex(this.importPrivateKeyModel.trim()); }
+  get expandedKeyLength(): number { return this.importExpandedKeyModel.trim().length; }
+  get expandedKeyValid(): boolean { return validRecoveryHex(this.importExpandedKeyModel.trim(), true); }
   maskMnemonic = true;
   maskSecret = true;
   private readonly qrCamera = inject(QrCameraAvailabilityService);
@@ -88,7 +145,6 @@ export class ConfigureWalletComponent implements OnInit {
     if (bip39) this.importSeedBip39MnemonicModel = input.value;
     else this.importSeedMnemonicModel = input.value;
   }
-  importSeedBip39MnemonicModel = '';
   importSeedBip39MnemonicIndexModel = '0';
   importSeedBip39MnemonicPasswordModel = '';
   walletPasswordModel = '';
@@ -315,18 +371,19 @@ export class ConfigureWalletComponent implements OnInit {
       if (this.selectedImportOption === 'mnemonic' || this.selectedImportOption === 'seed') {
         if (this.selectedImportOption === 'seed') {
           const existingSeed = this.importSeedModel.trim();
-          if (existingSeed.length !== 64 || !this.util.nano.isValidSeed(existingSeed)) return this.notifications.sendError(this.translocoService.translate('ui-notifications.seed-invalid'));
+          if (!validRecoveryHex(existingSeed) || !this.util.nano.isValidSeed(existingSeed)) return this.notifications.sendError(this.translocoService.translate('ui-notifications.seed-invalid'));
           this.importSeed = existingSeed;
         } else if (this.selectedImportOption === 'mnemonic') {
           // Preserve word boundaries in pasted multiline recovery phrases.
-          const mnemonic = this.importSeedMnemonicModel.toLowerCase().trim().replace(/\s+/g, ' ');
+          const mnemonic = normalizeRecoveryMnemonic(this.importSeedMnemonicModel, false);
 
-          const words = mnemonic.split(' ');
-          if (words.length < 20) return this.notifications.sendError(this.translocoService.translate('ui-notifications.mnemonic-short'));
+          if (countMnemonicWords(mnemonic) !== 24) return this.notifications.sendError(this.translocoService.translate('ui-notifications.mnemonic-invalid'));
 
           // Try and decode the mnemonic
           try {
             const newSeed = await mnemonicToEntropy(mnemonic);
+            if (this.activePanel !== panels.import || this.selectedImportOption !== 'mnemonic' ||
+                mnemonic !== normalizeRecoveryMnemonic(this.importSeedMnemonicModel, false)) return;
             if (!newSeed || newSeed.length !== 64 || !this.util.nano.isValidSeed(newSeed)) return this.notifications.sendError(this.translocoService.translate('ui-notifications.mnemonic-invalid'));
             this.importSeed = newSeed.toUpperCase(); // Force uppercase, for consistency
           } catch (err) {
@@ -346,6 +403,9 @@ export class ConfigureWalletComponent implements OnInit {
 
         this.keyString = this.isExpanded ? this.importExpandedKeyModel : this.importPrivateKeyModel;
         this.keyString = this.keyString.trim();
+        if (!validRecoveryHex(this.keyString, this.isExpanded)) {
+          return this.notifications.sendError(this.translocoService.translate('ui-notifications.private-key-invalid'));
+        }
         if (this.isExpanded && this.keyString.length === 128) {
           // includes deterministic R value material which we ignore
           this.keyString = this.keyString.substring(0, 64);
@@ -357,22 +417,27 @@ export class ConfigureWalletComponent implements OnInit {
         }
       } else if (this.selectedImportOption === 'bip39-mnemonic') {
         // If bip39, import wallet as a single private key
-        const mnemonic = this.importSeedBip39MnemonicModel.trim().replace(/\s+/g, ' ');
-        if (!await validateMnemonic(mnemonic)) {
+        const mnemonic = normalizeRecoveryMnemonic(this.importSeedBip39MnemonicModel, true);
+        if (!BIP39_WORD_COUNTS.includes(countMnemonicWords(mnemonic)) || !await validateMnemonic(mnemonic)) {
           return this.notifications.sendError(this.translocoService.translate('ui-notifications.mnemonic-invalid'));
         }
+        if (this.activePanel !== panels.import || this.selectedImportOption !== 'bip39-mnemonic' ||
+            mnemonic !== normalizeRecoveryMnemonic(this.importSeedBip39MnemonicModel, true)) return;
         if (!this.validIndex) {
           return this.notifications.sendError(this.translocoService.translate('ui-notifications.account-index-invalid'));
         }
+        const index = this.importSeedBip39MnemonicIndexModel;
+        const passphrase = this.importSeedBip39MnemonicPasswordModel;
 
         // Native WebCrypto PBKDF2 retains the previous 2048-round SHA-512 derivation.
-        const bip39Seed = await mnemonicToSeedHex(
-          mnemonic, this.importSeedBip39MnemonicPasswordModel
-        );
+        const bip39Seed = await mnemonicToSeedHex(mnemonic, passphrase);
+        if (this.activePanel !== panels.import || this.selectedImportOption !== 'bip39-mnemonic' ||
+            mnemonic !== normalizeRecoveryMnemonic(this.importSeedBip39MnemonicModel, true) ||
+            index !== this.importSeedBip39MnemonicIndexModel ||
+            passphrase !== this.importSeedBip39MnemonicPasswordModel) return;
 
         // derive private key from bip39 seed using the account index provided
-        const accounts = wallet.accounts(bip39Seed, Number(this.importSeedBip39MnemonicIndexModel),
-        Number(this.importSeedBip39MnemonicIndexModel));
+        const accounts = wallet.accounts(bip39Seed, Number(index), Number(index));
         this.keyString = accounts[0].privateKey;
         this.isExpanded = false;
       }

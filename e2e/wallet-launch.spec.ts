@@ -135,3 +135,38 @@ test('Import camera stays disabled when there is no video input', async ({ page 
   await page.locator('app-configure-wallet button.wallet-option').nth(3).click();
   await expect(page.locator('app-configure-wallet .import-qr-button')).toBeDisabled();
 });
+
+test('Recovery import requires valid seed format and a valid 24-word Nano checksum', async ({ page }) => {
+  await page.goto('/configure-wallet');
+  const setup = page.locator('app-configure-wallet');
+  const cards = setup.locator('button.wallet-option');
+  const submit = setup.locator('.uk-card-footer button');
+  await cards.nth(2).click();
+  const seed = setup.locator('.recovery-secret-input');
+  await expect(submit).toBeDisabled();
+  await seed.fill('a'.repeat(63));
+  await expect(setup.locator('#seed-format-status')).toContainText('63 / 64');
+  await expect(submit).toBeDisabled();
+  await seed.fill('g'.repeat(64));
+  await expect(seed).toHaveAttribute('aria-invalid', 'true');
+  await expect(submit).toBeDisabled();
+  await seed.fill('a'.repeat(65));
+  await expect(submit).toBeDisabled();
+  await seed.fill('aB09'.repeat(16));
+  await expect(submit).toBeEnabled();
+  await setup.locator('.import-panel-navigation').click();
+  await cards.nth(3).click();
+  const mnemonic = setup.locator('.mnemonic-secret-input');
+  await expect(submit).toBeDisabled();
+  await mnemonic.fill(Array(23).fill('abandon').join(' '));
+  await expect(setup.locator('#nano-format-status')).toContainText('23 / 24');
+  await expect(submit).toBeDisabled();
+  await mnemonic.fill(Array(24).fill('abandon').join(' '));
+  await expect(mnemonic).toHaveAttribute('aria-invalid', 'true');
+  await expect(submit).toBeDisabled();
+  // Public BIP39 test vector: never used to store funds.
+  await mnemonic.fill([...Array(23).fill('abandon'), 'art'].join(' '));
+  await expect(submit).toBeEnabled();
+  await mnemonic.fill('invalid');
+  await expect(submit).toBeDisabled();
+});
