@@ -130,8 +130,12 @@ available.
   get() assertions. A failed operation may leave an unused OS passkey.
 - The maintainer subsequently reported successful creation of a biometric
   passkey and successful device unlock on a smartphone with the modified
-  enrollment flow. Exact smartphone OS/browser versions and PoW vault,
-  restart or cancellation permutations were not reported.
+  enrollment flow, with two fingerprint confirmations during activation.
+  The maintainer also reported two PIN prompts during ChromeOS activation,
+  consistent with the fresh assertion check. Exact OS/browser versions,
+  ChromeOS subsequent unlock, PoW vault and restart/cancellation permutations
+  were not separately confirmed. The UI now explains that multiple biometric
+  or PIN confirmations may be needed during enrollment.
 - The separate Web Push revocation issue seen during attempted wallet
   deletion does not diagnose PRF compatibility and was not changed here.
 
@@ -143,7 +147,8 @@ available.
 | Windows 11 + Edge Stable | FAIL get() | NOT TESTED | 26300.10253 / Edge version not recorded | Same Windows Hello symptom |
 | Windows 10 + Chrome Stable | NOT TESTED | NOT TESTED | — | Separate compatibility decision |
 | Windows 10 + Edge Stable | NOT TESTED | NOT TESTED | — | Separate compatibility decision |
-| Smartphone wallet biometric unlock | Previously supported | PASS (maintainer report) | Not recorded | Fresh biometric enrollment and device unlock |\n| ChromeOS regression | Previously supported | NOT TESTED after self-check | — | Additional verification prompt expected |
+| Smartphone wallet biometric unlock | Previously supported | PASS (maintainer report) | Not recorded | Fresh enrollment with two fingerprint prompts and device unlock |
+| ChromeOS wallet enrollment | Previously supported | Activation tested (maintainer report) | Not recorded | Two PIN prompts; subsequent unlock not separately confirmed |
 | Electron/Ledger regression | NOT TESTED | NOT TESTED | — | — |
 
 ## Release decision
