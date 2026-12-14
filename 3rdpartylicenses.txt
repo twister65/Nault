@@ -3658,6 +3658,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 --------------------------------------------------------------------------------
+Package: ngx-window-token
+License: "MIT"
+
+
+--------------------------------------------------------------------------------
+Package: ngx-clipboard
+License: "MIT"
+
+
+--------------------------------------------------------------------------------
 Package: @ng-bootstrap/ng-bootstrap
 License: "MIT"
 
@@ -3987,16 +3997,6 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 Package: @zxing/ngx-scanner
-License: "MIT"
-
-
---------------------------------------------------------------------------------
-Package: ngx-window-token
-License: "MIT"
-
-
---------------------------------------------------------------------------------
-Package: ngx-clipboard
 License: "MIT"
 
 
