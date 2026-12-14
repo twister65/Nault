@@ -1,15 +1,16 @@
 # Windows PWA WebAuthn PRF — isolated validation (December 2026)
 
-**Status: Windows Hello get() failed in the pre-correction build; enrollment self-check added, not yet validated on Windows hardware. DO NOT MERGE until the acceptance gates below pass.**
+**Decision (14 December 2026): keep Windows browser/PWA device unlock disabled. Retain the enrollment self-check for supported platforms; smartphone wallet biometric enrollment and unlock succeeded in maintainer testing.**
 
-This test branch removes only the November Windows browser/PWA exclusion from
-`DeviceUnlockService.isSupported()`. The existing HTTPS/localhost, secure context,
-platform authenticator, `userVerification: 'required'`, 32-byte PRF result,
-AES-256-GCM encrypted password envelope, resource binding, and password recovery
-requirements remain unchanged. This branch now requires **a fresh PRF assertion
-and successful AES-GCM decryption before persisting enrollment**. The production
-restriction was introduced by
-[Nault PR #109](https://github.com/twister65/Nault/pull/109).
+The isolated test originally removed the November Windows browser/PWA
+exclusion from `DeviceUnlockService.isSupported()`. The test failed on
+Windows and this PR restores the original restriction introduced by
+[Nault PR #109](https://github.com/twister65/Nault/pull/109). The existing
+HTTPS/localhost, secure context, platform authenticator,
+`userVerification: 'required'`, 32-byte PRF result, AES-256-GCM envelope,
+resource binding and password fallback remain unchanged. Supported platforms
+now require a fresh assertion and successful AES-GCM decryption before
+persisting enrollment.
 
 ## Evidence and scope
 
@@ -32,7 +33,10 @@ browser version and WebAuthn provider type in the report. Windows 10 must be
 tested and assessed **separately**, and should not be declared supported without
 its own passing evidence.
 
-## Staging prerequisites
+## Historical staging prerequisites (for any future Windows-only experiment)
+
+The current PR no longer removes the Windows gate. The following protocol
+applies only to a separately authorized future isolated experiment.
 
 1. Deploy **this branch only** to an HTTPS **test-only origin**, not the
    production Nault domain. A Vercel Preview may be used, but record its exact
@@ -111,25 +115,50 @@ available.
   unrelated services such as Vercel working with passkeys do not alone prove
   successful PRF-derived decryption.
 
-## Results (update after the *new* build is actually deployed and tested)
+## Follow-up results (14 December 2026)
+
+- The staging alias `https://nault-tablet-css-test.vercel.app` was verified
+  to point to commit `99e34266e7d9954626b742a38b5b993e28deb584` containing
+  the new enrollment self-check.
+- After disabling the earlier local device-unlock association, the maintainer
+  attempted fresh enrollment under Windows. The Windows passkey dialog
+  reappeared after PIN entry; cancellation led to Nault's device-unlock
+  failure notification. The activation button remained available and the
+  wallet stayed unlocked. No successful enrollment was reported.
+- The cause of the repeated OS prompt is not established. Nault has no
+  retry loop in enrollment: it invokes create(), followed by one or two
+  get() assertions. A failed operation may leave an unused OS passkey.
+- The maintainer subsequently reported successful creation of a biometric
+  passkey and successful device unlock on a smartphone with the modified
+  enrollment flow. Exact smartphone OS/browser versions and PoW vault,
+  restart or cancellation permutations were not reported.
+- The separate Web Push revocation issue seen during attempted wallet
+  deletion does not diagnose PRF compatibility and was not changed here.
+
+## Results
 
 | Environment | Before self-check | After self-check | OS build / browser | Notes |
 | --- | --- | --- | --- | --- |
-| Windows 11 + Chrome Stable | FAIL get() | NOT TESTED | 26300.10253 / Chrome 159.0.8154.59 | 1025, 0x8009000B |
+| Windows 11 + Chrome Stable | FAIL get() | FAIL fresh enrollment (repeated dialog, then cancellation) | 26300.10253 / Chrome 159.0.8154.59 (13 Dec) | 14 Dec test browser/build not independently re-recorded |
 | Windows 11 + Edge Stable | FAIL get() | NOT TESTED | 26300.10253 / Edge version not recorded | Same Windows Hello symptom |
 | Windows 10 + Chrome Stable | NOT TESTED | NOT TESTED | — | Separate compatibility decision |
 | Windows 10 + Edge Stable | NOT TESTED | NOT TESTED | — | Separate compatibility decision |
-| Android/ChromeOS regression | Previously supported | NOT TESTED | — | Additional verification prompt expected |
+| Smartphone wallet biometric unlock | Previously supported | PASS (maintainer report) | Not recorded | Fresh biometric enrollment and device unlock |\n| ChromeOS regression | Previously supported | NOT TESTED after self-check | — | Additional verification prompt expected |
 | Electron/Ledger regression | NOT TESTED | NOT TESTED | — | — |
 
 ## Release decision
 
-- Do not merge this test PR until CI is green and Windows 11 Edge + Chrome
-  tests have reproducibly passed for **both** wallet and PoW vault, including
-  cancellation, password fallback, persistence and credential invalidation.
-- Record exact builds, test evidence without secrets, and any provider-specific
-  exceptions. Repeat on Windows 10 separately; keep Windows 10 blocked if
-  PRF cannot be validated there.
-- A later production PR may replace the blanket Windows gate with a documented
-  OS/browser capability policy after review; do not assume Windows 10 and 11
-  have equivalent support. A test-branch preview is not a production release.
+- Restore the existing Windows web runtime restriction for wallet and PoW
+  enrollment and assertions, including already-enrolled profiles. Keep
+  previous encrypted records and normal password fallback intact.
+- Retain the enrollment self-check and its automated regressions for supported
+  platforms. The smartphone wallet flow passed maintainer testing; this does
+  not establish a pass for all PoW, ChromeOS or hardware permutations.
+- Before v1.20.0, require successful CI and confirm the restored gate in a
+  Windows browser/PWA. Additional supported-platform regression checks are
+  recommended. No Windows support claim and no Electron native biometric
+  support claim are made.
+- Future Windows re-enablement requires a separate isolated test with
+  successful PRF enrollment and unlock for wallet and PoW, on each supported
+  OS/browser combination, with the original protocol above. Never weaken the
+  PRF check or replace it with a successful PIN/biometric prompt alone.

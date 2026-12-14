@@ -339,6 +339,51 @@ describe('AppSettingsService', () => {
         expect(onFailover).toHaveBeenCalledTimes(1);
     }));
 
+    it('restores failover for old Preview public-node pins and switches on verified failure', inject([AppSettingsService], (service: AppSettingsService) => {
+        service.settings.serverName = 'twister32-rsnano';
+        service.settings.serverPinned = true; // Persisted by the initial PR #147 Preview
+        service.loadServerSettings();
+        expect(service.settings.serverPinned).toBe(false);
+        expect(service.settings.serverAPI).toBe('https://twister32.changeip.net/proxy');
+        expect(service.activateFailover('twister32-rsnano', 'https://twister32.changeip.net/proxy', 'https://rainstorm.city/api')).toBe(true);
+        expect(service.settings.serverName).toBe('rainstorm');
+        expect(service.settings.serverAPI).toBe('https://rainstorm.city/api');
+        expect(service.settings.serverWS).toBe('wss://rainstorm.city/websocket');
+        expect(JSON.parse(localStorage.getItem(service.storeKey)!).serverPinned).toBe(false);
+    }));
+
+    it('keeps authenticated private nodes pinned despite the public failover change', inject([AppSettingsService], (service: AppSettingsService) => {
+        const previous = localStorage.getItem(service.storeKey);
+        const nodes = localStorage.getItem('nanovault-rpc-local-nodes');
+        try {
+            const id = service.saveLocalNode('Private RPC', 'https://private.example/rpc',
+                'wss://private.example/ws', 'secret');
+            service.settings.serverName = id;
+            service.settings.serverPinned = true;
+            service.loadServerSettings();
+            expect(service.settings.serverPinned).toBe(true);
+            expect(service.activateFailover(id, 'https://private.example/rpc',
+                'https://rainstorm.city/api')).toBe(false);
+        } finally {
+            if (previous === null) localStorage.removeItem(service.storeKey);
+            else localStorage.setItem(service.storeKey, previous);
+            if (nodes === null) localStorage.removeItem('nanovault-rpc-local-nodes');
+            else localStorage.setItem('nanovault-rpc-local-nodes', nodes);
+        }
+    }));
+
+    it('retains the selected fallback and best mode while ranked scans are unavailable', inject([AppSettingsService], (service: AppSettingsService) => {
+        service.settings.serverPinned = false;
+        service.settings.serverName = 'random';
+        service.settings.serverAPI = 'https://twister32.changeip.net/proxy';
+        expect(service.activateFailover('random', 'https://twister32.changeip.net/proxy', 'https://rainstorm.city/api')).toBe(true);
+        expect(service.settings.serverName).toBe('random');
+        expect(service.settings.serverAPI).toBe('https://rainstorm.city/api');
+        service.loadServerSettings();
+        expect(service.settings.serverName).toBe('random');
+        expect(service.settings.serverAPI).toBe('https://rainstorm.city/api');
+    }));
+
     it('never switches a custom RPC or explicit offline selection', inject([AppSettingsService], (service: AppSettingsService) => {
         service.settings.serverName = 'custom';
         service.settings.serverAPI = 'https://private.invalid/rpc';
@@ -438,6 +483,103 @@ describe('AppSettingsService', () => {
         }
         finally {
             service.removeLocalNode(id);
+        }
+    }));
+
+    it('does not store RPC authorization tokens in app settings or local-node preferences', inject([AppSettingsService], (service: AppSettingsService) => {
+        const previous = localStorage.getItem(service.storeKey);
+        const nodes = localStorage.getItem('nanovault-rpc-local-nodes');
+        const credential = 'Bearer session-only-secret';
+        let id = '';
+        try {
+            id = service.saveLocalNode('Private test RPC', 'https://private.example/rpc',
+                'wss://private.example/ws', credential);
+            service.setAppSettings({ serverName: id, serverAuth: credential });
+            expect(service.settings.serverAuth).toBe(credential);
+            expect(service.serverOptions.find(node => node.value === id)?.auth).toBe(credential);
+            expect(localStorage.getItem(service.storeKey)).not.toContain(credential);
+            expect(localStorage.getItem('nanovault-rpc-local-nodes')).not.toContain(credential);
+            expect(JSON.parse(localStorage.getItem(service.storeKey) || '{}').serverAuth).toBeUndefined();
+
+            service.loadAppSettings();
+            expect(service.settings.serverAuth).toBe(credential);
+            expect(service.serverOptions.find(node => node.value === id)?.allowFailover).toBe(false);
+
+            // Simulate a fresh app session without the previous in-memory token.
+            (service as any).localAuth.clear();
+            service.settings.serverAuth = null;
+            service.loadAppSettings();
+            const savedNode = service.serverOptions.find(node => node.value === id);
+            expect(savedNode?.auth).toBeNull();
+            expect(savedNode?.authRequired).toBe(true);
+            expect(savedNode?.allowFailover).toBe(false);
+            expect(service.settings.serverAuth).toBeNull();
+        } finally {
+            if (id) (service as any).localAuth.delete(id);
+            if (previous === null) localStorage.removeItem(service.storeKey);
+            else localStorage.setItem(service.storeKey, previous);
+            if (nodes === null) localStorage.removeItem('nanovault-rpc-local-nodes');
+            else localStorage.setItem('nanovault-rpc-local-nodes', nodes);
+        }
+    }));
+
+    it('never forwards a private RPC token when an existing local node endpoint changes', inject([AppSettingsService], (service: AppSettingsService) => {
+        const saved = localStorage.getItem('nanovault-rpc-local-nodes');
+        let id = '';
+        try {
+            id = service.saveLocalNode('Private RPC', 'https://trusted.example/rpc',
+                'wss://trusted.example/ws', 'Bearer exact-host-secret');
+            const edited = service.saveLocalNode('Updated endpoint', 'https://other.example/rpc',
+                'wss://other.example/ws', null, id);
+            expect(edited).toBe(id);
+            const node = service.serverOptions.find(candidate => candidate.value === id);
+            expect(node?.auth).toBeNull();
+            expect(node?.authRequired).toBe(true);
+            expect(node?.allowFailover).toBe(false);
+            expect(localStorage.getItem('nanovault-rpc-local-nodes')).not.toContain('exact-host-secret');
+
+            service.saveLocalNode('Updated endpoint', 'https://other.example/rpc',
+                'wss://other.example/ws', 'Bearer new-host-secret', id);
+            expect(service.serverOptions.find(candidate => candidate.value === id)?.auth)
+                .toBe('Bearer new-host-secret');
+        } finally {
+            if (id) service.removeLocalNode(id);
+            if (saved === null) localStorage.removeItem('nanovault-rpc-local-nodes');
+            else localStorage.setItem('nanovault-rpc-local-nodes', saved);
+        }
+    }));
+
+    it('scrubs old cleartext credentials while retaining an authenticated local node as private', inject([AppSettingsService], (service: AppSettingsService) => {
+        const previous = localStorage.getItem(service.storeKey);
+        const nodes = localStorage.getItem('nanovault-rpc-local-nodes');
+        const id = 'local-legacy-private';
+        const legacyAuth = 'Bearer old-stored-secret';
+        try {
+            localStorage.setItem(service.storeKey, JSON.stringify({
+                ...service.settings, serverName: id,
+                serverAPI: 'https://legacy.example/rpc', serverAuth: legacyAuth
+            }));
+            localStorage.setItem('nanovault-rpc-local-nodes', JSON.stringify([{
+                name: 'Legacy private RPC', value: id, api: 'https://legacy.example/rpc',
+                ws: 'wss://legacy.example/ws', auth: legacyAuth, isLocal: true,
+                shouldRandom: false, allowFailover: false
+            }]));
+            service.loadAppSettings();
+            expect(service.settings.serverName).toBe(id);
+            expect(service.settings.serverAPI).toBe('https://legacy.example/rpc');
+            expect(service.settings.serverAuth).toBeNull();
+            expect(localStorage.getItem(service.storeKey)).not.toContain(legacyAuth);
+            expect(localStorage.getItem('nanovault-rpc-local-nodes')).not.toContain(legacyAuth);
+            expect(JSON.parse(localStorage.getItem(service.storeKey) || '{}').serverAuth).toBeUndefined();
+            const restored = service.serverOptions.find(node => node.value === id);
+            expect(restored?.authRequired).toBe(true);
+            expect(restored?.allowFailover).toBe(false);
+            expect(service.activateFailover(id, 'https://legacy.example/rpc', 'https://rainstorm.city/api')).toBe(false);
+        } finally {
+            if (previous === null) localStorage.removeItem(service.storeKey);
+            else localStorage.setItem(service.storeKey, previous);
+            if (nodes === null) localStorage.removeItem('nanovault-rpc-local-nodes');
+            else localStorage.setItem('nanovault-rpc-local-nodes', nodes);
         }
     }));
 

@@ -14,6 +14,8 @@ import {PriceService} from './price.service';
 import {LedgerService, LedgerStatus, LedgerUsbModel} from './ledger.service';
 import { NoPaddingZerosPipe } from 'app/pipes/no-padding-zeros.pipe';
 import { DeviceUnlockService } from './device-unlock.service';
+import { encodeWalletQr, decryptWalletQr, MAX_WALLET_QR_ACCOUNTS } from './wallet-qr-transfer';
+import { isStrongWalletPassword } from './wallet-encryption';
 
 export type WalletType = 'seed' | 'ledger' | 'privateKey' | 'expandedKey';
 
@@ -100,6 +102,8 @@ export class WalletService {
   storeKey = `nanovault-wallet`;
   // Contains only ciphertext. Never serialize the unlocked software seed.
   private walletCiphertext: string | null = null;
+  private walletSecurityRevision = 0;
+  private passwordWriteInProgress = false;
 
   // Route guards wait until the app has restored any persisted wallet.
   readonly walletLoaded$ = new BehaviorSubject<boolean>(false);
@@ -547,22 +551,110 @@ export class WalletService {
     if (this.wallet.type === 'ledger' || this.wallet.locked || !this.wallet.seed) {
       throw new Error('An unlocked software wallet is required');
     }
-    // Encrypt before updating either password or stored ciphertext. A failed KDF
-    // must leave the previous encrypted backup and password unchanged.
-    const encrypted = await encryptWalletSecret(this.wallet.seed, password, this.wallet.type);
+    if (this.passwordWriteInProgress) throw new Error('Wallet password write already in progress');
+
+    const revision = this.walletSecurityRevision;
+    const secret = this.wallet.seed;
+    const kind = this.wallet.type;
     const previousEncrypted = this.walletCiphertext;
     const previousPassword = this.wallet.password;
-    this.walletCiphertext = encrypted;
-    this.wallet.password = password;
+    this.passwordWriteInProgress = true;
     try {
-      this.saveWalletExport();
-    } catch (err) {
-      this.walletCiphertext = previousEncrypted;
-      this.wallet.password = previousPassword;
-      throw err;
+      // Do not touch the previous backup until authenticated encryption succeeds.
+      const encrypted = await encryptWalletSecret(secret, password, kind);
+      // A lock/reset (even followed by an unlock) invalidates the pending write.
+      if (revision !== this.walletSecurityRevision || this.wallet.locked ||
+          this.wallet.seed !== secret || this.wallet.type !== kind ||
+          this.walletCiphertext !== previousEncrypted || this.wallet.password !== previousPassword) {
+        throw new Error('Wallet changed during password encryption');
+      }
+      this.walletCiphertext = encrypted;
+      this.wallet.password = password;
+      try {
+        this.saveWalletExport();
+      } catch (err) {
+        this.walletCiphertext = previousEncrypted;
+        this.wallet.password = previousPassword;
+        throw err;
+      }
+      // Only a committed password rotation invalidates the old device wrapper.
+      DeviceUnlockService.removeStored('wallet');
+    } finally {
+      this.passwordWriteInProgress = false;
     }
-    // Password rotation or explicit migration invalidates the old device wrapper.
-    DeviceUnlockService.removeStored('wallet');
+  }
+
+  canExportPortableWalletQr(): boolean {
+    return this.wallet.type !== 'ledger' && !this.wallet.locked && !!this.wallet.seed &&
+      isModernWalletCiphertext(this.walletCiphertext || '') &&
+      isStrongWalletPassword(this.wallet.password) &&
+      this.wallet.accounts.length > 0 && this.wallet.accounts.length <= MAX_WALLET_QR_ACCOUNTS;
+  }
+
+  async generatePortableWalletQr(): Promise<string> {
+    const { seed, password, type } = this.wallet;
+    if (!seed || type === 'ledger' || !this.canExportPortableWalletQr() || this.passwordWriteInProgress) {
+      throw new Error('Unlocked modern wallet required');
+    }
+    const revision = this.walletSecurityRevision;
+    const binding = this.walletCiphertext;
+    const indexes = this.wallet.accounts.map(a => a.index);
+    const code = await encodeWalletQr(seed, password, type, indexes);
+    if (revision !== this.walletSecurityRevision || this.wallet.locked ||
+        this.wallet.seed !== seed || this.wallet.password !== password || this.wallet.type !== type ||
+        this.passwordWriteInProgress || binding !== this.walletCiphertext ||
+        JSON.stringify(indexes) !== JSON.stringify(this.wallet.accounts.map(a => a.index))) {
+      throw new Error('Wallet changed during QR export');
+    }
+    return code;
+  }
+
+  /** Stage all cryptography and account derivation before touching the destination. */
+  async importPortableWalletQr(code: string, password: string, replaceConfirmed: boolean,
+      stillActive: () => boolean): Promise<void> {
+    const canReplace = () => !this.isConfigured() || (replaceConfirmed && !this.isLocked());
+    if (!canReplace() || this.passwordWriteInProgress || !stillActive()) throw new Error('Wallet replacement not authorized');
+    const revision = this.walletSecurityRevision;
+    const binding = this.walletCiphertext;
+    const { transfer, secret } = await decryptWalletQr(code, password);
+    // Transfer AAD is domain-separated; the stored wallet uses normal v2 AAD.
+    const ciphertext = await encryptWalletSecret(secret, password, transfer.kind);
+    const seedBytes = this.util.hex.toUint8(secret);
+    const accounts = transfer.indexes.map(index => {
+      const accountBytes = transfer.kind === 'seed'
+        ? this.util.account.generateAccountSecretKeyBytes(seedBytes, index) : seedBytes;
+      const keyPair = this.util.account.generateAccountKeyPair(accountBytes, transfer.kind === 'expandedKey');
+      return this.createKeyedAccount(index, accountBytes, keyPair);
+    });
+    if (!stillActive() || !canReplace() || this.passwordWriteInProgress ||
+        revision !== this.walletSecurityRevision || binding !== this.walletCiphertext) {
+      throw new Error('Wallet changed during QR import');
+    }
+    // A storage error must happen before the current wallet is reset.
+    if (this.appSettings.settings.walletStore === 'none') {
+      localStorage.removeItem(this.storeKey);
+    } else {
+      localStorage.setItem(this.storeKey, JSON.stringify({
+        type: transfer.kind, accounts: accounts.map(a => ({ id: a.id, index: a.index })),
+        selectedAccountId: null, ciphertext, locked: true,
+      }));
+    }
+    const previousIds = this.wallet.accounts.map(a => a.id);
+    this.resetWallet(false);
+    this.walletCiphertext = ciphertext;
+    this.wallet.type = transfer.kind;
+    this.wallet.seed = secret;
+    this.wallet.seedBytes = seedBytes;
+    this.wallet.password = password;
+    this.wallet.accounts = accounts;
+    // The previous device binding no longer matches even if removing it fails.
+    try { DeviceUnlockService.removeStored('wallet'); } catch { /* storage unavailable */ }
+    try {
+      if (previousIds.length) this.websocket.unsubscribeAccounts(previousIds);
+      this.websocket.subscribeAccounts(accounts.map(a => a.id));
+    } catch { /* transport failure cannot undo the committed local wallet */ }
+    this.accountsChanged$?.next();
+    void this.reloadBalances().catch(() => { /* offline import remains successful */ });
   }
 
   /** Binds device unlock to the actual encrypted wallet, never to a seed or a Ledger. */
@@ -616,6 +708,7 @@ export class WalletService {
 
   lockWallet() {
     if (!this.wallet.seed || !this.wallet.password || !this.walletCiphertext || this.wallet.locked) return false;
+    this.walletSecurityRevision = (this.walletSecurityRevision ?? 0) + 1;
     this.wallet.seed = this.walletCiphertext;
     this.wallet.seedBytes = null;
     this.wallet.accounts.forEach(a => { a.keyPair = null; a.secret = null; });
@@ -746,7 +839,11 @@ export class WalletService {
     this.wallet.seedBytes = this.util.hex.toUint8(seed);
     this.wallet.seed = seed;
 
-    await this.addWalletAccount();
+    // Account #0 is derived locally. Do not await a balance RPC here: a
+    // blocked/offline staging endpoint must not prevent encrypting and saving
+    // a newly generated wallet. The wizard refreshes balances only after the
+    // password-protected backup has been committed to localStorage.
+    await this.addWalletAccount(null, false);
 
     return this.wallet.seed;
   }
@@ -913,8 +1010,9 @@ export class WalletService {
   /**
    * Reset wallet to a base state, without changing reference to the main object
    */
-  resetWallet() {
-    if (this.wallet.accounts.length) {
+  resetWallet(unsubscribe = true) {
+    this.walletSecurityRevision = (this.walletSecurityRevision ?? 0) + 1;
+    if (unsubscribe && this.wallet.accounts.length) {
       this.websocket.unsubscribeAccounts(this.wallet.accounts.map(a => a.id)); // Unsubscribe from old accounts
     }
     this.wallet.type = 'seed';

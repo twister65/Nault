@@ -1,4 +1,15 @@
 {
+  "wallet-qr": {
+    "export": "Als QR-Code exportieren",
+    "import": "Aus QR-Code importieren",
+    "scan-help": "Öffnen Sie Nault auf dem Zielgerät und scannen Sie den verschlüsselten QR-Code. Das Passwort der Quell-Wallet ist erforderlich. Halten Sie den QR-Code geheim.",
+    "password-help": "Geben Sie das Passwort der exportierten Wallet ein, um sie lokal zu entschlüsseln.",
+    "replace-confirm": "Ich habe die aktuelle Wallet gesichert und bestätige den Austausch.",
+    "unlock-destination": "Entsperren Sie die aktuelle Wallet vor dem Austausch.",
+    "export-failed": "Sicherer QR-Code konnte nicht erstellt werden. Exportieren Sie stattdessen eine Datei.",
+    "import-failed": "QR-Import fehlgeschlagen. Prüfen Sie Passwort und Daten; die bestehende Wallet wurde nicht ersetzt.",
+    "ledger-replace": "Der Import einer Software-Wallet ersetzt die aktuelle Ledger-Konfiguration. Sie können Ledger später erneut verbinden."
+  },
   
     "device-unlock": {
       "title": "Mit Geräteschutz entsperren",
@@ -272,6 +283,8 @@
     "password-empty": "Das Passwort darf nicht leer sein.",
     "password-updated": "Wallet-Passwort erfolgreich aktualisiert.",
     "wallet-seed-copied": "Wallet-Seed in die Zwischenablage kopiert!",
+    "wallet-private-key-copied": "Privater Schlüssel in die Zwischenablage kopiert!",
+    "wallet-export-copied": "Wallet-Export in die Zwischenablage kopiert!",
     "wallet-export-downloaded": "Wallet-Export heruntergeladen!",
     "history-server-limit": "Verwenden Sie zum Exportieren weiterer Transaktionen einen benutzerdefinierten Nault-Server.",
     "history-invalid-limit": "Ungültiges Transaktionslimit.",
@@ -669,6 +682,7 @@
     "wallet-unlocked": "Wallet entsperrt",
     "configure-wallet": "Wallet einrichten",
     "unlock-wallet": "Wallet entsperren",
+    "enter-wallet-password": "Wallet-Passwort eingeben",
     "unlock": "Entsperren",
     "ble-notifications-lost": "Web Bluetooth empfängt keine Benachrichtigungen mehr.",
     "reset-bluetooth": "Bluetooth-Sitzung zurücksetzen",
@@ -899,6 +913,8 @@
     "bip-passphrase-tip": "Nur nötig, wenn Ihre BIP39-Phrase durch eine zusätzliche Passphrase geschützt ist.",
     "optional": "Optional",
     "seed-placeholder": "Hexadezimaler Wiederherstellungs-Seed mit 64 Zeichen",
+    "mask-mnemonic": "Wiederherstellungsphrase verbergen",
+    "mask-secret": "Geheimen Text verbergen",
     "mnemonic-placeholder": "Wiederherstellungsphrase mit 24 Wörtern",
     "bip-placeholder": "BIP39-Wiederherstellungsphrase (12, 15, 18, 21 oder 24 Wörter)",
     "index-placeholder": "0 bis {{max}}",
@@ -959,6 +975,7 @@
     "legacy-migration-confirm": "Vergewissern Sie sich vor der Migration dieses älteren Wallets, dass Sie Ihren Wiederherstellungs-Seed oder eine funktionierende Offline-Sicherung haben. Beim Ändern des Passworts wird das lokale Wallet im neuen Format erneut verschlüsselt. Bereits exportierte Sicherungen behalten ihr ursprüngliches Passwort. Fortfahren?",
     "password-mismatch": "Die Passwörter stimmen nicht überein!",
     "password-update": "Passwort aktualisieren",
+    "unlock-password-change": "Entsperren Sie die Wallet, um das Passwort zu ändern.",
     "backup-title": "Wallet sichern",
     "unlock-seed": "Wallet entsperren, um auf Seed oder Wiederherstellungsphrase zuzugreifen.",
     "unlock-key": "Wallet entsperren, um auf den privaten Schlüssel zuzugreifen.",

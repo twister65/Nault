@@ -1,4 +1,15 @@
 {
+  "wallet-qr": {
+    "export": "Exporter en QR code",
+    "import": "Importer depuis un QR code",
+    "scan-help": "Sur l’autre appareil, ouvrez Nault et scannez ce QR code chiffré. Le mot de passe du portefeuille source sera nécessaire. Gardez le QR code confidentiel.",
+    "password-help": "Saisissez le mot de passe du portefeuille exporté pour le déchiffrer localement.",
+    "replace-confirm": "J’ai sauvegardé le portefeuille actuel et je confirme son remplacement.",
+    "unlock-destination": "Déverrouillez le portefeuille actuel avant de le remplacer.",
+    "export-failed": "Impossible de générer le QR code sécurisé. Utilisez plutôt l’exportation dans un fichier.",
+    "import-failed": "Impossible d’importer le QR code. Vérifiez le mot de passe et les données ; le portefeuille existant n’a pas été remplacé.",
+    "ledger-replace": "L’importation d’un portefeuille logiciel remplace la configuration Ledger actuelle. Vous pourrez reconnecter votre Ledger ultérieurement."
+  },
   
     "device-unlock": {
       "title": "Déverrouillage avec l'appareil",
@@ -544,6 +555,7 @@
     "wallet-unlocked": "Portefeuille déverrouillé",
     "configure-wallet": "Configurer le portefeuille",
     "unlock-wallet": "Déverrouiller le portefeuille",
+    "enter-wallet-password": "Saisissez le mot de passe du portefeuille",
     "unlock": "Déverrouiller",
     "ble-notifications-lost": "Web Bluetooth ne reçoit plus de notifications.",
     "reset-bluetooth": "Réinitialiser la session Bluetooth",
@@ -746,6 +758,8 @@
     "bip-passphrase-tip": "Nécessaire uniquement si votre phrase BIP39 est protégée par une phrase secrète supplémentaire.",
     "optional": "Facultatif",
     "seed-placeholder": "Seed de récupération : 64 caractères hexadécimaux",
+    "mask-mnemonic": "Masquer la phrase mnémonique",
+    "mask-secret": "Masquer le texte",
     "mnemonic-placeholder": "Phrase de récupération de 24 mots",
     "bip-placeholder": "Phrase BIP39 (12, 15, 18, 21 ou 24 mots)",
     "index-placeholder": "0 à {{max}}",
@@ -834,6 +848,7 @@
     "legacy-migration-confirm": "Avant de migrer cet ancien portefeuille, vérifiez votre seed de récupération ou une sauvegarde hors ligne fonctionnelle. Le changement de mot de passe rechiffrera le portefeuille local dans le nouveau format. Les sauvegardes précédemment exportées conserveront leur ancien mot de passe. Continuer ?",
     "password-mismatch": "Les mots de passe ne correspondent pas !",
     "password-update": "Mettre à jour le mot de passe",
+    "unlock-password-change": "Déverrouillez le portefeuille pour modifier son mot de passe.",
     "backup-title": "Sauvegarder le portefeuille",
     "unlock-seed": "Déverrouillez le portefeuille pour accéder à la seed ou à la phrase de récupération.",
     "unlock-key": "Déverrouillez le portefeuille pour accéder à la clé privée.",
@@ -918,6 +933,8 @@
     "password-empty": "Le mot de passe ne peut pas être vide.",
     "password-updated": "Mot de passe du portefeuille mis à jour avec succès.",
     "wallet-seed-copied": "Seed du portefeuille copiée dans le presse-papiers !",
+    "wallet-private-key-copied": "Clé privée copiée dans le presse-papiers !",
+    "wallet-export-copied": "Exportation du portefeuille copiée dans le presse-papiers !",
     "wallet-export-downloaded": "Exportation du portefeuille téléchargée !",
     "history-server-limit": "Pour exporter davantage de transactions, utilisez un serveur Nault personnalisé.",
     "history-invalid-limit": "Limite de transactions invalide.",

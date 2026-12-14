@@ -3,6 +3,8 @@ import { BigNumber } from 'bignumber.js';
 import { of, Subject, BehaviorSubject } from 'rxjs';
 import { LedgerStatus } from './ledger.service';
 import { WalletService } from './wallet.service';
+import { decryptWalletSecret } from './wallet-encryption';
+import { decryptWalletQr } from './wallet-qr-transfer';
 import { PublishedSend } from './api.service';
 import { fakeAsync, tick, flushMicrotasks } from '@angular/core/testing';
 
@@ -887,4 +889,118 @@ describe('WalletService reconciliation after a published send', () => {
         expect(notifications.sendInfo).toHaveBeenCalledTimes(1);
         expect(refresh).toHaveBeenCalledTimes(2);
     }));
+});
+
+
+describe('WalletService new-wallet setup without RPC dependency', () => {
+    const seed = '0123456789ABCDEF'.repeat(4);
+    const password = 'Disposable password for offline wallet test';
+
+    function setup() {
+        const service = Object.create(WalletService.prototype) as WalletService;
+        const wallet: any = {
+            type: 'seed', locked: false, seed: '', seedBytes: null, password: '',
+            accounts: [], selectedAccount: null, selectedAccountId: null, locked$: new BehaviorSubject(false)
+        };
+        (service as any).wallet = wallet;
+        (service as any).storeKey = 'nanovault-wallet-offline-test';
+        (service as any).util = { hex: { toUint8: vi.fn().mockReturnValue(new Uint8Array(32)) } };
+        (service as any).appSettings = { settings: { walletStore: 'localStorage' } };
+        (service as any).walletCiphertext = null;
+
+        vi.spyOn(service, 'resetWallet').mockImplementation(() => {
+            wallet.type = 'seed';
+            wallet.seed = '';
+            wallet.seedBytes = null;
+            wallet.locked = false;
+            wallet.password = '';
+            wallet.accounts = [];
+            (service as any).walletCiphertext = null;
+        });
+        const account = { id: 'nano_test_only', index: 0 } as any;
+        const add = vi.spyOn(service, 'addWalletAccount').mockImplementation(async () => {
+            wallet.accounts.push(account);
+            return account;
+        });
+        const rpc = vi.spyOn(service, 'reloadBalances').mockRejectedValue(new Error('RPC unavailable'));
+        localStorage.removeItem(service.storeKey);
+        return { service, wallet, add, rpc };
+    }
+
+    afterEach(() => {
+        localStorage.removeItem('nanovault-wallet-offline-test');
+    });
+
+    it('derives account #0 locally without waiting for a failing RPC', async () => {
+        const { service, wallet, add, rpc } = setup();
+        await expect(service.createNewWallet(seed)).resolves.toBe(seed);
+        expect(add).toHaveBeenCalledWith(null, false);
+        expect(rpc).not.toHaveBeenCalled();
+        expect(wallet.accounts).toHaveLength(1);
+        expect(wallet.seed).toBe(seed);
+    });
+
+    it('encrypts and saves the new wallet even when RPC is unavailable', async () => {
+        const { service, rpc } = setup();
+        await service.createNewWallet(seed);
+        await service.setSoftwareWalletPassword(password);
+
+        const saved = JSON.parse(localStorage.getItem(service.storeKey) || 'null');
+        expect(saved).toBeTruthy();
+        expect(saved.type).toBe('seed');
+        expect(saved.locked).toBe(true);
+        expect(saved.accounts).toEqual([{ id: 'nano_test_only', index: 0 }]);
+        expect(saved.ciphertext).toMatch(/^nault:v2:/);
+        expect(JSON.stringify(saved)).not.toContain(seed);
+        expect(JSON.stringify(saved)).not.toContain(password);
+        expect(await decryptWalletSecret(saved.ciphertext, password, 'seed')).toBe(seed);
+        expect(rpc).not.toHaveBeenCalled();
+    });
+
+    it('rejects locked and overlapping password writes and preserves the backup if a lock interrupts encryption', async () => {
+        const { service, wallet } = setup();
+        await service.createNewWallet(seed);
+        await service.setSoftwareWalletPassword(password);
+        const previous = localStorage.getItem(service.storeKey);
+        const binding = service.getDeviceUnlockBinding();
+        const rotation = service.setSoftwareWalletPassword('Another fictional password');
+        await expect(service.setSoftwareWalletPassword('Concurrent fictional password')).rejects.toThrow('already in progress');
+        expect(service.lockWallet()).toBe(true);
+        await expect(rotation).rejects.toThrow('Wallet changed during password encryption');
+        await expect(service.setSoftwareWalletPassword('Locked fictional password')).rejects.toThrow('unlocked software wallet');
+        expect(wallet.locked).toBe(true);
+        expect(wallet.password).toBe('');
+        expect(service.getDeviceUnlockBinding()).toBe(binding);
+        expect(localStorage.getItem(service.storeKey)).toBe(previous);
+        expect(await decryptWalletSecret(JSON.parse(previous!).ciphertext, password, 'seed')).toBe(seed);
+    });
+
+    it('requires a non-null unlocked seed and rejects stale QR exports after locking', async () => {
+        const { service, wallet } = setup();
+        await service.createNewWallet(seed);
+        await service.setSoftwareWalletPassword(password);
+
+        const code = await service.generatePortableWalletQr();
+        expect((await decryptWalletQr(code, password)).secret).toBe(seed);
+        wallet.seed = null;
+        await expect(service.generatePortableWalletQr()).rejects.toThrow('Unlocked modern wallet required');
+        wallet.seed = seed;
+
+        const pending = service.generatePortableWalletQr();
+        expect(service.lockWallet()).toBe(true);
+        await expect(pending).rejects.toThrow('Wallet changed during QR export');
+        await expect(service.generatePortableWalletQr()).rejects.toThrow('Unlocked modern wallet required');
+    });
+
+    it('retains the previous encrypted backup when a storage write fails', async () => {
+        const { service } = setup();
+        localStorage.setItem(service.storeKey, 'previous-encrypted-backup');
+        vi.spyOn(service, 'saveWalletExport').mockImplementation(() => {
+            throw new Error('Simulated storage error');
+        });
+        await service.createNewWallet(seed);
+        await expect(service.setSoftwareWalletPassword(password)).rejects.toThrow('Simulated storage error');
+        expect(localStorage.getItem(service.storeKey)).toBe('previous-encrypted-backup');
+        expect(service.getDeviceUnlockBinding()).toBeNull();
+    });
 });

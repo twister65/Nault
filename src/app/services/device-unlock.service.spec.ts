@@ -1,5 +1,5 @@
 import { expect, vi } from "vitest";
-import { DeviceUnlockService } from './device-unlock.service';
+import { DeviceUnlockService, isWindowsWebDeviceUnlockDisabled } from './device-unlock.service';
 
 // The browser performs the platform authenticator ceremony; these tests
 // exercise only our local PRF-derived authenticated envelope and bindings.
@@ -34,27 +34,33 @@ class MockAuthenticatorUnlock extends DeviceUnlockService {
 }
 
 describe('WebAuthn PRF local device unlock', () => {
-    it('uses the same platform-authenticator capability check on Windows and other secure browsers', async () => {
-        // This verifies the removal of the temporary OS gate, not hardware PRF
-        // support. The isolated Windows PWA acceptance tests remain mandatory.
+    it('blocks Windows browsers/PWAs but preserves Android, ChromeOS, Linux and macOS', () => {
+        expect(isWindowsWebDeviceUnlockDisabled('Win32', 'Mozilla/5.0')).toBe(true);
+        expect(isWindowsWebDeviceUnlockDisabled('Win64', 'Mozilla/5.0')).toBe(true);
+        expect(isWindowsWebDeviceUnlockDisabled('Linux x86_64', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe(true);
+        expect(isWindowsWebDeviceUnlockDisabled('Linux armv8l', 'Mozilla/5.0 (Linux; Android 14; Pixel)')).toBe(false);
+        expect(isWindowsWebDeviceUnlockDisabled('Linux x86_64', 'Mozilla/5.0 (X11; CrOS x86_64 16000.0.0)')).toBe(false);
+        expect(isWindowsWebDeviceUnlockDisabled('MacIntel', 'Mozilla/5.0 (Macintosh)')).toBe(false);
+    });
+
+    it('does not probe platform authenticators on Windows, but checks capability on other platforms', async () => {
         const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32');
         const userAgent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
         const availability = vi.spyOn(PublicKeyCredential, 'isUserVerifyingPlatformAuthenticatorAvailable');
         try {
             const device = new DeviceUnlockService();
             availability.mockResolvedValue(true);
+            expect(await device.isSupported()).toBe(false);
+            expect(availability).not.toHaveBeenCalled();
+
+            platform.mockReturnValue('Linux x86_64');
+            userAgent.mockReturnValue('Mozilla/5.0 (X11; Linux x86_64)');
             expect(await device.isSupported()).toBe(true);
             expect(availability).toHaveBeenCalledTimes(1);
-
             availability.mockResolvedValue(false);
             expect(await device.isSupported()).toBe(false);
             availability.mockRejectedValue(new Error('Platform authenticator unavailable'));
             expect(await device.isSupported()).toBe(false);
-
-            platform.mockReturnValue('Linux x86_64');
-            userAgent.mockReturnValue('Mozilla/5.0 (X11; Linux x86_64)');
-            availability.mockResolvedValue(true);
-            expect(await device.isSupported()).toBe(true);
         } finally {
             availability.mockRestore();
             userAgent.mockRestore();
@@ -167,6 +173,39 @@ describe('WebAuthn PRF local device unlock', () => {
         expect(service.has('wallet')).toBe(false);
         await expect(service.unlock('wallet', 'anything')).rejects.toThrow();
         expect(service.has('pow')).toBe(false);
+    });
+
+    it('blocks enrollment and unlock for both purposes on Windows without deleting existing records', async () => {
+        await service.enroll('wallet', 'Test wallet password', 'wallet-v2');
+        await service.enroll('pow', 'Test vault password', 'vault-v2');
+        const walletRecord = localStorage.getItem('nault-device-unlock-prf-v1-wallet');
+        const powRecord = localStorage.getItem('nault-device-unlock-prf-v1-pow');
+        expect(walletRecord).toBeTruthy();
+        expect(powRecord).toBeTruthy();
+        const platform = vi.spyOn(navigator, 'platform', 'get').mockReturnValue('Win32');
+        const userAgent = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
+        try {
+            const windowsService = new DeviceUnlockService();
+            const create = vi.spyOn(navigator.credentials, 'create');
+            const get = vi.spyOn(navigator.credentials, 'get');
+            try {
+                expect(await windowsService.isSupported()).toBe(false);
+                for (const [purpose, binding] of [['wallet', 'wallet-v2'], ['pow', 'vault-v2']] as const) {
+                    await expect(windowsService.enroll(purpose, 'Another password', binding)).rejects.toThrow('Secure device unlock is not available');
+                    await expect(windowsService.unlock(purpose, binding)).rejects.toThrow('Secure device unlock is not available');
+                }
+                expect(create).not.toHaveBeenCalled();
+                expect(get).not.toHaveBeenCalled();
+                expect(localStorage.getItem('nault-device-unlock-prf-v1-wallet')).toBe(walletRecord);
+                expect(localStorage.getItem('nault-device-unlock-prf-v1-pow')).toBe(powRecord);
+            } finally {
+                get.mockRestore();
+                create.mockRestore();
+            }
+        } finally {
+            userAgent.mockRestore();
+            platform.mockRestore();
+        }
     });
 
     it('preserves existing encrypted enrollment across a compatible browser upgrade', async () => {

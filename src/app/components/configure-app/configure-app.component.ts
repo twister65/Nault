@@ -571,7 +571,9 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     this.serverAPI = settings.serverAPI;
     this.serverAPIUpdated = this.serverAPI;
     this.serverWS = settings.serverWS;
-    this.serverAuth = settings.serverAuth;
+    // Never prefill a secret into a browser input. Leaving it blank preserves
+    // any in-memory credential for the unchanged endpoint on Save.
+    this.serverAuth = null;
 
     this.minimumReceive = settings.minimumReceive;
     this.defaultRepresentative = settings.defaultRepresentative;
@@ -835,6 +837,9 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
   async updateServerSettings() {
     const newSettings: Partial<AppSettings> = {
       serverName: this.selectedServer ?? 'twister32-rsnano',
+      // Set below, after any local node edits are saved and eligibility is
+      // known. Public nodes remain preferred while healthy but can fail over.
+      serverPinned: false,
       serverAPI: null, serverWS: null, serverAuth: null
     };
     if (this.selectedServer === 'random') {
@@ -861,6 +866,12 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
       }
     }
 
+    const selectedNode = this.appSettings.serverOptions.find(option =>
+      option.value === newSettings.serverName);
+    // A user-selected public node must not be stuck offline. Keep only
+    // private/authenticated, RPC-only, and Offline settings pinned.
+    newSettings.serverPinned = newSettings.serverName !== 'random' &&
+      !(selectedNode?.allowFailover && !!selectedNode.ws && !selectedNode.auth);
     this.appSettings.setAppSettings(newSettings);
     this.appSettings.loadAppSettings();
     this.pow.syncProviderFromSettings(true);
@@ -881,11 +892,12 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     try {
       if (this.walletService.wallet?.accounts?.length) {
         await this.walletService.reloadBalances();
-      } else if (this.appSettings.settings.serverAPI && !this.appSettings.settings.serverWS) {
-        // For RPC-only nodes, check availability without a configured wallet.
-        // With WS configured, wait for an actual WS failure before probing:
-        // the user's selected node may already be answering node stats, and
-        // a synthetic burn-account query is not a reliable failure signal.
+      } else if (this.appSettings.settings.serverAPI) {
+        // Explicitly saving a server must validate its RPC even if its WebSocket
+        // appears connected: WS liveness alone does not prove wallet RPC health.
+        // This is a bounded block_count probe, NOT a synthetic account query.
+        // Share the pending probe with the WebSocket failure handler to avoid
+        // parallel failovers or redundant requests.
         await this.api.checkNodeAvailability(!this.walletService.isConfigured());
       }
     } catch (_) {
@@ -903,7 +915,7 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     this.serverAPIUpdated = this.appSettings.settings.serverAPI;
     this.serverAPI = this.serverAPIUpdated;
     this.serverWS = this.appSettings.settings.serverWS;
-    this.serverAuth = this.appSettings.settings.serverAuth;
+    this.serverAuth = null;
     this.serverNodeName = this.selectedLocalNode()?.name || '';
     if (this.selectedLocalNode()) this.localNodeToDeleteId = this.selectedLocalNode()!.value;
   }
@@ -928,7 +940,7 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
 
     if (savedMode === selected.value) {
       // Removing the actual configured endpoint requires a safe fallback.
-      this.appSettings.setAppSettings({ serverName: 'twister32-rsnano' });
+      this.appSettings.setAppSettings({ serverName: 'twister32-rsnano', serverPinned: false });
       this.appSettings.loadServerSettings();
       this.appSettings.saveAppSettings();
     } else if (savedMode === 'random' && activeBefore === selected.api) {
@@ -1003,7 +1015,8 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
       this.serverNodeName = custom.isLocal ? custom.name : '';
       this.serverAPIUpdated = null;
       this.serverWS = custom.ws;
-      this.serverAuth = custom.auth;
+      // An edited RPC URL must never inherit an already-entered token.
+      this.serverAuth = null;
       this.shouldRandom = custom.shouldRandom ? this.translocoService.translate('general.yes') : this.translocoService.translate('general.no');
     }
 

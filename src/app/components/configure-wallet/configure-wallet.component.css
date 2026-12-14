@@ -107,14 +107,6 @@ pre.mnemonic span.mnemonic-word::before {
   font-weight: 300;
 }
 
-.landing-container > div > .wallet-option > .icon > .more-options {
-  font-family: 'Montserrat', Arial, Helvetica, sans-serif;
-  margin: 0;
-  line-height: 1.2;
-  font-size: 36px;
-  font-weight: 300;
-}
-
 .landing-container > div > .wallet-option > .icon > .mnemonic > .mnemonic-row {
   min-width: 110px;
   display: flex;
@@ -155,12 +147,6 @@ pre.mnemonic span.mnemonic-word::before {
   hyphens: auto;
   margin-bottom: 12px;
 }
-.landing-container > div > .wallet-option > h2.long-header {
-  margin-top: 3px;
-  font-size: 17px;
-  font-weight: 500;
-}
-
 .landing-container > div > .wallet-option > p {
   font-family: 'Montserrat', Arial, Helvetica, sans-serif;
   margin: 0;
@@ -171,6 +157,10 @@ pre.mnemonic span.mnemonic-word::before {
 }
 
 .import-panel-navigation {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
   display: inline-flex;
   align-items: center;
   font-size: 24px;
@@ -181,4 +171,23 @@ pre.mnemonic span.mnemonic-word::before {
   margin-top: -2px;
   transition: border-color 100ms ease-in-out;
   margin-left: 5px;
+}
+
+/* Native disabled controls prevent camera activation by mouse and keyboard. */
+.import-qr-button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.import-qr-button:disabled {
+  opacity: .4;
+  cursor: default;
+  pointer-events: none;
+}
+.import-qr-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+.mnemonic-secret-input {
+  width: 100%;
 }

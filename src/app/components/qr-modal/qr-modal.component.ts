@@ -7,8 +7,9 @@ import { BarcodeFormat } from '@zxing/library';
 import { BehaviorSubject } from 'rxjs';
 import { UtilService } from '../../services/util.service';
 import * as bip39 from 'bip39';
+import { parseWalletQr } from '../../services/wallet-qr-transfer';
 
-export type QRType = 'account' | 'hash' | 'mnemonic' | 'generic';
+export type QRType = 'account' | 'hash' | 'mnemonic' | 'generic' | 'walletTransfer';
 
 @Component({
     selector: 'app-qr-modal',
@@ -57,6 +58,15 @@ export class QrModalComponent implements OnInit {
   }
 
   onCodeResult(resultString: string) {
+    if (this.type === 'walletTransfer') {
+      try {
+        parseWalletQr(resultString);
+        this.activeModal.close({ reference: this.reference, content: resultString });
+      } catch {
+        this.notifcationService.sendWarning(this.translocoService.translate('ui-notifications.qr-unrecognized'), { length: 5000, identifier: 'qr-not-recognized' });
+      }
+      return;
+    }
     let type: QRType | null = null;
     let content = '';
     // account
@@ -67,11 +77,21 @@ export class QrModalComponent implements OnInit {
       type = 'mnemonic';
       content = resultString;
     } else if (resultString.length === 128) {
-      // includes deterministic R value material which we ignore
-      resultString = resultString.substring(0, 64);
-      if (this.util.nano.isValidHash(resultString)) {
-        type = 'hash';
-        content = resultString;
+      // Never silently turn a 128-character expanded key into a 64-character
+      // seed or ordinary private key in the recovery forms. Preserve the full
+      // expanded key for validation before its existing import transformation.
+      if (this.reference === 'expanded1') {
+        if (/^[0-9a-fA-F]{128}$/.test(resultString)) {
+          type = 'hash';
+          content = resultString;
+        }
+      } else if (this.reference !== 'seed1' && this.reference !== 'priv1') {
+        // Preserve the legacy handling of other scanner callers.
+        resultString = resultString.substring(0, 64);
+        if (this.util.nano.isValidHash(resultString)) {
+          type = 'hash';
+          content = resultString;
+        }
       }
     } else if (this.util.nano.isValidHash(resultString)) {
       type = 'hash';

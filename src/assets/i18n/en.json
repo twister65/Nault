@@ -1,4 +1,15 @@
 {
+  "wallet-qr": {
+    "export": "Export as QR code",
+    "import": "Import from QR code",
+    "scan-help": "On the destination device, open Nault and scan this encrypted wallet QR code. You will need the source wallet password. Keep the QR private.",
+    "password-help": "Enter the password of the exported wallet to decrypt it locally.",
+    "replace-confirm": "I have backed up the current wallet and confirm its replacement.",
+    "unlock-destination": "Unlock the current wallet before replacing it.",
+    "export-failed": "Unable to generate the secure QR code. Use a file export instead.",
+    "import-failed": "Unable to import the QR code. Check the password and data; the existing wallet was not replaced.",
+    "ledger-replace": "Importing a software wallet replaces the current Ledger configuration. You can reconnect your Ledger later."
+  },
   
     "device-unlock": {
       "title": "Unlock with device security",
@@ -544,6 +555,7 @@
     "wallet-unlocked": "Wallet Unlocked",
     "configure-wallet": "Configure Wallet",
     "unlock-wallet": "Unlock Wallet",
+    "enter-wallet-password": "Enter wallet password",
     "unlock": "Unlock",
     "ble-notifications-lost": "Web Bluetooth stopped receiving notifications.",
     "reset-bluetooth": "Reset Bluetooth session",
@@ -746,6 +758,8 @@
     "bip-passphrase-tip": "Only required if your BIP39 phrase has an additional passphrase.",
     "optional": "Optional",
     "seed-placeholder": "64-character hexadecimal recovery seed",
+    "mask-mnemonic": "Hide recovery phrase",
+    "mask-secret": "Hide secret",
     "mnemonic-placeholder": "24-word recovery phrase",
     "bip-placeholder": "BIP39 recovery phrase (12, 15, 18, 21 or 24 words)",
     "index-placeholder": "0 to {{max}}",
@@ -834,6 +848,7 @@
     "legacy-migration-confirm": "Before migrating this legacy wallet, verify your recovery seed or a working offline backup. Changing the password will re-encrypt the local wallet using the new format. Existing exported backups will retain their original password. Continue?",
     "password-mismatch": "Passwords do not match!",
     "password-update": "Update password",
+    "unlock-password-change": "Unlock the wallet to change its password.",
     "backup-title": "Back up wallet",
     "unlock-seed": "Unlock wallet to access the recovery seed or phrase.",
     "unlock-key": "Unlock wallet to access the private key.",
@@ -918,6 +933,8 @@
     "password-empty": "Password cannot be empty.",
     "password-updated": "Wallet password updated successfully.",
     "wallet-seed-copied": "Wallet seed copied to clipboard!",
+    "wallet-private-key-copied": "Private key copied to clipboard!",
+    "wallet-export-copied": "Wallet export copied to clipboard!",
     "wallet-export-downloaded": "Wallet export downloaded!",
     "history-server-limit": "To export more transactions, use a custom Nault server.",
     "history-invalid-limit": "Invalid transaction limit.",

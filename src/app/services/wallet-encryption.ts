@@ -102,13 +102,15 @@ async function deriveKey(password: string, salt: Uint8Array<ArrayBuffer>): Promi
   );
 }
 
-function authenticatedContext(kind: SoftwareWalletKind): Uint8Array<ArrayBuffer> {
-  return new TextEncoder().encode('nault-wallet:v2:' + kind);
+function authenticatedContext(kind: SoftwareWalletKind, transferContext?: string): Uint8Array<ArrayBuffer> {
+  return new TextEncoder().encode(transferContext === undefined
+    ? 'nault-wallet:v2:' + kind
+    : 'nault-wallet:qr-transfer:v1:' + kind + ':' + transferContext);
 }
 
 /** Never call with a Ledger secret. Outputs a versioned, salted AEAD envelope. */
 export async function encryptWalletSecret(
-  secret: string, password: string, kind: SoftwareWalletKind
+  secret: string, password: string, kind: SoftwareWalletKind, transferContext?: string
 ): Promise<string> {
   assertSecret(secret);
   if (!isStrongWalletPassword(password)) throw new Error('Weak wallet password');
@@ -118,7 +120,7 @@ export async function encryptWalletSecret(
   const iv = crypto.getRandomValues(new Uint8Array(IV_LENGTH));
   const key = await deriveKey(password, salt);
   const ciphertext = await crypto.subtle.encrypt(
-    { name: 'AES-GCM', iv, additionalData: authenticatedContext(kind), tagLength: 128 },
+    { name: 'AES-GCM', iv, additionalData: authenticatedContext(kind, transferContext), tagLength: 128 },
     key, new TextEncoder().encode(secret)
   );
   const envelope: EncryptedSecretV2 = {
@@ -133,7 +135,7 @@ export async function encryptWalletSecret(
  * Errors deliberately do not distinguish incorrect passwords from corrupted data.
  */
 export async function decryptWalletSecret(
-  stored: string, password: string, kind: SoftwareWalletKind
+  stored: string, password: string, kind: SoftwareWalletKind, transferContext?: string
 ): Promise<string> {
   if (typeof stored !== 'string' || stored.length > MAX_PAYLOAD_LENGTH ||
       typeof password !== 'string' || (!password && !isLegacyWalletCiphertext(stored))) {
@@ -154,7 +156,7 @@ export async function decryptWalletSecret(
         data.length !== 80) throw new Error('Invalid encrypted wallet');
     const key = await deriveKey(password, salt);
     const plaintext = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv, additionalData: authenticatedContext(kind), tagLength: 128 },
+      { name: 'AES-GCM', iv, additionalData: authenticatedContext(kind, transferContext), tagLength: 128 },
       key, data
     );
     const secret = new TextDecoder('utf-8', { fatal: true }).decode(plaintext);
@@ -163,7 +165,7 @@ export async function decryptWalletSecret(
   }
 
   // Unknown versions must not silently fall through to the unauthenticated reader.
-  if (!isLegacyWalletCiphertext(stored)) throw new Error('Unsupported encrypted wallet format');
+  if (transferContext !== undefined || !isLegacyWalletCiphertext(stored)) throw new Error('Unsupported encrypted wallet format');
   try {
     const bytes = CryptoJS.AES.decrypt(stored, password);
     const secret = bytes.toString(CryptoJS.enc.Utf8);
