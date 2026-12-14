@@ -801,6 +801,7 @@
     "optional": "可選填",
     "seed-placeholder": "64 字元十六進位復原種子",
     "mask-mnemonic": "隱藏復原助記詞",
+    "mask-secret": "隱藏秘密資訊",
     "mnemonic-placeholder": "24 字詞復原助記詞",
     "bip-placeholder": "BIP39 復原助記詞（12、15、18、21 或 24 個字詞）",
     "index-placeholder": "0 至 {{max}}",

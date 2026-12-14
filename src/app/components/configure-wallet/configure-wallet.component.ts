@@ -55,6 +55,7 @@ export class ConfigureWalletComponent implements OnInit {
   importExpandedKeyModel = '';
   importSeedMnemonicModel = '';
   maskMnemonic = true;
+  maskSecret = true;
   private readonly qrCamera = inject(QrCameraAvailabilityService);
 
   get showImportCamera(): boolean {
@@ -485,6 +486,7 @@ export class ConfigureWalletComponent implements OnInit {
 
   setPanel(panel: panels) {
     this.setMnemonicMask(true);
+    this.maskSecret = true;
     this.activePanel = panel;
     if (panel === panels.landing) {
       this.isNewWallet = true;
@@ -541,6 +543,7 @@ export class ConfigureWalletComponent implements OnInit {
     if (!this.canScanImportQr) return;
     const qrResult = this.qrModalService.openQR(reference, type);
     qrResult.then((data) => {
+      this.maskSecret = true;
       switch (data.reference) {
         case 'seed1':
           this.importSeedModel = data.content;

@@ -801,6 +801,7 @@
     "optional": "Valgfritt",
     "seed-placeholder": "64-tegns heksadesimale gjenopprettingsfrø",
     "mask-mnemonic": "Skjul gjenopprettingsfrasen",
+    "mask-secret": "Skjul hemmeligheten",
     "mnemonic-placeholder": "24-ords gjenopprettingsfrase",
     "bip-placeholder": "BIP39-gjenopprettingsfrase (12, 15, 18, 21 eller 24 ord)",
     "index-placeholder": "0 til {{max}}",

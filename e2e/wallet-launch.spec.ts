@@ -66,12 +66,36 @@ test('Wallet setup offers five direct cards and preserves advanced recovery path
   await cards.nth(2).click();
   await expect(setup.locator('.advanced-private-key')).toBeVisible();
   await expect(setup.locator('.advanced-expanded-key')).toBeVisible();
+  const keyMask = setup.locator('.recovery-secret-mask-toggle');
+  const keyInput = setup.locator('.recovery-secret-input');
+  await expect(keyMask).toBeChecked();
+  await expect(keyInput).toHaveAttribute('type', 'password');
+  await keyInput.fill('fictional test seed');
+  await keyMask.uncheck();
+  await expect(keyInput).toHaveAttribute('type', 'text');
+  await expect(keyInput).toHaveValue('fictional test seed');
+  await keyMask.check();
+  await expect(keyInput).toHaveAttribute('type', 'password');
+  await expect(keyInput).toHaveValue('fictional test seed');
+  await keyMask.uncheck();
   await setup.locator('.advanced-expanded-key').click();
-  await expect(setup.locator('.uk-card-body input[type="text"]')).toHaveCount(1);
+  await expect(keyMask).toBeChecked();
+  await expect(keyInput).toHaveAttribute('type', 'password');
+  await keyInput.fill('fictional expanded key');
+  await keyMask.uncheck();
+  await expect(keyInput).toHaveAttribute('type', 'text');
+  await expect(keyInput).toHaveValue('fictional expanded key');
   await setup.locator('.import-panel-navigation').click();
   await cards.nth(2).click();
   await setup.locator('.advanced-private-key').click();
-  await expect(setup.locator('.uk-card-body input[type="text"]')).toHaveCount(1);
+  await expect(keyMask).toBeChecked();
+  await expect(keyInput).toHaveAttribute('type', 'password');
+  await keyInput.fill('fictional private key');
+  await keyMask.uncheck();
+  await expect(keyInput).toHaveAttribute('type', 'text');
+  await expect(keyInput).toHaveValue('fictional private key');
+  await keyMask.check();
+  await expect(keyInput).toHaveAttribute('type', 'password');
 });
 
 test('Web QR shortcut is visible but disabled without a configured wallet, even with a camera', async ({ page }) => {

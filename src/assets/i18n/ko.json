@@ -801,6 +801,7 @@
     "optional": "선택사항",
     "seed-placeholder": "64자 16진수 복구 시드",
     "mask-mnemonic": "복구 문구 숨기기",
+    "mask-secret": "비밀 정보 숨기기",
     "mnemonic-placeholder": "24단어 복구 문구",
     "bip-placeholder": "BIP39 복구 문구(12, 15, 18, 21 또는 24단어)",
     "index-placeholder": "0 ~ {{max}}",

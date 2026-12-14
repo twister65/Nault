@@ -801,6 +801,7 @@
     "optional": "可选",
     "seed-placeholder": "64 个字符的十六进制恢复种子",
     "mask-mnemonic": "隐藏恢复助记词",
+    "mask-secret": "隐藏秘密信息",
     "mnemonic-placeholder": "24 字恢复短语",
     "bip-placeholder": "BIP39 恢复短语（12、15、18、21 或 24 个单词）",
     "index-placeholder": "0 至 {{max}}",

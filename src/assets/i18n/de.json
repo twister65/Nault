@@ -900,6 +900,7 @@
     "optional": "Optional",
     "seed-placeholder": "Hexadezimaler Wiederherstellungs-Seed mit 64 Zeichen",
     "mask-mnemonic": "Wiederherstellungsphrase verbergen",
+    "mask-secret": "Geheimen Text verbergen",
     "mnemonic-placeholder": "Wiederherstellungsphrase mit 24 Wörtern",
     "bip-placeholder": "BIP39-Wiederherstellungsphrase (12, 15, 18, 21 oder 24 Wörter)",
     "index-placeholder": "0 bis {{max}}",

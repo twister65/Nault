@@ -801,6 +801,7 @@
     "optional": "Valinnainen",
     "seed-placeholder": "64-merkkinen heksadesimaalipalautussiemen",
     "mask-mnemonic": "Piilota palautuslause",
+    "mask-secret": "Piilota salaisuus",
     "mnemonic-placeholder": "24-sanainen palautuslause",
     "bip-placeholder": "BIP39-palautuslause (12, 15, 18, 21 tai 24 sanaa)",
     "index-placeholder": "0 numeroon {{max}}",

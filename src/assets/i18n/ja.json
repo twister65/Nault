@@ -801,6 +801,7 @@
     "optional": "オプション",
     "seed-placeholder": "64 文字の 16 進数のリカバリ シード",
     "mask-mnemonic": "復元フレーズを隠す",
+    "mask-secret": "秘密情報を隠す",
     "mnemonic-placeholder": "24 単語のリカバリーフレーズ",
     "bip-placeholder": "BIP39 リカバリフレーズ (12、15、18、21、または 24 ワード)",
     "index-placeholder": "0 ～ {{max}}",

@@ -60,6 +60,37 @@ describe('ConfigureWalletComponent', () => {
         }
     });
 
+    it('remasks seed and private-key fields on navigation and QR import', async () => {
+        const original = environment.desktop;
+        const camera = TestBed.inject(QrCameraAvailabilityService);
+        const open = vi.spyOn(TestBed.inject(QrModalService), 'openQR').mockResolvedValue({
+            reference: 'seed1', content: 'fictional test secret'
+        });
+        try {
+            environment.desktop = false;
+            expect(component.maskSecret).toBe(true);
+            component.maskSecret = false;
+            component.setPanel(component.panels.import);
+            expect(component.maskSecret).toBe(true);
+            await camera.refresh({ enumerateDevices: async () => [{ kind: 'videoinput' } as MediaDeviceInfo] } as unknown as MediaDevices);
+            for (const [reference, model] of [
+                ['seed1', 'importSeedModel'],
+                ['priv1', 'importPrivateKeyModel'],
+                ['expanded1', 'importExpandedKeyModel'],
+            ] as const) {
+                component.maskSecret = false;
+                open.mockResolvedValue({ reference, content: 'fictional test secret' });
+                component.openQR(reference, 'hash');
+                await Promise.resolve();
+                expect(component.maskSecret).toBe(true);
+                expect(component[model]).toBe('fictional test secret');
+            }
+        } finally {
+            environment.desktop = original;
+            camera.stop();
+        }
+    });
+
     it('preserves word boundaries when hiding multiline mnemonic input', () => {
         component.importSeedMnemonicModel = 'fictional\ntest   words';
         component.setMnemonicMask(true);

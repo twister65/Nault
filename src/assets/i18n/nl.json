@@ -801,6 +801,7 @@
     "optional": "Optioneel",
     "seed-placeholder": "Hexadecimaal herstelzaad van 64 tekens",
     "mask-mnemonic": "Herstelzin verbergen",
+    "mask-secret": "Geheime tekst verbergen",
     "mnemonic-placeholder": "Herstelzin van 24 woorden",
     "bip-placeholder": "BIP39-herstelzin (12, 15, 18, 21 of 24 woorden)",
     "index-placeholder": "0 tot {{max}}",

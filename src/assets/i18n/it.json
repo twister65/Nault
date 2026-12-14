@@ -801,6 +801,7 @@
     "optional": "Opzionale",
     "seed-placeholder": "Seme di recupero esadecimale di 64 caratteri",
     "mask-mnemonic": "Nascondi la frase di recupero",
+    "mask-secret": "Nascondi il segreto",
     "mnemonic-placeholder": "Frase di recupero di 24 parole",
     "bip-placeholder": "Frase di recupero BIP39 (12, 15, 18, 21 o 24 parole)",
     "index-placeholder": "Da 0 a {{max}}",
