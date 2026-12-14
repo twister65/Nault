@@ -100,6 +100,8 @@ export class WalletService {
   storeKey = `nanovault-wallet`;
   // Contains only ciphertext. Never serialize the unlocked software seed.
   private walletCiphertext: string | null = null;
+  private walletSecurityRevision = 0;
+  private passwordWriteInProgress = false;
 
   // Route guards wait until the app has restored any persisted wallet.
   readonly walletLoaded$ = new BehaviorSubject<boolean>(false);
@@ -547,22 +549,37 @@ export class WalletService {
     if (this.wallet.type === 'ledger' || this.wallet.locked || !this.wallet.seed) {
       throw new Error('An unlocked software wallet is required');
     }
-    // Encrypt before updating either password or stored ciphertext. A failed KDF
-    // must leave the previous encrypted backup and password unchanged.
-    const encrypted = await encryptWalletSecret(this.wallet.seed, password, this.wallet.type);
+    if (this.passwordWriteInProgress) throw new Error('Wallet password write already in progress');
+
+    const revision = this.walletSecurityRevision;
+    const secret = this.wallet.seed;
+    const kind = this.wallet.type;
     const previousEncrypted = this.walletCiphertext;
     const previousPassword = this.wallet.password;
-    this.walletCiphertext = encrypted;
-    this.wallet.password = password;
+    this.passwordWriteInProgress = true;
     try {
-      this.saveWalletExport();
-    } catch (err) {
-      this.walletCiphertext = previousEncrypted;
-      this.wallet.password = previousPassword;
-      throw err;
+      // Do not touch the previous backup until authenticated encryption succeeds.
+      const encrypted = await encryptWalletSecret(secret, password, kind);
+      // A lock/reset (even followed by an unlock) invalidates the pending write.
+      if (revision !== this.walletSecurityRevision || this.wallet.locked ||
+          this.wallet.seed !== secret || this.wallet.type !== kind ||
+          this.walletCiphertext !== previousEncrypted || this.wallet.password !== previousPassword) {
+        throw new Error('Wallet changed during password encryption');
+      }
+      this.walletCiphertext = encrypted;
+      this.wallet.password = password;
+      try {
+        this.saveWalletExport();
+      } catch (err) {
+        this.walletCiphertext = previousEncrypted;
+        this.wallet.password = previousPassword;
+        throw err;
+      }
+      // Only a committed password rotation invalidates the old device wrapper.
+      DeviceUnlockService.removeStored('wallet');
+    } finally {
+      this.passwordWriteInProgress = false;
     }
-    // Password rotation or explicit migration invalidates the old device wrapper.
-    DeviceUnlockService.removeStored('wallet');
   }
 
   /** Binds device unlock to the actual encrypted wallet, never to a seed or a Ledger. */
@@ -616,6 +633,7 @@ export class WalletService {
 
   lockWallet() {
     if (!this.wallet.seed || !this.wallet.password || !this.walletCiphertext || this.wallet.locked) return false;
+    this.walletSecurityRevision = (this.walletSecurityRevision ?? 0) + 1;
     this.wallet.seed = this.walletCiphertext;
     this.wallet.seedBytes = null;
     this.wallet.accounts.forEach(a => { a.keyPair = null; a.secret = null; });
@@ -918,6 +936,7 @@ export class WalletService {
    * Reset wallet to a base state, without changing reference to the main object
    */
   resetWallet() {
+    this.walletSecurityRevision = (this.walletSecurityRevision ?? 0) + 1;
     if (this.wallet.accounts.length) {
       this.websocket.unsubscribeAccounts(this.wallet.accounts.map(a => a.id)); // Unsubscribe from old accounts
     }

@@ -899,7 +899,7 @@ describe('WalletService new-wallet setup without RPC dependency', () => {
         const service = Object.create(WalletService.prototype) as WalletService;
         const wallet: any = {
             type: 'seed', locked: false, seed: '', seedBytes: null, password: '',
-            accounts: [], selectedAccount: null, selectedAccountId: null
+            accounts: [], selectedAccount: null, selectedAccountId: null, locked$: new BehaviorSubject(false)
         };
         (service as any).wallet = wallet;
         (service as any).storeKey = 'nanovault-wallet-offline-test';
@@ -954,6 +954,24 @@ describe('WalletService new-wallet setup without RPC dependency', () => {
         expect(JSON.stringify(saved)).not.toContain(password);
         expect(await decryptWalletSecret(saved.ciphertext, password, 'seed')).toBe(seed);
         expect(rpc).not.toHaveBeenCalled();
+    });
+
+    it('rejects locked and overlapping password writes and preserves the backup if a lock interrupts encryption', async () => {
+        const { service, wallet } = setup();
+        await service.createNewWallet(seed);
+        await service.setSoftwareWalletPassword(password);
+        const previous = localStorage.getItem(service.storeKey);
+        const binding = service.getDeviceUnlockBinding();
+        const rotation = service.setSoftwareWalletPassword('Another fictional password');
+        await expect(service.setSoftwareWalletPassword('Concurrent fictional password')).rejects.toThrow('already in progress');
+        expect(service.lockWallet()).toBe(true);
+        await expect(rotation).rejects.toThrow('Wallet changed during password encryption');
+        await expect(service.setSoftwareWalletPassword('Locked fictional password')).rejects.toThrow('unlocked software wallet');
+        expect(wallet.locked).toBe(true);
+        expect(wallet.password).toBe('');
+        expect(service.getDeviceUnlockBinding()).toBe(binding);
+        expect(localStorage.getItem(service.storeKey)).toBe(previous);
+        expect(await decryptWalletSecret(JSON.parse(previous!).ciphertext, password, 'seed')).toBe(seed);
     });
 
     it('retains the previous encrypted backup when a storage write fails', async () => {

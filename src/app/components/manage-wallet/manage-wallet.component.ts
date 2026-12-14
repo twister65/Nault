@@ -44,12 +44,17 @@ export class ManageWalletComponent implements OnInit, OnDestroy {
   newPassword = '';
   readonly minimumPasswordLength = MIN_WALLET_PASSWORD_LENGTH;
   confirmPassword = '';
+  passwordChangeBusy = false;
+  private passwordChangeRevision = 0;
 
   showQRExport = false;
   QRExportUrl = '';
   QRExportImg = '';
   seedMnemonicValue = '';
   private mnemonicSubscription: Subscription | null = null;
+  private accountSubscription: Subscription | null = null;
+  private walletReplacementSubscription: Subscription | null = null;
+  private destroyed = false;
   private mnemonicGeneration = 0;
 
   csvExportStarted = false;
@@ -77,15 +82,19 @@ export class ManageWalletComponent implements OnInit, OnDestroy {
     public settings: AppSettingsService) { }
 
   async ngOnInit() {
-    this.deviceUnlockSupported = await this.deviceUnlock.isSupported();
     this.wallet = this.walletService.wallet;
-    // Recompute only when unlocking, never as a synchronous template expression.
+    // Subscribe before any asynchronous capability check, so a lock cannot
+    // leave a previously entered password in this component.
     this.mnemonicSubscription = this.wallet.locked$.subscribe(locked => {
+      if (locked) this.clearPasswordChange();
       void this.refreshSeedMnemonic(locked);
     });
+    this.walletReplacementSubscription = this.wallet.newWallet$.subscribe(() => this.clearPasswordChange());
+    this.deviceUnlockSupported = await this.deviceUnlock.isSupported();
+    if (this.destroyed) return;
 
     // Update selected account if changed in the sidebar
-    this.walletService.wallet.selectedAccount$.subscribe(async acc => {
+    this.accountSubscription = this.walletService.wallet.selectedAccount$.subscribe(acc => {
       if (this.selAccountInit) {
         this.csvAccount = acc ? acc.id : (this.accounts.length > 0 ? this.accounts[0].id : '0');
       }
@@ -123,44 +132,65 @@ export class ManageWalletComponent implements OnInit, OnDestroy {
     this.notifications.sendSuccess(this.translocoService.translate('device-unlock.disabled'));
   }
 
-  async changePassword() {
-    if (this.newPassword !== this.confirmPassword) {
-      return this.notifications.sendError(this.translocoService.translate('ui-notifications.passwords-mismatch'));
-    }
-    if (!isStrongWalletPassword(this.newPassword)) {
-      return this.notifications.sendError(this.translocoService.translate('ui-notifications.password-minimum'));
-    }
-    if (this.walletService.isLocked()) {
-      const wasUnlocked = await this.walletService.requestWalletUnlock();
-      if (!wasUnlocked) return;
-    }
-
-    // Migrating an old backup must be an explicit opt-in, never a side-effect
-    // of unlocking an old wallet. Require confirmation that a recovery backup exists.
-    if (this.walletService.isLegacySoftwareWallet()) {
-      const UIkit = (window as unknown as { UIkit: { modal: {
-        confirm(message: string, options: { labels: { ok: string; cancel: string } }): Promise<unknown>
-      } } }).UIkit;
-      try {
-        await UIkit.modal.confirm(this.translocoService.translate('ui-manage-wallet.legacy-migration-confirm'), {
-          labels: {
-            ok: this.translocoService.translate('ui-manage-wallet.password-update'),
-            cancel: this.translocoService.translate('general.cancel'),
-          }
-        });
-      } catch {
-        return;
-      }
-    }
-    try {
-      await this.walletService.setSoftwareWalletPassword(this.newPassword);
-    } catch {
-      return this.notifications.sendError(this.translocoService.translate('ui-notifications.wallet-encryption-failed'));
-    }
+  private clearPasswordChange(): void {
+    ++this.passwordChangeRevision;
     this.newPassword = '';
     this.confirmPassword = '';
-    this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.password-updated'));
-    this.showQRExport = false;
+  }
+
+  get canChangePassword(): boolean {
+    return !this.walletService.isLocked() && !this.walletService.isLedgerWallet() &&
+      !!this.walletService.isConfigured() && !this.passwordChangeBusy;
+  }
+
+  async changePassword(): Promise<void> {
+    if (!this.canChangePassword || this.destroyed) return;
+    if (this.newPassword !== this.confirmPassword) {
+      this.notifications.sendError(this.translocoService.translate('ui-notifications.passwords-mismatch'));
+      return;
+    }
+    if (!isStrongWalletPassword(this.newPassword)) {
+      this.notifications.sendError(this.translocoService.translate('ui-notifications.password-minimum'));
+      return;
+    }
+
+    const revision = this.passwordChangeRevision;
+    const binding = this.walletService.getDeviceUnlockBinding();
+    this.passwordChangeBusy = true;
+    try {
+      // Legacy migration still requires explicit confirmation.
+      if (this.walletService.isLegacySoftwareWallet()) {
+        const UIkit = (window as unknown as { UIkit: { modal: {
+          confirm(message: string, options: { labels: { ok: string; cancel: string } }): Promise<unknown>
+        } } }).UIkit;
+        try {
+          await UIkit.modal.confirm(this.translocoService.translate('ui-manage-wallet.legacy-migration-confirm'), {
+            labels: {
+              ok: this.translocoService.translate('ui-manage-wallet.password-update'),
+              cancel: this.translocoService.translate('general.cancel'),
+            }
+          });
+        } catch {
+          return;
+        }
+      }
+      // Never resume an old form submission after locking or replacing a wallet.
+      if (this.destroyed || revision !== this.passwordChangeRevision ||
+          this.walletService.isLocked() || this.walletService.isLedgerWallet() ||
+          !this.walletService.isConfigured() || binding !== this.walletService.getDeviceUnlockBinding()) return;
+
+      await this.walletService.setSoftwareWalletPassword(this.newPassword);
+      this.clearPasswordChange();
+      this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.password-updated'));
+      this.showQRExport = false;
+      this.QRExportUrl = '';
+      this.QRExportImg = '';
+    } catch {
+      this.clearPasswordChange();
+      this.notifications.sendError(this.translocoService.translate('ui-notifications.wallet-encryption-failed'));
+    } finally {
+      this.passwordChangeBusy = false;
+    }
   }
 
   async exportWallet() {
@@ -178,9 +208,15 @@ export class ManageWalletComponent implements OnInit, OnDestroy {
     this.showQRExport = true;
   }
 
-  copied() {
+  copied(kind: 'mnemonic' | 'seed' | 'privateKey' | 'export' = 'seed'): void {
+    const keys = {
+      mnemonic: 'configure-wallet.new-wallet.successfully-copied-secret-recovery-mnemonic',
+      seed: 'ui-notifications.wallet-seed-copied',
+      privateKey: 'ui-notifications.wallet-private-key-copied',
+      export: 'ui-notifications.wallet-export-copied',
+    } as const;
     this.notifications.removeNotification('success-copied');
-    this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.wallet-seed-copied'), { identifier: 'success-copied' });
+    this.notifications.sendSuccess(this.translocoService.translate(keys[kind]), { identifier: 'success-copied' });
   }
 
   private async refreshSeedMnemonic(locked: boolean): Promise<void> {
@@ -199,6 +235,10 @@ export class ManageWalletComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.destroyed = true;
+    this.clearPasswordChange();
+    this.accountSubscription?.unsubscribe();
+    this.walletReplacementSubscription?.unsubscribe();
     this.mnemonicGeneration++;
     this.seedMnemonicValue = '';
     this.mnemonicSubscription?.unsubscribe();

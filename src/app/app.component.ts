@@ -1,5 +1,6 @@
 import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject} from '@angular/core';
 import { DeviceUnlockService } from './services/device-unlock.service';
+import { QrCameraAvailabilityService } from './services/qr-camera-availability.service';
 import { ReceivablePushService } from './services/receivable-push.service';
 import { WalletOverviewRefreshService } from './services/wallet-overview-refresh.service';
 import {WalletService, WalletAccount} from './services/wallet.service';
@@ -72,6 +73,31 @@ export class AppComponent implements OnInit, OnDestroy {
   @ViewChild('accountsDropdown') accountsDropdown!: ElementRef<HTMLElement>;
 
   wallet = this.walletService.wallet;
+
+  // The standalone scanner shortcut belongs to the web/PWA total-balance card only.
+  get showQrScanShortcut(): boolean {
+    return !environment.desktop && this.wallet.selectedAccount === null;
+  }
+
+  private readonly qrCamera = inject(QrCameraAvailabilityService);
+
+  get canScanQr(): boolean {
+    return this.showQrScanShortcut && !!this.walletService.isConfigured() && this.qrCamera.available();
+  }
+
+  refreshQrCameraAvailability(devices = navigator.mediaDevices): Promise<void> {
+    return this.qrCamera.refresh(devices);
+  }
+
+  @HostListener('window:focus')
+  onQrCameraFocus(): void {
+    if (!environment.desktop) void this.refreshQrCameraAvailability();
+  }
+
+  openQrScanner(): void {
+    if (!this.canScanQr) return;
+    void this.router.navigate(['/qr-scan']);
+  }
   node = this.nodeService.node;
   nanoPrice = this.price.price;
   fiatTimeout = 5 * 60 * 1000; // Update fiat prices every 5 minutes
@@ -276,6 +302,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.qrCamera.stop();
     if (this.nativeNetworkTimer !== null) {
       clearInterval(this.nativeNetworkTimer);
       this.nativeNetworkTimer = null;
@@ -376,7 +403,9 @@ export class AppComponent implements OnInit, OnDestroy {
 
   // Android does not always dispatch 'online' while the PWA is suspended.
   @HostListener('document:visibilitychange') onNetworkVisibilityChange(): void {
-    if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+    if (document.visibilityState !== 'visible') return;
+    this.onQrCameraFocus();
+    if (!navigator.onLine) return;
     // Focus/DevTools visibility changes must not start unnecessary burn-account
     // probes for an empty wallet while the WebSocket is already connected or
     // performing its normal handshake. WS failures have a dedicated handler.
@@ -401,6 +430,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
+    this.qrCamera.start();
     void this.deviceUnlock.isSupported().then(supported => this.deviceUnlockSupported = supported);
     this.onWindowResize(window);
     // Resolve Electron's native OS locale before choosing the initial Angular

@@ -2,6 +2,10 @@ import { expect, vi } from "vitest";
 import { ComponentTestModule, isolateConstructorIO } from '../../../testing/component-test.module';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { entropyToMnemonic } from '../../services/bip39-browser';
+import { environment } from 'environments/environment';
+import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
+import { QrModalService } from '../../services/qr-modal.service';
 
 import { ConfigureWalletComponent } from './configure-wallet.component';
 
@@ -26,6 +30,128 @@ describe('ConfigureWalletComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
+    });
+
+    it('only opens import scanners on web with detected video hardware, without a configured wallet', async () => {
+        const original = environment.desktop;
+        const camera = TestBed.inject(QrCameraAvailabilityService);
+        const open = vi.spyOn(TestBed.inject(QrModalService), 'openQR').mockResolvedValue({
+            reference: 'mnemo1', content: 'fictional test words'
+        });
+        try {
+            environment.desktop = false;
+            expect(component.maskMnemonic).toBe(true);
+            expect(component.canScanImportQr).toBe(false);
+            component.openQR('mnemo1', 'mnemonic');
+            expect(open).not.toHaveBeenCalled();
+            await camera.refresh({ enumerateDevices: async () => [{ kind: 'videoinput' } as MediaDeviceInfo] } as unknown as MediaDevices);
+            expect(component.canScanImportQr).toBe(true);
+            component.maskMnemonic = false;
+            component.openQR('mnemo1', 'mnemonic');
+            await Promise.resolve();
+            expect(open).toHaveBeenCalledWith('mnemo1', 'mnemonic');
+            expect(component.maskMnemonic).toBe(true);
+            expect(component.importSeedMnemonicModel).toBe('fictional test words');
+            environment.desktop = true;
+            expect(component.showImportCamera).toBe(false);
+            expect(component.canScanImportQr).toBe(false);
+        } finally {
+            environment.desktop = original;
+            camera.stop();
+        }
+    });
+
+    it('remasks seed and private-key fields on navigation and QR import', async () => {
+        const original = environment.desktop;
+        const camera = TestBed.inject(QrCameraAvailabilityService);
+        const open = vi.spyOn(TestBed.inject(QrModalService), 'openQR').mockResolvedValue({
+            reference: 'seed1', content: 'fictional test secret'
+        });
+        try {
+            environment.desktop = false;
+            expect(component.maskSecret).toBe(true);
+            component.maskSecret = false;
+            component.setPanel(component.panels.import);
+            expect(component.maskSecret).toBe(true);
+            await camera.refresh({ enumerateDevices: async () => [{ kind: 'videoinput' } as MediaDeviceInfo] } as unknown as MediaDevices);
+            for (const [reference, model] of [
+                ['seed1', 'importSeedModel'],
+                ['priv1', 'importPrivateKeyModel'],
+                ['expanded1', 'importExpandedKeyModel'],
+            ] as const) {
+                component.maskSecret = false;
+                open.mockResolvedValue({ reference, content: 'fictional test secret' });
+                component.openQR(reference, 'hash');
+                await Promise.resolve();
+                expect(component.maskSecret).toBe(true);
+                expect(component[model]).toBe('fictional test secret');
+            }
+        } finally {
+            environment.desktop = original;
+            camera.stop();
+        }
+    });
+
+    it('checks exact hexadecimal lengths and rejects invalid characters in every secret field', () => {
+        for (const [model, valid] of [
+            ['importSeedModel', 'seedValid'],
+            ['importPrivateKeyModel', 'privateKeyValid'],
+            ['importExpandedKeyModel', 'expandedKeyValid'],
+        ] as const) {
+            for (const value of ['', 'a'.repeat(63), 'a'.repeat(65), 'g'.repeat(64), 'a'.repeat(32) + ' ' + 'a'.repeat(31)]) {
+                component[model] = value;
+                expect(component[valid]).toBe(false);
+            }
+            component[model] = '  ' + 'aB09'.repeat(16) + ' ';
+            expect(component[valid]).toBe(true);
+        }
+        component.importSeedModel = 'a'.repeat(128);
+        expect(component.seedValid).toBe(false);
+        component.importExpandedKeyModel = 'a'.repeat(128);
+        expect(component.expandedKeyValid).toBe(true);
+        component.importExpandedKeyModel = 'a'.repeat(64) + 'g'.repeat(64);
+        expect(component.expandedKeyValid).toBe(false);
+    });
+
+    it('validates Nano word count, dictionary and checksum while rejecting stale results', async () => {
+        const phrase = await entropyToMnemonic('00'.repeat(32)); // public test vector only
+        component.importSeedMnemonicModel = phrase.split(' ').slice(0, 23).join(' ');
+        expect(component.nanoWordCount).toBe(23);
+        expect(component.nanoMnemonicStatus).toBe('invalid');
+        component.importSeedMnemonicModel = phrase + ' abandon';
+        expect(component.nanoMnemonicStatus).toBe('invalid');
+        component.importSeedMnemonicModel = 'notaword ' + phrase.split(' ').slice(1).join(' ');
+        await vi.waitFor(() => expect(component.nanoMnemonicStatus).toBe('invalid'));
+        component.importSeedMnemonicModel = Array(24).fill('abandon').join(' ');
+        await vi.waitFor(() => expect(component.nanoMnemonicStatus).toBe('invalid'));
+        component.importSeedMnemonicModel = phrase.replace(/ /g, '\n  ').toUpperCase();
+        expect(component.nanoWordCount).toBe(24);
+        await vi.waitFor(() => expect(component.nanoMnemonicStatus).toBe('valid'));
+        component.importSeedMnemonicModel = phrase;
+        component.importSeedMnemonicModel = '';
+        await Promise.resolve();
+        expect(component.nanoMnemonicStatus).toBe('idle');
+    });
+
+    it('keeps the supported BIP39 lengths without accepting them as native Nano phrases', async () => {
+        for (const bytes of [16, 20, 24, 28, 32]) {
+            const phrase = await entropyToMnemonic('00'.repeat(bytes));
+            component.importSeedBip39MnemonicModel = phrase;
+            await vi.waitFor(() => expect(component.bip39MnemonicStatus).toBe('valid'));
+            if (bytes !== 32) {
+                component.importSeedMnemonicModel = phrase;
+                expect(component.nanoMnemonicStatus).toBe('invalid');
+            }
+        }
+        component.importSeedBip39MnemonicModel = 'abandon';
+        expect(component.bip39MnemonicStatus).toBe('invalid');
+    });
+
+    it('preserves word boundaries when hiding multiline mnemonic input', () => {
+        component.importSeedMnemonicModel = 'fictional\ntest   words';
+        component.setMnemonicMask(true);
+        expect(component.importSeedMnemonicModel).toBe('fictional test words');
+        expect(component.maskMnemonic).toBe(true);
     });
 
     it('completes secure wallet creation before attempting an unavailable RPC refresh', async () => {
