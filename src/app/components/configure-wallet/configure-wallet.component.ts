@@ -1,15 +1,12 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { environment } from 'environments/environment';
 import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
-import { parseWalletQr } from '../../services/wallet-qr-transfer';
 import { MIN_WALLET_PASSWORD_LENGTH, isStrongWalletPassword } from '../../services/wallet-encryption';
 import {WalletService, NotificationService, RepresentativeService} from '../../services';
 import {ActivatedRoute, Router} from '@angular/router';
 import { entropyToMnemonic, mnemonicToEntropy, mnemonicToSeedHex, validateMnemonic } from '../../services/bip39-browser';
 import {LedgerService, LedgerStatus, getLedgerReadinessIssue} from '../../services/ledger.service';
 import {localizeNotificationMessage} from '../../services/notification-message';
-import { QrModalService } from '../../services/qr-modal.service';
-import type { QRType } from '../qr-modal/qr-modal.component';
 import {UtilService} from '../../services/util.service';
 import { wallet } from 'nanocurrency-web';
 import { TranslocoService } from '@jsverse/transloco';
@@ -115,6 +112,7 @@ export class ConfigureWalletComponent implements OnInit {
   maskMnemonic = true;
   maskSecret = true;
   private readonly qrCamera = inject(QrCameraAvailabilityService);
+  walletQrBusy = false;
 
   get showImportCamera(): boolean {
     return !environment.desktop;
@@ -178,12 +176,14 @@ export class ConfigureWalletComponent implements OnInit {
     public walletService: WalletService,
     private notifications: NotificationService,
     private route: Router,
-    private qrModalService: QrModalService,
     private ledgerService: LedgerService,
     private util: UtilService,
     private translocoService: TranslocoService) {
     const navigationState = this.route.getCurrentNavigation()?.extras.state;
-    if (navigationState?.seed) {
+    if (navigationState?.walletQrReturn === true) {
+      this.setPanel(panels.import);
+      this.selectedImportOption = 'file';
+    } else if (navigationState?.seed) {
       this.activePanel = panels.import;
       this.importSeedModel = navigationState.seed;
       this.isNewWallet = false;
@@ -618,43 +618,15 @@ export class ConfigureWalletComponent implements OnInit {
     reader.readAsText(file);
   }
 
-  // open qr reader modal
-  openQR(reference: string, type: QRType) {
-    if (!this.canScanImportQr) return;
-    const qrResult = this.qrModalService.openQR(reference, type);
-    qrResult.then((data) => {
-      this.maskSecret = true;
-      switch (data.reference) {
-        case 'wallet-transfer':
-          try {
-            parseWalletQr(data.content);
-            if (this.activePanel === panels.import && this.selectedImportOption === 'file') {
-              void this.route.navigate(['import-wallet'], { info: { walletQr: data.content } });
-            }
-          } catch {
-            this.notifications.sendError(this.translocoService.translate('ui-notifications.import-data-bad'));
-          }
-          break;
-        case 'seed1':
-          this.importSeedModel = data.content;
-          break;
-        case 'mnemo1':
-          this.importSeedMnemonicModel = data.content;
-          this.setMnemonicMask(true);
-          break;
-        case 'mnemo2':
-          this.importSeedBip39MnemonicModel = data.content;
-          this.setMnemonicMask(true);
-          break;
-        case 'priv1':
-          this.importPrivateKeyModel = data.content;
-          break;
-        case 'expanded1':
-          this.importExpandedKeyModel = data.content;
-          break;
-      }
-    }, () => {}
-    );
+  // Reuse the routed scanner: no nested modal or blocking backdrop.
+  async openWalletQr(): Promise<void> {
+    if (!this.canScanImportQr || this.walletQrBusy ||
+        this.activePanel !== panels.import || this.selectedImportOption !== 'file') return;
+    this.walletQrBusy = true;
+    try {
+      await this.route.navigate(['qr-scan', 'wallet']);
+    } catch { /* navigation cancelled */ }
+    finally { this.walletQrBusy = false; }
   }
 
   accountIndexChange(index: string) {

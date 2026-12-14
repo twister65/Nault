@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
 import { entropyToMnemonic } from '../../services/bip39-browser';
 import { environment } from 'environments/environment';
 import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
-import { QrModalService } from '../../services/qr-modal.service';
 
 import { ConfigureWalletComponent } from './configure-wallet.component';
 
@@ -32,26 +31,23 @@ describe('ConfigureWalletComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('only opens import scanners on web with detected video hardware, without a configured wallet', async () => {
+    it('opens the dedicated encrypted QR route only from the file panel on web with video hardware', async () => {
         const original = environment.desktop;
         const camera = TestBed.inject(QrCameraAvailabilityService);
-        const open = vi.spyOn(TestBed.inject(QrModalService), 'openQR').mockResolvedValue({
-            reference: 'mnemo1', content: 'fictional test words'
-        });
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
         try {
             environment.desktop = false;
-            expect(component.maskMnemonic).toBe(true);
-            expect(component.canScanImportQr).toBe(false);
-            component.openQR('mnemo1', 'mnemonic');
-            expect(open).not.toHaveBeenCalled();
+            component.setPanel(component.panels.import);
+            component.selectedImportOption = 'file';
+            await component.openWalletQr();
+            expect(navigate).not.toHaveBeenCalled();
             await camera.refresh({ enumerateDevices: async () => [{ kind: 'videoinput' } as MediaDeviceInfo] } as unknown as MediaDevices);
-            expect(component.canScanImportQr).toBe(true);
-            component.maskMnemonic = false;
-            component.openQR('mnemo1', 'mnemonic');
-            await Promise.resolve();
-            expect(open).toHaveBeenCalledWith('mnemo1', 'mnemonic');
-            expect(component.maskMnemonic).toBe(true);
-            expect(component.importSeedMnemonicModel).toBe('fictional test words');
+            component.selectedImportOption = 'seed';
+            await component.openWalletQr();
+            expect(navigate).not.toHaveBeenCalled();
+            component.selectedImportOption = 'file';
+            await component.openWalletQr();
+            expect(navigate).toHaveBeenCalledWith(['qr-scan', 'wallet']);
             environment.desktop = true;
             expect(component.showImportCamera).toBe(false);
             expect(component.canScanImportQr).toBe(false);
@@ -61,35 +57,19 @@ describe('ConfigureWalletComponent', () => {
         }
     });
 
-    it('remasks seed and private-key fields on navigation and QR import', async () => {
-        const original = environment.desktop;
-        const camera = TestBed.inject(QrCameraAvailabilityService);
-        const open = vi.spyOn(TestBed.inject(QrModalService), 'openQR').mockResolvedValue({
-            reference: 'seed1', content: 'fictional test secret'
-        });
-        try {
-            environment.desktop = false;
-            expect(component.maskSecret).toBe(true);
-            component.maskSecret = false;
-            component.setPanel(component.panels.import);
-            expect(component.maskSecret).toBe(true);
-            await camera.refresh({ enumerateDevices: async () => [{ kind: 'videoinput' } as MediaDeviceInfo] } as unknown as MediaDevices);
-            for (const [reference, model] of [
-                ['seed1', 'importSeedModel'],
-                ['priv1', 'importPrivateKeyModel'],
-                ['expanded1', 'importExpandedKeyModel'],
-            ] as const) {
-                component.maskSecret = false;
-                open.mockResolvedValue({ reference, content: 'fictional test secret' });
-                component.openQR(reference, 'hash');
-                await Promise.resolve();
-                expect(component.maskSecret).toBe(true);
-                expect(component[model]).toBe('fictional test secret');
-            }
-        } finally {
-            environment.desktop = original;
-            camera.stop();
-        }
+    it('returns to the file import panel after cancelling the camera', () => {
+        vi.mocked(TestBed.inject(Router).getCurrentNavigation).mockReturnValue({ extras: { state: { walletQrReturn: true } } } as any);
+        const returned = TestBed.createComponent(ConfigureWalletComponent).componentInstance;
+        expect(returned.activePanel).toBe(returned.panels.import);
+        expect(returned.selectedImportOption).toBe('file');
+    });
+
+    it('remasks recovery fields on navigation without a raw-secret QR import path', () => {
+        component.maskSecret = false;
+        component.maskMnemonic = false;
+        component.setPanel(component.panels.import);
+        expect(component.maskSecret).toBe(true);
+        expect(component.maskMnemonic).toBe(true);
     });
 
     it('checks exact hexadecimal lengths and rejects invalid characters in every secret field', () => {

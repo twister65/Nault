@@ -27,6 +27,26 @@ describe('QrModalComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    it('stops the scanner on cancel and ignores subsequent scan events', () => {
+        const disable = vi.fn();
+        const stop = vi.fn();
+        const pause = vi.fn();
+        const preview = { srcObject: { getTracks: () => [{ stop }] }, pause };
+        component.scanner = { set enable(value: boolean) { disable(value); }, previewElemRef: { nativeElement: preview } } as any;
+        const dismiss = vi.spyOn(component.activeModal, 'dismiss').mockImplementation(() => {});
+        const close = vi.spyOn(component.activeModal, 'close').mockImplementation(() => {});
+        component.type = 'generic';
+        component.dismiss();
+        expect(disable).toHaveBeenCalledWith(false);
+        expect(stop).toHaveBeenCalledTimes(1);
+        expect(preview.srcObject).toBeNull();
+        expect(dismiss).toHaveBeenCalledTimes(1);
+        component.onCodeResult('late scan');
+        expect(close).not.toHaveBeenCalled();
+        component.ngOnDestroy();
+        expect(stop).toHaveBeenCalledTimes(1);
+    });
+
     it('never truncates an expanded key into a seed or ordinary private key', () => {
         const close = vi.spyOn(component.activeModal, 'close').mockImplementation(() => {});
         const warn = vi.spyOn(TestBed.inject(NotificationService), 'sendWarning').mockImplementation(() => {});
