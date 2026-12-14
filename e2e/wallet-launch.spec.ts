@@ -170,3 +170,42 @@ test('Recovery import requires valid seed format and a valid 24-word Nano checks
   await mnemonic.fill('invalid');
   await expect(submit).toBeDisabled();
 });
+
+test('Password change requires an unlocked wallet and clears its fields on relock', async ({ page }) => {
+  const password = 'fictional-test-wallet-password-2026';
+  await page.goto('/configure-wallet');
+  const setup = page.locator('app-configure-wallet');
+  await setup.locator('button.wallet-option').first().click();
+  const passwords = setup.locator('input[type=password]');
+  await passwords.nth(0).fill(password);
+  await passwords.nth(1).fill(password);
+  await setup.locator('.uk-card-footer button').click();
+  await expect(setup.locator('#create-wallet')).toBeVisible();
+  await setup.locator('input[type=checkbox]').check();
+  await setup.locator('#create-wallet').click();
+  await expect(setup.locator('button[routerlink="/accounts"]')).toBeVisible();
+  // Reloading restores the encrypted test wallet in its locked state.
+  await page.goto('/manage-wallet');
+  const manage = page.locator('app-manage-wallet');
+  const form = manage.locator('input[autocomplete="new-password"]');
+  await expect(manage.locator('.password-change-locked')).toBeVisible();
+  await expect(form).toHaveCount(0);
+  const widget = page.locator('app-wallet-widget');
+  await widget.locator('.nav-status-row').filter({ has: page.locator('[uk-icon="icon: lock; ratio: 1.2;"]') }).click();
+  const modal = page.locator('#unlock-wallet-modal');
+  await expect(modal).toBeVisible();
+  await modal.locator('input[type=password]').fill(password);
+  await modal.locator('.uk-modal-footer button.uk-button-primary').click();
+  await expect(form).toHaveCount(2);
+  await form.nth(0).fill('another-fictional-password-2026');
+  await form.nth(1).fill('another-fictional-password-2026');
+  await widget.locator('.nav-status-row').filter({ has: page.locator('[uk-icon="icon: unlock; ratio: 1.2;"]') }).click();
+  await expect(manage.locator('.password-change-locked')).toBeVisible();
+  await expect(form).toHaveCount(0);
+  await widget.locator('.nav-status-row').filter({ has: page.locator('[uk-icon="icon: lock; ratio: 1.2;"]') }).click();
+  await modal.locator('input[type=password]').fill(password);
+  await modal.locator('.uk-modal-footer button.uk-button-primary').click();
+  await expect(form).toHaveCount(2);
+  await expect(form.nth(0)).toHaveValue('');
+  await expect(form.nth(1)).toHaveValue('');
+});

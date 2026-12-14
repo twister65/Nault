@@ -127,7 +127,7 @@
     <div class="uk-modal-body">
       <input #passwordInput autofocus type="password" [(ngModel)]="unlockPassword" (keyup.enter)="unlockWallet()"
         [class]="{ 'uk-input': true, 'password-input': true, 'uk-form-danger': !mayAttemptUnlock }"
-        [placeholder]="( mayAttemptUnlock ? 'Enter wallet password' : 'Incorrect password' )"
+        [placeholder]="(mayAttemptUnlock ? 'ui-ledger.enter-wallet-password' : 'ui-notifications.password-invalid') | transloco" autocomplete="current-password"
         [disabled]="!mayAttemptUnlock"
         >
     </div>
