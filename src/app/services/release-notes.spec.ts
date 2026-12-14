@@ -52,6 +52,15 @@ describe('Release notes', () => {
         expect(localizedReleaseNotes('1.19.9', '__proto__').understood).toBe('Got it');
     });
 
+    it('shows the 1.20.0 localized summary after upgrading from 1.19.11', () => {
+        store.setItem(marker, '1.19.11');
+        expect(pendingReleaseNotes('1.20.0', settings, store)).toBe('1.20.0');
+        expect(localizedReleaseNotes('1.20.0', 'fr').summary).toContain('QR code');
+        expect(localizedReleaseNotes('1.20.0', 'en').summary).toContain('QR code');
+        rememberReleaseNotes('1.20.0', store);
+        expect(pendingReleaseNotes('1.20.0', settings, store)).toBeNull();
+    });
+
     it('never blocks startup or acknowledgment if storage throws', () => {
         vi.spyOn(store, 'getItem').mockImplementation(() => {
             throw new Error('Storage unavailable');
