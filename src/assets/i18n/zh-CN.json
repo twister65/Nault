@@ -1,4 +1,21 @@
 {
+  "diagnostic-report": {
+    "reset-save-failed": "无法保留诊断记录。请在重新加载前导出报告。",
+    "erased": "已清除诊断事件并更新预览。",
+    "github-prefill-notice": "打开 GitHub 时，预览的技术报告会通过 URL 传送，并可能保留在浏览器历史记录中。不会自动发布问题。",
+    "github-long-report": "报告过长，无法可靠地预填。请复制或导出报告，打开 GitHub，然后手动粘贴或附加报告。",
+    "title": "诊断与支持",
+    "intro": "准备本地错误报告。不会自动发送截图或数据。",
+    "open": "发送错误报告",
+    "review": "分享前请检查报告。GitHub 问题是公开的：切勿包含钱包数据、秘密信息或截图。请在 GitHub 上添加问题描述。",
+    "preview": "报告预览",
+    "copy": "复制报告",
+    "github": "打开 GitHub Issues",
+    "close": "关闭",
+    "erase": "清除诊断数据",
+    "copied": "报告已复制。",
+    "copy-failed": "复制失败。请手动选择并复制预览。"
+  },
   "wallet-qr": {
     "export": "导出为二维码",
     "import": "从二维码导入",

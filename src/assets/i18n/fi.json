@@ -1,4 +1,21 @@
 {
+  "diagnostic-report": {
+    "reset-save-failed": "Diagnostiikkatietoja ei voitu säilyttää. Vie raportti ennen uudelleenlatausta.",
+    "erased": "Diagnostiikkatapahtumat poistettu. Esikatselu on päivitetty.",
+    "github-prefill-notice": "GitHubin avaaminen lähettää esikatsellun teknisen raportin URL-osoitteessa, joka voi jäädä selaimen historiaan. Ilmoitusta ei julkaista automaattisesti.",
+    "github-long-report": "Raportti on liian pitkä luotettavaan esitäyttöön. Kopioi tai vie raportti, avaa GitHub ja liitä raportti tai lisää se käsin liitteeksi.",
+    "title": "Diagnostiikka ja tuki",
+    "intro": "Luo paikallinen virheraportti. Kuvakaappauksia tai tietoja ei lähetetä automaattisesti.",
+    "open": "Lähetä virheraportti",
+    "review": "Tarkista raportti ennen jakamista. GitHub-ilmoitukset ovat julkisia: älä koskaan liitä lompakkotietoja, salaisuuksia tai kuvakaappauksia. Lisää kuvaus GitHubissa.",
+    "preview": "Raportin esikatselu",
+    "copy": "Kopioi raportti",
+    "github": "Avaa GitHub Issues",
+    "close": "Sulje",
+    "erase": "Tyhjennä diagnostiikka",
+    "copied": "Raportti kopioitu.",
+    "copy-failed": "Kopiointi epäonnistui. Valitse ja kopioi esikatselu käsin."
+  },
   "wallet-qr": {
     "export": "Vie QR-koodina",
     "import": "Tuo QR-koodista",

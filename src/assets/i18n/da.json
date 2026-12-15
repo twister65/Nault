@@ -1,4 +1,21 @@
 {
+  "diagnostic-report": {
+    "reset-save-failed": "Diagnostikken kunne ikke bevares. Eksportér rapporten, før du genindlæser.",
+    "erased": "Diagnosehændelser slettet. Forhåndsvisningen er opdateret.",
+    "github-prefill-notice": "Når GitHub åbnes, sendes den viste tekniske rapport i URL’en, som kan blive i browserhistorikken. Ingen sag offentliggøres automatisk.",
+    "github-long-report": "Rapporten er for lang til pålidelig forhåndsudfyldning. Kopiér eller eksportér den, åbn GitHub, og indsæt eller vedhæft rapporten manuelt.",
+    "title": "Diagnostik og hjælp",
+    "intro": "Forbered en lokal fejlrapport. Ingen skærmbilleder eller data sendes automatisk.",
+    "open": "Send en fejlrapport",
+    "review": "Gennemgå rapporten før deling. GitHub-sager er offentlige: medtag aldrig tegnebogsdata, hemmeligheder eller skærmbilleder. Tilføj din beskrivelse på GitHub.",
+    "preview": "Forhåndsvisning af rapport",
+    "copy": "Kopiér rapport",
+    "github": "Åbn GitHub Issues",
+    "close": "Luk",
+    "erase": "Slet diagnostik",
+    "copied": "Rapport kopieret.",
+    "copy-failed": "Kopiering mislykkedes. Markér og kopiér forhåndsvisningen manuelt."
+  },
   "wallet-qr": {
     "export": "Eksportér som QR-kode",
     "import": "Importér fra QR-kode",

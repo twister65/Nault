@@ -2,8 +2,9 @@ import { expect, vi } from "vitest";
 import { ComponentTestModule, isolateConstructorIO } from '../../testing/component-test.module';
 import { TestBed, inject } from '@angular/core/testing';
 import { Subject } from 'rxjs';
+import { buildDiagnosticReport, clearDiagnostics } from './diagnostic-report';
 
-import { LedgerService, LedgerStatus, isAndroidBrowser, LedgerNotReadyError, LedgerSigningBusyError, getLedgerReadinessIssue, getLedgerSigningIssue, identifyLedgerUsbModel } from './ledger.service';
+import { LedgerService, LedgerStatus, isAndroidBrowser, LedgerNotReadyError, LedgerSigningBusyError, getLedgerReadinessIssue, getLedgerSigningIssue, identifyLedgerUsbModel, recordLedgerConnectionCause } from './ledger.service';
 
 describe('LedgerService', () => {
     beforeEach(() => {
@@ -107,6 +108,49 @@ describe('Ledger readiness error classification', () => {
     it('recognizes an unavailable Nano app (0x6e01)', () => {
         expect(getLedgerReadinessIssue({ statusCode: 0x6e01, message: 'UNKNOWN_ERROR' })).toBe('app-not-open');
         expect(getLedgerReadinessIssue(new Error('Ledger device: UNKNOWN_ERROR (0x6e01)'))).toBe('app-not-open');
+    });
+
+    it('records only known app-closed and missing-device causes, never raw errors', () => {
+        clearDiagnostics();
+        try {
+            recordLedgerConnectionCause({ statusCode: 0x6e01, message: 'private' });
+            recordLedgerConnectionCause(new Error('Ledger device: UNKNOWN_ERROR (0x6e01)'));
+            recordLedgerConnectionCause(new Error('Unable to load Ledger transport: NoDevice'));
+            recordLedgerConnectionCause({ id: 'NoDevice', message: 'private' });
+            recordLedgerConnectionCause(new Error('USB unavailable'));
+            recordLedgerConnectionCause(new Error('Bluetooth disconnected'));
+            recordLedgerConnectionCause({ name: 'TransportOpenUserCancelled', message: 'NoDevice' });
+            recordLedgerConnectionCause({ statusCode: 0x6985, message: 'rejected' });
+            const report = buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+            expect(report.events.map(event => event.code)).toEqual([
+                'ledger-app-not-open', 'ledger-app-not-open', 'ledger-device-not-found', 'ledger-device-not-found'
+            ]);
+            expect(JSON.stringify(report)).not.toMatch(/private|UNKNOWN_ERROR|NoDevice|0x6e01/);
+        } finally {
+            clearDiagnostics();
+        }
+    });
+
+    it('records the actual Electron status failure after an explicit load', async () => {
+        clearDiagnostics();
+        const service = Object.create(LedgerService.prototype) as any;
+        service.isDesktop = true;
+        service.isAndroidWeb = false;
+        service.transportMode = 'USB';
+        service.ledger = { status: LedgerStatus.NOT_CONNECTED };
+        service.ledgerStatus$ = new Subject();
+        service.desktop = { send: () => true };
+        try {
+            for (const statusText of ['Ledger device: UNKNOWN_ERROR (0x6e01)', 'Unable to load Ledger transport: NoDevice']) {
+                const attempt = service.loadLedger(true);
+                service.ledgerStatus$.next({ status: LedgerStatus.NOT_CONNECTED, statusText });
+                expect(await attempt).toBeNull();
+            }
+            const report = buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+            expect(report.events.map(event => event.code)).toEqual(['ledger-app-not-open', 'ledger-device-not-found']);
+        } finally {
+            clearDiagnostics();
+        }
     });
 
     it('never classifies a denied signature or an unrelated transport error as locked', () => {

@@ -1,4 +1,21 @@
 {
+  "diagnostic-report": {
+    "reset-save-failed": "De diagnostische gegevens konden niet worden bewaard. Exporteer het rapport voordat je opnieuw laadt.",
+    "erased": "Diagnosegebeurtenissen gewist. Het voorbeeld is bijgewerkt.",
+    "github-prefill-notice": "Bij het openen van GitHub wordt het getoonde technische rapport via de URL verzonden, die in de browsergeschiedenis kan blijven staan. Er wordt geen issue automatisch gepubliceerd.",
+    "github-long-report": "Het rapport is te lang om betrouwbaar vooraf in te vullen. Kopieer of exporteer het, open GitHub en plak het rapport of voeg het handmatig toe.",
+    "title": "Diagnose en ondersteuning",
+    "intro": "Maak een lokaal foutrapport. Er worden geen schermafbeeldingen of gegevens automatisch verzonden.",
+    "open": "Een foutrapport verzenden",
+    "review": "Controleer het rapport voordat u het deelt. GitHub-issues zijn openbaar: voeg nooit walletgegevens, geheimen of schermafbeeldingen toe. Voeg uw beschrijving toe op GitHub.",
+    "preview": "Rapportvoorbeeld",
+    "copy": "Rapport kopiëren",
+    "github": "GitHub Issues openen",
+    "close": "Sluiten",
+    "erase": "Diagnosegegevens wissen",
+    "copied": "Rapport gekopieerd.",
+    "copy-failed": "Kopiëren mislukt. Selecteer en kopieer het voorbeeld handmatig."
+  },
   "wallet-qr": {
     "export": "Exporteren als QR-code",
     "import": "Importeren via QR-code",

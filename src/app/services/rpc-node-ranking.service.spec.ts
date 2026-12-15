@@ -1,5 +1,6 @@
 import { expect, vi } from "vitest";
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
+import { buildDiagnosticReport, clearDiagnostics } from './diagnostic-report';
 import { RpcNodeRankingService } from './rpc-node-ranking.service';
 import { RpcServerOption } from './app-settings.service';
 
@@ -145,6 +146,30 @@ describe('RpcNodeRankingService', () => {
         expect(ranking.measurements.find(node => node.value === 'nanoslo')?.powHealth).toBe('available');
         const ordered = vi.mocked(settings.setRankedEndpoints).mock.lastCall![0] as string[];
         expect(ordered).toEqual(['https://nanoslo.example/rpc', 'https://rainstorm.example/rpc']);
+    });
+
+    it('records only the actual PoW probe timeout, without exposing request data', async () => {
+        vi.useFakeTimers();
+        clearDiagnostics();
+        const { ranking, transport } = setup({ alpha: '200', beta: '200' });
+        try {
+            const original = transport.post.getMockImplementation()!;
+            transport.post.mockImplementation((endpoint: string, payload: any) => {
+                if (endpoint === 'https://alpha.example/rpc' && payload.action === 'work_generate') return NEVER;
+                return original(endpoint, payload);
+            });
+            const pending = ranking.refresh();
+            await vi.advanceTimersByTimeAsync(5000);
+            await pending;
+            expect(ranking.measurements.find(node => node.value === 'alpha')?.powHealth).toBe('unverified');
+            const report = buildDiagnosticReport({ desktop: false, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+            expect(report.events.map(event => event.code)).toEqual(['pow-probe-timeout']);
+            expect(report.events[0].httpStatus).toBeUndefined();
+            expect(JSON.stringify(report)).not.toContain('alpha.example');
+        } finally {
+            clearDiagnostics();
+            vi.useRealTimers();
+        }
     });
 
     it('caches tiny synthetic work_generate checks across successive network scans', async () => {

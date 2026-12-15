@@ -1,3 +1,4 @@
+import { recordDiagnostic } from './diagnostic-report';
 import TransportBLE from '@ledgerhq/hw-transport-web-ble';
 import { getBluetoothServiceUuids, getInfosForServiceUuid } from '@ledgerhq/devices';
 import { Device, Characteristic } from '@ledgerhq/hw-transport-web-ble/lib/types';
@@ -44,7 +45,7 @@ export default class LedgerWebBle extends TransportBLE {
         phaseElapsedMs: Date.now() - phaseStartedAt
       });
       clearTimeout(timer);
-      device.removeEventListener('gattserverdisconnected', dispose);
+      device.removeEventListener('gattserverdisconnected', onGattDisconnected);
       if (characteristic) {
         characteristic.removeEventListener('characteristicvaluechanged', onValue);
         // Every exit also closes GATT (or follows GATT loss), which stops
@@ -68,6 +69,12 @@ export default class LedgerWebBle extends TransportBLE {
       frames.error(error);
       rejectDisconnected(error);
       if (transport) transport.emit('disconnect');
+    };
+    const onGattDisconnected = () => {
+      if (!disposed && openingPhase === 'Ledger MTU negotiation') {
+        recordDiagnostic('ledger-ble-mtu-disconnected');
+      }
+      dispose();
     };
     const onValue = () => {
       const value: DataView = characteristic.value;
@@ -167,7 +174,10 @@ export default class LedgerWebBle extends TransportBLE {
         await Promise.race([
           transport.inferMTU(),
           new Promise<never>((_, reject) => {
-            mtuTimer = setTimeout(() => reject(new Error('Ledger Bluetooth MTU negotiation timed out; reconnect the device')), mtuTimeoutMs);
+            mtuTimer = setTimeout(() => {
+              if (!disposed) recordDiagnostic('ledger-ble-mtu-timeout');
+              reject(new Error('Ledger Bluetooth MTU negotiation timed out; reconnect the device'));
+            }, mtuTimeoutMs);
           })
         ]);
       } finally {
@@ -178,7 +188,7 @@ export default class LedgerWebBle extends TransportBLE {
       checkActive();
       return transport;
     };
-    device.addEventListener('gattserverdisconnected', dispose);
+    device.addEventListener('gattserverdisconnected', onGattDisconnected);
     timer = setTimeout(dispose, openTimeout);
     try {
       console.info('[Ledger BLE GATT] device selected; initializing session');
@@ -195,6 +205,7 @@ export default class LedgerWebBle extends TransportBLE {
       dispose();
       if (device.gatt.connected) device.gatt.disconnect();
       if (mtuReplyMissing) {
+        recordDiagnostic('ledger-ble-mtu-retry');
         console.warn('[Ledger BLE GATT] retrying one fresh GATT session after missing MTU reply');
         // Give BlueZ and Chromium time to retire the previous notification
         // context before discovering new service/characteristic objects.
