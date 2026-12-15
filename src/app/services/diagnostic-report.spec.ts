@@ -78,8 +78,11 @@ describe('Privacy-preserving diagnostic report', () => {
     expect(value).not.toBeNull();
     const url = new URL(value!);
     expect(url.origin + url.pathname).toBe('https://github.com/twister65/Nault/issues/new');
+    expect(url.searchParams.get('template')).toBe('bug_report.md');
     expect(url.searchParams.get('title')).toBe('Nault error report');
     expect(url.searchParams.get('body')).toContain(formatDiagnosticText(report));
+    expect(url.searchParams.get('body')).toContain('## Describe the bug');
+    expect(url.searchParams.get('body')).toContain('Do not include wallet data, secrets or screenshots');
     expect(value!.length).toBeLessThanOrEqual(MAX_DIAGNOSTIC_ISSUE_URL_LENGTH);
     for (let i = 0; i < MAX_DIAGNOSTIC_EVENTS; i++) buffer.record('ledger-ble-reconnect-failed');
     const longReport = buildDiagnosticReport(metadata, buffer);

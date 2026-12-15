@@ -20,8 +20,8 @@ Steps to reproduce the behavior:
 **Expected behavior**
 A clear and concise description of what you expected to happen.
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+**Privacy notice**
+This is a public issue. Never include wallet data, recovery phrases, private keys, passwords, account details, or screenshots. You can paste the reviewed technical report from Nault's About page below.
 
 **Web (please complete the following information):**
  - OS: [e.g. iOS]
@@ -39,4 +39,7 @@ If applicable, add screenshots to help explain your problem.
  - Version [e.g. 1.5.12]
 
 **Additional context**
-Add any other context about the problem here.
+Add any other non-sensitive context about the problem here.
+
+**Diagnostic report**
+Paste the reviewed report from Nault if available.

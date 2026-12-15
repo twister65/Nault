@@ -157,7 +157,7 @@ describe('Nault build commit', () => {
             component.openDiagnosticReport();
             expect(component.githubIssueUrl()).toBeNull();
             component.openDiagnosticIssue();
-            expect(open).toHaveBeenLastCalledWith('https://github.com/twister65/Nault/issues/new', '_blank', 'noopener,noreferrer');
+            expect(open).toHaveBeenLastCalledWith('https://github.com/twister65/Nault/issues/new?template=bug_report.md', '_blank', 'noopener,noreferrer');
         } finally {
             component.ngOnDestroy();
             open.mockRestore();
