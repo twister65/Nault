@@ -1,4 +1,21 @@
 {
+  "diagnostic-report": {
+    "reset-save-failed": "Die Diagnosedaten konnten nicht erhalten werden. Exportiere den Bericht vor dem Neuladen.",
+    "erased": "Diagnoseereignisse gelöscht. Die Vorschau wurde aktualisiert.",
+    "github-prefill-notice": "Beim Öffnen von GitHub wird der angezeigte technische Bericht in der URL übertragen, die im Browserverlauf verbleiben kann. Kein Issue wird automatisch veröffentlicht.",
+    "github-long-report": "Der Bericht ist zu lang zum zuverlässigen Vorausfüllen. Kopieren oder exportieren Sie ihn, öffnen Sie GitHub und fügen Sie den Bericht manuell ein oder hängen Sie ihn an.",
+    "title": "Diagnose und Hilfe",
+    "intro": "Erstellen Sie einen lokalen Fehlerbericht. Bildschirmfotos oder Daten werden nicht automatisch gesendet.",
+    "open": "Fehlerbericht senden",
+    "review": "Prüfen Sie den Bericht vor dem Teilen. GitHub-Issues sind öffentlich: Geben Sie niemals Wallet-Daten, Geheimnisse oder Bildschirmfotos an. Ergänzen Sie Ihre Beschreibung auf GitHub.",
+    "preview": "Berichtsvorschau",
+    "copy": "Bericht kopieren",
+    "github": "GitHub Issues öffnen",
+    "close": "Schließen",
+    "erase": "Diagnosedaten löschen",
+    "copied": "Bericht kopiert.",
+    "copy-failed": "Kopieren fehlgeschlagen. Markieren und kopieren Sie die Vorschau manuell."
+  },
   "wallet-qr": {
     "export": "Als QR-Code exportieren",
     "import": "Aus QR-Code importieren",

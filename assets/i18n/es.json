@@ -1,4 +1,21 @@
 {
+  "diagnostic-report": {
+    "reset-save-failed": "No se pudieron conservar los diagnósticos. Exporta el informe antes de recargar la aplicación.",
+    "erased": "Eventos de diagnóstico borrados. Se ha actualizado la vista previa.",
+    "github-prefill-notice": "Al abrir GitHub, el informe técnico se transmite en la URL, que puede permanecer en el historial del navegador. No se publica ninguna incidencia automáticamente.",
+    "github-long-report": "El informe es demasiado largo para rellenarlo de forma fiable. Cópielo o expórtelo, abra GitHub y péguelo o adjúntelo manualmente.",
+    "title": "Diagnóstico y asistencia",
+    "intro": "Prepare un informe de error local. No se envían capturas de pantalla ni datos automáticamente.",
+    "open": "Enviar un informe de error",
+    "review": "Revise el informe antes de compartirlo. Las incidencias de GitHub son públicas: nunca incluya datos de la cartera, secretos ni capturas de pantalla. Añada su descripción en GitHub.",
+    "preview": "Vista previa del informe",
+    "copy": "Copiar informe",
+    "github": "Abrir GitHub Issues",
+    "close": "Cerrar",
+    "erase": "Borrar diagnósticos",
+    "copied": "Informe copiado.",
+    "copy-failed": "Error al copiar. Seleccione y copie la vista previa manualmente."
+  },
   "wallet-qr": {
     "export": "Exportar como código QR",
     "import": "Importar desde código QR",

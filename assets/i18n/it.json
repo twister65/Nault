@@ -1,4 +1,21 @@
 {
+  "diagnostic-report": {
+    "reset-save-failed": "Impossibile conservare i dati diagnostici. Esporta il rapporto prima di ricaricare l’applicazione.",
+    "erased": "Eventi diagnostici cancellati. L’anteprima è stata aggiornata.",
+    "github-prefill-notice": "Aprendo GitHub, il rapporto tecnico visualizzato viene trasmesso nell’URL, che può rimanere nella cronologia del browser. Nessuna issue viene pubblicata automaticamente.",
+    "github-long-report": "Il rapporto è troppo lungo per una precompilazione affidabile. Copialo o esportalo, apri GitHub e incollalo o allegalo manualmente.",
+    "title": "Diagnostica e assistenza",
+    "intro": "Prepara un rapporto di errore locale. Nessuna schermata o dato viene inviato automaticamente.",
+    "open": "Invia un rapporto di errore",
+    "review": "Controlla il rapporto prima di condividerlo. Le issue di GitHub sono pubbliche: non includere mai dati del portafoglio, segreti o schermate. Aggiungi la descrizione su GitHub.",
+    "preview": "Anteprima del rapporto",
+    "copy": "Copia rapporto",
+    "github": "Apri GitHub Issues",
+    "close": "Chiudi",
+    "erase": "Cancella diagnostica",
+    "copied": "Rapporto copiato.",
+    "copy-failed": "Copia non riuscita. Seleziona e copia manualmente l’anteprima."
+  },
   "wallet-qr": {
     "export": "Esporta come codice QR",
     "import": "Importa da codice QR",
