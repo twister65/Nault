@@ -8,6 +8,8 @@ export const DIAGNOSTIC_CODES = [
   'websocket-connection-failed', 'websocket-pong-timeout', 'websocket-invalid-message',
   'websocket-retry-limit', 'websocket-endpoint-blocked', 'websocket-reconnect-requested',
   'ledger-transport-failed', 'ledger-timeout', 'ledger-app-config-failed',
+  'ledger-reconnect-requested', 'ledger-reconnect-succeeded',
+  'ledger-signing-succeeded', 'ledger-signing-interrupted',
   'ledger-ble-reconnect-start', 'ledger-ble-gatt-ready', 'ledger-ble-reconnect-ok',
   'ledger-ble-reconnect-failed', 'ledger-ble-close-failed', 'ledger-status-failed',
   'ledger-ble-mtu-timeout', 'ledger-ble-mtu-retry', 'ledger-ble-mtu-disconnected',

@@ -1,3 +1,4 @@
+import { recordDiagnostic } from './diagnostic-report';
 import { Injectable } from '@angular/core';
 import {ApiService} from './api.service';
 import {UtilService, StateBlock, TxType} from './util.service';
@@ -104,7 +105,10 @@ export class NanoBlockService {
         });
         this.clearLedgerNotification();
         blockData.signature = sig.signature;
+        recordDiagnostic(typeof blockData.signature === 'string' && blockData.signature.length > 0
+          ? 'ledger-signing-succeeded' : 'ledger-signing-interrupted');
       } catch (err) {
+        recordDiagnostic('ledger-signing-interrupted');
         this.clearLedgerNotification();
         this.sendLedgerDeniedNotification(err);
         return;
@@ -257,7 +261,10 @@ export class NanoBlockService {
         });
         this.clearLedgerNotification();
         blockData.signature = sig.signature;
+        recordDiagnostic(typeof blockData.signature === 'string' && blockData.signature.length > 0
+          ? 'ledger-signing-succeeded' : 'ledger-signing-interrupted');
       } catch (err) {
+        recordDiagnostic('ledger-signing-interrupted');
         this.clearLedgerNotification();
         this.sendLedgerDeniedNotification(err);
         return;
@@ -352,7 +359,10 @@ export class NanoBlockService {
         });
         this.notifications.removeNotification('ledger-sign');
         blockData.signature = sig.signature.toUpperCase();
+        recordDiagnostic(typeof blockData.signature === 'string' && blockData.signature.length > 0
+          ? 'ledger-signing-succeeded' : 'ledger-signing-interrupted');
       } catch (err) {
+        recordDiagnostic('ledger-signing-interrupted');
         this.notifications.removeNotification('ledger-sign');
         if (getLedgerSigningIssue(err) === 'rejected') {
           // Do not automatically re-request an explicitly declined receive
@@ -457,7 +467,10 @@ export class NanoBlockService {
         });
         this.clearLedgerNotification();
         block.signature = sig.signature;
+        recordDiagnostic(typeof block.signature === 'string' && block.signature.length > 0
+          ? 'ledger-signing-succeeded' : 'ledger-signing-interrupted');
       } catch (err) {
+        recordDiagnostic('ledger-signing-interrupted');
         this.clearLedgerNotification();
         this.sendLedgerDeniedNotification(err);
         return null;

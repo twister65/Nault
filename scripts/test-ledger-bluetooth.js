@@ -954,6 +954,7 @@ async function main() {
       '../../services/wallet.service': {},
       '../../services/notification.service': {},
       '../../services/ledger.service': { LedgerStatus: { READY: 'ready', NOT_CONNECTED: 'not-connected' } },
+      '../../services/diagnostic-report': diagnostics,
       '../../services/app-settings.service': {},
       '../../services/pow.service': {},
        '../../services/device-unlock.service': {},
@@ -972,6 +973,7 @@ async function main() {
     const notifications = {
       sendInfo() {}, removeNotification() {}, sendSuccess() {}
     };
+    diagnostics.clearDiagnostics();
     const widget = new WalletWidgetComponent({ wallet: {} }, notifications, ledger, {}, {});
     widget.lastReportedLedgerStatus = { status: 'ready', statusText: '' };
     await widget.reconnectUsb();
@@ -983,6 +985,13 @@ async function main() {
     operations.length = 0;
     await widget.reconnectBluetooth();
     assert.deepEqual(operations, [['mode', true], ['load', false, true]]);
+    // A previous READY state must not turn a failed reconnect into a success.
+    ledger.loadLedger = async () => false;
+    await widget.reloadLedger();
+    const report = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+    assert.equal(Array.from(report.events, event => event.code).join(','),
+      'ledger-reconnect-requested,ledger-reconnect-succeeded,ledger-reconnect-requested,ledger-reconnect-succeeded,ledger-reconnect-requested,ledger-reconnect-succeeded,ledger-reconnect-requested');
+    diagnostics.clearDiagnostics();
   });
   await check('Bluetooth session reset is explicit and limited to disconnected MTU failures', async () => {
     let reloads = 0;
@@ -995,6 +1004,7 @@ async function main() {
       '../../services/wallet.service': {},
       '../../services/notification.service': {},
       '../../services/ledger.service': { LedgerStatus: { READY: 'ready', NOT_CONNECTED: 'not-connected' } },
+      '../../services/diagnostic-report': diagnostics,
       '../../services/app-settings.service': {},
       '../../services/pow.service': {},
        '../../services/device-unlock.service': {},

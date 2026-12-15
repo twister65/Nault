@@ -1,3 +1,4 @@
+import { recordDiagnostic } from '../../services/diagnostic-report';
 import { Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
@@ -150,11 +151,15 @@ export class WalletWidgetComponent implements OnInit {
   }
 
   async reloadLedger() {
+    recordDiagnostic('ledger-reconnect-requested');
     this.notificationService.sendInfo(this.translocoService.translate('ui-notifications.ledger-checking'), { identifier: 'ledger-status', length: 0 });
     try {
       // A manual status click is an explicit reconnect request for Bluetooth.
       // Do not reuse a transport whose radio session might be stale.
-      await this.ledgerService.loadLedger(false, this.ledgerService.transportMode === 'Bluetooth');
+      const connected = await this.ledgerService.loadLedger(false, this.ledgerService.transportMode === 'Bluetooth');
+      if (connected === true && this.ledgerStatus.status === LedgerStatus.READY) {
+        recordDiagnostic('ledger-reconnect-succeeded');
+      }
       this.notificationService.removeNotification('ledger-status');
       if (this.ledgerStatus.status === LedgerStatus.READY) {
         this.notificationService.sendSuccess(this.translocoService.translate('ui-notifications.ledger-connected'));

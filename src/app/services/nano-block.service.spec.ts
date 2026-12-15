@@ -3,6 +3,7 @@ import { ComponentTestModule, isolateConstructorIO } from '../../testing/compone
 import { TestBed, inject } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { LedgerStatus } from './ledger.service';
+import { buildDiagnosticReport, clearDiagnostics } from './diagnostic-report';
 
 import { NanoBlockService } from './nano-block.service';
 import { DEFAULT_REPRESENTATIVE } from './default-representative';
@@ -67,6 +68,34 @@ describe('NanoBlockService Ledger signing boundary (#58)', () => {
         expect(service.ledgerService.updateCache).toHaveBeenCalledTimes(1);
         expect(service.ledgerService.signBlock).toHaveBeenCalledTimes(1);
         expect(service.api.process).toHaveBeenCalledTimes(1);
+    });
+
+    it('reports block signing success and interruption without recording transaction data', async () => {
+        clearDiagnostics();
+        const { service, account } = setup();
+        try {
+            expect(await service.generateSend(account, 'nano_destination', '1', true)).toBe('processed');
+            service.ledgerService.signBlock.mockRejectedValueOnce({ statusCode: 0x6985, message: 'private-error' });
+            expect(await service.generateSend(account, 'nano_destination', '1', true)).toBeUndefined();
+            service.ledgerService.updateCache.mockRejectedValueOnce(new Error('private-cache-error'));
+            expect(await service.generateSend(account, 'nano_destination', '1', true)).toBeUndefined();
+            service.ledgerService.ledger = { status: LedgerStatus.NOT_CONNECTED };
+            service.ledgerService.isUnavailableError = vi.fn().mockReturnValue(true);
+            service.ledgerService.handleUnavailableReceive = vi.fn();
+            service.api.blocksInfo = vi.fn().mockResolvedValue({ blocks: { source: { amount: '1' } } });
+            service.ledgerService.signBlock.mockRejectedValueOnce(new Error('private-disconnect'));
+            expect(await service.generateReceive(account, 'source', true)).toBeNull();
+            expect(service.ledgerService.handleUnavailableReceive).toHaveBeenCalledTimes(1);
+            const report = buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+            expect(report.events.map(event => event.code)).toEqual([
+                'ledger-signing-succeeded', 'ledger-signing-interrupted',
+                'ledger-signing-interrupted', 'ledger-signing-interrupted'
+            ]);
+            expect(JSON.stringify(report)).not.toMatch(/nano_destination|nano_test|private-|signed|0x6985/);
+            expect(service.api.process).toHaveBeenCalledTimes(1);
+        } finally {
+            clearDiagnostics();
+        }
     });
 
     it('does not sign again or submit a block when the Ledger is busy', async () => {
