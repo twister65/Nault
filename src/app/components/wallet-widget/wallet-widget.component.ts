@@ -159,12 +159,15 @@ export class WalletWidgetComponent implements OnInit {
       const connected = await this.ledgerService.loadLedger(false, this.ledgerService.transportMode === 'Bluetooth');
       if (connected === true && this.ledgerStatus.status === LedgerStatus.READY) {
         recordDiagnostic('ledger-reconnect-succeeded');
+      } else if (!this.ledgerService.lastUsbSelectionCancelled && !this.ledgerService.lastBluetoothSelectionCancelled) {
+        recordDiagnostic('ledger-reconnect-failed');
       }
       this.notificationService.removeNotification('ledger-status');
       if (this.ledgerStatus.status === LedgerStatus.READY) {
         this.notificationService.sendSuccess(this.translocoService.translate('ui-notifications.ledger-connected'));
       }
     } catch (err) {
+      recordDiagnostic('ledger-reconnect-failed');
       console.log(`Got error when loading ledger! `, err);
       this.notificationService.removeNotification('ledger-status');
       // this.notificationService.sendError(`Unable to load Ledger Device: ${err.message}`);

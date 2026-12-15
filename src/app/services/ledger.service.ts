@@ -109,6 +109,23 @@ export function getLedgerReadinessIssue(error: unknown): 'locked' | 'app-not-ope
   return null;
 }
 
+// Convert only known connection errors to fixed diagnostic categories.
+// A dismissed picker, generic disconnect, or unavailable adapter does not
+// prove that no Ledger is present. Never retain the exception itself.
+export function recordLedgerConnectionCause(error: unknown): void {
+  const detail = ledgerErrorFields(error);
+  if (detail.name === 'TransportOpenUserCancelled') return;
+  if (getLedgerReadinessIssue(error) === 'app-not-open') {
+    recordDiagnostic('ledger-app-not-open');
+    return;
+  }
+  const message = typeof error === 'string' ? error : detail.message;
+  if (detail.name === 'NoDevice' || detail.id === 'NoDevice' ||
+      (typeof message === 'string' && /^(?:Unable to load Ledger transport: )?NoDevice$/.test(message.trim()))) {
+    recordDiagnostic('ledger-device-not-found');
+  }
+}
+
 // Report only a stable category to the UI. Never expose raw BLE/native errors.
 export function getLedgerSigningIssue(error: unknown): 'rejected' | 'busy' | 'not-ready' | 'timed-out' | 'failed' {
   const detail = ledgerErrorFields(error);
@@ -652,6 +669,7 @@ export class LedgerService {
           // Ledger WebUSB/WebHID wraps a dismissed browser picker in this error.
           this.lastUsbSelectionCancelled = detail.name === 'TransportOpenUserCancelled';
           if (!this.lastUsbSelectionCancelled) {
+            recordLedgerConnectionCause(err);
             recordDiagnostic('ledger-transport-failed');
             console.log(`Error loading ${this.transportMode} transport `, err);
             this.ledger.status = LedgerStatus.NOT_CONNECTED;
@@ -693,6 +711,7 @@ export class LedgerService {
         if (!ledgerConfig) return resolve(false);
       } catch (err) {
         const detail = ledgerErrorFields(err);
+        recordLedgerConnectionCause(err);
         recordDiagnostic('ledger-app-config-failed');
         console.log(`App config error: `, err);
         this.ledger.status = LedgerStatus.NOT_CONNECTED;
@@ -726,6 +745,7 @@ export class LedgerService {
         // Reading the first account is the actual USB readiness check. A
         // failed address read must not resolve successfully or start scanning
         // accounts on a transport that isn't ready yet.
+        recordLedgerConnectionCause(err);
         console.log('Error on account details: ', err);
         const readinessIssue = getLedgerReadinessIssue(err);
         this.ledger.status = readinessIssue === 'locked'
@@ -742,6 +762,7 @@ export class LedgerService {
 
       resolve(true);
     }).catch(err => {
+      recordLedgerConnectionCause(err);
       console.log(`error when loading ledger `, err);
       if (!hideNotifications) {
         if (this.isUnavailableError(err)) {
@@ -868,6 +889,7 @@ export class LedgerService {
         this.ledgerStatus$.next({ status: this.ledger.status, statusText: '' });
         return false;
       }
+      recordLedgerConnectionCause(error);
       const pairingAdvice = 'Ledger Nano X Bluetooth authentication failed. Your device may not be paired correctly. ' +
         'Re-pair it in your computer Bluetooth settings (Linux: bluetoothctl), then click Reconnect.';
       const authenticationFailed = failure.name === 'LedgerBluetoothAuthenticationError' ||

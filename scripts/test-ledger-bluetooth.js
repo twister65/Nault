@@ -990,7 +990,12 @@ async function main() {
     await widget.reloadLedger();
     const report = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
     assert.equal(Array.from(report.events, event => event.code).join(','),
-      'ledger-reconnect-requested,ledger-reconnect-succeeded,ledger-reconnect-requested,ledger-reconnect-succeeded,ledger-reconnect-requested,ledger-reconnect-succeeded,ledger-reconnect-requested');
+      'ledger-reconnect-requested,ledger-reconnect-succeeded,ledger-reconnect-requested,ledger-reconnect-succeeded,ledger-reconnect-requested,ledger-reconnect-succeeded,ledger-reconnect-requested,ledger-reconnect-failed');
+    diagnostics.clearDiagnostics();
+    ledger.lastUsbSelectionCancelled = true;
+    await widget.reloadLedger();
+    const cancelled = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+    assert.equal(Array.from(cancelled.events, event => event.code).join(','), 'ledger-reconnect-requested');
     diagnostics.clearDiagnostics();
   });
   await check('Bluetooth session reset is explicit and limited to disconnected MTU failures', async () => {
