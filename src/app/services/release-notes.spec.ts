@@ -61,6 +61,15 @@ describe('Release notes', () => {
         expect(pendingReleaseNotes('1.20.0', settings, store)).toBeNull();
     });
 
+    it('shows 1.20.1 until acknowledged after the upgrade from 1.20.0', () => {
+        store.setItem(marker, '1.20.0');
+        expect(pendingReleaseNotes('1.20.1', settings, store)).toBe('1.20.1');
+        expect(localizedReleaseNotes('1.20.1', 'fr').summary).toContain('diagnostic local');
+        expect(localizedReleaseNotes('1.20.1', 'en').summary).toContain('Bluetooth');
+        rememberReleaseNotes('1.20.1', store);
+        expect(pendingReleaseNotes('1.20.1', settings, store)).toBeNull();
+    });
+
     it('never blocks startup or acknowledgment if storage throws', () => {
         vi.spyOn(store, 'getItem').mockImplementation(() => {
             throw new Error('Storage unavailable');
