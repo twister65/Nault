@@ -61,7 +61,9 @@ export default class LedgerWebBle extends TransportBLE {
       const error = new Error(mayBePairing
         ? 'Ledger Nano X Bluetooth pairing may be missing or invalid (authentication may have failed). ' +
           'Re-pair your Ledger in your computer Bluetooth settings (Linux: bluetoothctl), then click Reconnect.'
-        : 'Ledger Bluetooth disconnected. Click Reconnect.');
+        : openingPhase === 'Ledger MTU negotiation'
+          ? 'Ledger Bluetooth disconnected during MTU negotiation. Click Reconnect.'
+          : 'Ledger Bluetooth disconnected. Click Reconnect.');
       error.name = 'DisconnectedDevice';
       frames.error(error);
       rejectDisconnected(error);

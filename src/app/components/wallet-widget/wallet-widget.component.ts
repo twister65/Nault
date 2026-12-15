@@ -135,25 +135,44 @@ export class WalletWidgetComponent implements OnInit {
   }
 
   async reconnectUsb() {
-    if (!this.canReconnectUsb) return;
+    if (!this.canReconnectUsb || this.ledgerService.signingInProgress) return;
     // Switching transports keeps the current wallet and its account identities.
     this.ledgerService.enableBluetoothMode(false);
     await this.reloadLedger();
   }
 
   async reconnectBluetooth() {
-    if (!this.canReconnectBluetooth) return;
+    if (!this.canReconnectBluetooth || this.ledgerService.signingInProgress) return;
     // The click handler must invoke Web Bluetooth without an intervening await:
     // navigator.bluetooth.requestDevice() requires a user gesture in PWAs.
     this.ledgerService.enableBluetoothMode(true);
     await this.reloadLedger();
   }
 
+  private checkingReadyLedger = false;
+
+  async checkReadyLedger() {
+    // A READY click is a read-only health check, not a radio/USB reset.
+    if (this.checkingReadyLedger || this.ledgerService.signingInProgress ||
+        this.ledgerStatus.status !== LedgerStatus.READY) return;
+    this.checkingReadyLedger = true;
+    try {
+      this.notificationService.sendInfo(this.translocoService.translate('ui-notifications.ledger-checking'), { identifier: 'ledger-status', length: 0 });
+      await this.ledgerService.checkLedgerStatus();
+      if (this.ledgerStatus.status === LedgerStatus.READY && !this.ledgerService.signingInProgress) {
+        this.notificationService.sendSuccess(this.translocoService.translate('ui-notifications.ledger-connected'));
+      }
+    } finally {
+      this.checkingReadyLedger = false;
+      this.notificationService.removeNotification('ledger-status');
+    }
+  }
+
   async reloadLedger() {
+    if (this.ledgerService.signingInProgress) return;
     this.notificationService.sendInfo(this.translocoService.translate('ui-notifications.ledger-checking'), { identifier: 'ledger-status', length: 0 });
     try {
-      // A manual status click is an explicit reconnect request for Bluetooth.
-      // Do not reuse a transport whose radio session might be stale.
+      // An explicit reconnect from the disconnected/locked UI may replace a stale session.
       await this.ledgerService.loadLedger(false, this.ledgerService.transportMode === 'Bluetooth');
       this.notificationService.removeNotification('ledger-status');
       if (this.ledgerStatus.status === LedgerStatus.READY) {
@@ -173,10 +192,11 @@ export class WalletWidgetComponent implements OnInit {
    * the native Electron process. This is an explicit recovery action only.
    */
   get canResetBluetoothSession(): boolean {
-    return this.ledgerService.isDesktop &&
+    return !this.ledgerService.signingInProgress &&
+      this.ledgerService.isDesktop &&
       this.ledgerService.transportMode === 'Bluetooth' &&
       this.ledgerStatus.status === LedgerStatus.NOT_CONNECTED &&
-      (this.ledgerStatus.statusText || '').includes('MTU negotiation timed out');
+      /MTU negotiation timed out|disconnected during MTU negotiation/.test(this.ledgerStatus.statusText || '');
   }
 
   resetBluetoothSession() {

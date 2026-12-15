@@ -575,6 +575,8 @@ export class LedgerService {
    * @returns {Promise<any>}
    */
   async loadLedger(hideNotifications = false, forceBluetoothReconnect = false) {
+    // Do not close a live Bluetooth transport during signing or confirmation.
+    if (forceBluetoothReconnect && this.signingSessionActive) return false;
     // Share one browser USB connection attempt between manual import,
     // reconnect and readiness checks. BLE and native Electron are unaffected.
     if (!this.isDesktop && !this.isAndroidWeb && this.transportMode !== 'Bluetooth') {
@@ -869,6 +871,7 @@ export class LedgerService {
       else if (authenticationFailed) this.bluetoothErrorMessage = pairingAdvice;
       else if (possiblePairing) this.bluetoothErrorMessage = detail;
       else if (detail === 'Ledger Bluetooth MTU negotiation timed out; reconnect the device' ||
+               detail === 'Ledger Bluetooth disconnected during MTU negotiation. Click Reconnect.' ||
                detail === 'Bluetooth connection timed out') {
         // Give the setup panel an actionable timeout message without changing
         // the established no-pairing-advice behavior for a generic disconnect.

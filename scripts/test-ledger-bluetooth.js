@@ -582,6 +582,15 @@ async function main() {
     assert.equal(h.notifications.listenerCount('characteristicvaluechanged'), 0);
     assert.equal(h.device.listenerCount('gattserverdisconnected'), 0);
   });
+  await check('GATT loss during MTU negotiation retains the actionable recovery phase', async () => {
+    const h = gattHarness(() => {
+      h.device.gatt.disconnect();
+      return false;
+    });
+    await assert.rejects(SessionBLE.open(h.device, 1000, 100), /disconnected during MTU negotiation/);
+    assert.equal(h.device.listenerCount('gattserverdisconnected'), 0);
+    assert.equal(h.notifications.listenerCount('characteristicvaluechanged'), 0);
+  });
   await check('GATT loss rejects an in-flight exchange and reconnects on the same device without stale listeners', async () => {
     const h = gattHarness();
     for (let i = 0; i < 3; i++) {
@@ -944,7 +953,8 @@ async function main() {
         operations.push(['mode', enabled]);
         this.transportMode = enabled ? 'Bluetooth' : 'USB';
       },
-      async loadLedger(hide, forceBle) { operations.push(['load', hide, forceBle]); return true; }
+      async loadLedger(hide, forceBle) { operations.push(['load', hide, forceBle]); return true; },
+      async checkLedgerStatus() { operations.push(['check']); }
     };
     const notifications = {
       sendInfo() {}, removeNotification() {}, sendSuccess() {}
@@ -960,6 +970,20 @@ async function main() {
     operations.length = 0;
     await widget.reconnectBluetooth();
     assert.deepEqual(operations, [['mode', true], ['load', false, true]]);
+    operations.length = 0;
+    await widget.checkReadyLedger();
+    assert.deepEqual(operations, [['check']], 'READY Bluetooth click must never reset transport or open the chooser');
+    operations.length = 0;
+    ledger.ledger.status = 'not-connected';
+    await widget.checkReadyLedger();
+    assert.deepEqual(operations, [], 'a stale READY click must not open the picker');
+    ledger.signingInProgress = true;
+    ledger.ledger.status = 'ready';
+    await widget.checkReadyLedger();
+    await widget.reconnectBluetooth();
+    await widget.reconnectUsb();
+    await widget.reloadLedger();
+    assert.deepEqual(operations, [], 'status and reconnect controls must not disturb signing');
   });
   await check('Bluetooth session reset is explicit and limited to disconnected MTU failures', async () => {
     let reloads = 0;
@@ -996,6 +1020,15 @@ async function main() {
     assert.equal(widget.canResetBluetoothSession, true);
     widget.resetBluetoothSession();
     assert.equal(reloads, 1);
+    widget.lastReportedLedgerStatus.statusText = 'Bluetooth connection failed: Ledger Bluetooth disconnected during MTU negotiation. Click Reconnect.';
+    assert.equal(widget.canResetBluetoothSession, true);
+    ledger.signingInProgress = true;
+    assert.equal(widget.canResetBluetoothSession, false);
+    widget.resetBluetoothSession();
+    assert.equal(reloads, 1);
+    ledger.signingInProgress = false;
+    widget.resetBluetoothSession();
+    assert.equal(reloads, 2);
   });
   await check('USB mode retains native IPC routing', async () => {
     service.enableBluetoothMode(false); assert.equal(service.usesDesktopUsb, true);

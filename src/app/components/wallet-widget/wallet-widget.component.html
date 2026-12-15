@@ -60,7 +60,7 @@
       </div>
     }
     @if (( ledgerStatus.status === 'ready' )) {
-      <div class="nav-status-row interactable" (click)="reloadLedger()">
+      <div class="nav-status-row interactable" (click)="checkReadyLedger()">
         <div class="status-icon">
           <span class="uk-text-success" uk-icon="icon: bolt; ratio: 1.2;"></span>
         </div>
