@@ -76,6 +76,11 @@
         <label class="uk-form-label" for="diagnostic-preview">{{ 'diagnostic-report.preview' | transloco }}</label>
         <textarea id="diagnostic-preview" class="uk-textarea uk-margin-small-bottom" rows="12"
           readonly [value]="reportText()"></textarea>
+        @if (githubIssueUrl()) {
+          <p class="uk-text-meta">{{ 'diagnostic-report.github-prefill-notice' | transloco }}</p>
+        } @else {
+          <p class="uk-text-meta">{{ 'diagnostic-report.github-long-report' | transloco }}</p>
+        }
         <div class="uk-flex uk-flex-wrap uk-flex-middle">
           <button type="button" class="uk-button uk-button-default uk-margin-small-right uk-margin-small-bottom"
             (click)="copyDiagnosticReport()">{{ 'diagnostic-report.copy' | transloco }}</button>
@@ -83,15 +88,15 @@
             (click)="downloadDiagnosticReport('txt')">TXT</button>
           <button type="button" class="uk-button uk-button-default uk-margin-small-right uk-margin-small-bottom"
             (click)="downloadDiagnosticReport('json')">JSON</button>
-          <a class="uk-button uk-button-primary uk-margin-small-right uk-margin-small-bottom"
-            href="https://github.com/twister65/Nault/issues/new" target="_blank" rel="noopener noreferrer"
-            >{{ 'diagnostic-report.github' | transloco }}</a>
+          <button type="button" class="uk-button uk-button-primary uk-margin-small-right uk-margin-small-bottom"
+            (click)="openDiagnosticIssue()">{{ 'diagnostic-report.github' | transloco }}</button>
           <button type="button" class="uk-button uk-button-default uk-margin-small-right uk-margin-small-bottom"
             (click)="closeDiagnosticReport()">{{ 'diagnostic-report.close' | transloco }}</button>
-          <button type="button" class="uk-button uk-button-default uk-margin-small-bottom"
+          <button type="button" class="uk-button uk-button-danger uk-margin-small-bottom"
             (click)="eraseDiagnostics()">{{ 'diagnostic-report.erase' | transloco }}</button>
         </div>
         <p aria-live="polite">
+          @if (diagnosticsErased()) { {{ 'diagnostic-report.erased' | transloco }} }
           @if (copyResult() === 'copied') { {{ 'diagnostic-report.copied' | transloco }} }
           @if (copyResult() === 'failed') { {{ 'diagnostic-report.copy-failed' | transloco }} }
         </p>

@@ -1,5 +1,8 @@
 {
   "diagnostic-report": {
+    "erased": "已清除诊断事件并更新预览。",
+    "github-prefill-notice": "打开 GitHub 时，预览的技术报告会通过 URL 传送，并可能保留在浏览器历史记录中。不会自动发布问题。",
+    "github-long-report": "报告过长，无法可靠地预填。请复制或导出报告，打开 GitHub，然后手动粘贴或附加报告。",
     "title": "诊断与支持",
     "intro": "准备本地错误报告。不会自动发送截图或数据。",
     "open": "发送错误报告",

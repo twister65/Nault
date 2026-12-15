@@ -1,5 +1,8 @@
 {
   "diagnostic-report": {
+    "erased": "Diagnosehændelser slettet. Forhåndsvisningen er opdateret.",
+    "github-prefill-notice": "Når GitHub åbnes, sendes den viste tekniske rapport i URL’en, som kan blive i browserhistorikken. Ingen sag offentliggøres automatisk.",
+    "github-long-report": "Rapporten er for lang til pålidelig forhåndsudfyldning. Kopiér eller eksportér den, åbn GitHub, og indsæt eller vedhæft rapporten manuelt.",
     "title": "Diagnostik og hjælp",
     "intro": "Forbered en lokal fejlrapport. Ingen skærmbilleder eller data sendes automatisk.",
     "open": "Send en fejlrapport",

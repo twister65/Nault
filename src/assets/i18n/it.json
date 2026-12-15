@@ -1,5 +1,8 @@
 {
   "diagnostic-report": {
+    "erased": "Eventi diagnostici cancellati. L’anteprima è stata aggiornata.",
+    "github-prefill-notice": "Aprendo GitHub, il rapporto tecnico visualizzato viene trasmesso nell’URL, che può rimanere nella cronologia del browser. Nessuna issue viene pubblicata automaticamente.",
+    "github-long-report": "Il rapporto è troppo lungo per una precompilazione affidabile. Copialo o esportalo, apri GitHub e incollalo o allegalo manualmente.",
     "title": "Diagnostica e assistenza",
     "intro": "Prepara un rapporto di errore locale. Nessuna schermata o dato viene inviato automaticamente.",
     "open": "Invia un rapporto di errore",

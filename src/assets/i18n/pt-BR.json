@@ -1,5 +1,8 @@
 {
   "diagnostic-report": {
+    "erased": "Eventos de diagnóstico apagados. A prévia foi atualizada.",
+    "github-prefill-notice": "Ao abrir o GitHub, o relatório técnico visualizado é enviado pela URL, que pode permanecer no histórico do navegador. Nenhuma issue é publicada automaticamente.",
+    "github-long-report": "O relatório é longo demais para preenchimento confiável. Copie ou exporte o relatório, abra o GitHub e cole ou anexe-o manualmente.",
     "title": "Diagnóstico e suporte",
     "intro": "Prepare um relatório de erro local. Nenhuma captura de tela ou dado é enviado automaticamente.",
     "open": "Enviar um relatório de erro",

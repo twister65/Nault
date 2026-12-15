@@ -1,6 +1,6 @@
-import { Component, OnDestroy, OnInit, signal, VERSION } from '@angular/core';
+import { Component, computed, OnDestroy, OnInit, signal, VERSION } from '@angular/core';
 import { environment } from 'environments/environment';
-import { buildDiagnosticReport, clearDiagnostics, DiagnosticReport, formatDiagnosticText } from '../../services/diagnostic-report';
+import { buildDiagnosticReport, clearDiagnostics, DiagnosticReport, formatDiagnosticText, buildDiagnosticIssueUrl, GITHUB_DIAGNOSTIC_ISSUE_URL } from '../../services/diagnostic-report';
 
 // Validate an embedded build-time identifier before showing or linking to it.
 // Angular's --define injects the checked-out SHA in the application bundle.
@@ -115,6 +115,11 @@ export class AboutNaultComponent implements OnInit, OnDestroy {
   private readonly releaseCheck = new AbortController();
   readonly report = signal<DiagnosticReport | null>(null);
   readonly reportText = signal('');
+  readonly diagnosticsErased = signal(false);
+  readonly githubIssueUrl = computed(() => {
+    const report = this.report();
+    return report ? buildDiagnosticIssueUrl(report) : null;
+  });
   readonly copyResult = signal<'idle' | 'copied' | 'failed'>('idle');
   commitShort: string | null = null;
   commitUrl: string | null = null;
@@ -169,12 +174,14 @@ export class AboutNaultComponent implements OnInit, OnDestroy {
       commit: typeof __NAULT_BUILD_COMMIT__ === 'undefined' ? null : __NAULT_BUILD_COMMIT__,
       userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent
     });
+    this.diagnosticsErased.set(false);
     this.report.set(report);
     this.reportText.set(formatDiagnosticText(report));
     this.copyResult.set('idle');
   }
 
   closeDiagnosticReport(): void {
+    this.diagnosticsErased.set(false);
     this.report.set(null);
     this.reportText.set('');
     this.copyResult.set('idle');
@@ -182,7 +189,15 @@ export class AboutNaultComponent implements OnInit, OnDestroy {
 
   eraseDiagnostics(): void {
     clearDiagnostics();
-    this.closeDiagnosticReport();
+    this.openDiagnosticReport();
+    this.diagnosticsErased.set(true);
+  }
+
+  openDiagnosticIssue(): void {
+    if (!this.report()) return;
+    // Explicit user action only; the fallback URL contains no report.
+    window.open(this.githubIssueUrl() ?? GITHUB_DIAGNOSTIC_ISSUE_URL,
+      '_blank', 'noopener,noreferrer');
   }
 
   async copyDiagnosticReport(): Promise<void> {

@@ -1,7 +1,8 @@
 import { expect, vi } from 'vitest';
 import { buildDiagnosticReport, classifyEnvironment, DiagnosticBuffer,
   DIAGNOSTIC_CODES, formatDiagnosticText, installDiagnosticListeners,
-  clearDiagnostics, MAX_DIAGNOSTIC_EVENTS, DiagnosticCode } from './diagnostic-report';
+  clearDiagnostics, MAX_DIAGNOSTIC_EVENTS, DiagnosticCode, buildDiagnosticIssueUrl,
+  MAX_DIAGNOSTIC_ISSUE_URL_LENGTH } from './diagnostic-report';
 
 const metadata = {
   desktop: false, nault: '1.20.0', angular: '22.3.3', electron: null,
@@ -67,6 +68,23 @@ describe('Privacy-preserving diagnostic report', () => {
     expect(getter).not.toHaveBeenCalled();
     expect(buildDiagnosticReport(metadata).events).toEqual(['javascript-error', 'unhandled-rejection']);
     clearDiagnostics();
+  });
+
+  it('prefills the exact safe report on the fixed GitHub URL without truncation', () => {
+    const buffer = new DiagnosticBuffer();
+    buffer.record('rpc-network-failed');
+    const report = buildDiagnosticReport(metadata, buffer);
+    const value = buildDiagnosticIssueUrl(report);
+    expect(value).not.toBeNull();
+    const url = new URL(value!);
+    expect(url.origin + url.pathname).toBe('https://github.com/twister65/Nault/issues/new');
+    expect(url.searchParams.get('title')).toBe('Nault error report');
+    expect(url.searchParams.get('body')).toContain(formatDiagnosticText(report));
+    expect(value!.length).toBeLessThanOrEqual(MAX_DIAGNOSTIC_ISSUE_URL_LENGTH);
+    for (let i = 0; i < MAX_DIAGNOSTIC_EVENTS; i++) buffer.record('ledger-ble-reconnect-failed');
+    const longReport = buildDiagnosticReport(metadata, buffer);
+    expect(buildDiagnosticIssueUrl(longReport)).toBeNull();
+    expect(longReport.events.length).toBe(MAX_DIAGNOSTIC_EVENTS);
   });
 
   it('keeps all registered event codes fixed and unique', () => {

@@ -104,3 +104,27 @@ export function formatDiagnosticText(report: DiagnosticReport): string {
     ...report.events.map((code, index) => (index + 1) + '. ' + code)
   ].join('\n');
 }
+
+export const GITHUB_DIAGNOSTIC_ISSUE_URL = 'https://github.com/twister65/Nault/issues/new';
+// Conservative application limit, not a guarantee of GitHub's server limit.
+// Never silently truncate a report. Long reports use manual copy/export.
+export const MAX_DIAGNOSTIC_ISSUE_URL_LENGTH = 6000;
+
+export function buildDiagnosticIssueUrl(report: DiagnosticReport): string | null {
+  const url = new URL(GITHUB_DIAGNOSTIC_ISSUE_URL);
+  url.searchParams.set('title', 'Nault error report');
+  url.searchParams.set('body', [
+    '## Describe the problem',
+    '',
+    '## Steps to reproduce',
+    '',
+    '## Expected behavior',
+    '',
+    '## Diagnostic report',
+    '```text',
+    formatDiagnosticText(report),
+    '```'
+  ].join('\n'));
+  const result = url.toString();
+  return result.length <= MAX_DIAGNOSTIC_ISSUE_URL_LENGTH ? result : null;
+}

@@ -124,10 +124,43 @@ describe('Nault build commit', () => {
             component.openDiagnosticReport();
             expect(component.report()?.events).toEqual(['rpc-network-failed', 'ledger-timeout']);
             component.eraseDiagnostics();
-            component.openDiagnosticReport();
             expect(component.report()?.events).toEqual([]);
+            expect(component.reportText()).not.toContain('rpc-network-failed');
+            expect(component.reportText()).not.toContain('ledger-timeout');
+            expect(component.diagnosticsErased()).toBe(true);
+            expect(component.githubIssueUrl()).not.toBeNull();
+            component.closeDiagnosticReport();
+            expect(component.diagnosticsErased()).toBe(false);
         } finally {
             component.ngOnDestroy();
+            clearDiagnostics();
+        }
+    });
+
+    it('opens only the reviewed report on an explicit GitHub action', () => {
+        clearDiagnostics();
+        const open = vi.spyOn(window, 'open').mockReturnValue(null);
+        const component = new AboutNaultComponent();
+        try {
+            component.openDiagnosticIssue();
+            expect(open).not.toHaveBeenCalled();
+            recordDiagnostic('rpc-network-failed');
+            component.openDiagnosticReport();
+            recordDiagnostic('ledger-timeout');
+            expect(open).not.toHaveBeenCalled();
+            component.openDiagnosticIssue();
+            expect(open).toHaveBeenCalledWith(component.githubIssueUrl(), '_blank', 'noopener,noreferrer');
+            const body = new URL(component.githubIssueUrl()!).searchParams.get('body');
+            expect(body).toContain(component.reportText());
+            expect(body).not.toContain('ledger-timeout');
+            for (let i = 0; i < 2000; i++) recordDiagnostic('ledger-timeout');
+            component.openDiagnosticReport();
+            expect(component.githubIssueUrl()).toBeNull();
+            component.openDiagnosticIssue();
+            expect(open).toHaveBeenLastCalledWith('https://github.com/twister65/Nault/issues/new', '_blank', 'noopener,noreferrer');
+        } finally {
+            component.ngOnDestroy();
+            open.mockRestore();
             clearDiagnostics();
         }
     });

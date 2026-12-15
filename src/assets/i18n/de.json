@@ -1,5 +1,8 @@
 {
   "diagnostic-report": {
+    "erased": "Diagnoseereignisse gelöscht. Die Vorschau wurde aktualisiert.",
+    "github-prefill-notice": "Beim Öffnen von GitHub wird der angezeigte technische Bericht in der URL übertragen, die im Browserverlauf verbleiben kann. Kein Issue wird automatisch veröffentlicht.",
+    "github-long-report": "Der Bericht ist zu lang zum zuverlässigen Vorausfüllen. Kopieren oder exportieren Sie ihn, öffnen Sie GitHub und fügen Sie den Bericht manuell ein oder hängen Sie ihn an.",
     "title": "Diagnose und Hilfe",
     "intro": "Erstellen Sie einen lokalen Fehlerbericht. Bildschirmfotos oder Daten werden nicht automatisch gesendet.",
     "open": "Fehlerbericht senden",

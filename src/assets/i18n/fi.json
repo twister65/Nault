@@ -1,5 +1,8 @@
 {
   "diagnostic-report": {
+    "erased": "Diagnostiikkatapahtumat poistettu. Esikatselu on päivitetty.",
+    "github-prefill-notice": "GitHubin avaaminen lähettää esikatsellun teknisen raportin URL-osoitteessa, joka voi jäädä selaimen historiaan. Ilmoitusta ei julkaista automaattisesti.",
+    "github-long-report": "Raportti on liian pitkä luotettavaan esitäyttöön. Kopioi tai vie raportti, avaa GitHub ja liitä raportti tai lisää se käsin liitteeksi.",
     "title": "Diagnostiikka ja tuki",
     "intro": "Luo paikallinen virheraportti. Kuvakaappauksia tai tietoja ei lähetetä automaattisesti.",
     "open": "Lähetä virheraportti",
