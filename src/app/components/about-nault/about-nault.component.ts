@@ -93,7 +93,7 @@ export async function fetchLatestRelease(repository: ReleaseRepository, signal: 
       margin-inline-start: 0.45em;
       border-radius: 50%;
       vertical-align: middle;
-      background-color: #9ca3af;
+      background-color: #6b7280;
     }
     .version-status[data-status="latest"] { background-color: #22a653; }
     .version-status[data-status="not-latest"] { background-color: #e5484d; }
