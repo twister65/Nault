@@ -68,7 +68,7 @@ async function main() {
   settings.settings.serverWS = null; service.forceReconnect(); tick(250);
   assert.equal(timers.size, 0);
   const events = diagnosticModule.buildDiagnosticReport({ desktop: false, nault: null, angular: null, electron: null, commit: null, userAgent: '' }).events;
-  assert.equal(Array.from(events, event => event.code).join(','), 'websocket-connecting,websocket-connected,websocket-pong-timeout,websocket-disconnected,websocket-connecting,websocket-connected');
+  assert.equal(Array.from(events, event => event.code).join(','), 'websocket-connecting,websocket-connected,websocket-pong-timeout,websocket-disconnected,websocket-connecting,websocket-connected,websocket-reconnect-requested');
   diagnosticModule.clearDiagnostics();
   console.log('PASS silent socket recovery, resubscription, pong, stale events and cleanup');
 

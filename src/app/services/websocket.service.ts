@@ -58,6 +58,7 @@ export class WebsocketService {
   constructor(private appSettings: AppSettingsService) { }
 
   forceReconnect() {
+    recordDiagnostic('websocket-reconnect-requested');
     console.info('WebSocket reconnect requested. Retry budget reset.');
     clearTimeout(this.reconnectTimer);
     clearTimeout(this.connectionTimer);

@@ -6,12 +6,12 @@ export const DIAGNOSTIC_CODES = [
   'rpc-invalid-response', 'rpc-response-restored', 'network-offline', 'network-restored',
   'websocket-connecting', 'websocket-connected', 'websocket-disconnected',
   'websocket-connection-failed', 'websocket-pong-timeout', 'websocket-invalid-message',
-  'websocket-retry-limit', 'websocket-endpoint-blocked',
+  'websocket-retry-limit', 'websocket-endpoint-blocked', 'websocket-reconnect-requested',
   'ledger-transport-failed', 'ledger-timeout', 'ledger-app-config-failed',
   'ledger-ble-reconnect-start', 'ledger-ble-gatt-ready', 'ledger-ble-reconnect-ok',
   'ledger-ble-reconnect-failed', 'ledger-ble-close-failed', 'ledger-status-failed',
   'pow-failed', 'pow-succeeded', 'pow-http-failed', 'pow-network-failed',
-  'pow-invalid-response', 'pow-timeout', 'pow-response-restored', 'pow-webgl-unavailable', 'push-config-unavailable',
+  'pow-invalid-response', 'pow-timeout', 'pow-probe-timeout', 'pow-response-restored', 'pow-webgl-unavailable', 'push-config-unavailable',
   'push-registration-failed', 'push-removal-failed', 'push-sync-failed',
   'sw-install-failed', 'sw-activation-failed', 'sw-update-ready'
 ] as const;
