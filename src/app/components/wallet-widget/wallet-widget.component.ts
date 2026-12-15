@@ -1,3 +1,4 @@
+import { recordDiagnostic, snapshotForBluetoothReset } from '../../services/diagnostic-report';
 import { Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
@@ -150,16 +151,23 @@ export class WalletWidgetComponent implements OnInit {
   }
 
   async reloadLedger() {
+    recordDiagnostic('ledger-reconnect-requested');
     this.notificationService.sendInfo(this.translocoService.translate('ui-notifications.ledger-checking'), { identifier: 'ledger-status', length: 0 });
     try {
       // A manual status click is an explicit reconnect request for Bluetooth.
       // Do not reuse a transport whose radio session might be stale.
-      await this.ledgerService.loadLedger(false, this.ledgerService.transportMode === 'Bluetooth');
+      const connected = await this.ledgerService.loadLedger(false, this.ledgerService.transportMode === 'Bluetooth');
+      if (connected === true && this.ledgerStatus.status === LedgerStatus.READY) {
+        recordDiagnostic('ledger-reconnect-succeeded');
+      } else if (!this.ledgerService.lastUsbSelectionCancelled && !this.ledgerService.lastBluetoothSelectionCancelled) {
+        recordDiagnostic('ledger-reconnect-failed');
+      }
       this.notificationService.removeNotification('ledger-status');
       if (this.ledgerStatus.status === LedgerStatus.READY) {
         this.notificationService.sendSuccess(this.translocoService.translate('ui-notifications.ledger-connected'));
       }
     } catch (err) {
+      recordDiagnostic('ledger-reconnect-failed');
       console.log(`Got error when loading ledger! `, err);
       this.notificationService.removeNotification('ledger-status');
       // this.notificationService.sendError(`Unable to load Ledger Device: ${err.message}`);
@@ -179,11 +187,26 @@ export class WalletWidgetComponent implements OnInit {
       (this.ledgerStatus.statusText || '').includes('MTU negotiation timed out');
   }
 
-  resetBluetoothSession() {
-    if (!this.canResetBluetoothSession) return;
-    // No automatic retry of pending Ledger signatures or transfers.
-    // The user explicitly requests this reload after the failed handshake.
-    window.location.reload();
+  private resettingBluetoothSession = false;
+
+  async resetBluetoothSession() {
+    if (!this.canResetBluetoothSession || this.resettingBluetoothSession) return;
+    this.resettingBluetoothSession = true;
+    try {
+      // The old renderer is about to disappear. Transfer only validated
+      // diagnostic events to the main process RAM before explicit recovery.
+      const saved = await window.naultDesktop?.saveDiagnosticReload?.(snapshotForBluetoothReset());
+      if (saved !== true) {
+        this.notificationService.sendWarning(this.translocoService.translate('diagnostic-report.reset-save-failed'));
+        return;
+      }
+      // No automatic retry of pending Ledger signatures or transfers.
+      window.location.reload();
+    } catch (_) {
+      this.notificationService.sendWarning(this.translocoService.translate('diagnostic-report.reset-save-failed'));
+    } finally {
+      this.resettingBluetoothSession = false;
+    }
   }
 
   allowUnlock(params: any) {

@@ -1,3 +1,4 @@
+import { recordDiagnostic } from './services/diagnostic-report';
 import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject} from '@angular/core';
 import { DeviceUnlockService } from './services/device-unlock.service';
 import { QrCameraAvailabilityService } from './services/qr-camera-availability.service';
@@ -376,6 +377,7 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.nodeService.internetRecoveryPending) return;
     this.nodeService.markInternetInterrupted();
     this.wsRestoredDuringInterruption = false;
+    recordDiagnostic('network-offline');
     console.info('[Nano network] Internet disconnected; preserving selected server.');
     this.cancelNetworkRecovery();
     if (this.settings.settings.serverAPI) {
@@ -395,6 +397,7 @@ export class AppComponent implements OnInit, OnDestroy {
       // socket.connected may still describe an old TCP connection from
       // before the cable was unplugged. Only connected$ after a fresh
       // handshake can confirm recovery, never a stale socket flag.
+      recordDiagnostic('network-restored');
       console.info('[Nano network] Link available; reconnecting the selected server.');
     }
     this.networkRecoveryAttempts = 0;
@@ -591,6 +594,7 @@ export class AppComponent implements OnInit, OnDestroy {
     // Angular 17 emits version lifecycle events through versionUpdates.
     this.updates.versionUpdates.subscribe((event) => {
       if (event.type === 'VERSION_READY') {
+        recordDiagnostic('sw-update-ready');
         console.log(`SW update available. Current: ${event.currentVersion.hash}. New: ${event.latestVersion.hash}`);
         this.notifications.sendInfo(
           'An update was installed in the background and will be applied on next launch.',
@@ -598,6 +602,7 @@ export class AppComponent implements OnInit, OnDestroy {
             action: { labelKey: 'ui-notifications.apply-update', run: () => { void this.applySwUpdate(); } } }
         );
       } else if (event.type === 'VERSION_INSTALLATION_FAILED') {
+        recordDiagnostic('sw-install-failed');
         console.error('SW update installation failed:', event.error);
       }
     });
@@ -684,6 +689,7 @@ export class AppComponent implements OnInit, OnDestroy {
       // activateUpdate() alone would leave mixed old/new chunks in memory.
       window.location.reload();
     } catch (_error) {
+      recordDiagnostic('sw-activation-failed');
       this.notifications.sendWarning(this.translate.translate('ui-notifications.update-activation-failed'));
     }
   }

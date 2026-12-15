@@ -1,5 +1,6 @@
-import { Component, OnDestroy, OnInit, signal, VERSION } from '@angular/core';
+import { Component, computed, OnDestroy, OnInit, signal, VERSION } from '@angular/core';
 import { environment } from 'environments/environment';
+import { buildDiagnosticReport, clearDiagnostics, DiagnosticReport, formatDiagnosticText, buildDiagnosticIssueUrl, GITHUB_DIAGNOSTIC_ISSUE_URL } from '../../services/diagnostic-report';
 
 // Validate an embedded build-time identifier before showing or linking to it.
 // Angular's --define injects the checked-out SHA in the application bundle.
@@ -47,7 +48,7 @@ export function readFrameworkUrl(isDesktop: boolean, version: unknown): string |
 }
 
 export type ReleaseStatus = 'latest' | 'not-latest' | 'unverified';
-type ReleaseRepository = 'twister65/Nault' | 'angular/angular';
+type ReleaseRepository = 'twister65/Nault' | 'angular/angular' | 'electron/electron';
 
 export function versionStatus(installed: string | null, latest: string | null): ReleaseStatus {
   if (!installed || !latest) return 'unverified';
@@ -60,7 +61,9 @@ export async function fetchLatestRelease(repository: ReleaseRepository, signal: 
   request: typeof fetch = fetch): Promise<string | null> {
   const url = repository === 'twister65/Nault'
     ? 'https://api.github.com/repos/twister65/Nault/releases/latest'
-    : 'https://api.github.com/repos/angular/angular/releases/latest';
+    : repository === 'electron/electron'
+      ? 'https://api.github.com/repos/electron/electron/releases/latest'
+      : 'https://api.github.com/repos/angular/angular/releases/latest';
   try {
     const response = await request(url, {
       method: 'GET', credentials: 'omit', referrerPolicy: 'no-referrer',
@@ -110,8 +113,18 @@ export class AboutNaultComponent implements OnInit, OnDestroy {
   releaseUrl: string | null = null;
   readonly latestNault = signal<string | null>(null);
   readonly latestAngular = signal<string | null>(null);
+  readonly latestElectron = signal<string | null>(null);
+  readonly latestFramework = computed(() => this.isDesktop ? this.latestElectron() : this.latestAngular());
   readonly versionStatus = versionStatus;
   private readonly releaseCheck = new AbortController();
+  readonly report = signal<DiagnosticReport | null>(null);
+  readonly reportText = signal('');
+  readonly diagnosticsErased = signal(false);
+  readonly githubIssueUrl = computed(() => {
+    const report = this.report();
+    return report ? buildDiagnosticIssueUrl(report) : null;
+  });
+  readonly copyResult = signal<'idle' | 'copied' | 'failed'>('idle');
   commitShort: string | null = null;
   commitUrl: string | null = null;
 
@@ -144,9 +157,11 @@ export class AboutNaultComponent implements OnInit, OnDestroy {
         if (!signal.aborted) this.latestNault.set(latest);
       }));
     }
-    if (!this.isDesktop && this.frameworkVersion) {
-      checks.push(fetchLatestRelease('angular/angular', signal).then(latest => {
-        if (!signal.aborted) this.latestAngular.set(latest);
+    if (this.frameworkVersion) {
+      const repository = this.isDesktop ? 'electron/electron' : 'angular/angular';
+      const target = this.isDesktop ? this.latestElectron : this.latestAngular;
+      checks.push(fetchLatestRelease(repository, signal).then(latest => {
+        if (!signal.aborted) target.set(latest);
       }));
     }
     try {
@@ -156,7 +171,73 @@ export class AboutNaultComponent implements OnInit, OnDestroy {
     }
   }
 
+  openDiagnosticReport(): void {
+    const report = buildDiagnosticReport({
+      desktop: this.isDesktop,
+      nault: this.releaseVersion,
+      angular: VERSION.full,
+      electron: this.isDesktop ? this.frameworkVersion : null,
+      commit: typeof __NAULT_BUILD_COMMIT__ === 'undefined' ? null : __NAULT_BUILD_COMMIT__,
+      userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent
+    });
+    this.diagnosticsErased.set(false);
+    this.report.set(report);
+    this.reportText.set(formatDiagnosticText(report));
+    this.copyResult.set('idle');
+  }
+
+  closeDiagnosticReport(): void {
+    this.diagnosticsErased.set(false);
+    this.report.set(null);
+    this.reportText.set('');
+    this.copyResult.set('idle');
+  }
+
+  eraseDiagnostics(): void {
+    clearDiagnostics();
+    this.openDiagnosticReport();
+    this.diagnosticsErased.set(true);
+  }
+
+  openDiagnosticIssue(): void {
+    if (!this.report()) return;
+    // Explicit user action only; the fallback URL contains no report.
+    window.open(this.githubIssueUrl() ?? GITHUB_DIAGNOSTIC_ISSUE_URL,
+      '_blank', 'noopener,noreferrer');
+  }
+
+  async copyDiagnosticReport(): Promise<void> {
+    const report = this.report();
+    if (!report) return;
+    try {
+      await navigator.clipboard.writeText(this.reportText());
+      if (this.report() === report) this.copyResult.set('copied');
+    } catch {
+      if (this.report() === report) this.copyResult.set('failed');
+    }
+  }
+
+  downloadDiagnosticReport(format: 'txt' | 'json'): void {
+    const report = this.report();
+    if (!report) return;
+    const text = format === 'json' ? JSON.stringify(report, null, 2) : this.reportText();
+    const url = URL.createObjectURL(new Blob([text], {
+      type: format === 'json' ? 'application/json' : 'text/plain;charset=utf-8'
+    }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'nault-diagnostic.' + format;
+    try {
+      document.body.appendChild(anchor);
+      anchor.click();
+    } finally {
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  }
+
   ngOnDestroy(): void {
     this.releaseCheck.abort();
+    this.closeDiagnosticReport();
   }
 }
