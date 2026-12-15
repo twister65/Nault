@@ -795,7 +795,7 @@
     "ble-unavailable": "Web Bluetooth ei käytettävissä",
     "nano-app-open": "Varmista, että nanosovellus on asennettu ja käynnissä Ledger-laitteessa, ja napsauta sitten jotakin alla olevista painikkeista muodostaaksesi yhteyden joko USB:n tai Bluetoothin kautta.",
     "nano-android": "Varmista, että Nano-sovellus on käynnissä Ledger-laitteessa, ja yhdistä sitten Bluetoothin kautta. USB Ledger -yhteydet on poistettu käytöstä Androidissa.",
-    "ble-browser": "Selaimesi ei tällä hetkellä tue Bluetoothia, käytä Chromea, Edgeä, Operaa tai Bravea",
+    "ble-browser": "Web Bluetooth ei ole käytettävissä tai se on poistettu käytöstä. Tarkista osoitteessa chrome://flags/#enable-web-bluetooth, että Web Bluetooth on käytössä, ja käynnistä Chrome uudelleen.",
     "ledger-help": "Ledger/Nault Käyttöopas ja vianetsintä",
     "usb-browser-warning": "Näyttää siltä, että selaimesi ei tue USB-tiedonsiirtoa. Suositeltavat selaimet ovat: Chrome, Edge, Brave tai Opera.",
     "ios-warning": "Huomautus: iOS ei ole tällä hetkellä tuettu. Käytä Macissa mitä tahansa muuta selainta kuin Safaria.",
