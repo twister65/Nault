@@ -795,7 +795,7 @@
     "ble-unavailable": "ウェブ ブルートゥース が利用できません",
     "nano-app-open": "Ledger に nano アプリがインストールされ実行されていることを確認し、以下のボタンのいずれかをクリックして USB または ブルートゥース 経由で接続します。",
     "nano-android": "Ledger で Nano アプリが実行されていることを確認し、ブルートゥース 経由で接続します。 Android では USB Ledger 接続が無効になっています。",
-    "ble-browser": "ブルートゥース は現在お使いのブラウザでサポートされていません。Chrome、Edge、Opera、または Brave を使用してください。",
+    "ble-browser": "Web Bluetooth が利用できないか、無効になっています。chrome://flags/#enable-web-bluetooth で Web Bluetooth が有効になっていることを確認し、Chrome を再起動してください。",
     "ledger-help": "Ledger/Nault ユーザーガイドとトラブルシューティング",
     "usb-browser-warning": "お使いのブラウザはUSB通信をサポートしていないようです。推奨ブラウザは、Chrome、Edge、Brave、または Opera です。",
     "ios-warning": "注: iOS は現在サポートされていません。 Mac では、Safari 以外のブラウザを使用してください。",
