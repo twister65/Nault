@@ -998,8 +998,32 @@ async function main() {
     assert.equal(Array.from(cancelled.events, event => event.code).join(','), 'ledger-reconnect-requested');
     diagnostics.clearDiagnostics();
   });
+  await check('native diagnostic handoff is bounded, validated, one-shot and in memory only', async () => {
+    const native = require(path.join(root, 'desktop-app/dist/lib/diagnostic-reload.js'));
+    assert.deepEqual(native.DIAGNOSTIC_CODES, Array.from(diagnostics.DIAGNOSTIC_CODES));
+    const handoff = new native.DiagnosticReloadHandoff();
+    const marker = { code: 'ledger-ble-session-reset-requested', elapsedSeconds: 91 };
+    assert.equal(handoff.save([{ code: 'private-address', elapsedSeconds: 0 }, marker]), false);
+    assert.equal(handoff.save(Array(2001).fill(marker)), false);
+    assert.equal(handoff.save([{ code: 'ledger-ble-mtu-timeout', elapsedSeconds: 90, httpStatus: 500 }, marker]), false);
+    assert.equal(handoff.save([{ code: 'pow-http-failed', elapsedSeconds: 1, httpStatus: 500, private: 'secret' }, marker]), true);
+    assert.deepEqual(handoff.take(), [{ code: 'pow-http-failed', elapsedSeconds: 1, httpStatus: 500 }, marker]);
+    assert.equal(handoff.take(), null);
+    assert.equal(handoff.save([marker]), true);
+    handoff.clear();
+    assert.equal(handoff.take(), null);
+    const expiring = new native.DiagnosticReloadHandoff(5);
+    assert.equal(expiring.save([marker]), true);
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(expiring.take(), null);
+  });
   await check('Bluetooth session reset is explicit and limited to disconnected MTU failures', async () => {
     let reloads = 0;
+    let saved = null;
+    let allowSave = true;
+    let warnings = 0;
+    diagnostics.clearDiagnostics();
+    diagnostics.recordDiagnostic('ledger-ble-mtu-timeout');
     const widgetCode = ts.transpileModule(
       fs.readFileSync(path.join(root, 'src/app/components/wallet-widget/wallet-widget.component.ts'), 'utf8'),
       { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, experimentalDecorators: true } }
@@ -1014,26 +1038,32 @@ async function main() {
       '../../services/pow.service': {},
        '../../services/device-unlock.service': {},
        '@jsverse/transloco': { TranslocoService: class {} }
-    }, { window: { location: { reload() { reloads++; } } } });
+    }, { window: { naultDesktop: { async saveDiagnosticReload(events) { saved = events; return allowSave; } }, location: { reload() { reloads++; } } } });
     const ledger = { ledger: {status: 'ready'}, isDesktop: true, transportMode: 'Bluetooth' };
-    const widget = new WalletWidgetComponent({ wallet: {} }, {}, ledger, {}, {});
+    const widget = new WalletWidgetComponent({ wallet: {} }, { sendWarning() { warnings++; } }, ledger, {}, {});
     widget.lastReportedLedgerStatus = { status: 'ready', statusText: 'MTU negotiation timed out' };
     assert.equal(widget.canResetBluetoothSession, false);
-    widget.resetBluetoothSession();
+    await widget.resetBluetoothSession();
     ledger.transportMode = 'USB';
     ledger.ledger.status = 'not-connected';
     widget.lastReportedLedgerStatus = { status: 'not-connected', statusText: 'MTU negotiation timed out' };
     assert.equal(widget.canResetBluetoothSession, false);
-    widget.resetBluetoothSession();
+    await widget.resetBluetoothSession();
     ledger.transportMode = 'Bluetooth';
     widget.lastReportedLedgerStatus.statusText = 'Ledger disconnected';
     assert.equal(widget.canResetBluetoothSession, false);
-    widget.resetBluetoothSession();
+    await widget.resetBluetoothSession();
     assert.equal(reloads, 0);
     widget.lastReportedLedgerStatus.statusText = 'Bluetooth connection failed: Ledger Bluetooth MTU negotiation timed out';
     assert.equal(widget.canResetBluetoothSession, true);
-    widget.resetBluetoothSession();
+    await widget.resetBluetoothSession();
     assert.equal(reloads, 1);
+    assert.equal(Array.from(saved, event => event.code).join(','), 'ledger-ble-mtu-timeout,ledger-ble-session-reset-requested');
+    allowSave = false;
+    await widget.resetBluetoothSession();
+    assert.equal(reloads, 1, 'a failed handoff must leave the current report available');
+    assert.equal(warnings, 1);
+    diagnostics.clearDiagnostics();
   });
   await check('USB mode retains native IPC routing', async () => {
     service.enableBluetoothMode(false); assert.equal(service.usesDesktopUsb, true);

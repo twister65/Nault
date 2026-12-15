@@ -1,4 +1,4 @@
-import { recordDiagnostic } from '../../services/diagnostic-report';
+import { recordDiagnostic, snapshotForBluetoothReset } from '../../services/diagnostic-report';
 import { Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
@@ -187,11 +187,26 @@ export class WalletWidgetComponent implements OnInit {
       (this.ledgerStatus.statusText || '').includes('MTU negotiation timed out');
   }
 
-  resetBluetoothSession() {
-    if (!this.canResetBluetoothSession) return;
-    // No automatic retry of pending Ledger signatures or transfers.
-    // The user explicitly requests this reload after the failed handshake.
-    window.location.reload();
+  private resettingBluetoothSession = false;
+
+  async resetBluetoothSession() {
+    if (!this.canResetBluetoothSession || this.resettingBluetoothSession) return;
+    this.resettingBluetoothSession = true;
+    try {
+      // The old renderer is about to disappear. Transfer only validated
+      // diagnostic events to the main process RAM before explicit recovery.
+      const saved = await window.naultDesktop?.saveDiagnosticReload?.(snapshotForBluetoothReset());
+      if (saved !== true) {
+        this.notificationService.sendWarning(this.translocoService.translate('diagnostic-report.reset-save-failed'));
+        return;
+      }
+      // No automatic retry of pending Ledger signatures or transfers.
+      window.location.reload();
+    } catch (_) {
+      this.notificationService.sendWarning(this.translocoService.translate('diagnostic-report.reset-save-failed'));
+    } finally {
+      this.resettingBluetoothSession = false;
+    }
   }
 
   allowUnlock(params: any) {

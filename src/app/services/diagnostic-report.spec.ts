@@ -120,6 +120,34 @@ describe('Privacy-preserving diagnostic report', () => {
     expect(buffer.snapshot()).toEqual([{ code: 'network-restored', elapsedSeconds: 10 }]);
   });
 
+  it('restores only a validated BLE reset history and continues relative time without duplicating events', () => {
+    let now = 10000;
+    const previous = new DiagnosticBuffer(() => now);
+    previous.record('application-start');
+    now += 90000;
+    previous.record('ledger-ble-mtu-timeout');
+    previous.record('ledger-ble-session-reset-requested');
+    const next = new DiagnosticBuffer(() => now);
+    const events = previous.snapshot();
+    expect(next.restoreReload(events.map(event => ({ ...event, secret: 'private' })))).toBe(true);
+    expect(next.restoreReload(events)).toBe(false);
+    now += 2000;
+    next.record('ledger-ble-session-reset-restored');
+    expect(next.snapshot().map(event => [event.code, event.elapsedSeconds])).toEqual([
+      ['application-start', 0], ['ledger-ble-mtu-timeout', 90],
+      ['ledger-ble-session-reset-requested', 90], ['ledger-ble-session-reset-restored', 92]
+    ]);
+    expect(JSON.stringify(next.snapshot())).not.toContain('private');
+    next.clear();
+    expect(next.snapshot()).toEqual([]);
+    const invalid = new DiagnosticBuffer();
+    expect(invalid.restoreReload([{ code: 'private', elapsedSeconds: 0 }])).toBe(false);
+    expect(invalid.restoreReload([{ code: 'ledger-ble-session-reset-requested', elapsedSeconds: -1 }])).toBe(false);
+    expect(invalid.restoreReload([{ code: 'ledger-ble-session-reset-requested', elapsedSeconds: 0, httpStatus: 500 }])).toBe(false);
+    expect(invalid.restoreReload([{ code: 'application-start', elapsedSeconds: 0 }])).toBe(false);
+    expect(invalid.snapshot()).toEqual([]);
+  });
+
   it('extracts only the exposed browser version without raw UA or fingerprinting hints', () => {
     expect(readBrowserVersion('Chrome/159.0.0.0 private-device', 'Chromium')).toBe('159.0.0.0');
     expect(readBrowserVersion('Chrome/159.0 Edg/159.1.2.3', 'Edge')).toBe('159.1.2.3');

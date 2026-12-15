@@ -14,6 +14,7 @@ export const DIAGNOSTIC_CODES = [
   'ledger-ble-reconnect-start', 'ledger-ble-gatt-ready', 'ledger-ble-reconnect-ok',
   'ledger-ble-reconnect-failed', 'ledger-ble-close-failed', 'ledger-status-failed',
   'ledger-ble-mtu-timeout', 'ledger-ble-mtu-retry', 'ledger-ble-mtu-disconnected',
+  'ledger-ble-session-reset-requested', 'ledger-ble-session-reset-restored',
   'pow-failed', 'pow-succeeded', 'pow-http-failed', 'pow-network-failed',
   'pow-invalid-response', 'pow-timeout', 'pow-probe-timeout', 'pow-response-restored', 'pow-webgl-unavailable', 'push-config-unavailable',
   'push-registration-failed', 'push-removal-failed', 'push-sync-failed',
@@ -29,12 +30,40 @@ export interface DiagnosticEvent {
   httpStatus?: number;
 }
 
+// Validate both sides of the isolated IPC boundary, reconstructing only
+// allowlisted primitives. The final marker binds the handoff to a BLE reset.
+function validateReloadEvents(value: unknown): DiagnosticEvent[] | null {
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_DIAGNOSTIC_EVENTS) return null;
+  const events: DiagnosticEvent[] = [];
+  let previous = 0;
+  for (const item of value) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+    const { code, elapsedSeconds, httpStatus } = item;
+    if (typeof code !== 'string' || !allowed.has(code) ||
+        typeof elapsedSeconds !== 'number' || !Number.isInteger(elapsedSeconds) ||
+        elapsedSeconds < previous || elapsedSeconds > 1_000_000_000) return null;
+    const event: DiagnosticEvent = { code: code as DiagnosticCode, elapsedSeconds };
+    if (httpStatus !== undefined) {
+      if ((code !== 'rpc-http-failed' && code !== 'pow-http-failed') ||
+          typeof httpStatus !== 'number' || !Number.isInteger(httpStatus) ||
+          httpStatus < 300 || httpStatus > 599) return null;
+      event.httpStatus = httpStatus;
+    }
+    // Never copy additional input properties.
+    events.push(event);
+    previous = elapsedSeconds;
+  }
+  return events[events.length - 1].code === 'ledger-ble-session-reset-requested' ? events : null;
+}
+
 const monotonicNow = (): number => typeof performance !== 'undefined' ? performance.now() : Date.now();
 
 export class DiagnosticBuffer {
   private readonly events: DiagnosticEvent[] = [];
   private readonly started: number;
   private lastElapsed = 0;
+  private elapsedOffset = 0;
+  private restored = false;
 
   constructor(private readonly clock: () => number = monotonicNow) {
     this.started = clock();
@@ -45,7 +74,7 @@ export class DiagnosticBuffer {
     if (typeof code !== 'string' || !allowed.has(code)) return;
     const elapsed = Math.floor((this.clock() - this.started) / 1000);
     if (Number.isFinite(elapsed)) {
-      this.lastElapsed = Math.max(this.lastElapsed, Math.min(1_000_000_000, elapsed));
+      this.lastElapsed = Math.max(this.lastElapsed, Math.min(1_000_000_000, this.elapsedOffset + Math.max(0, elapsed)));
     }
     const event: DiagnosticEvent = { code, elapsedSeconds: this.lastElapsed };
     // Only observed HTTP failures accept a bounded numeric HTTP status.
@@ -58,6 +87,21 @@ export class DiagnosticBuffer {
     this.events.push(event);
   }
 
+  restoreReload(value: unknown): boolean {
+    if (this.restored) return false;
+    const prior = validateReloadEvents(value);
+    if (!prior) return false;
+    this.restored = true;
+    this.elapsedOffset = prior[prior.length - 1].elapsedSeconds;
+    this.lastElapsed = Math.min(1_000_000_000, this.elapsedOffset + this.lastElapsed);
+    const current = this.events.map(event => ({
+      ...event, elapsedSeconds: Math.min(1_000_000_000, this.elapsedOffset + event.elapsedSeconds)
+    }));
+    this.events.length = 0;
+    this.events.push(...[...prior, ...current].slice(-MAX_DIAGNOSTIC_EVENTS));
+    return true;
+  }
+
   snapshot(): DiagnosticEvent[] { return this.events.map(event => ({ ...event })); }
   clear(): void { this.events.length = 0; }
 }
@@ -67,6 +111,20 @@ export function recordDiagnostic(code: DiagnosticCode, httpStatus?: number): voi
   buffer.record(code, httpStatus);
 }
 export function clearDiagnostics(): void { buffer.clear(); }
+
+export function snapshotForBluetoothReset(): DiagnosticEvent[] {
+  recordDiagnostic('ledger-ble-session-reset-requested');
+  return buffer.snapshot();
+}
+
+// Desktop only: take and consume a short-lived native RAM handoff before
+// bootstrap. No storage, network access or restoration on ordinary reloads.
+export async function restoreDiagnosticsAfterReload(target: Window): Promise<void> {
+  try {
+    const prior = await target.naultDesktop?.takeDiagnosticReload?.();
+    if (buffer.restoreReload(prior)) recordDiagnostic('ledger-ble-session-reset-restored');
+  } catch (_) { /* Diagnostics must not prevent application startup. */ }
+}
 
 // Never inspect ErrorEvent.error/message/filename or rejection.reason.
 export function installDiagnosticListeners(target: Window): void {

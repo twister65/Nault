@@ -1,5 +1,6 @@
 {
   "diagnostic-report": {
+    "reset-save-failed": "無法保留診斷記錄。請在重新載入前匯出報告。",
     "erased": "已清除診斷事件並更新預覽。",
     "github-prefill-notice": "開啟 GitHub 時，預覽的技術報告會透過網址傳送，並可能保留在瀏覽器記錄中。不會自動發佈問題。",
     "github-long-report": "報告過長，無法可靠地預填。請複製或匯出報告，開啟 GitHub，然後手動貼上或附加報告。",

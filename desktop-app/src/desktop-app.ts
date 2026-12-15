@@ -8,6 +8,7 @@ import { accessSync, constants } from 'fs';
 import { initialize } from './lib/ledger';
 import { configureWebBluetooth } from './lib/web-bluetooth';
 import { desktopLabels } from './lib/desktop-locale';
+import { DiagnosticReloadHandoff } from './lib/diagnostic-reload';
 import * as settings from 'electron-settings';
 const log = require('electron-log');
 
@@ -236,6 +237,7 @@ const supportedMenuLanguages = new Set([
 ]);
 let applicationMenuLocale: string | null = null;
 let mainWindow: BrowserWindow | null = null;
+const diagnosticReload = new DiagnosticReloadHandoff();
 
 // The desktop UI is bundled locally. Reject navigation and privileged IPC
 // from any page other than this exact file (fragment routes are allowed).
@@ -288,6 +290,17 @@ ipcMain.handle('app-menu-language', (event, language: unknown) => {
 ipcMain.handle('app-network-online', event => {
   if (!isTrustedLedgerSender(event)) throw new Error('Untrusted network status request');
   return net.isOnline();
+});
+
+// The only cross-document diagnostic transfer: the trusted local main frame
+// can save a validated BLE-reset snapshot and the next document consumes it.
+ipcMain.handle('app-diagnostic-reload-save', (event, events: unknown) => {
+  if (!isTrustedLedgerSender(event)) throw new Error('Untrusted diagnostic reload request');
+  return diagnosticReload.save(events);
+});
+ipcMain.handle('app-diagnostic-reload-take', event => {
+  if (!isTrustedLedgerSender(event)) throw new Error('Untrusted diagnostic restore request');
+  return diagnosticReload.take();
 });
 
 function createWindow () {
@@ -367,6 +380,7 @@ function createWindow () {
 
   // Emitted when the window is closed.
   currentWindow.on('closed', function () {
+    diagnosticReload.clear();
     mainWindow = null;
   });
 

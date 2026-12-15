@@ -1,5 +1,6 @@
 {
   "diagnostic-report": {
+    "reset-save-failed": "Não foi possível preservar os diagnósticos. Exporte o relatório antes de recarregar o aplicativo.",
     "erased": "Eventos de diagnóstico apagados. A prévia foi atualizada.",
     "github-prefill-notice": "Ao abrir o GitHub, o relatório técnico visualizado é enviado pela URL, que pode permanecer no histórico do navegador. Nenhuma issue é publicada automaticamente.",
     "github-long-report": "O relatório é longo demais para preenchimento confiável. Copie ou exporte o relatório, abra o GitHub e cole ou anexe-o manualmente.",

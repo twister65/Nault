@@ -1,5 +1,6 @@
 {
   "diagnostic-report": {
+    "reset-save-failed": "Impossibile conservare i dati diagnostici. Esporta il rapporto prima di ricaricare l’applicazione.",
     "erased": "Eventi diagnostici cancellati. L’anteprima è stata aggiornata.",
     "github-prefill-notice": "Aprendo GitHub, il rapporto tecnico visualizzato viene trasmesso nell’URL, che può rimanere nella cronologia del browser. Nessuna issue viene pubblicata automaticamente.",
     "github-long-report": "Il rapporto è troppo lungo per una precompilazione affidabile. Copialo o esportalo, apri GitHub e incollalo o allegalo manualmente.",

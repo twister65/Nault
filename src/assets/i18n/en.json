@@ -1,5 +1,6 @@
 {
   "diagnostic-report": {
+    "reset-save-failed": "Unable to preserve diagnostics. Export your report before reloading.",
     "erased": "Diagnostic events erased. The preview has been refreshed.",
     "github-prefill-notice": "Opening GitHub sends the previewed technical report in the page URL, which may remain in browser history. No issue is published automatically.",
     "github-long-report": "The report is too long to prefill safely. Copy or export it, open GitHub, then paste or attach the report manually.",

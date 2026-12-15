@@ -1,5 +1,6 @@
 {
   "diagnostic-report": {
+    "reset-save-failed": "Diagnostikken kunne ikke bevares. Eksportér rapporten, før du genindlæser.",
     "erased": "Diagnosehændelser slettet. Forhåndsvisningen er opdateret.",
     "github-prefill-notice": "Når GitHub åbnes, sendes den viste tekniske rapport i URL’en, som kan blive i browserhistorikken. Ingen sag offentliggøres automatisk.",
     "github-long-report": "Rapporten er for lang til pålidelig forhåndsudfyldning. Kopiér eller eksportér den, åbn GitHub, og indsæt eller vedhæft rapporten manuelt.",
