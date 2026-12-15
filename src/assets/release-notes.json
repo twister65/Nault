@@ -121,6 +121,22 @@
       "ja": "ウォレット設定を簡素化・強化し、復元情報のマスクと形式検証、暗号化 QR コードによる移行に対応しました。カメラ操作、パスワード変更、対応端末での生体認証登録を改善しました。ウォレット作成は残高 RPC を待たずに完了し、公開ノードの切り替えとプライベート RPC 認証情報の保護も改善しました。",
       "ko": "더 간편하고 안전한 지갑 설정, 복구 정보 마스킹 및 검증, 암호화된 QR 코드 지갑 전송을 지원합니다. 카메라 제어, 비밀번호 변경 및 지원 기기의 생체 인증 등록을 개선했습니다. 지갑 생성은 잔액 RPC를 기다리지 않으며, 공개 노드 전환과 비공개 RPC 인증 정보 보호도 개선했습니다.",
       "zh-CN": "简化并加强钱包设置，隐藏并验证恢复信息，支持通过加密二维码迁移钱包。改进摄像头操作、密码修改及兼容设备的生物识别启用流程。创建钱包不再等待余额 RPC，并改善公共节点切换与私有 RPC 凭据保护。"
+    },
+    "1.20.1": {
+      "en": "Preview and export a local diagnostic report from About. Checking the status of a connected Ledger keeps Bluetooth connected. Status checks pause during signing.",
+      "fr": "Depuis « À propos », consultez et exportez un rapport de diagnostic local. Vérifier l’état de la Ledger conserve la connexion Bluetooth. Les vérifications sont suspendues pendant la signature.",
+      "es": "Consulta y exporta un informe de diagnóstico local desde «Acerca de». Comprobar el estado de Ledger mantiene la conexión Bluetooth. Las comprobaciones se suspenden durante la firma.",
+      "de": "Unter „Über Nault“ kannst du einen lokalen Diagnosebericht ansehen und exportieren. Die Bluetooth-Verbindung bleibt bei der Ledger-Statusprüfung bestehen. Während des Signierens pausieren die Prüfungen.",
+      "zh-HK": "在「關於 Nault」可預覽及匯出本機診斷報告。檢查 Ledger 狀態時會保留藍牙連線，簽署期間則暫停檢查。",
+      "nb": "Se og eksporter en lokal diagnoserapport fra «Om Nault». Bluetooth-tilkoblingen beholdes når du sjekker Ledger-statusen. Statuskontroller settes på pause under signering.",
+      "da": "Se og eksportér en lokal diagnoserapport under „Om Nault“. Bluetooth-forbindelsen bevares, når du tjekker Ledger-enhedens status. Statuskontrol sættes på pause under signering.",
+      "nl": "Bekijk en exporteer een lokaal diagnoserapport via ‘Over Nault’. De Bluetooth-verbinding blijft behouden bij het controleren van de Ledger-status. Tijdens het ondertekenen worden controles gepauzeerd.",
+      "fi": "Voit tarkastella ja viedä paikallisen diagnostiikkaraportin Tietoja Naultista -sivulla. Bluetooth-yhteys säilyy, kun tarkistat Ledger-laitteen tilan. Tarkistukset keskeytetään allekirjoituksen ajaksi.",
+      "pt-BR": "Visualize e exporte um relatório de diagnóstico local em “Sobre o Nault”. Verificar o estado da Ledger mantém a conexão Bluetooth. As verificações são pausadas durante a assinatura.",
+      "it": "Visualizza ed esporta un rapporto diagnostico locale da «Informazioni su Nault». La verifica dello stato del Ledger mantiene attiva la connessione Bluetooth. Le verifiche vengono sospese durante la firma.",
+      "ja": "「Nault について」でローカルの診断レポートを確認し、エクスポートできます。Ledger の状態を確認しても Bluetooth 接続は維持されます。署名中は状態の確認を一時停止します。",
+      "ko": "‘Nault 정보’에서 로컬 진단 보고서를 확인하고 내보낼 수 있습니다. Ledger 상태를 확인해도 Bluetooth 연결이 유지됩니다. 서명 중에는 상태 확인이 일시 중지됩니다.",
+      "zh-CN": "在“关于 Nault”中可预览并导出本地诊断报告。检查 Ledger 状态时会保持蓝牙连接，签名期间会暂停检查。"
     }
   }
 }
