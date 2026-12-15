@@ -24,6 +24,9 @@
     "failed": "设备解锁不可用、已取消或已过期。使用普通密码。"
   },
   "about-nault": {
+    "status-latest": "最新稳定版本",
+    "status-not-latest": "并非最新稳定版本",
+    "status-unverified": "未能确认最新版本",
     "title": "关于Nault",
     "platform": "应用类型",
     "platform-pwa": "PWA（网页）",

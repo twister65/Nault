@@ -24,6 +24,9 @@
     "failed": "Laitteen lukituksen avaus ei ole käytettävissä, se on peruutettu tai vanhentunut. Käytä tavallista salasanaa."
   },
   "about-nault": {
+    "status-latest": "Uusin vakaa versio",
+    "status-not-latest": "Ei uusin vakaa versio",
+    "status-unverified": "Uusinta versiota ei ole vahvistettu",
     "title": "Tietoja Nault:stä",
     "platform": "Sovellustyyppi",
     "platform-pwa": "PWA (verkko)",

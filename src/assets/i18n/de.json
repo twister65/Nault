@@ -420,6 +420,9 @@
     "yes": "Ja"
   },
   "about-nault": {
+    "status-latest": "Neueste stabile Version",
+    "status-not-latest": "Nicht die neueste stabile Version",
+    "status-unverified": "Neueste Version nicht überprüft",
     "title": "Über Nault",
     "platform": "Anwendungstyp",
     "platform-pwa": "PWA (Web)",

@@ -25,6 +25,9 @@
       "failed": "Déverrouillage par l'appareil indisponible, annulé ou expiré. Utilisez le mot de passe."
     },
   "about-nault": {
+    "status-latest": "Dernière version stable",
+    "status-not-latest": "Version différente de la dernière version stable",
+    "status-unverified": "Dernière version non vérifiée",
     "title": "À propos de Nault",
     "platform": "Type d’application",
     "platform-pwa": "PWA (Web)",

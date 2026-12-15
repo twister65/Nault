@@ -24,6 +24,10 @@
           <div class="uk-form-controls">
             @if (releaseVersion && releaseUrl) {
               <a [href]="releaseUrl" target="_blank" rel="noopener noreferrer"><code>{{ releaseVersion }}</code></a>
+              <span class="version-status" role="img"
+                [attr.data-status]="versionStatus(releaseVersion, latestNault())"
+                [attr.aria-label]="('about-nault.status-' + versionStatus(releaseVersion, latestNault()) | transloco)"
+                [attr.title]="('about-nault.status-' + versionStatus(releaseVersion, latestNault()) | transloco) + (latestNault() ? ' (' + latestNault() + ')' : '')"></span>
             } @else {
               <span>{{ 'about-nault.unknown' | transloco }}</span>
             }
@@ -34,6 +38,12 @@
           <div class="uk-form-controls">
             @if (frameworkVersion && frameworkUrl) {
               <a [href]="frameworkUrl" target="_blank" rel="noopener noreferrer"><code>{{ frameworkVersion }}</code></a>
+              @if (!isDesktop) {
+              <span class="version-status" role="img"
+                [attr.data-status]="versionStatus(frameworkVersion, latestAngular())"
+                [attr.aria-label]="('about-nault.status-' + versionStatus(frameworkVersion, latestAngular()) | transloco)"
+                [attr.title]="('about-nault.status-' + versionStatus(frameworkVersion, latestAngular()) | transloco) + (latestAngular() ? ' (' + latestAngular() + ')' : '')"></span>
+              }
             } @else {
               <span>{{ 'about-nault.unknown' | transloco }}</span>
             }

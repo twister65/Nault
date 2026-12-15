@@ -24,6 +24,9 @@
     "failed": "Apparaatontgrendeling niet beschikbaar, geannuleerd of verlopen. Gebruik het normale wachtwoord."
   },
   "about-nault": {
+    "status-latest": "Nieuwste stabiele versie",
+    "status-not-latest": "Niet de nieuwste stabiele versie",
+    "status-unverified": "Nieuwste versie niet geverifieerd",
     "title": "Over Nault",
     "platform": "Applicatietype",
     "platform-pwa": "PWA (web)",

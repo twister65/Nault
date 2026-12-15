@@ -24,6 +24,9 @@
     "failed": "Enhetsopplåsing utilgjengelig, kansellert eller utløpt. Bruk det vanlige passordet."
   },
   "about-nault": {
+    "status-latest": "Nyeste stabile versjon",
+    "status-not-latest": "Ikke nyeste stabile versjon",
+    "status-unverified": "Nyeste versjon ikke bekreftet",
     "title": "Om Nault",
     "platform": "Søknadstype",
     "platform-pwa": "PWA (nett)",

@@ -1,5 +1,5 @@
-import { expect } from "vitest";
-import { AboutNaultComponent, readBuildCommit, readBuildVersion, readPwaDomain, readFrameworkVersion, readReleaseUrl, readFrameworkUrl } from './about-nault.component';
+import { expect, vi } from "vitest";
+import { AboutNaultComponent, readBuildCommit, readBuildVersion, readPwaDomain, readFrameworkVersion, readReleaseUrl, readFrameworkUrl, fetchLatestRelease, versionStatus } from './about-nault.component';
 
 import { VERSION } from '@angular/core';
 
@@ -17,6 +17,51 @@ describe('Nault build commit', () => {
         expect(readFrameworkUrl(false, '22.3.3')).toBe('https://github.com/angular/angular/releases/tag/v22.3.3');
         expect(readFrameworkUrl(false, '22.4.0-next.1')).toBe('https://github.com/angular/angular/releases/tag/v22.4.0-next.1');
         expect(readFrameworkUrl(true, '45.7.0')).toBe('https://github.com/electron/electron/releases/tag/v45.7.0');
+    });
+
+    it('distinguishes matching, different and unverified versions', () => {
+        expect(versionStatus('1.20.0', '1.20.0')).toBe('latest');
+        expect(versionStatus('1.19.11', '1.20.0')).toBe('not-latest');
+        expect(versionStatus('1.21.0-rc.1', '1.20.0')).toBe('not-latest');
+        expect(versionStatus('1.20.0', null)).toBe('unverified');
+        expect(versionStatus(null, '1.20.0')).toBe('unverified');
+    });
+
+    it('checks only fixed official release endpoints without credentials or referrer', async () => {
+        const signal = new AbortController().signal;
+        const request = vi.fn<typeof fetch>().mockImplementation(async () =>
+            new Response(JSON.stringify({ tag_name: 'v22.3.3', draft: false, prerelease: false })));
+        expect(await fetchLatestRelease('angular/angular', signal, request)).toBe('22.3.3');
+        expect(request).toHaveBeenCalledWith('https://api.github.com/repos/angular/angular/releases/latest',
+            expect.objectContaining({ method: 'GET', credentials: 'omit', referrerPolicy: 'no-referrer',
+                redirect: 'error', signal }));
+        expect(await fetchLatestRelease('twister65/Nault', signal, request)).toBe('22.3.3');
+        expect(request).toHaveBeenLastCalledWith('https://api.github.com/repos/twister65/Nault/releases/latest',
+            expect.objectContaining({ credentials: 'omit' }));
+    });
+
+    it('does not report a release when offline, rate limited, aborted or given invalid metadata', async () => {
+        const controller = new AbortController();
+        const request = vi.fn<typeof fetch>();
+        for (const data of [
+            { tag_name: 'v22.4.0-next.1', draft: false, prerelease: true },
+            { tag_name: 'v22.3.3', draft: true, prerelease: false },
+            { tag_name: 'v22.3.3' },
+            { tag_name: 'https://example.com', draft: false, prerelease: false },
+            null
+        ]) {
+            request.mockResolvedValueOnce(new Response(JSON.stringify(data)));
+            expect(await fetchLatestRelease('angular/angular', controller.signal, request)).toBeNull();
+        }
+        request.mockResolvedValueOnce(new Response('rate limited', { status: 403 }));
+        expect(await fetchLatestRelease('angular/angular', controller.signal, request)).toBeNull();
+        request.mockResolvedValueOnce(new Response('invalid JSON'));
+        expect(await fetchLatestRelease('angular/angular', controller.signal, request)).toBeNull();
+        request.mockRejectedValueOnce(new TypeError('offline'));
+        expect(await fetchLatestRelease('angular/angular', controller.signal, request)).toBeNull();
+        controller.abort();
+        request.mockResolvedValueOnce(new Response(JSON.stringify({ tag_name: 'v22.3.3', draft: false, prerelease: false })));
+        expect(await fetchLatestRelease('angular/angular', controller.signal, request)).toBeNull();
     });
 
     it('does not link missing, malformed or URL-like version metadata', () => {
@@ -61,22 +106,44 @@ describe('Nault build commit', () => {
         expect(readPwaDomain(false, null)).toBeNull();
     });
 
-    it('can render About without fetching a revision file or a network request', () => {
+    it('can render About immediately and update version indicators without fetching build metadata', async () => {
+        const request = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
+            new Response(JSON.stringify({
+                tag_name: String(input).includes('angular/angular') ? 'v' + VERSION.full : 'v1.20.0',
+                draft: false, prerelease: false
+            })));
         const component = new AboutNaultComponent();
-        expect(() => component.ngOnInit()).not.toThrow();
-        expect(component.applicationTypeKey).toBe(component.isDesktop ? 'about-nault.platform-desktop' : 'about-nault.platform-pwa');
-        expect(component.pwaDomain).toBe(component.isDesktop ? null : readPwaDomain(false, window.location));
-        if (component.releaseVersion !== null) {
-            expect(component.releaseVersion).toMatch(/^\d+\.\d+\.\d+/);
-        }
-        expect(component.releaseUrl).toBe(readReleaseUrl(component.releaseVersion));
-        expect(component.frameworkUrl).toBe(readFrameworkUrl(component.isDesktop, component.frameworkVersion));
-        if (component.commitShort !== null) {
-            expect(component.commitShort).toMatch(/^[0-9a-f]{7}$/);
-            expect(component.commitUrl).toContain('/commit/');
-        }
-        else {
-            expect(component.commitUrl).toBeNull();
+        try {
+            expect(() => component.ngOnInit()).not.toThrow();
+            expect(component.latestNault()).toBeNull();
+            expect(component.latestAngular()).toBeNull();
+            if (!component.isDesktop && component.frameworkVersion) {
+                await vi.waitFor(() => expect(component.latestAngular()).toBe(VERSION.full));
+            }
+            if (component.releaseVersion) {
+                await vi.waitFor(() => expect(component.latestNault()).toBe('1.20.0'));
+            }
+            expect(request.mock.calls.map(([url]) => url)).toEqual([
+                ...(component.releaseVersion ? ['https://api.github.com/repos/twister65/Nault/releases/latest'] : []),
+                ...(!component.isDesktop && component.frameworkVersion ? ['https://api.github.com/repos/angular/angular/releases/latest'] : [])
+            ]);
+            expect(component.applicationTypeKey).toBe(component.isDesktop ? 'about-nault.platform-desktop' : 'about-nault.platform-pwa');
+            expect(component.pwaDomain).toBe(component.isDesktop ? null : readPwaDomain(false, window.location));
+            if (component.releaseVersion !== null) {
+                expect(component.releaseVersion).toMatch(/^\d+\.\d+\.\d+/);
+            }
+            expect(component.releaseUrl).toBe(readReleaseUrl(component.releaseVersion));
+            expect(component.frameworkUrl).toBe(readFrameworkUrl(component.isDesktop, component.frameworkVersion));
+            if (component.commitShort !== null) {
+                expect(component.commitShort).toMatch(/^[0-9a-f]{7}$/);
+                expect(component.commitUrl).toContain('/commit/');
+            }
+            else {
+                expect(component.commitUrl).toBeNull();
+            }
+        } finally {
+            component.ngOnDestroy();
+            request.mockRestore();
         }
     });
 });

@@ -24,6 +24,9 @@
     "failed": "Desbloqueio do dispositivo indisponível, cancelado ou expirado. Use a senha normal."
   },
   "about-nault": {
+    "status-latest": "Última versão estável",
+    "status-not-latest": "Não é a última versão estável",
+    "status-unverified": "Última versão não verificada",
     "title": "Sobre Nault",
     "platform": "Tipo de aplicativo",
     "platform-pwa": "PWA (Web)",

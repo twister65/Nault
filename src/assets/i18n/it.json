@@ -24,6 +24,9 @@
     "failed": "Sblocco del dispositivo non disponibile, annullato o scaduto. Utilizza la password normale."
   },
   "about-nault": {
+    "status-latest": "Ultima versione stabile",
+    "status-not-latest": "Non è l’ultima versione stabile",
+    "status-unverified": "Ultima versione non verificata",
     "title": "Informazioni su Nault",
     "platform": "Tipo di applicazione",
     "platform-pwa": "PWA (Web)",

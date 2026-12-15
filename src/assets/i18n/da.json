@@ -24,6 +24,9 @@
     "failed": "Enhedsoplåsning er utilgængelig, annulleret eller udløbet. Brug den normale adgangskode."
   },
   "about-nault": {
+    "status-latest": "Seneste stabile version",
+    "status-not-latest": "Ikke seneste stabile version",
+    "status-unverified": "Seneste version ikke bekræftet",
     "title": "Om Nault",
     "platform": "Ansøgningstype",
     "platform-pwa": "PWA (web)",

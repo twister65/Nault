@@ -25,6 +25,9 @@
       "failed": "Device unlock unavailable, cancelled or expired. Use the normal password."
     },
   "about-nault": {
+    "status-latest": "Latest stable release",
+    "status-not-latest": "Not the latest stable release",
+    "status-unverified": "Latest release not verified",
     "title": "About Nault",
     "platform": "Application type",
     "platform-pwa": "PWA (Web)",

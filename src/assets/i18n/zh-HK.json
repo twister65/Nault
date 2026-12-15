@@ -24,6 +24,9 @@
     "failed": "裝置解鎖無法使用、已取消或逾時。請使用一般密碼。"
   },
   "about-nault": {
+    "status-latest": "最新穩定版本",
+    "status-not-latest": "並非最新穩定版本",
+    "status-unverified": "未能確認最新版本",
     "title": "關於 Nault",
     "platform": "應用程式類型",
     "platform-pwa": "PWA（網頁）",
