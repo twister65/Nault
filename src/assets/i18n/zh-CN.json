@@ -795,7 +795,7 @@
     "ble-unavailable": "网络蓝牙不可用",
     "nano-app-open": "确保您已在 Ledger 上安装并运行 nano 应用程序，然后单击下面的按钮之一通过 USB 或蓝牙进行连接。",
     "nano-android": "确保 Nano 应用程序正在 Ledger 上运行，然后通过蓝牙连接。 USB Ledger 连接在 Android 上被禁用。",
-    "ble-browser": "您的浏览器目前不支持蓝牙，请使用Chrome、Edge、Opera或Brave",
+    "ble-browser": "Web Bluetooth 不可用或已禁用。请在 chrome://flags/#enable-web-bluetooth 中确认 Web Bluetooth 已启用，然后重新启动 Chrome。",
     "ledger-help": "Ledger/Nault 用户指南和故障排除",
     "usb-browser-warning": "您的浏览器似乎不支持USB通信。推荐的浏览器有：Chrome、Edge、Brave 或 Opera。",
     "ios-warning": "注意：目前不支持iOS。在 Mac 上，使用 Safari 以外的任何浏览器。",

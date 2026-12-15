@@ -741,7 +741,7 @@
     "ble-unavailable": "Web Bluetooth no disponible",
     "nano-app-open": "Comprueba que la aplicación Nano está instalada y abierta en Ledger y elige abajo la conexión USB o Bluetooth.",
     "nano-android": "Abre la aplicación Nano en Ledger y conéctate mediante Bluetooth. Las conexiones USB Ledger están deshabilitadas en Android.",
-    "ble-browser": "Este navegador no admite Bluetooth. Utiliza Chrome, Edge, Opera o Brave.",
+    "ble-browser": "Web Bluetooth no está disponible o está desactivado. Comprueba en chrome://flags/#enable-web-bluetooth que Web Bluetooth esté activado y reinicia Chrome.",
     "ledger-help": "Guía de Ledger/Nault y solución de problemas",
     "usb-browser-warning": "Este navegador no admite la comunicación USB. Utiliza Chrome, Edge, Brave u Opera.",
     "ios-warning": "Nota: iOS no es compatible. En Mac, utiliza otro navegador distinto de Safari.",

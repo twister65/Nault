@@ -795,7 +795,7 @@
     "ble-unavailable": "웹 블루투스를 사용할 수 없음",
     "nano-app-open": "Ledger에 nano 앱이 설치되어 실행되고 있는지 확인한 다음 아래 버튼 중 하나를 클릭하여 USB 또는 블루투스를 통해 연결하세요.",
     "nano-android": "Nano 앱이 Ledger에서 실행되고 있는지 확인한 다음 블루투스를 통해 연결하세요. Android에서는 USB Ledger 연결이 비활성화되어 있습니다.",
-    "ble-browser": "현재 귀하의 브라우저에서는 블루투스가 지원되지 않습니다. Chrome, Edge, Opera 또는 Brave를 사용하세요.",
+    "ble-browser": "Web Bluetooth를 사용할 수 없거나 비활성화되어 있습니다. chrome://flags/#enable-web-bluetooth에서 Web Bluetooth가 활성화되어 있는지 확인한 후 Chrome을 다시 시작하세요.",
     "ledger-help": "Ledger/Nault 사용자 가이드 및 문제 해결",
     "usb-browser-warning": "귀하의 브라우저가 USB 통신을 지원하지 않는 것 같습니다. 권장 브라우저는 Chrome, Edge, Brave 또는 Opera입니다.",
     "ios-warning": "참고: iOS는 현재 지원되지 않습니다. Mac에서는 Safari 이외의 브라우저를 사용하세요.",
