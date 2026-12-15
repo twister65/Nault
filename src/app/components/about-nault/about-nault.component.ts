@@ -48,7 +48,7 @@ export function readFrameworkUrl(isDesktop: boolean, version: unknown): string |
 }
 
 export type ReleaseStatus = 'latest' | 'not-latest' | 'unverified';
-type ReleaseRepository = 'twister65/Nault' | 'angular/angular';
+type ReleaseRepository = 'twister65/Nault' | 'angular/angular' | 'electron/electron';
 
 export function versionStatus(installed: string | null, latest: string | null): ReleaseStatus {
   if (!installed || !latest) return 'unverified';
@@ -61,7 +61,9 @@ export async function fetchLatestRelease(repository: ReleaseRepository, signal: 
   request: typeof fetch = fetch): Promise<string | null> {
   const url = repository === 'twister65/Nault'
     ? 'https://api.github.com/repos/twister65/Nault/releases/latest'
-    : 'https://api.github.com/repos/angular/angular/releases/latest';
+    : repository === 'electron/electron'
+      ? 'https://api.github.com/repos/electron/electron/releases/latest'
+      : 'https://api.github.com/repos/angular/angular/releases/latest';
   try {
     const response = await request(url, {
       method: 'GET', credentials: 'omit', referrerPolicy: 'no-referrer',
@@ -111,6 +113,8 @@ export class AboutNaultComponent implements OnInit, OnDestroy {
   releaseUrl: string | null = null;
   readonly latestNault = signal<string | null>(null);
   readonly latestAngular = signal<string | null>(null);
+  readonly latestElectron = signal<string | null>(null);
+  readonly latestFramework = computed(() => this.isDesktop ? this.latestElectron() : this.latestAngular());
   readonly versionStatus = versionStatus;
   private readonly releaseCheck = new AbortController();
   readonly report = signal<DiagnosticReport | null>(null);
@@ -153,9 +157,11 @@ export class AboutNaultComponent implements OnInit, OnDestroy {
         if (!signal.aborted) this.latestNault.set(latest);
       }));
     }
-    if (!this.isDesktop && this.frameworkVersion) {
-      checks.push(fetchLatestRelease('angular/angular', signal).then(latest => {
-        if (!signal.aborted) this.latestAngular.set(latest);
+    if (this.frameworkVersion) {
+      const repository = this.isDesktop ? 'electron/electron' : 'angular/angular';
+      const target = this.isDesktop ? this.latestElectron : this.latestAngular;
+      checks.push(fetchLatestRelease(repository, signal).then(latest => {
+        if (!signal.aborted) target.set(latest);
       }));
     }
     try {

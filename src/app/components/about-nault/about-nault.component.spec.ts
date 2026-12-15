@@ -39,6 +39,10 @@ describe('Nault build commit', () => {
         expect(await fetchLatestRelease('twister65/Nault', signal, request)).toBe('22.3.3');
         expect(request).toHaveBeenLastCalledWith('https://api.github.com/repos/twister65/Nault/releases/latest',
             expect.objectContaining({ credentials: 'omit' }));
+        request.mockResolvedValueOnce(new Response(JSON.stringify({ tag_name: 'v45.7.0', draft: false, prerelease: false })));
+        expect(await fetchLatestRelease('electron/electron', signal, request)).toBe('45.7.0');
+        expect(request).toHaveBeenLastCalledWith('https://api.github.com/repos/electron/electron/releases/latest',
+            expect.objectContaining({ credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal }));
     });
 
     it('does not report a release when offline, rate limited, aborted or given invalid metadata', async () => {
@@ -165,10 +169,35 @@ describe('Nault build commit', () => {
         }
     });
 
+    it('checks Electron on Desktop and exposes all three status states', async () => {
+        const request = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+            new Response(JSON.stringify({ tag_name: 'v45.7.0', draft: false, prerelease: false })));
+        const component = new AboutNaultComponent();
+        Object.defineProperty(component, 'isDesktop', { value: true });
+        component.frameworkVersion = '45.7.0';
+        try {
+            expect(versionStatus(component.frameworkVersion, component.latestFramework())).toBe('unverified');
+            await (component as any).checkLatestVersions();
+            expect(request).toHaveBeenCalledTimes(1);
+            expect(request).toHaveBeenCalledWith('https://api.github.com/repos/electron/electron/releases/latest',
+                expect.objectContaining({ credentials: 'omit' }));
+            expect(component.latestAngular()).toBeNull();
+            expect(versionStatus(component.frameworkVersion, component.latestFramework())).toBe('latest');
+            component.latestElectron.set('45.8.0');
+            expect(versionStatus(component.frameworkVersion, component.latestFramework())).toBe('not-latest');
+            component.latestElectron.set(null);
+            expect(versionStatus(component.frameworkVersion, component.latestFramework())).toBe('unverified');
+        } finally {
+            component.ngOnDestroy();
+            request.mockRestore();
+        }
+    });
+
     it('can render About immediately and update version indicators without fetching build metadata', async () => {
         const request = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
             new Response(JSON.stringify({
-                tag_name: String(input).includes('angular/angular') ? 'v' + VERSION.full : 'v1.20.0',
+                tag_name: String(input).includes('angular/angular') ? 'v' + VERSION.full :
+                    String(input).includes('electron/electron') ? 'v45.7.0' : 'v1.20.0',
                 draft: false, prerelease: false
             })));
         const component = new AboutNaultComponent();
@@ -176,6 +205,10 @@ describe('Nault build commit', () => {
             expect(() => component.ngOnInit()).not.toThrow();
             expect(component.latestNault()).toBeNull();
             expect(component.latestAngular()).toBeNull();
+            expect(component.latestElectron()).toBeNull();
+            if (component.isDesktop && component.frameworkVersion) {
+                await vi.waitFor(() => expect(component.latestElectron()).toBe('45.7.0'));
+            }
             if (!component.isDesktop && component.frameworkVersion) {
                 await vi.waitFor(() => expect(component.latestAngular()).toBe(VERSION.full));
             }
@@ -184,7 +217,9 @@ describe('Nault build commit', () => {
             }
             expect(request.mock.calls.map(([url]) => url)).toEqual([
                 ...(component.releaseVersion ? ['https://api.github.com/repos/twister65/Nault/releases/latest'] : []),
-                ...(!component.isDesktop && component.frameworkVersion ? ['https://api.github.com/repos/angular/angular/releases/latest'] : [])
+                ...(component.frameworkVersion ? [component.isDesktop
+                    ? 'https://api.github.com/repos/electron/electron/releases/latest'
+                    : 'https://api.github.com/repos/angular/angular/releases/latest'] : [])
             ]);
             expect(component.applicationTypeKey).toBe(component.isDesktop ? 'about-nault.platform-desktop' : 'about-nault.platform-pwa');
             expect(component.pwaDomain).toBe(component.isDesktop ? null : readPwaDomain(false, window.location));

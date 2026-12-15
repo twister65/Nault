@@ -38,12 +38,10 @@
           <div class="uk-form-controls">
             @if (frameworkVersion && frameworkUrl) {
               <a [href]="frameworkUrl" target="_blank" rel="noopener noreferrer"><code>{{ frameworkVersion }}</code></a>
-              @if (!isDesktop) {
               <span class="version-status" role="img"
-                [attr.data-status]="versionStatus(frameworkVersion, latestAngular())"
-                [attr.aria-label]="('about-nault.status-' + versionStatus(frameworkVersion, latestAngular()) | transloco)"
-                [attr.title]="('about-nault.status-' + versionStatus(frameworkVersion, latestAngular()) | transloco) + (latestAngular() ? ' (' + latestAngular() + ')' : '')"></span>
-              }
+                [attr.data-status]="versionStatus(frameworkVersion, latestFramework())"
+                [attr.aria-label]="('about-nault.status-' + versionStatus(frameworkVersion, latestFramework()) | transloco)"
+                [attr.title]="('about-nault.status-' + versionStatus(frameworkVersion, latestFramework()) | transloco) + (latestFramework() ? ' (' + latestFramework() + ')' : '')"></span>
             } @else {
               <span>{{ 'about-nault.unknown' | transloco }}</span>
             }
