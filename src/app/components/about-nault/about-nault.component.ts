@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit, signal, VERSION } from '@angular/core';
 import { environment } from 'environments/environment';
+import { buildDiagnosticReport, clearDiagnostics, DiagnosticReport, formatDiagnosticText } from '../../services/diagnostic-report';
 
 // Validate an embedded build-time identifier before showing or linking to it.
 // Angular's --define injects the checked-out SHA in the application bundle.
@@ -112,6 +113,9 @@ export class AboutNaultComponent implements OnInit, OnDestroy {
   readonly latestAngular = signal<string | null>(null);
   readonly versionStatus = versionStatus;
   private readonly releaseCheck = new AbortController();
+  readonly report = signal<DiagnosticReport | null>(null);
+  readonly reportText = signal('');
+  readonly copyResult = signal<'idle' | 'copied' | 'failed'>('idle');
   commitShort: string | null = null;
   commitUrl: string | null = null;
 
@@ -156,7 +160,63 @@ export class AboutNaultComponent implements OnInit, OnDestroy {
     }
   }
 
+  openDiagnosticReport(): void {
+    const report = buildDiagnosticReport({
+      desktop: this.isDesktop,
+      nault: this.releaseVersion,
+      angular: VERSION.full,
+      electron: this.isDesktop ? this.frameworkVersion : null,
+      commit: typeof __NAULT_BUILD_COMMIT__ === 'undefined' ? null : __NAULT_BUILD_COMMIT__,
+      userAgent: typeof navigator === 'undefined' ? '' : navigator.userAgent
+    });
+    this.report.set(report);
+    this.reportText.set(formatDiagnosticText(report));
+    this.copyResult.set('idle');
+  }
+
+  closeDiagnosticReport(): void {
+    this.report.set(null);
+    this.reportText.set('');
+    this.copyResult.set('idle');
+  }
+
+  eraseDiagnostics(): void {
+    clearDiagnostics();
+    this.closeDiagnosticReport();
+  }
+
+  async copyDiagnosticReport(): Promise<void> {
+    const report = this.report();
+    if (!report) return;
+    try {
+      await navigator.clipboard.writeText(this.reportText());
+      if (this.report() === report) this.copyResult.set('copied');
+    } catch {
+      if (this.report() === report) this.copyResult.set('failed');
+    }
+  }
+
+  downloadDiagnosticReport(format: 'txt' | 'json'): void {
+    const report = this.report();
+    if (!report) return;
+    const text = format === 'json' ? JSON.stringify(report, null, 2) : this.reportText();
+    const url = URL.createObjectURL(new Blob([text], {
+      type: format === 'json' ? 'application/json' : 'text/plain;charset=utf-8'
+    }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'nault-diagnostic.' + format;
+    try {
+      document.body.appendChild(anchor);
+      anchor.click();
+    } finally {
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  }
+
   ngOnDestroy(): void {
     this.releaseCheck.abort();
+    this.closeDiagnosticReport();
   }
 }

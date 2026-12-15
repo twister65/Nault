@@ -63,4 +63,39 @@
       <p class="uk-text-meta">{{ 'about-nault.description' | transloco }}</p>
     </div>
   </div>
+  <div class="uk-card uk-card-default uk-margin">
+    <div class="uk-card-body">
+      <h3 class="uk-card-title">{{ 'diagnostic-report.title' | transloco }}</h3>
+      <p>{{ 'diagnostic-report.intro' | transloco }}</p>
+      @if (!report()) {
+        <button type="button" class="uk-button uk-button-default" (click)="openDiagnosticReport()">
+          {{ 'diagnostic-report.open' | transloco }}
+        </button>
+      } @else {
+        <p>{{ 'diagnostic-report.review' | transloco }}</p>
+        <label class="uk-form-label" for="diagnostic-preview">{{ 'diagnostic-report.preview' | transloco }}</label>
+        <textarea id="diagnostic-preview" class="uk-textarea uk-margin-small-bottom" rows="12"
+          readonly [value]="reportText()"></textarea>
+        <div class="uk-flex uk-flex-wrap uk-flex-middle">
+          <button type="button" class="uk-button uk-button-default uk-margin-small-right uk-margin-small-bottom"
+            (click)="copyDiagnosticReport()">{{ 'diagnostic-report.copy' | transloco }}</button>
+          <button type="button" class="uk-button uk-button-default uk-margin-small-right uk-margin-small-bottom"
+            (click)="downloadDiagnosticReport('txt')">TXT</button>
+          <button type="button" class="uk-button uk-button-default uk-margin-small-right uk-margin-small-bottom"
+            (click)="downloadDiagnosticReport('json')">JSON</button>
+          <a class="uk-button uk-button-primary uk-margin-small-right uk-margin-small-bottom"
+            href="https://github.com/twister65/Nault/issues/new" target="_blank" rel="noopener noreferrer"
+            >{{ 'diagnostic-report.github' | transloco }}</a>
+          <button type="button" class="uk-button uk-button-default uk-margin-small-right uk-margin-small-bottom"
+            (click)="closeDiagnosticReport()">{{ 'diagnostic-report.close' | transloco }}</button>
+          <button type="button" class="uk-button uk-button-default uk-margin-small-bottom"
+            (click)="eraseDiagnostics()">{{ 'diagnostic-report.erase' | transloco }}</button>
+        </div>
+        <p aria-live="polite">
+          @if (copyResult() === 'copied') { {{ 'diagnostic-report.copied' | transloco }} }
+          @if (copyResult() === 'failed') { {{ 'diagnostic-report.copy-failed' | transloco }} }
+        </p>
+      }
+    </div>
+  </div>
 </div>

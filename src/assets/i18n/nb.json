@@ -1,4 +1,17 @@
 {
+  "diagnostic-report": {
+    "title": "Diagnostikk og hjelp",
+    "intro": "Klargjør en lokal feilrapport. Ingen skjermbilder eller data sendes automatisk.",
+    "open": "Send en feilrapport",
+    "review": "Kontroller rapporten før deling. GitHub-saker er offentlige: inkluder aldri lommebokdata, hemmeligheter eller skjermbilder. Legg til beskrivelsen på GitHub.",
+    "preview": "Forhåndsvisning av rapport",
+    "copy": "Kopier rapport",
+    "github": "Åpne GitHub Issues",
+    "close": "Lukk",
+    "erase": "Slett diagnostikk",
+    "copied": "Rapport kopiert.",
+    "copy-failed": "Kopiering mislyktes. Marker og kopier forhåndsvisningen manuelt."
+  },
   "wallet-qr": {
     "export": "Eksporter som QR-kode",
     "import": "Importer fra QR-kode",

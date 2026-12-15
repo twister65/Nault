@@ -1,3 +1,4 @@
+import { recordDiagnostic } from './diagnostic-report';
 import { Injectable } from '@angular/core';
 import { HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -35,11 +36,14 @@ export class RpcTransportService {
           // Preserve the HTTP status so ApiService can rotate to another node.
           // Only malformed successful replies are validation failures.
           if (!response.ok) {
+            recordDiagnostic('rpc-http-failed');
             throw { status: response.status, error: 'Non-JSON HTTP error response' };
           }
+          recordDiagnostic('rpc-invalid-response');
           throw { status: response.status, isValidationFailure: true };
         }
         if (!response.ok) {
+          recordDiagnostic('rpc-http-failed');
           // A Nano RPC action refusal is not a node outage even if a proxy
           // wraps it in HTTP 5xx. Conversely, gateways can return a JSON
           // { error: "Bad Gateway" } body: that is transport failure, not
@@ -62,6 +66,7 @@ export class RpcTransportService {
         observer.complete();
       }).catch(error => {
         if (!receivedResponse) {
+          if (!controller.signal.aborted) recordDiagnostic('rpc-network-failed');
           observer.error({ status: 0, error: 'RPC network failure before HTTP response', cause: error });
         } else {
           observer.error(error);

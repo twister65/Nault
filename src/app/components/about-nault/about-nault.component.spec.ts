@@ -2,6 +2,7 @@ import { expect, vi } from "vitest";
 import { AboutNaultComponent, readBuildCommit, readBuildVersion, readPwaDomain, readFrameworkVersion, readReleaseUrl, readFrameworkUrl, fetchLatestRelease, versionStatus } from './about-nault.component';
 
 import { VERSION } from '@angular/core';
+import { clearDiagnostics, recordDiagnostic } from '../../services/diagnostic-report';
 
 describe('Nault build commit', () => {
     it('displays the actual runtime version for the selected platform', () => {
@@ -104,6 +105,31 @@ describe('Nault build commit', () => {
         expect(readPwaDomain(false, { protocol: 'file:', hostname: '' })).toBeNull();
         expect(readPwaDomain(false, { protocol: 'chrome-extension:', hostname: 'extension' })).toBeNull();
         expect(readPwaDomain(false, null)).toBeNull();
+    });
+
+    it('previews a detached local diagnostic snapshot and erases it on demand', () => {
+        clearDiagnostics();
+        const component = new AboutNaultComponent();
+        try {
+            component.releaseVersion = '1.20.0';
+            recordDiagnostic('rpc-network-failed');
+            component.openDiagnosticReport();
+            expect(component.report()?.events).toEqual(['rpc-network-failed']);
+            expect(component.reportText()).toContain('rpc-network-failed');
+            recordDiagnostic('ledger-timeout');
+            expect(component.report()?.events).toEqual(['rpc-network-failed']);
+            component.closeDiagnosticReport();
+            expect(component.report()).toBeNull();
+            expect(component.reportText()).toBe('');
+            component.openDiagnosticReport();
+            expect(component.report()?.events).toEqual(['rpc-network-failed', 'ledger-timeout']);
+            component.eraseDiagnostics();
+            component.openDiagnosticReport();
+            expect(component.report()?.events).toEqual([]);
+        } finally {
+            component.ngOnDestroy();
+            clearDiagnostics();
+        }
     });
 
     it('can render About immediately and update version indicators without fetching build metadata', async () => {

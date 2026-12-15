@@ -1,4 +1,17 @@
 {
+  "diagnostic-report": {
+    "title": "Diagnose en ondersteuning",
+    "intro": "Maak een lokaal foutrapport. Er worden geen schermafbeeldingen of gegevens automatisch verzonden.",
+    "open": "Een foutrapport verzenden",
+    "review": "Controleer het rapport voordat u het deelt. GitHub-issues zijn openbaar: voeg nooit walletgegevens, geheimen of schermafbeeldingen toe. Voeg uw beschrijving toe op GitHub.",
+    "preview": "Rapportvoorbeeld",
+    "copy": "Rapport kopiëren",
+    "github": "GitHub Issues openen",
+    "close": "Sluiten",
+    "erase": "Diagnosegegevens wissen",
+    "copied": "Rapport gekopieerd.",
+    "copy-failed": "Kopiëren mislukt. Selecteer en kopieer het voorbeeld handmatig."
+  },
   "wallet-qr": {
     "export": "Exporteren als QR-code",
     "import": "Importeren via QR-code",

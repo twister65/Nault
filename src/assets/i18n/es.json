@@ -1,4 +1,17 @@
 {
+  "diagnostic-report": {
+    "title": "Diagnóstico y asistencia",
+    "intro": "Prepare un informe de error local. No se envían capturas de pantalla ni datos automáticamente.",
+    "open": "Enviar un informe de error",
+    "review": "Revise el informe antes de compartirlo. Las incidencias de GitHub son públicas: nunca incluya datos de la cartera, secretos ni capturas de pantalla. Añada su descripción en GitHub.",
+    "preview": "Vista previa del informe",
+    "copy": "Copiar informe",
+    "github": "Abrir GitHub Issues",
+    "close": "Cerrar",
+    "erase": "Borrar diagnósticos",
+    "copied": "Informe copiado.",
+    "copy-failed": "Error al copiar. Seleccione y copie la vista previa manualmente."
+  },
   "wallet-qr": {
     "export": "Exportar como código QR",
     "import": "Importar desde código QR",

@@ -1,3 +1,4 @@
+import { recordDiagnostic } from './diagnostic-report';
 import { Injectable } from '@angular/core';
 import Nano from 'hw-app-nano';
 import TransportUSB from '@ledgerhq/hw-transport-webusb';
@@ -651,6 +652,7 @@ export class LedgerService {
           // Ledger WebUSB/WebHID wraps a dismissed browser picker in this error.
           this.lastUsbSelectionCancelled = detail.name === 'TransportOpenUserCancelled';
           if (!this.lastUsbSelectionCancelled) {
+            recordDiagnostic('ledger-transport-failed');
             console.log(`Error loading ${this.transportMode} transport `, err);
             this.ledger.status = LedgerStatus.NOT_CONNECTED;
             this.ledgerStatus$.next({ status: this.ledger.status, statusText: `Unable to load Ledger transport: ${detail.message || err}` });
@@ -672,6 +674,7 @@ export class LedgerService {
       // Set up a timeout when things are not ready
       setTimeout(() => {
         if (resolved) return;
+        recordDiagnostic('ledger-timeout');
         console.log(`Timeout expired, sending not connected`);
         this.ledger.status = LedgerStatus.NOT_CONNECTED;
         this.ledgerStatus$.next({ status: this.ledger.status, statusText: `Unable to detect Nano Ledger application (Timeout)` });
@@ -690,6 +693,7 @@ export class LedgerService {
         if (!ledgerConfig) return resolve(false);
       } catch (err) {
         const detail = ledgerErrorFields(err);
+        recordDiagnostic('ledger-app-config-failed');
         console.log(`App config error: `, err);
         this.ledger.status = LedgerStatus.NOT_CONNECTED;
         this.ledgerStatus$.next({ status: this.ledger.status, statusText: `Unable to load Nano App configuration: ${detail.message || err}` });
@@ -771,6 +775,7 @@ export class LedgerService {
         await staleTransport.close();
         console.info('[Ledger BLE] previous GATT session closed before reconnect');
       } catch (error) {
+        recordDiagnostic('ledger-ble-close-failed');
         console.warn('[Ledger BLE] previous GATT close failed', error);
       }
     }
@@ -790,6 +795,7 @@ export class LedgerService {
       this.ledger.status = LedgerStatus.NOT_CONNECTED;
     }
     this.bluetoothConnecting = true;
+    recordDiagnostic('ledger-ble-reconnect-start');
     console.info('[Ledger BLE] reconnect started', { forceReconnect, hadTransport: !!previous });
     const generation = this.bluetoothGeneration;
     let timeout;
@@ -798,6 +804,7 @@ export class LedgerService {
       if (!this.ledger.transport) {
         console.info('[Ledger BLE] requesting device and opening GATT');
         const transport = await TransportBLE.create(90000, 60000) as TransportBLE;
+        recordDiagnostic('ledger-ble-gatt-ready');
         console.info('[Ledger BLE] GATT and MTU ready');
         if (!active || generation !== this.bluetoothGeneration) {
           await transport.close();
@@ -826,6 +833,7 @@ export class LedgerService {
         new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('Bluetooth connection timed out')), 90000); })
       ]);
       if (generation !== this.bluetoothGeneration) return false;
+      recordDiagnostic('ledger-ble-reconnect-ok');
       console.info('[Ledger BLE] reconnect successful');
       this.bluetoothErrorMessage = '';
       this.notifications.removeNotification('ledger-connection-help');
@@ -838,6 +846,7 @@ export class LedgerService {
       }
       return true;
     } catch (error) {
+      recordDiagnostic('ledger-ble-reconnect-failed');
       console.error('[Ledger BLE] reconnect failed', error);
       const failure = ledgerErrorFields(error);
       if (generation !== this.bluetoothGeneration) return false;
@@ -1039,6 +1048,7 @@ export class LedgerService {
         this.reportWalletMismatch();
         return;
       }
+      recordDiagnostic('ledger-status-failed');
       console.log('Check ledger status failed ', JSON.stringify(err));
       const readinessIssue = getLedgerReadinessIssue(err);
       if (failure.statusCode === STATUS_CODES.SECURITY_STATUS_NOT_SATISFIED || readinessIssue === 'locked') {

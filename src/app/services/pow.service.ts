@@ -1,3 +1,4 @@
+import { recordDiagnostic } from './diagnostic-report';
 import { Injectable } from '@angular/core';
 import {AppSettingsService} from './app-settings.service';
 import {ApiService} from './api.service';
@@ -615,6 +616,7 @@ export class PowService {
       queueItem.promise.resolve(work);
     } else {
       // this.notifications.sendError(`Unable to generate work for ${queueItem.hash} using ${powSource}`);
+      if (work.state === workState.error) recordDiagnostic('pow-failed');
       queueItem.promise.reject(work);
     }
 
@@ -771,6 +773,7 @@ export class PowService {
     } catch (error) {
       if (error instanceof Error && error.message === 'webgl2_required') {
         this.webGLAvailable = false;
+        recordDiagnostic('pow-webgl-unavailable');
         console.warn('WebGL is required for GPU pow');
       }
       response.reject(workState.error);

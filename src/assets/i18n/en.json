@@ -1,4 +1,17 @@
 {
+  "diagnostic-report": {
+    "title": "Diagnostics and support",
+    "intro": "Prepare a local error report. No screenshot or data is sent automatically.",
+    "open": "Send an error report",
+    "review": "Review the report before sharing. GitHub issues are public: never include wallet data, secrets or screenshots. Add your description on GitHub.",
+    "preview": "Report preview",
+    "copy": "Copy report",
+    "github": "Open GitHub Issues",
+    "close": "Close",
+    "erase": "Erase diagnostics",
+    "copied": "Report copied.",
+    "copy-failed": "Copy failed. Select and copy the preview manually."
+  },
   "wallet-qr": {
     "export": "Export as QR code",
     "import": "Import from QR code",

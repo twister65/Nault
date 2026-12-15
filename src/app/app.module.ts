@@ -1,5 +1,6 @@
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { ErrorHandler, Injectable, NgModule } from '@angular/core';
+import { recordDiagnostic } from './services/diagnostic-report';
 
 
 import { AppComponent } from './app.component';
@@ -74,6 +75,14 @@ import { NoPaddingZerosPipe } from './pipes/no-padding-zeros.pipe';
 import { ReleaseNotesDialogComponent } from './components/release-notes-dialog/release-notes-dialog.component';
 import { AboutNaultComponent } from './components/about-nault/about-nault.component';
 
+@Injectable()
+export class DiagnosticErrorHandler extends ErrorHandler {
+  override handleError(error: unknown): void {
+    recordDiagnostic('angular-error');
+    super.handleError(error);
+  }
+}
+
 @NgModule({ declarations: [
         AppComponent,
         WelcomeComponent,
@@ -124,6 +133,7 @@ import { AboutNaultComponent } from './components/about-nault/about-nault.compon
         NgbModule,
         ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production && !environment.desktop }),
         TranslocoRootModule, ReleaseNotesDialogComponent], providers: [
+        { provide: ErrorHandler, useClass: DiagnosticErrorHandler },
         UtilService,
         WalletService,
         NotificationService,

@@ -1,4 +1,17 @@
 {
+  "diagnostic-report": {
+    "title": "Diagnostic et assistance",
+    "intro": "Préparez un rapport d’erreur local. Aucune capture d’écran ni donnée n’est envoyée automatiquement.",
+    "open": "Envoyer un rapport d’erreur",
+    "review": "Vérifiez le rapport avant de le partager. Les tickets GitHub sont publics : n’incluez jamais de données du portefeuille, de secrets ni de captures d’écran. Ajoutez votre description sur GitHub.",
+    "preview": "Aperçu du rapport",
+    "copy": "Copier le rapport",
+    "github": "Ouvrir GitHub Issues",
+    "close": "Fermer",
+    "erase": "Effacer les diagnostics",
+    "copied": "Rapport copié.",
+    "copy-failed": "Échec de la copie. Sélectionnez et copiez manuellement l’aperçu."
+  },
   "wallet-qr": {
     "export": "Exporter en QR code",
     "import": "Importer depuis un QR code",

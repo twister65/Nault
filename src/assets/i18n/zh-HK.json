@@ -1,4 +1,17 @@
 {
+  "diagnostic-report": {
+    "title": "診斷與支援",
+    "intro": "準備本機錯誤報告。不會自動傳送螢幕截圖或資料。",
+    "open": "傳送錯誤報告",
+    "review": "分享前請檢查報告。GitHub 問題為公開內容：切勿包含錢包資料、秘密資訊或螢幕截圖。請在 GitHub 加上問題描述。",
+    "preview": "報告預覽",
+    "copy": "複製報告",
+    "github": "開啟 GitHub Issues",
+    "close": "關閉",
+    "erase": "清除診斷資料",
+    "copied": "已複製報告。",
+    "copy-failed": "複製失敗。請手動選取並複製預覽。"
+  },
   "wallet-qr": {
     "export": "匯出為 QR 碼",
     "import": "從 QR 碼匯入",

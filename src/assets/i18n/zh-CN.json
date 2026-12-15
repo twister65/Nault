@@ -1,4 +1,17 @@
 {
+  "diagnostic-report": {
+    "title": "诊断与支持",
+    "intro": "准备本地错误报告。不会自动发送截图或数据。",
+    "open": "发送错误报告",
+    "review": "分享前请检查报告。GitHub 问题是公开的：切勿包含钱包数据、秘密信息或截图。请在 GitHub 上添加问题描述。",
+    "preview": "报告预览",
+    "copy": "复制报告",
+    "github": "打开 GitHub Issues",
+    "close": "关闭",
+    "erase": "清除诊断数据",
+    "copied": "报告已复制。",
+    "copy-failed": "复制失败。请手动选择并复制预览。"
+  },
   "wallet-qr": {
     "export": "导出为二维码",
     "import": "从二维码导入",
