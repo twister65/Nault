@@ -411,12 +411,18 @@ async function main() {
       await rejected;
     }
   });
+  // Use the real allowlisted diagnostic buffer in the isolated renderer tests.
+  const diagnosticCode = ts.transpileModule(
+    fs.readFileSync(path.join(root, 'src/app/services/diagnostic-report.ts'), 'utf8'),
+    { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 } }
+  ).outputText;
+  const diagnostics = load(diagnosticCode, {});
   const sessionCode = ts.transpileModule(fs.readFileSync(path.join(root, 'src/app/services/ledger-web-ble.ts'), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 }
   }).outputText;
   const SessionBLE = load(sessionCode, {
     '@ledgerhq/hw-transport-web-ble': require('@ledgerhq/hw-transport-web-ble'),
-    '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer')
+    '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer'), './diagnostic-report': diagnostics
   }).default;
   function gattHarness(shouldReplyToMtu = () => true) {
     const device = new EventEmitter();
@@ -461,7 +467,7 @@ async function main() {
     const pendingRelease = new Promise(resolve => { finishRelease = resolve; });
     const BridgeBLE = load(sessionCode, {
       '@ledgerhq/hw-transport-web-ble': require('@ledgerhq/hw-transport-web-ble'),
-      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer')
+      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer'), './diagnostic-report': diagnostics
     }, {
       window: { naultDesktop: { releaseLedgerUsb() {
         requests++;
@@ -487,7 +493,7 @@ async function main() {
   await check('failed USB release prevents GATT discovery', async () => {
     const BridgeBLE = load(sessionCode, {
       '@ledgerhq/hw-transport-web-ble': require('@ledgerhq/hw-transport-web-ble'),
-      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer')
+      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer'), './diagnostic-report': diagnostics
     }, { window: { naultDesktop: { releaseLedgerUsb: async () => false } } }).default;
     const h = gattHarness();
     await assert.rejects(BridgeBLE.open(h.device, 1000), /USB transport could not be released/);
@@ -498,7 +504,7 @@ async function main() {
     const messages = [];
     const DiagnosticBLE = load(sessionCode, {
       '@ledgerhq/hw-transport-web-ble': require('@ledgerhq/hw-transport-web-ble'),
-      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer')
+      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer'), './diagnostic-report': diagnostics
     }, { console: {
       info(message, detail) { messages.push({ level: 'info', message, detail }); },
       warn(message, detail) { messages.push({ level: 'warn', message, detail }); },
@@ -538,7 +544,7 @@ async function main() {
     const messages = [];
     const DiagnosticBLE = load(sessionCode, {
       '@ledgerhq/hw-transport-web-ble': require('@ledgerhq/hw-transport-web-ble'),
-      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer')
+      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer'), './diagnostic-report': diagnostics
     }, { console: {
       info(message, detail) { messages.push({ message, detail }); },
       warn(message, detail) { messages.push({ message, detail }); },
@@ -555,6 +561,7 @@ async function main() {
     assert.equal(disposed.detail.connected, false);
   });
   await check('MTU timeout recreates GATT once and then receives a new MTU reply', async () => {
+    diagnostics.clearDiagnostics();
     let attempts = 0;
     let connections = 0;
     const h = gattHarness(() => ++attempts > 1);
@@ -562,6 +569,8 @@ async function main() {
     h.device.gatt.connect = async () => { connections++; return originalConnect(); };
     const transport = await SessionBLE.open(h.device, 1000, 30);
     assert.equal(attempts, 2, 'one missing MTU response should cause exactly one new handshake');
+    const report = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+    assert.equal(Array.from(report.events, event => event.code).join(','), 'ledger-ble-mtu-timeout,ledger-ble-mtu-retry');
     assert.equal(connections, 2, 'fresh Bluetooth GATT connection is required for recovery');
     assert.equal(transport.mtuSize, 153);
     assert.equal(h.notifications.listenerCount('characteristicvaluechanged'), 1);
@@ -581,6 +590,18 @@ async function main() {
     assert.equal(h.device.gatt.connected, false);
     assert.equal(h.notifications.listenerCount('characteristicvaluechanged'), 0);
     assert.equal(h.device.listenerCount('gattserverdisconnected'), 0);
+  });
+  await check('MTU disconnection records only the phase-specific safe event', async () => {
+    diagnostics.clearDiagnostics();
+    const h = gattHarness(() => {
+      h.device.gatt.disconnect();
+      return false;
+    });
+    await assert.rejects(SessionBLE.open(h.device, 1000, 100), /disconnected/i);
+    const report = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+    assert.equal(Array.from(report.events, event => event.code).join(','), 'ledger-ble-mtu-disconnected');
+    assert.equal(h.device.listenerCount('gattserverdisconnected'), 0);
+    diagnostics.clearDiagnostics();
   });
   await check('GATT loss rejects an in-flight exchange and reconnects on the same device without stale listeners', async () => {
     const h = gattHarness();
@@ -663,12 +684,6 @@ async function main() {
     async cacheBlock() { calls.push('cache'); }
     async signBlock() { calls.push('sign'); }
   }
-  // Use the real allowlisted diagnostic buffer in the isolated renderer tests.
-  const diagnosticCode = ts.transpileModule(
-    fs.readFileSync(path.join(root, 'src/app/services/diagnostic-report.ts'), 'utf8'),
-    { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 } }
-  ).outputText;
-  const diagnostics = load(diagnosticCode, {});
   const navigator = { userActivation: { isActive: true } };
   const code = ts.transpileModule(fs.readFileSync(path.join(root, 'src/app/services/ledger.service.ts'), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, experimentalDecorators: true }
