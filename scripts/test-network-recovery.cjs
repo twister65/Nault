@@ -32,6 +32,7 @@ function load(file, name) {
       // Angular 22's component decorator reads this enum at module evaluation.
       ChangeDetectionStrategy: { Eager: 0, Default: 0, OnPush: 1 }
     }
+      : n === './diagnostic-report' ? diagnosticModule
       : n === 'rxjs' ? { BehaviorSubject, Subject }
       : n.endsWith('/endpoint-policy') ? { secureEndpoint: u => u } : {},
     setTimeout: schedule, clearTimeout: x => timers.delete(x), WebSocket: FakeSocket,
@@ -39,6 +40,10 @@ function load(file, name) {
   }, { filename: file });
   return exports[name];
 }
+const diagnosticModule = {};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/app/services/diagnostic-report.ts', 'utf8'), {
+  compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS }
+}).outputText, { exports: diagnosticModule, performance: { now: () => now } });
 const WS = load('src/app/services/websocket.service.ts', 'WebsocketService');
 const Settings = load('src/app/components/configure-app/configure-app.component.ts', 'ConfigureAppComponent');
 const Reps = load('src/app/services/representative.service.ts', 'RepresentativeService');
@@ -62,6 +67,9 @@ async function main() {
   tick(15000); assert.equal(service.socket.connected, true);
   settings.settings.serverWS = null; service.forceReconnect(); tick(250);
   assert.equal(timers.size, 0);
+  const events = diagnosticModule.buildDiagnosticReport({ desktop: false, nault: null, angular: null, electron: null, commit: null, userAgent: '' }).events;
+  assert.equal(Array.from(events, event => event.code).join(','), 'websocket-connecting,websocket-connected,websocket-pong-timeout,websocket-disconnected,websocket-connecting,websocket-connected');
+  diagnosticModule.clearDiagnostics();
   console.log('PASS silent socket recovery, resubscription, pong, stale events and cleanup');
 
   sockets.length = 0; settings.settings.serverWS = 'wss://example.org'; service = new WS(settings); service.connect();

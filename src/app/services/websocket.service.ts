@@ -1,3 +1,4 @@
+import { recordDiagnostic } from './diagnostic-report';
 import { secureEndpoint } from './endpoint-policy';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -85,9 +86,11 @@ export class WebsocketService {
     }
     let wsUrl: string;
     try { wsUrl = secureEndpoint(this.appSettings.settings.serverWS, 'ws'); } catch (_) {
+      recordDiagnostic('websocket-endpoint-blocked');
       console.warn('WebSocket blocked: use WSS (WS is allowed only on loopback).');
       return;
     }
+    recordDiagnostic('websocket-connecting');
     console.info('WebSocket connecting.');
     const ws = new WebSocket(wsUrl);
     // Some compatible Nano gateways send JSON text in binary WS frames.
@@ -102,6 +105,7 @@ export class WebsocketService {
     const reportFailure = () => {
       if (failureReported || this.socket.ws !== ws) return;
       failureReported = true;
+      recordDiagnostic('websocket-connection-failed');
       this.connectionFailure$.next(wsUrl);
     };
     this.connectionTimer = setTimeout(() => {
@@ -115,6 +119,7 @@ export class WebsocketService {
       if (this.socket.ws !== ws) return;
       clearTimeout(this.connectionTimer);
       this.socket.connected = true;
+      recordDiagnostic('websocket-connected');
       console.info('WebSocket connected. Restoring account subscriptions.');
       // The current account list is authoritative, including offline unsubscribes.
       this.queuedCommands = [];
@@ -146,6 +151,7 @@ export class WebsocketService {
         }
       } catch (_) {
         // Do not leak untrusted message contents or interrupt confirmations.
+        recordDiagnostic('websocket-invalid-message');
         console.warn('WebSocket message rejected: invalid JSON.');
       }
     };
@@ -172,6 +178,7 @@ export class WebsocketService {
 
   private disconnect(ws: WebSocket) {
     if (this.socket.ws !== ws) return;
+    recordDiagnostic('websocket-disconnected');
     clearTimeout(this.connectionTimer);
     clearTimeout(this.keepaliveTimer);
     clearTimeout(this.pongTimer);
@@ -187,6 +194,7 @@ export class WebsocketService {
     if (this.reconnectAttempts < this.maxReconnectAttempts) {
       this.reconnectTimer = setTimeout(() => this.attemptReconnect(), this.reconnectTimeout);
     } else {
+      recordDiagnostic('websocket-retry-limit');
       console.warn('WebSocket retry limit reached. Save server settings to reconnect.');
     }
   }
@@ -196,6 +204,7 @@ export class WebsocketService {
     if (!ws || !this.socket.connected) return;
     this.keepaliveSet = true;
     this.pongTimer = setTimeout(() => {
+      recordDiagnostic('websocket-pong-timeout');
       console.warn('WebSocket pong timeout. Reconnecting.');
       this.disconnect(ws);
     }, this.pongTimeout);

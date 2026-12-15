@@ -1,10 +1,37 @@
 import { expect, vi } from "vitest";
 import { RpcTransportService } from './rpc-transport.service';
+import { buildDiagnosticReport, clearDiagnostics } from './diagnostic-report';
 import { HttpHeaders } from '@angular/common/http';
 import { ApiService } from './api.service';
 import { AppSettingsService } from './app-settings.service';
 
 describe('RPC network boundary', () => {
+    it('distinguishes observed RPC/PoW HTTP failures, network rejection and restored responses', async () => {
+        clearDiagnostics();
+        const spy = vi.spyOn(window, 'fetch');
+        const transport = new RpcTransportService();
+        try {
+            spy.mockResolvedValueOnce(new Response('gateway', { status: 504 }));
+            await expect(transport.post('https://example.org/rpc', { action: 'version' }, {}).toPromise()).rejects.toBeDefined();
+            spy.mockRejectedValueOnce(new TypeError('CORS or network'));
+            await expect(transport.post('https://example.org/pow', { action: 'work_generate' }, {}).toPromise()).rejects.toBeDefined();
+            spy.mockResolvedValueOnce(new Response(JSON.stringify({ error: 'secret' }), { status: 500 }));
+            await expect(transport.post('https://example.org/pow', { action: 'work_generate' }, {}).toPromise()).rejects.toBeDefined();
+            spy.mockResolvedValueOnce(new Response(JSON.stringify({ version: '1' })));
+            await transport.post('https://example.org/rpc', { action: 'version' }, {}).toPromise();
+            const events = buildDiagnosticReport({ desktop: false, nault: null, angular: null, electron: null, commit: null, userAgent: '' }).events;
+            expect(events.map(({ code, httpStatus }) => ({ code, httpStatus }))).toEqual([
+                { code: 'rpc-http-failed', httpStatus: 504 },
+                { code: 'pow-network-failed', httpStatus: undefined },
+                { code: 'pow-http-failed', httpStatus: 500 },
+                { code: 'rpc-response-restored', httpStatus: undefined }
+            ]);
+        } finally {
+            spy.mockRestore();
+            clearDiagnostics();
+        }
+    });
+
     it('forbids redirects and ambient credentials and aborts on unsubscribe', () => {
         const fetchSpy = vi.spyOn(window, 'fetch').mockReturnValue(new Promise(() => { }));
         const subscription = new RpcTransportService().post('https://example.org/rpc', { action: 'version' }, {

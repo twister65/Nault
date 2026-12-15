@@ -2,7 +2,7 @@ import { expect, vi } from 'vitest';
 import { buildDiagnosticReport, classifyEnvironment, DiagnosticBuffer,
   DIAGNOSTIC_CODES, formatDiagnosticText, installDiagnosticListeners,
   clearDiagnostics, MAX_DIAGNOSTIC_EVENTS, DiagnosticCode, buildDiagnosticIssueUrl,
-  MAX_DIAGNOSTIC_ISSUE_URL_LENGTH } from './diagnostic-report';
+  MAX_DIAGNOSTIC_ISSUE_URL_LENGTH, readBrowserVersion } from './diagnostic-report';
 
 const metadata = {
   desktop: false, nault: '1.20.0', angular: '22.3.3', electron: null,
@@ -19,7 +19,7 @@ describe('Privacy-preserving diagnostic report', () => {
       buffer.record(value as DiagnosticCode);
     }
     buffer.record('rpc-network-failed');
-    expect(buffer.snapshot()).toEqual(['rpc-network-failed']);
+    expect(buffer.snapshot()).toEqual([expect.objectContaining({ code: 'rpc-network-failed' })]);
     expect(toString).not.toHaveBeenCalled();
     const report = buildDiagnosticReport(metadata, buffer);
     expect(JSON.stringify(report)).not.toContain('secret');
@@ -32,9 +32,11 @@ describe('Privacy-preserving diagnostic report', () => {
     for (let i = 0; i < MAX_DIAGNOSTIC_EVENTS; i++) buffer.record('ledger-ble-reconnect-failed');
     const report = buildDiagnosticReport(metadata, buffer);
     expect(report.events).toHaveLength(MAX_DIAGNOSTIC_EVENTS);
-    expect(report.events).not.toContain('application-start');
+    expect(report.events.map(event => event.code)).not.toContain('application-start');
     expect(new TextEncoder().encode(JSON.stringify(report, null, 2)).length).toBeLessThan(512 * 1024);
     expect(new TextEncoder().encode(formatDiagnosticText(report)).length).toBeLessThan(512 * 1024);
+    report.events[0].code = 'application-start';
+    expect(buffer.snapshot()[0].code).toBe('ledger-ble-reconnect-failed');
     report.events.pop();
     expect(buffer.snapshot()).toHaveLength(MAX_DIAGNOSTIC_EVENTS);
     buffer.clear();
@@ -47,9 +49,9 @@ describe('Privacy-preserving diagnostic report', () => {
       commit: 'secret', userAgent: 'Windows Chrome/159.0 private-device-serial',
       ...{ seed: 'secret', endpoint: 'https://secret.invalid' }
     }, new DiagnosticBuffer());
-    expect(report).toEqual({ schema: 1, application: 'desktop', nault: null,
+    expect(report).toEqual({ schema: 2, application: 'desktop', nault: null,
       angular: '22.3.3', electron: '45.7.0', commit: null, os: 'Windows',
-      browser: 'Electron', events: [] });
+      browser: 'Electron', browserVersion: '45.7.0', events: [] });
     expect(formatDiagnosticText(report)).not.toContain('secret');
     expect(classifyEnvironment('CrOS Chrome/159.0')).toEqual({ os: 'ChromeOS', browser: 'Chromium' });
   });
@@ -66,7 +68,7 @@ describe('Privacy-preserving diagnostic report', () => {
     target.dispatchEvent(error);
     target.dispatchEvent(rejection);
     expect(getter).not.toHaveBeenCalled();
-    expect(buildDiagnosticReport(metadata).events).toEqual(['javascript-error', 'unhandled-rejection']);
+    expect(buildDiagnosticReport(metadata).events.map(event => event.code)).toEqual(['javascript-error', 'unhandled-rejection']);
     clearDiagnostics();
   });
 
@@ -88,6 +90,42 @@ describe('Privacy-preserving diagnostic report', () => {
     const longReport = buildDiagnosticReport(metadata, buffer);
     expect(buildDiagnosticIssueUrl(longReport)).toBeNull();
     expect(longReport.events.length).toBe(MAX_DIAGNOSTIC_EVENTS);
+  });
+
+  it('records bounded relative seconds and only numeric observed HTTP failure status', () => {
+    let now = 10000;
+    const buffer = new DiagnosticBuffer(() => now);
+    buffer.record('application-start');
+    now += 2500;
+    buffer.record('rpc-http-failed', 504);
+    buffer.record('pow-http-failed', 500);
+    buffer.record('rpc-http-failed', '504 secret' as unknown as number);
+    buffer.record('rpc-http-failed', 999);
+    buffer.record('pow-network-failed', 504);
+    now -= 5000;
+    buffer.record('websocket-connected');
+    expect(buffer.snapshot()).toEqual([
+      { code: 'application-start', elapsedSeconds: 0 },
+      { code: 'rpc-http-failed', elapsedSeconds: 2, httpStatus: 504 },
+      { code: 'pow-http-failed', elapsedSeconds: 2, httpStatus: 500 },
+      { code: 'rpc-http-failed', elapsedSeconds: 2 },
+      { code: 'rpc-http-failed', elapsedSeconds: 2 },
+      { code: 'pow-network-failed', elapsedSeconds: 2 },
+      { code: 'websocket-connected', elapsedSeconds: 2 }
+    ]);
+    expect(formatDiagnosticText(buildDiagnosticReport(metadata, buffer))).toContain('[+2s] rpc-http-failed (HTTP 504)');
+    buffer.clear();
+    now = 20000;
+    buffer.record('network-restored');
+    expect(buffer.snapshot()).toEqual([{ code: 'network-restored', elapsedSeconds: 10 }]);
+  });
+
+  it('extracts only the exposed browser version without raw UA or fingerprinting hints', () => {
+    expect(readBrowserVersion('Chrome/159.0.0.0 private-device', 'Chromium')).toBe('159.0.0.0');
+    expect(readBrowserVersion('Chrome/159.0 Edg/159.1.2.3', 'Edge')).toBe('159.1.2.3');
+    expect(readBrowserVersion('Version/26.1 Safari/605.1', 'Safari')).toBe('26.1');
+    expect(readBrowserVersion('Chrome/123456789.secret', 'Chromium')).toBeNull();
+    expect(buildDiagnosticReport(metadata).browserVersion).toBe('159.0');
   });
 
   it('keeps all registered event codes fixed and unique', () => {

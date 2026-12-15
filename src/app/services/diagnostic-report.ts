@@ -3,11 +3,15 @@
 export const DIAGNOSTIC_CODES = [
   'application-start', 'bootstrap-failed', 'angular-error', 'javascript-error',
   'unhandled-rejection', 'rpc-network-failed', 'rpc-http-failed',
-  'rpc-invalid-response', 'network-offline', 'network-restored',
+  'rpc-invalid-response', 'rpc-response-restored', 'network-offline', 'network-restored',
+  'websocket-connecting', 'websocket-connected', 'websocket-disconnected',
+  'websocket-connection-failed', 'websocket-pong-timeout', 'websocket-invalid-message',
+  'websocket-retry-limit', 'websocket-endpoint-blocked',
   'ledger-transport-failed', 'ledger-timeout', 'ledger-app-config-failed',
   'ledger-ble-reconnect-start', 'ledger-ble-gatt-ready', 'ledger-ble-reconnect-ok',
   'ledger-ble-reconnect-failed', 'ledger-ble-close-failed', 'ledger-status-failed',
-  'pow-failed', 'pow-webgl-unavailable', 'push-config-unavailable',
+  'pow-failed', 'pow-succeeded', 'pow-http-failed', 'pow-network-failed',
+  'pow-invalid-response', 'pow-timeout', 'pow-response-restored', 'pow-webgl-unavailable', 'push-config-unavailable',
   'push-registration-failed', 'push-removal-failed', 'push-sync-failed',
   'sw-install-failed', 'sw-activation-failed', 'sw-update-ready'
 ] as const;
@@ -15,22 +19,49 @@ export type DiagnosticCode = typeof DIAGNOSTIC_CODES[number];
 const allowed = new Set<string>(DIAGNOSTIC_CODES);
 export const MAX_DIAGNOSTIC_EVENTS = 2000;
 
-export class DiagnosticBuffer {
-  private readonly codes: DiagnosticCode[] = [];
+export interface DiagnosticEvent {
+  code: DiagnosticCode;
+  elapsedSeconds: number;
+  httpStatus?: number;
+}
 
-  record(code: DiagnosticCode): void {
-    // Runtime validation also protects against accidental untyped calls.
-    if (typeof code !== 'string' || !allowed.has(code)) return;
-    if (this.codes.length >= MAX_DIAGNOSTIC_EVENTS) this.codes.shift();
-    this.codes.push(code);
+const monotonicNow = (): number => typeof performance !== 'undefined' ? performance.now() : Date.now();
+
+export class DiagnosticBuffer {
+  private readonly events: DiagnosticEvent[] = [];
+  private readonly started: number;
+  private lastElapsed = 0;
+
+  constructor(private readonly clock: () => number = monotonicNow) {
+    this.started = clock();
   }
 
-  snapshot(): DiagnosticCode[] { return this.codes.slice(); }
-  clear(): void { this.codes.length = 0; }
+  record(code: DiagnosticCode, httpStatus?: number): void {
+    // Runtime validation also protects against accidental untyped calls.
+    if (typeof code !== 'string' || !allowed.has(code)) return;
+    const elapsed = Math.floor((this.clock() - this.started) / 1000);
+    if (Number.isFinite(elapsed)) {
+      this.lastElapsed = Math.max(this.lastElapsed, Math.min(1_000_000_000, elapsed));
+    }
+    const event: DiagnosticEvent = { code, elapsedSeconds: this.lastElapsed };
+    // Only observed HTTP failures accept a bounded numeric HTTP status.
+    if ((code === 'rpc-http-failed' || code === 'pow-http-failed') &&
+        typeof httpStatus === 'number' && Number.isInteger(httpStatus) &&
+        httpStatus >= 300 && httpStatus <= 599) {
+      event.httpStatus = httpStatus;
+    }
+    if (this.events.length >= MAX_DIAGNOSTIC_EVENTS) this.events.shift();
+    this.events.push(event);
+  }
+
+  snapshot(): DiagnosticEvent[] { return this.events.map(event => ({ ...event })); }
+  clear(): void { this.events.length = 0; }
 }
 
 const buffer = new DiagnosticBuffer();
-export function recordDiagnostic(code: DiagnosticCode): void { buffer.record(code); }
+export function recordDiagnostic(code: DiagnosticCode, httpStatus?: number): void {
+  buffer.record(code, httpStatus);
+}
 export function clearDiagnostics(): void { buffer.clear(); }
 
 // Never inspect ErrorEvent.error/message/filename or rejection.reason.
@@ -55,6 +86,17 @@ export function classifyEnvironment(userAgent: string): { os: string; browser: s
   return { os, browser };
 }
 
+// User-agent reduction may hide the true patch version. Never invent it or
+// request high-entropy client hints; extract only the exposed numeric token.
+export function readBrowserVersion(userAgent: string, browser: string): string | null {
+  const pattern = browser === 'Electron' ? /\bElectron\/(\d{1,5}(?:\.\d{1,5}){0,3})(?![\d.])/i :
+    browser === 'Edge' ? /\bEdg(?:A|iOS)?\/(\d{1,5}(?:\.\d{1,5}){0,3})(?![\d.])/i :
+    browser === 'Firefox' ? /\b(?:Firefox|FxiOS)\/(\d{1,5}(?:\.\d{1,5}){0,3})(?![\d.])/i :
+    browser === 'Chromium' ? /\b(?:Chrome|CriOS)\/(\d{1,5}(?:\.\d{1,5}){0,3})(?![\d.])/i :
+    browser === 'Safari' ? /\bVersion\/(\d{1,5}(?:\.\d{1,5}){0,3})(?![\d.])/i : null;
+  return pattern?.exec(userAgent)?.[1] ?? null;
+}
+
 function safeVersion(value: unknown): string | null {
   // Only a bounded numeric version and recognized prerelease qualifiers.
   return typeof value === 'string' && value.length <= 48 &&
@@ -74,7 +116,7 @@ export interface DiagnosticMetadata {
 export function buildDiagnosticReport(metadata: DiagnosticMetadata, source = buffer) {
   const { os, browser } = classifyEnvironment(metadata.userAgent);
   return {
-    schema: 1,
+    schema: 2,
     application: metadata.desktop ? 'desktop' : 'pwa',
     nault: safeVersion(metadata.nault),
     angular: safeVersion(metadata.angular),
@@ -83,11 +125,12 @@ export function buildDiagnosticReport(metadata: DiagnosticMetadata, source = buf
       ? metadata.commit.toLowerCase() : null,
     os,
     browser: metadata.desktop ? 'Electron' : browser,
+    browserVersion: metadata.desktop ? safeVersion(metadata.electron) : readBrowserVersion(metadata.userAgent, browser),
     events: source.snapshot()
   };
 }
-// Even 2,000 copies of the longest fixed code plus bounded metadata are far
-// below 512 KiB. No timestamps, addresses, identifiers or free-text fields.
+// Even 2,000 structured events plus bounded metadata are below 512 KiB.
+// Relative seconds only; no wall-clock timestamps, addresses or free text.
 export type DiagnosticReport = ReturnType<typeof buildDiagnosticReport>;
 export function formatDiagnosticText(report: DiagnosticReport): string {
   return [
@@ -98,10 +141,11 @@ export function formatDiagnosticText(report: DiagnosticReport): string {
     'Electron: ' + (report.electron ?? 'unknown'),
     'Commit: ' + (report.commit ?? 'unknown'),
     'OS: ' + report.os,
-    'Browser: ' + report.browser,
+    'Browser: ' + report.browser + (report.browserVersion ? ' ' + report.browserVersion : ''),
     '',
     'Events (oldest first):',
-    ...report.events.map((code, index) => (index + 1) + '. ' + code)
+    ...report.events.map((event, index) => (index + 1) + '. [+' + event.elapsedSeconds + 's] ' + event.code +
+      (event.httpStatus === undefined ? '' : ' (HTTP ' + event.httpStatus + ')'))
   ].join('\n');
 }
 

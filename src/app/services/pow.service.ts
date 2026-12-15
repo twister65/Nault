@@ -237,6 +237,7 @@ export class PowService {
   ): Promise<string | null> {
     const controller = new AbortController();
     const timeoutHandle = setTimeout(() => controller.abort(), timeoutMs);
+    let receivedResponse = false;
     try {
       const response = await fetch(workServer, {
         method: 'POST', redirect: 'error', credentials: 'omit', cache: 'no-store',
@@ -244,14 +245,21 @@ export class PowService {
         headers: { 'Content-Type': 'application/json', ...headers },
         body: JSON.stringify({ action: 'work_generate', hash, difficulty: threshold })
       });
-      if (!response.ok) return null;
+      receivedResponse = true;
+      if (!response.ok) {
+        recordDiagnostic('pow-http-failed', response.status);
+        return null;
+      }
       const result: unknown = await response.json();
       const work = result !== null && typeof result === 'object'
         ? (result as { work?: unknown }).work : null;
-      return typeof work === 'string' && /^[0-9a-f]{16}$/i.test(work) &&
-        this.util.nano.validateWork(hash, threshold, work) ? work : null;
+      const valid = typeof work === 'string' && /^[0-9a-f]{16}$/i.test(work) &&
+        this.util.nano.validateWork(hash, threshold, work);
+      if (!valid) recordDiagnostic('pow-invalid-response');
+      return valid ? work as string : null;
     } catch (_) {
       // Do not log fetch exceptions: they can include confidential headers.
+      recordDiagnostic(controller.signal.aborted ? 'pow-timeout' : receivedResponse ? 'pow-invalid-response' : 'pow-network-failed');
       return null;
     } finally {
       clearTimeout(timeoutHandle);
@@ -612,6 +620,7 @@ export class PowService {
     this.processingQueueItem = false;
 
     if (work.state === workState.success) {
+      recordDiagnostic('pow-succeeded');
       queueItem.work = work.work;
       queueItem.promise.resolve(work);
     } else {
