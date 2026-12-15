@@ -269,7 +269,7 @@
     "multiplier-options": {
       "default-1x-or-1-64x": "기본값(1x 또는 1/64x)"
     },
-    "night-mode": "야간 모드",
+    "night-mode": "다크 모드",
     "night-mode-options": {
       "disabled": "장애인",
       "enabled": "활성화됨"
@@ -594,7 +594,8 @@
     "search-placeholder": "계정 또는 블록 해시 검색",
     "donate": "기부",
     "community": "커뮤니티",
-    "night-mode": "야간 모드",
+    "night-mode": "다크 모드",
+    "light-mode": "라이트 모드",
     "based-on": "기준",
     "view-github": "GitHub 보기"
   },

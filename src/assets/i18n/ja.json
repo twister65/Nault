@@ -269,7 +269,7 @@
     "multiplier-options": {
       "default-1x-or-1-64x": "デフォルト (1x または 1/64x)"
     },
-    "night-mode": "ナイトモード",
+    "night-mode": "ダークモード",
     "night-mode-options": {
       "disabled": "無効",
       "enabled": "有効"
@@ -594,7 +594,8 @@
     "search-placeholder": "アカウントを検索するか、ハッシュをブロックします",
     "donate": "寄付する",
     "community": "コミュニティ",
-    "night-mode": "ナイトモード",
+    "night-mode": "ダークモード",
+    "light-mode": "ライトモード",
     "based-on": "に基づく",
     "view-github": "GitHub を見る"
   },

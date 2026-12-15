@@ -269,7 +269,7 @@
     "multiplier-options": {
       "default-1x-or-1-64x": "Standard (1x eller 1/64x)"
     },
-    "night-mode": "Nattmodus",
+    "night-mode": "Mørk modus",
     "night-mode-options": {
       "disabled": "Deaktivert",
       "enabled": "aktivert"
@@ -594,7 +594,8 @@
     "search-placeholder": "Søk etter en konto eller blokker hash",
     "donate": "Doner",
     "community": "Fellesskap",
-    "night-mode": "Nattmodus",
+    "night-mode": "Mørk modus",
+    "light-mode": "Lys modus",
     "based-on": "Basert på",
     "view-github": "Se vår GitHub"
   },

@@ -269,7 +269,7 @@
     "multiplier-options": {
       "default-1x-or-1-64x": "Oletus (1x tai 1/64x)"
     },
-    "night-mode": "Yötila",
+    "night-mode": "Tumma tila",
     "night-mode-options": {
       "disabled": "Pois käytöstä",
       "enabled": "Käytössä"
@@ -594,7 +594,8 @@
     "search-placeholder": "Etsi tili tai estä hash",
     "donate": "Lahjoita",
     "community": "yhteisö",
-    "night-mode": "Yötila",
+    "night-mode": "Tumma tila",
+    "light-mode": "Vaalea tila",
     "based-on": "Perustuu",
     "view-github": "Katso GitHub"
   },

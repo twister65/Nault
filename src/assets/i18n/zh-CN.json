@@ -269,7 +269,7 @@
     "multiplier-options": {
       "default-1x-or-1-64x": "默认（1x 或 1/64x）"
     },
-    "night-mode": "夜间模式",
+    "night-mode": "深色模式",
     "night-mode-options": {
       "disabled": "已禁用",
       "enabled": "已启用"
@@ -594,7 +594,8 @@
     "search-placeholder": "搜索账户或区块哈希",
     "donate": "捐赠",
     "community": "社区",
-    "night-mode": "夜间模式",
+    "night-mode": "深色模式",
+    "light-mode": "浅色模式",
     "based-on": "基于",
     "view-github": "查看我们的 GitHub"
   },

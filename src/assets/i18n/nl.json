@@ -269,7 +269,7 @@
     "multiplier-options": {
       "default-1x-or-1-64x": "Standaard (1x of 1/64x)"
     },
-    "night-mode": "Nachtmodus",
+    "night-mode": "Donkere modus",
     "night-mode-options": {
       "disabled": "Uitgeschakeld",
       "enabled": "Ingeschakeld"
@@ -594,7 +594,8 @@
     "search-placeholder": "Zoek naar een account of blokkeer hash",
     "donate": "Doneer",
     "community": "Gemeenschap",
-    "night-mode": "Nachtmodus",
+    "night-mode": "Donkere modus",
+    "light-mode": "Lichte modus",
     "based-on": "Gebaseerd op",
     "view-github": "Bekijk onze GitHub"
   },

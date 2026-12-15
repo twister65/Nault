@@ -270,7 +270,7 @@
     "multiplier-options": {
       "default-1x-or-1-64x": "Par défaut (1× ou 1/64×)"
     },
-    "night-mode": "Mode nuit",
+    "night-mode": "Mode sombre",
     "night-mode-options": {
       "disabled": "Désactivé",
       "enabled": "Activé"
@@ -540,7 +540,8 @@
     "search-placeholder": "Rechercher un compte ou un hash de bloc",
     "donate": "Faire un don",
     "community": "Communauté",
-    "night-mode": "Mode nuit",
+    "night-mode": "Mode sombre",
+    "light-mode": "Mode clair",
     "based-on": "Basé sur",
     "view-github": "Voir notre GitHub"
   },
