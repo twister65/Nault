@@ -24,6 +24,9 @@
     "failed": "기기 잠금 해제를 사용할 수 없거나 취소되었거나 만료되었습니다. 일반 비밀번호를 사용하세요."
   },
   "about-nault": {
+    "status-latest": "최신 안정 버전",
+    "status-not-latest": "최신 안정 버전이 아님",
+    "status-unverified": "최신 버전을 확인하지 못함",
     "title": "Nault 소개",
     "platform": "신청종류",
     "platform-pwa": "PWA(웹)",
@@ -266,7 +269,7 @@
     "multiplier-options": {
       "default-1x-or-1-64x": "기본값(1x 또는 1/64x)"
     },
-    "night-mode": "야간 모드",
+    "night-mode": "다크 모드",
     "night-mode-options": {
       "disabled": "장애인",
       "enabled": "활성화됨"
@@ -591,7 +594,8 @@
     "search-placeholder": "계정 또는 블록 해시 검색",
     "donate": "기부",
     "community": "커뮤니티",
-    "night-mode": "야간 모드",
+    "night-mode": "다크 모드",
+    "light-mode": "라이트 모드",
     "based-on": "기준",
     "view-github": "GitHub 보기"
   },

@@ -24,6 +24,9 @@
     "failed": "Sblocco del dispositivo non disponibile, annullato o scaduto. Utilizza la password normale."
   },
   "about-nault": {
+    "status-latest": "Ultima versione stabile",
+    "status-not-latest": "Non è l’ultima versione stabile",
+    "status-unverified": "Ultima versione non verificata",
     "title": "Informazioni su Nault",
     "platform": "Tipo di applicazione",
     "platform-pwa": "PWA (Web)",
@@ -266,7 +269,7 @@
     "multiplier-options": {
       "default-1x-or-1-64x": "Predefinito (1x o 1/64x)"
     },
-    "night-mode": "Modalità notturna",
+    "night-mode": "Modalità scura",
     "night-mode-options": {
       "disabled": "Disabilitato",
       "enabled": "Abilitato"
@@ -591,7 +594,8 @@
     "search-placeholder": "Cerca un account o blocca l'hash",
     "donate": "Dona",
     "community": "Comunità",
-    "night-mode": "Modalità notturna",
+    "night-mode": "Modalità scura",
+    "light-mode": "Modalità chiara",
     "based-on": "Basato su",
     "view-github": "Visualizza il nostro GitHub"
   },
