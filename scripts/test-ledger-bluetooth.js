@@ -663,6 +663,12 @@ async function main() {
     async cacheBlock() { calls.push('cache'); }
     async signBlock() { calls.push('sign'); }
   }
+  // Use the real allowlisted diagnostic buffer in the isolated renderer tests.
+  const diagnosticCode = ts.transpileModule(
+    fs.readFileSync(path.join(root, 'src/app/services/diagnostic-report.ts'), 'utf8'),
+    { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 } }
+  ).outputText;
+  const diagnostics = load(diagnosticCode, {});
   const navigator = { userActivation: { isActive: true } };
   const code = ts.transpileModule(fs.readFileSync(path.join(root, 'src/app/services/ledger.service.ts'), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, experimentalDecorators: true }
@@ -670,6 +676,7 @@ async function main() {
   const { LedgerService } = load(code, {
     './ledger-web-ble': { __esModule: true, default: BLE },
     './ledger-ble-control': control,
+    './diagnostic-report': diagnostics,
     '@angular/core': { Injectable: () => value => value }, 'hw-app-nano': { __esModule: true, default: Nano },
     '@ledgerhq/hw-transport-webusb': { __esModule: true, default: BLE },
     '@ledgerhq/hw-transport-webhid': { __esModule: true, default: BLE }, '@ledgerhq/hw-transport-web-ble': { __esModule: true, default: BLE },
@@ -862,6 +869,7 @@ async function main() {
     const { identifyLedgerUsbModel } = load(source, {
       './ledger-web-ble': { __esModule: true, default: BLE },
       './ledger-ble-control': control,
+      './diagnostic-report': diagnostics,
       '@angular/core': { Injectable: () => value => value },
       'hw-app-nano': { __esModule: true, default: Nano },
       '@ledgerhq/hw-transport-webusb': { __esModule: true, default: BLE },
