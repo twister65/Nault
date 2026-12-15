@@ -43,7 +43,7 @@ export function readFrameworkUrl(isDesktop: boolean, version: unknown): string |
   if (!valid) return null;
   return isDesktop
     ? `https://github.com/electron/electron/releases/tag/v${valid}`
-    : `https://github.com/angular/angular/releases/tag/${valid}`;
+    : `https://github.com/angular/angular/releases/tag/v${valid}`;
 }
 
 @Component({

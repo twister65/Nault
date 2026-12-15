@@ -14,7 +14,8 @@ describe('Nault build commit', () => {
     it('links the displayed versions to their exact GitHub releases', () => {
         expect(readReleaseUrl('1.20.0')).toBe('https://github.com/twister65/Nault/releases/tag/v1.20.0');
         expect(readReleaseUrl('1.20.0-rc.1')).toBe('https://github.com/twister65/Nault/releases/tag/v1.20.0-rc.1');
-        expect(readFrameworkUrl(false, '22.3.3')).toBe('https://github.com/angular/angular/releases/tag/22.3.3');
+        expect(readFrameworkUrl(false, '22.3.3')).toBe('https://github.com/angular/angular/releases/tag/v22.3.3');
+        expect(readFrameworkUrl(false, '22.4.0-next.1')).toBe('https://github.com/angular/angular/releases/tag/v22.4.0-next.1');
         expect(readFrameworkUrl(true, '45.7.0')).toBe('https://github.com/electron/electron/releases/tag/v45.7.0');
     });
 
