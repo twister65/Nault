@@ -24,6 +24,9 @@
     "failed": "Desbloqueio do dispositivo indisponível, cancelado ou expirado. Use a senha normal."
   },
   "about-nault": {
+    "status-latest": "Última versão estável",
+    "status-not-latest": "Não é a última versão estável",
+    "status-unverified": "Última versão não verificada",
     "title": "Sobre Nault",
     "platform": "Tipo de aplicativo",
     "platform-pwa": "PWA (Web)",
@@ -266,7 +269,7 @@
     "multiplier-options": {
       "default-1x-or-1-64x": "Padrão (1x ou 1/64x)"
     },
-    "night-mode": "Modo noturno",
+    "night-mode": "Modo escuro",
     "night-mode-options": {
       "disabled": "Desativado",
       "enabled": "Habilitado"
@@ -591,7 +594,8 @@
     "search-placeholder": "Procure uma conta ou bloqueie hash",
     "donate": "Doe",
     "community": "Comunidade",
-    "night-mode": "Modo noturno",
+    "night-mode": "Modo escuro",
+    "light-mode": "Modo claro",
     "based-on": "Com base em",
     "view-github": "Veja nosso GitHub"
   },

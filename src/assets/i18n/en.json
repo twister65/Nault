@@ -25,6 +25,9 @@
       "failed": "Device unlock unavailable, cancelled or expired. Use the normal password."
     },
   "about-nault": {
+    "status-latest": "Latest stable release",
+    "status-not-latest": "Not the latest stable release",
+    "status-unverified": "Latest release not verified",
     "title": "About Nault",
     "platform": "Application type",
     "platform-pwa": "PWA (Web)",
@@ -267,7 +270,7 @@
     "multiplier-options": {
       "default-1x-or-1-64x": "Default (1x or 1/64x)"
     },
-    "night-mode": "Night Mode",
+    "night-mode": "Dark Mode",
     "night-mode-options": {
       "disabled": "Disabled",
       "enabled": "Enabled"
@@ -537,7 +540,8 @@
     "search-placeholder": "Search for an account or block hash",
     "donate": "Donate",
     "community": "Community",
-    "night-mode": "Night Mode",
+    "night-mode": "Dark Mode",
+    "light-mode": "Light Mode",
     "based-on": "Based on",
     "view-github": "View our GitHub"
   },

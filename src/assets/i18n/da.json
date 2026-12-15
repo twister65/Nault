@@ -24,6 +24,9 @@
     "failed": "Enhedsoplåsning er utilgængelig, annulleret eller udløbet. Brug den normale adgangskode."
   },
   "about-nault": {
+    "status-latest": "Seneste stabile version",
+    "status-not-latest": "Ikke seneste stabile version",
+    "status-unverified": "Seneste version ikke bekræftet",
     "title": "Om Nault",
     "platform": "Ansøgningstype",
     "platform-pwa": "PWA (web)",
@@ -266,7 +269,7 @@
     "multiplier-options": {
       "default-1x-or-1-64x": "Standard (1x eller 1/64x)"
     },
-    "night-mode": "Nattilstand",
+    "night-mode": "Mørk tilstand",
     "night-mode-options": {
       "disabled": "Deaktiveret",
       "enabled": "Aktiveret"
@@ -591,7 +594,8 @@
     "search-placeholder": "Søg efter en konto eller bloker hash",
     "donate": "Donér",
     "community": "Fællesskab",
-    "night-mode": "Nattilstand",
+    "night-mode": "Mørk tilstand",
+    "light-mode": "Lys tilstand",
     "based-on": "Baseret på",
     "view-github": "Se vores GitHub"
   },
