@@ -79,7 +79,8 @@ describe('NanoBlockService Ledger signing boundary (#58)', () => {
             expect(await service.generateSend(account, 'nano_destination', '1', true)).toBeUndefined();
             service.ledgerService.updateCache.mockRejectedValueOnce(new Error('private-cache-error'));
             expect(await service.generateSend(account, 'nano_destination', '1', true)).toBeUndefined();
-            service.ledgerService.ledger = { status: LedgerStatus.NOT_CONNECTED };
+            // Start READY so the receive reaches signing, then simulate losing the device.
+            service.ledgerService.ledger = { status: LedgerStatus.READY };
             service.ledgerService.isUnavailableError = vi.fn().mockReturnValue(true);
             service.ledgerService.handleUnavailableReceive = vi.fn();
             service.api.blocksInfo = vi.fn().mockResolvedValue({ blocks: { source: { amount: '1' } } });
@@ -93,6 +94,25 @@ describe('NanoBlockService Ledger signing boundary (#58)', () => {
             ]);
             expect(JSON.stringify(report)).not.toMatch(/nano_destination|nano_test|private-|signed|0x6985/);
             expect(service.api.process).toHaveBeenCalledTimes(1);
+        } finally {
+            clearDiagnostics();
+        }
+    });
+
+    it('does not report a signing attempt when the Ledger is already unavailable', async () => {
+        clearDiagnostics();
+        const { service, account } = setup();
+        try {
+            service.ledgerService.ledger = { status: LedgerStatus.NOT_CONNECTED };
+            service.ledgerService.notifyPendingReconnect = vi.fn();
+            service.api.blocksInfo = vi.fn().mockResolvedValue({ blocks: { source: { amount: '1' } } });
+            expect(await service.generateReceive(account, 'source', true)).toBeNull();
+            expect(service.ledgerService.notifyPendingReconnect).toHaveBeenCalledTimes(1);
+            expect(service.ledgerService.withSigningSession).not.toHaveBeenCalled();
+            expect(service.ledgerService.signBlock).not.toHaveBeenCalled();
+            expect(service.api.process).not.toHaveBeenCalled();
+            const report = buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+            expect(report.events).toEqual([]);
         } finally {
             clearDiagnostics();
         }
