@@ -70,6 +70,15 @@ describe('Release notes', () => {
         expect(pendingReleaseNotes('1.20.1', settings, store)).toBeNull();
     });
 
+    it('explains the encryption upgrade once after updating from 1.20.1', () => {
+        store.setItem(marker, '1.20.1');
+        expect(pendingReleaseNotes('1.20.2', settings, store)).toBe('1.20.2');
+        expect(localizedReleaseNotes('1.20.2', 'fr').summary).toContain('nouveau mot de passe');
+        expect(localizedReleaseNotes('1.20.2', 'en').summary).toContain('new password');
+        rememberReleaseNotes('1.20.2', store);
+        expect(pendingReleaseNotes('1.20.2', settings, store)).toBeNull();
+    });
+
     it('never blocks startup or acknowledgment if storage throws', () => {
         vi.spyOn(store, 'getItem').mockImplementation(() => {
             throw new Error('Storage unavailable');
