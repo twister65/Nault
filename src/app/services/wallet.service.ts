@@ -4,7 +4,7 @@ import {UtilService} from './util.service';
 import {ApiService, PublishedSend} from './api.service';
 import {BigNumber} from 'bignumber.js';
 import {AddressBookService} from './address-book.service';
-import { decryptWalletSecret, encryptWalletSecret, isLegacyWalletCiphertext, isModernWalletCiphertext, requireEncryptedWalletCiphertext } from './wallet-encryption';
+import { isStrongWalletPassword, decryptWalletSecret, encryptWalletSecret, isLegacyWalletCiphertext, isModernWalletCiphertext, requireEncryptedWalletCiphertext } from './wallet-encryption';
 import {WorkPoolService} from './work-pool.service';
 import {WebsocketService, NanoConfirmation} from './websocket.service';
 import {NanoBlockService} from './nano-block.service';
@@ -15,7 +15,8 @@ import {LedgerService, LedgerStatus, LedgerUsbModel} from './ledger.service';
 import { NoPaddingZerosPipe } from 'app/pipes/no-padding-zeros.pipe';
 import { DeviceUnlockService } from './device-unlock.service';
 import { encodeWalletQr, decryptWalletQr, MAX_WALLET_QR_ACCOUNTS } from './wallet-qr-transfer';
-import { isStrongWalletPassword } from './wallet-encryption';
+
+class WalletMigrationError extends Error {}
 
 export type WalletType = 'seed' | 'ledger' | 'privateKey' | 'expandedKey';
 
@@ -502,14 +503,26 @@ export class WalletService {
 
   // Using full list of indexes is the latest standard with back compatability with accountsIndex
   async loadImportedWallet(seed: string, password: string, accountsIndex: number, indexes: Array<number>, walletType: WalletType,
-    importedCiphertext?: string) {
+    importedCiphertext?: string, replacement?: string, stillActive = () => true) {
     if (walletType === 'ledger') return false;
-    // Preserve the original ciphertext on import. Old backups remain accessible
-    // with their existing password until the user explicitly re-encrypts them.
-    const encryptedSecret = importedCiphertext || await encryptWalletSecret(seed, password, walletType);
+    const revision = this.walletSecurityRevision;
+    const binding = this.walletCiphertext;
     if (importedCiphertext && await decryptWalletSecret(importedCiphertext, password, walletType) !== seed) {
       throw new Error('Imported wallet ciphertext does not match its secret');
     }
+    if (importedCiphertext && isLegacyWalletCiphertext(importedCiphertext)) {
+      if (!replacement || replacement === password || !isStrongWalletPassword(replacement)) return false;
+      // Bound the legacy count field before allocating an array from an untrusted export.
+      if (accountsIndex > 0 && (!Number.isSafeInteger(accountsIndex) || accountsIndex > 10000)) return false;
+      const ids = walletType !== 'seed' ? [0] : accountsIndex > 0
+        ? Array.from({ length: accountsIndex }, (_, i) => i) : indexes;
+      if (!Array.isArray(ids) || !ids.length || ids.some(i => !Number.isInteger(i) || i < 0 || i > 0xffffffff)) return false;
+      await this.installSoftwareWallet(seed, replacement, {kind: walletType, indexes: ids},
+        () => stillActive() && revision === this.walletSecurityRevision && binding === this.walletCiphertext);
+      return true;
+    }
+    const encryptedSecret = importedCiphertext || await encryptWalletSecret(seed, password, walletType);
+    if (!stillActive() || revision !== this.walletSecurityRevision || binding !== this.walletCiphertext) return false;
     this.resetWallet();
     this.walletCiphertext = encryptedSecret;
 
@@ -618,6 +631,18 @@ export class WalletService {
     const binding = this.walletCiphertext;
     const { transfer, secret } = await decryptWalletQr(code, password);
     // Transfer AAD is domain-separated; the stored wallet uses normal v2 AAD.
+    await this.installSoftwareWallet(secret, password, transfer, () =>
+      stillActive() && canReplace() && revision === this.walletSecurityRevision && binding === this.walletCiphertext);
+  }
+
+  private commitSoftwareBackup(backup: { type: WalletType; accounts: { id: string; index: number }[];
+      selectedAccountId: string | null; ciphertext: string; locked: true }) {
+    if (this.appSettings.settings.walletStore === 'none') this.removeWalletData();
+    else localStorage.setItem(this.storeKey, JSON.stringify(backup));
+  }
+
+  private async installSoftwareWallet(secret: string, password: string,
+      transfer: { kind: Exclude<WalletType, 'ledger'>; indexes: number[] }, stillActive: () => boolean) {
     const ciphertext = await encryptWalletSecret(secret, password, transfer.kind);
     const seedBytes = this.util.hex.toUint8(secret);
     const accounts = transfer.indexes.map(index => {
@@ -626,19 +651,12 @@ export class WalletService {
       const keyPair = this.util.account.generateAccountKeyPair(accountBytes, transfer.kind === 'expandedKey');
       return this.createKeyedAccount(index, accountBytes, keyPair);
     });
-    if (!stillActive() || !canReplace() || this.passwordWriteInProgress ||
-        revision !== this.walletSecurityRevision || binding !== this.walletCiphertext) {
-      throw new Error('Wallet changed during QR import');
-    }
+    if (!stillActive() || this.passwordWriteInProgress) throw new Error('Wallet changed during setup');
     // A storage error must happen before the current wallet is reset.
-    if (this.appSettings.settings.walletStore === 'none') {
-      localStorage.removeItem(this.storeKey);
-    } else {
-      localStorage.setItem(this.storeKey, JSON.stringify({
-        type: transfer.kind, accounts: accounts.map(a => ({ id: a.id, index: a.index })),
-        selectedAccountId: null, ciphertext, locked: true,
-      }));
-    }
+    this.commitSoftwareBackup({
+      type: transfer.kind, accounts: accounts.map(a => ({ id: a.id, index: a.index })),
+      selectedAccountId: null, ciphertext, locked: true,
+    });
     const previousIds = this.wallet.accounts.map(a => a.id);
     this.resetWallet(false);
     this.walletCiphertext = ciphertext;
@@ -719,9 +737,12 @@ export class WalletService {
     return true;
   }
 
-  async unlockWallet(password: string): Promise<boolean> {
+  async unlockWallet(password: string, replacement?: string, stillActive = () => true): Promise<boolean> {
     if (this.wallet.seed === null || !this.wallet.locked || this.wallet.type === 'ledger') return false;
     try {
+      const revision = this.walletSecurityRevision;
+      const legacy = this.isLegacySoftwareWallet();
+      if (legacy && (!replacement || replacement === password || !isStrongWalletPassword(replacement))) return false;
       const ciphertext = this.wallet.seed;
       const secret = await decryptWalletSecret(ciphertext, password, this.wallet.type);
       const seedBytes = this.util.hex.toUint8(secret);
@@ -731,24 +752,38 @@ export class WalletService {
           : seedBytes;
         return { key, keyPair: this.util.account.generateAccountKeyPair(key, this.wallet.type === 'expandedKey') };
       });
-      // No wallet state is changed until AEAD verification and key derivation succeed.
-      // walletCiphertext was set when the saved/imported ciphertext was loaded.
-      // Never repopulate the persistent ciphertext cache from wallet.seed,
-      // which is also used for unlocked plaintext elsewhere in the lifecycle.
+      let next = ciphertext;
+      if (legacy) {
+        try { next = await encryptWalletSecret(secret, replacement!, this.wallet.type); }
+        catch { throw new WalletMigrationError(); }
+      }
+      if (!stillActive() || !this.wallet.locked || revision !== this.walletSecurityRevision ||
+          ciphertext !== this.walletCiphertext || ciphertext !== this.wallet.seed) return false;
+      if (legacy) {
+        // Commit while still locked. A failed write must never publish an unlocked session.
+        const backup = this.generateWalletExport();
+        backup.ciphertext = next;
+        try {
+          this.commitSoftwareBackup(backup);
+        } catch { throw new WalletMigrationError(); }
+        this.walletCiphertext = next;
+        try { DeviceUnlockService.removeStored('wallet'); } catch { /* old binding is invalid */ }
+      }
       this.wallet.seed = secret;
       this.wallet.seedBytes = seedBytes;
       this.wallet.accounts.forEach((account, i) => {
         account.secret = accountKeys[i].key;
         account.keyPair = accountKeys[i].keyPair;
       });
+      this.wallet.password = legacy ? replacement! : password;
       this.wallet.locked = false;
       this.wallet.locked$.next(false);
-      this.wallet.password = password;
       this.notifications.removeNotification('pending-locked');
       this.processPendingBlocks();
-      this.saveWalletExport();
+      if (!legacy) this.saveWalletExport();
       return true;
-    } catch {
+    } catch (error) {
+      if (error instanceof WalletMigrationError) throw error;
       return false;
     }
   }

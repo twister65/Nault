@@ -1,9 +1,10 @@
+import { LegacyPassword } from '../legacy-password.component';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import {ActivatedRoute, Router} from '@angular/router';
 import {NotificationService} from '../../services/notification.service';
-import { decryptWalletSecret } from '../../services/wallet-encryption';
+import { isLegacyWalletCiphertext, decryptWalletSecret } from '../../services/wallet-encryption';
 import {WalletService, WalletType} from '../../services/wallet.service';
 import {UtilService} from '../../services/util.service';
 import { parseWalletQr } from '../../services/wallet-qr-transfer';
@@ -16,6 +17,7 @@ import { parseWalletQr } from '../../services/wallet-qr-transfer';
     standalone: false
 })
 export class ImportWalletComponent implements OnInit, OnDestroy {
+  migration = new LegacyPassword();
   private readonly translocoService = inject(TranslocoService);
 
   activePanel = 'error';
@@ -29,8 +31,12 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
   importBusy = false;
   private destroyed = false;
   get portableImport(): boolean { return this.walletQr !== null; }
+  get legacy(): boolean {
+    const data = this.importData;
+    return !!data && isLegacyWalletCiphertext(data.seed || data.privateKey || data.expandedKey);
+  }
   get canImport(): boolean {
-    return this.validImportData && !this.importBusy && !!this.walletPassword &&
+    return (!this.legacy || this.migration.valid(this.walletPassword)) && this.validImportData && !this.importBusy && !!this.walletPassword &&
       (!this.portableImport || !this.walletService.isConfigured() || (this.replaceConfirmed && !this.walletService.isLocked()));
   }
 
@@ -94,9 +100,13 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
       } finally { this.importBusy = false; }
       return;
     }
-    // Attempt to decrypt the seed value using the password
+    this.importBusy = true;
+    const current = this.walletPassword;
+    const replacement = this.migration.password;
+    let saving = false;
     try {
       await new Promise(resolve => setTimeout(resolve, 500)); // brute force delay
+      if (this.destroyed) return;
       let walletType: WalletType | null = null;
       let secret = '';
       if (this.importData.seed) {
@@ -112,7 +122,7 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
       if (walletType === null) {
         return this.importDataError(this.translocoService.translate('ui-notifications.import-data-link-bad'));
       }
-      const decryptedSecret = await decryptWalletSecret(secret, this.walletPassword, walletType);
+      const decryptedSecret = await decryptWalletSecret(secret, current, walletType);
       if (!decryptedSecret || decryptedSecret.length !== 64) {
         this.walletPassword = '';
         return this.notifications.sendError(this.translocoService.translate('ui-notifications.password-invalid'));
@@ -123,8 +133,9 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
       }
 
       this.notifications.sendInfo(this.translocoService.translate('ui-notifications.wallet-loading'));
-      const imported = await this.walletService.loadImportedWallet(decryptedSecret, this.walletPassword,
-        this.importData.accountsIndex || 0, this.importData.indexes || null, walletType, secret);
+      saving = true;
+      const imported = await this.walletService.loadImportedWallet(decryptedSecret, current,
+        this.importData.accountsIndex || 0, this.importData.indexes || null, walletType, secret, replacement, () => !this.destroyed);
       if (!imported) {
         return this.notifications.sendError(this.translocoService.translate('ui-notifications.wallet-import-failed'));
       }
@@ -138,12 +149,14 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
 
     } catch (err) {
       this.walletPassword = '';
-      return this.notifications.sendError(this.translocoService.translate('ui-notifications.password-invalid'));
-    }
+      return this.notifications.sendError(this.translocoService.translate(
+        saving ? 'ui-notifications.wallet-import-failed' : 'ui-notifications.password-invalid'));
+    } finally { this.importBusy = false; }
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.migration = new LegacyPassword();
     this.walletQr = null;
     this.walletPassword = '';
     this.importData = null;

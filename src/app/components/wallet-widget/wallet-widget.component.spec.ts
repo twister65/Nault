@@ -22,6 +22,27 @@ describe('WalletWidgetComponent', () => {
         // Constructor smoke test; lifecycle scenarios supply explicit inputs and I/O mocks.
     });
 
+    it('blocks legacy unlock until a distinct password and recovery confirmation are provided', async () => {
+        vi.spyOn(component.walletService, 'isLegacySoftwareWallet').mockReturnValue(true);
+        const unlock = vi.spyOn(component.walletService, 'unlockWallet').mockResolvedValue(false);
+        component.unlockPassword = 'fictional original';
+        const form = component.migration;
+        form.password = form.confirm = component.unlockPassword;
+        form.verified = true;
+        await component.unlockWallet();
+        expect(unlock).not.toHaveBeenCalled();
+        form.password = 'fictional replacement';
+        expect(form.valid(component.unlockPassword)).toBe(false);
+        form.confirm = form.password;
+        form.verified = false;
+        expect(form.valid(component.unlockPassword)).toBe(false);
+        form.verified = true;
+        expect(form.valid(component.unlockPassword)).toBe(true);
+        component.onModalHidden();
+        expect(component.migration.password).toBe('');
+        expect(component.migration.verified).toBe(false);
+    });
+
     it('should create', () => {
         expect(component).toBeTruthy();
     });

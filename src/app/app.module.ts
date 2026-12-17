@@ -1,3 +1,4 @@
+import { LegacyPasswordComponent } from './components/legacy-password.component';
 import { BrowserModule } from '@angular/platform-browser';
 import { ErrorHandler, Injectable, NgModule } from '@angular/core';
 import { recordDiagnostic } from './services/diagnostic-report';
@@ -95,6 +96,7 @@ export class DiagnosticErrorHandler extends ErrorHandler {
         AddressBookComponent,
         ReceiveComponent,
         WalletWidgetComponent,
+        LegacyPasswordComponent,
         ManageWalletComponent,
         ConfigureAppComponent,
         AboutNaultComponent,

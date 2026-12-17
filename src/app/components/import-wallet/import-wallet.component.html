@@ -46,6 +46,7 @@
           <div uk-grid>
             <div class="uk-width-1-1">
               <input class="uk-input" [(ngModel)]="walletPassword" [placeholder]="'ui-ledger.enter-wallet-password' | transloco" type="password" autocomplete="current-password" [disabled]="importBusy" (keyup.enter)="decryptWallet()">
+              @if (legacy) { <app-legacy-password [form]="migration"></app-legacy-password> }
             </div>
           </div>
         </div>

@@ -130,8 +130,11 @@
         [placeholder]="(mayAttemptUnlock ? 'ui-ledger.enter-wallet-password' : 'ui-notifications.password-invalid') | transloco" autocomplete="current-password"
         [disabled]="!mayAttemptUnlock"
         >
+      @if (walletService.isLegacySoftwareWallet()) {
+        <app-legacy-password [form]="migration"></app-legacy-password>
+      }
     </div>
-    @if (deviceUnlockSupported && deviceUnlock.has('wallet') && walletService.getDeviceUnlockBinding()) {
+    @if (!walletService.isLegacySoftwareWallet() && deviceUnlockSupported && deviceUnlock.has('wallet') && walletService.getDeviceUnlockBinding()) {
       <div class="uk-modal-body uk-padding-small">
         <button type="button" class="uk-button uk-button-default uk-width-1-1"
           [disabled]="deviceUnlockBusy || !mayAttemptUnlock"
@@ -140,7 +143,7 @@
     }
     <div class="uk-modal-footer uk-text-right nlt-button-group">
       <button class="uk-button uk-button-default uk-modal-close" type="button">{{ 'general.cancel' | transloco }}</button>
-      <button class="uk-button uk-button-primary" type="button" (click)="unlockWallet()" [disabled]="!mayAttemptUnlock">{{ 'ui-ledger.unlock' | transloco }}</button>
+      <button class="uk-button uk-button-primary" type="button" (click)="unlockWallet()" [disabled]="!mayAttemptUnlock || (walletService.isLegacySoftwareWallet() && !migration.valid(unlockPassword))">{{ (walletService.isLegacySoftwareWallet() ? 'ui-manage-wallet.password-update' : 'ui-ledger.unlock') | transloco }}</button>
     </div>
   </div>
 </div>
