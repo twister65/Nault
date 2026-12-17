@@ -67,3 +67,20 @@ test('production PWA loads its CSS directly without a deferred inline script', (
   const asset = mainCss.match(/\bhref=["']([^"']+)["']/i)[1].replace(/^\//, '');
   assert.ok(fs.existsSync(path.join(root, 'dist', asset)), 'CSS asset is present in built output');
 });
+
+test('PWA shell embeds the Apache policy before loading scripts and before offline hashing', () => {
+  const html = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8');
+  const apache = fs.readFileSync(path.join(root, 'deploy/apache/nault-csp.conf'), 'utf8');
+  const meta = /<meta http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html);
+  assert.ok(meta && meta.index < html.indexOf('<base') && meta.index < html.indexOf('<script'));
+  assert.ok(apache.includes(`Header always set Content-Security-Policy "${meta[1]}; frame-ancestors 'none'"`));
+  const directives = meta[1].split('; ');
+  for (const required of [
+    "default-src 'none'", "script-src 'self' 'wasm-unsafe-eval'", "script-src-attr 'none'",
+    "worker-src 'self'", "base-uri 'self'", "form-action 'none'", "object-src 'none'"
+  ]) assert.ok(directives.includes(required), required);
+  assert.doesNotMatch(meta[1], /'unsafe-eval'|frame-ancestors/);
+  assert.doesNotMatch(html, /<script\b(?![^>]*\bsrc=)|\son\w+=/i);
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+  assert.equal(manifest.hashTable['/index.html'], require('node:crypto').createHash('sha1').update(html).digest('hex'));
+});
