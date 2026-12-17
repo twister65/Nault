@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { environment } from 'environments/environment';
 import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
 import { MIN_WALLET_PASSWORD_LENGTH, isStrongWalletPassword } from '../../services/wallet-encryption';
@@ -43,7 +43,8 @@ function validRecoveryHex(value: string, expanded = false): boolean {
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class ConfigureWalletComponent implements OnInit {
+export class ConfigureWalletComponent implements OnInit, OnDestroy {
+  private destroyed = false;
   panels = panels;
   activePanel = panels.landing;
   wallet = this.walletService.wallet;
@@ -484,37 +485,45 @@ export class ConfigureWalletComponent implements OnInit {
     this.activePanel = panels.backup;
   }
 
+  private clearSetupSecrets() {
+    this.newWalletSeed = '';
+    this.newWalletMnemonic = '';
+    this.newWalletMnemonicLines = [];
+    this.newPassword = '';
+    this.hasConfirmedBackup = false;
+  }
+
+  ngOnDestroy() {
+    this.destroyed = true;
+    this.clearSetupSecrets();
+  }
+
   async confirmNewSeed() {
-    if (this.creatingNewWallet) return;
+    if (this.destroyed || this.creatingNewWallet) return;
     if (!this.hasConfirmedBackup) {
       return this.notifications.sendWarning(this.translocoService.translate('ui-notifications.confirm-wallet-backup'));
     }
+    const seed = this.newWalletSeed;
     this.creatingNewWallet = true;
-    let stage: 'local-account' | 'encrypt-and-save' = 'local-account';
     try {
-      // Derive the first account locally; do not make wallet persistence depend
-      // on a potentially unavailable preview/staging RPC endpoint.
-      await this.walletService.createNewWallet(this.newWalletSeed);
-      stage = 'encrypt-and-save';
-      await this.storePassword(); // Performs the single authenticated backup write.
-      this.newWalletSeed = '';
-      this.newWalletMnemonic = '';
-      this.newWalletMnemonicLines = [];
-      this.saveNewWallet();
-      this.activePanel = panels.final;
-
-      // Refresh only after the encrypted backup has been saved. RPC errors must
-      // never turn an already-created wallet into a failed setup.
-      void Promise.resolve().then(() => this.walletService.reloadBalances()).catch(() => {
-        this.notifications.sendWarning('Unable to refresh balances. Check your connection.');
-      });
+      await this.walletService.createNewWallet(seed, this.newPassword,
+        () => !this.destroyed && this.newWalletSeed === seed && this.hasConfirmedBackup);
     } catch {
-      // Diagnostic stage only: never print the seed, password or ciphertext.
-      console.warn('[wallet setup] new wallet setup failed at stage:', stage);
-      this.notifications.sendError(this.translocoService.translate('ui-notifications.wallet-encryption-failed'));
+      this.clearSetupSecrets();
+      if (!this.destroyed) {
+        this.activePanel = panels.password;
+        this.notifications.sendError(this.translocoService.translate('ui-notifications.wallet-encryption-failed'));
+      }
+      return;
     } finally {
       this.creatingNewWallet = false;
     }
+    this.clearSetupSecrets();
+    this.activePanel = panels.final;
+    this.saveNewWallet();
+    void this.walletService.reloadBalances().catch(() => {
+      this.notifications.sendWarning('Unable to refresh balances. Check your connection.');
+    });
   }
 
   async saveWalletPassword() {
@@ -530,6 +539,7 @@ export class ConfigureWalletComponent implements OnInit {
         // The mnemonic checksum uses async WebCrypto in the Vite browser build.
         // Do not clear password fields or advance the wizard if it fails.
         await this.createNewWallet();
+        if (this.destroyed) { this.clearSetupSecrets(); return; }
       } catch {
         this.newWalletSeed = '';
         this.newWalletMnemonic = '';
@@ -556,7 +566,7 @@ export class ConfigureWalletComponent implements OnInit {
   }
 
   saveNewWallet() {
-    // setSoftwareWalletPassword() already committed the encrypted backup.
+    // The service already committed the encrypted backup.
     // Avoid a redundant second storage write that could falsely report a
     // failed creation after the first write succeeded.
     this.walletService.informNewWallet();

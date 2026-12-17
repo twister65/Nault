@@ -2,6 +2,23 @@
 
 Status: **browser reproduction and fixed Preview verified using a disposable wallet; CI and Windows hardware checks pending**.
 
+## Current creation sequence
+
+Account #0 and its keys are prepared outside the active wallet. The wizard checks
+that setup is still active after encryption. The service commits the v2 backup
+before replacing the wallet in memory, subscribing over WebSocket or notifying
+account observers. The explicit no-storage setting skips persistence and still
+requires successful encryption. The balance refresh follows creation and can
+fail independently.
+
+If storage rejects the write, the existing wallet and its subscriptions stay
+intact. The wizard discards the temporary recovery fields and returns to password
+entry. A retry generates a **different** recovery phrase. Back up the new phrase
+before confirming it. Clearing JavaScript references cannot guarantee memory
+zeroization.
+
+The notes below describe the earlier RPC fix and its original validation.
+
 ## Reported symptom
 
 On 13 December 2026, the Nault Vercel Preview for [PR #144](https://github.com/twister65/Nault/pull/144)

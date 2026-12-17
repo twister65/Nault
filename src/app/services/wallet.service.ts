@@ -642,8 +642,7 @@ export class WalletService {
   }
 
   private async installSoftwareWallet(secret: string, password: string,
-      transfer: { kind: Exclude<WalletType, 'ledger'>; indexes: number[] }, stillActive: () => boolean) {
-    const ciphertext = await encryptWalletSecret(secret, password, transfer.kind);
+      transfer: { kind: Exclude<WalletType, 'ledger'>; indexes: number[] }, stillActive: () => boolean, refresh = true) {
     const seedBytes = this.util.hex.toUint8(secret);
     const accounts = transfer.indexes.map(index => {
       const accountBytes = transfer.kind === 'seed'
@@ -651,6 +650,7 @@ export class WalletService {
       const keyPair = this.util.account.generateAccountKeyPair(accountBytes, transfer.kind === 'expandedKey');
       return this.createKeyedAccount(index, accountBytes, keyPair);
     });
+    const ciphertext = await encryptWalletSecret(secret, password, transfer.kind);
     if (!stillActive() || this.passwordWriteInProgress) throw new Error('Wallet changed during setup');
     // A storage error must happen before the current wallet is reset.
     this.commitSoftwareBackup({
@@ -672,7 +672,7 @@ export class WalletService {
       this.websocket.subscribeAccounts(accounts.map(a => a.id));
     } catch { /* transport failure cannot undo the committed local wallet */ }
     this.accountsChanged$?.next();
-    void this.reloadBalances().catch(() => { /* offline import remains successful */ });
+    if (refresh) void this.reloadBalances().catch(() => { /* offline import remains successful */ });
   }
 
   /** Binds device unlock to the actual encrypted wallet, never to a seed or a Ledger. */
@@ -868,19 +868,14 @@ export class WalletService {
     this.reloadBalances().catch(() => this.notifications.sendWarning('Unable to refresh balances. Check your connection.'));
   }
 
-  async createNewWallet(seed: string) {
-    this.resetWallet();
-
-    this.wallet.seedBytes = this.util.hex.toUint8(seed);
-    this.wallet.seed = seed;
-
-    // Account #0 is derived locally. Do not await a balance RPC here: a
-    // blocked/offline staging endpoint must not prevent encrypting and saving
-    // a newly generated wallet. The wizard refreshes balances only after the
-    // password-protected backup has been committed to localStorage.
-    await this.addWalletAccount(null, false);
-
-    return this.wallet.seed;
+  async createNewWallet(seed: string, password: string, stillActive = () => true): Promise<void> {
+    const revision = this.walletSecurityRevision;
+    const binding = this.walletCiphertext;
+    if (this.passwordWriteInProgress) throw new Error('Wallet is busy');
+    // Keep the live wallet and subscriptions intact until the first encrypted write succeeds.
+    // The setup screen handles the separate, non-blocking balance refresh after success.
+    await this.installSoftwareWallet(seed, password, { kind: 'seed', indexes: [0] }, () =>
+      stillActive() && this.walletSecurityRevision === revision && this.walletCiphertext === binding, false);
   }
 
   /**

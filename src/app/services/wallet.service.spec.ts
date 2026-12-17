@@ -918,32 +918,51 @@ describe('WalletService new-wallet setup without RPC dependency', () => {
             (service as any).walletCiphertext = null;
         });
         const account = { id: 'nano_test_only', index: 0 } as any;
-        const add = vi.spyOn(service, 'addWalletAccount').mockImplementation(async () => {
-            wallet.accounts.push(account);
-            return account;
-        });
+        (service as any).util.account = {
+            generateAccountSecretKeyBytes: vi.fn().mockReturnValue(new Uint8Array(32)),
+            generateAccountKeyPair: vi.fn().mockReturnValue({}),
+        };
+        vi.spyOn(service, 'createKeyedAccount').mockReturnValue(account);
+        const subscribe = vi.fn();
+        const changed = vi.fn();
+        (service as any).websocket = { subscribeAccounts: subscribe, unsubscribeAccounts: vi.fn() };
+        (service as any).accountsChanged$ = { next: changed };
         const rpc = vi.spyOn(service, 'reloadBalances').mockRejectedValue(new Error('RPC unavailable'));
         localStorage.removeItem(service.storeKey);
-        return { service, wallet, add, rpc };
+        return { service, wallet, subscribe, changed, rpc };
     }
 
     afterEach(() => {
         localStorage.removeItem('nanovault-wallet-offline-test');
     });
 
-    it('derives account #0 locally without waiting for a failing RPC', async () => {
-        const { service, wallet, add, rpc } = setup();
-        await expect(service.createNewWallet(seed)).resolves.toBe(seed);
-        expect(add).toHaveBeenCalledWith(null, false);
+    it('publishes the new account only after the encrypted local write', async () => {
+        const { service, wallet, subscribe, changed, rpc } = setup();
+        const events: string[] = [];
+        subscribe.mockImplementation(() => events.push(localStorage.getItem(service.storeKey) ? 'saved' : 'early'));
+        const pending = service.createNewWallet(seed, password);
+        expect(wallet.seed).toBe('');
+        expect(subscribe).not.toHaveBeenCalled();
+        await pending;
+        expect(events).toEqual(['saved']);
+        expect(changed).toHaveBeenCalledTimes(1);
         expect(rpc).not.toHaveBeenCalled();
         expect(wallet.accounts).toHaveLength(1);
         expect(wallet.seed).toBe(seed);
     });
 
+    it('rejects a cancelled setup without touching storage or publishing an account', async () => {
+        const { service, wallet, subscribe, changed } = setup();
+        await expect(service.createNewWallet(seed, password, () => false)).rejects.toThrow();
+        expect(localStorage.getItem(service.storeKey)).toBeNull();
+        expect(wallet.seed).toBe('');
+        expect(subscribe).not.toHaveBeenCalled();
+        expect(changed).not.toHaveBeenCalled();
+    });
+
     it('encrypts and saves the new wallet even when RPC is unavailable', async () => {
         const { service, rpc } = setup();
-        await service.createNewWallet(seed);
-        await service.setSoftwareWalletPassword(password);
+        await service.createNewWallet(seed, password);
 
         const saved = JSON.parse(localStorage.getItem(service.storeKey) || 'null');
         expect(saved).toBeTruthy();
@@ -959,8 +978,7 @@ describe('WalletService new-wallet setup without RPC dependency', () => {
 
     it('rejects locked and overlapping password writes and preserves the backup if a lock interrupts encryption', async () => {
         const { service, wallet } = setup();
-        await service.createNewWallet(seed);
-        await service.setSoftwareWalletPassword(password);
+        await service.createNewWallet(seed, password);
         const previous = localStorage.getItem(service.storeKey);
         const binding = service.getDeviceUnlockBinding();
         const rotation = service.setSoftwareWalletPassword('Another fictional password');
@@ -977,8 +995,7 @@ describe('WalletService new-wallet setup without RPC dependency', () => {
 
     it('requires a non-null unlocked seed and rejects stale QR exports after locking', async () => {
         const { service, wallet } = setup();
-        await service.createNewWallet(seed);
-        await service.setSoftwareWalletPassword(password);
+        await service.createNewWallet(seed, password);
 
         const code = await service.generatePortableWalletQr();
         expect((await decryptWalletQr(code, password)).secret).toBe(seed);
@@ -992,15 +1009,23 @@ describe('WalletService new-wallet setup without RPC dependency', () => {
         await expect(service.generatePortableWalletQr()).rejects.toThrow('Unlocked modern wallet required');
     });
 
-    it('retains the previous encrypted backup when a storage write fails', async () => {
-        const { service } = setup();
-        localStorage.setItem(service.storeKey, 'previous-encrypted-backup');
-        vi.spyOn(service, 'saveWalletExport').mockImplementation(() => {
-            throw new Error('Simulated storage error');
-        });
-        await service.createNewWallet(seed);
-        await expect(service.setSoftwareWalletPassword(password)).rejects.toThrow('Simulated storage error');
-        expect(localStorage.getItem(service.storeKey)).toBe('previous-encrypted-backup');
-        expect(service.getDeviceUnlockBinding()).toBeNull();
+    it('retains the live wallet and encrypted backup on a failed write with no subscription', async () => {
+        const { service, wallet, subscribe, changed, rpc } = setup();
+        await service.createNewWallet(seed, password);
+        const before = localStorage.getItem(service.storeKey);
+        const previous = wallet.accounts;
+        subscribe.mockClear();
+        changed.mockClear();
+        const spy = vi.spyOn(service as any, 'commitSoftwareBackup').mockImplementation(() => { throw new Error('quota'); });
+        try {
+            await expect(service.createNewWallet('00'.repeat(32), password)).rejects.toThrow('quota');
+        } finally { spy.mockRestore(); }
+        expect(wallet.accounts).toBe(previous);
+        expect(wallet.seed).toBe(seed);
+        expect(localStorage.getItem(service.storeKey)).toBe(before);
+        expect(subscribe).not.toHaveBeenCalled();
+        expect(changed).not.toHaveBeenCalled();
+        expect(rpc).not.toHaveBeenCalled();
+        expect(service.lockWallet()).toBe(true);
     });
 });

@@ -502,7 +502,7 @@
           </div>
           <hr/>
           <div class="uk-width-1-1">
-            <label style="cursor: pointer;"><input type="checkbox" class="uk-checkbox" [(ngModel)]="hasConfirmedBackup"> &nbsp; {{ 'configure-wallet.new-wallet.i-have-securely-stored-recovery-phrases' | transloco }}</label>
+            <label style="cursor: pointer;"><input type="checkbox" class="uk-checkbox" [(ngModel)]="hasConfirmedBackup" [disabled]="creatingNewWallet"> &nbsp; {{ 'configure-wallet.new-wallet.i-have-securely-stored-recovery-phrases' | transloco }}</label>
           </div>
         </div>
         <div class="uk-card-footer uk-text-right nlt-button-group">

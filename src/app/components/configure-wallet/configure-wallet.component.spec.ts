@@ -141,11 +141,7 @@ describe('ConfigureWalletComponent', () => {
         component.newWalletMnemonic = 'test mnemonic only';
         component.newWalletMnemonicLines = [['test']];
         vi.spyOn(component.walletService, 'createNewWallet').mockImplementation(async () => {
-            stages.push('local-account');
-            return component.newWalletSeed;
-        });
-        vi.spyOn(component, 'storePassword').mockImplementation(async () => {
-            stages.push('encrypted-backup');
+            stages.push('commit');
         });
         vi.spyOn(component, 'saveNewWallet').mockImplementation(() => {
             stages.push('success');
@@ -157,7 +153,7 @@ describe('ConfigureWalletComponent', () => {
         vi.spyOn((component as any).notifications, 'sendWarning').mockImplementation(() => {});
 
         await component.confirmNewSeed();
-        expect(stages.slice(0, 3)).toEqual(['local-account', 'encrypted-backup', 'success']);
+        expect(stages.slice(0, 3)).toEqual(['commit', 'success', 'rpc-refresh']);
         expect(component.activePanel).toBe(component.panels.final);
         expect(component.creatingNewWallet).toBe(false);
         expect(component.newWalletSeed).toBe('');
@@ -165,6 +161,25 @@ describe('ConfigureWalletComponent', () => {
         await Promise.resolve();
         await Promise.resolve();
         expect(rpc).toHaveBeenCalledTimes(1);
+    });
+
+    it('discards the failed backup and requires a fresh confirmation without publishing it', async () => {
+        component.hasConfirmedBackup = true;
+        component.newWalletSeed = '01'.repeat(32);
+        component.newPassword = 'fictional test password';
+        component.newWalletMnemonic = 'fictional words';
+        component.newWalletMnemonicLines = [['fictional']];
+        vi.spyOn(component.walletService, 'createNewWallet').mockRejectedValue(new Error('quota'));
+        vi.spyOn((component as any).notifications, 'sendError').mockImplementation(() => {});
+        const success = vi.spyOn(component, 'saveNewWallet');
+        const refresh = vi.spyOn(component.walletService, 'reloadBalances');
+        await component.confirmNewSeed();
+        expect(success).not.toHaveBeenCalled();
+        expect(refresh).not.toHaveBeenCalled();
+        expect(component.activePanel).toBe(component.panels.password);
+        expect(component.hasConfirmedBackup).toBe(false);
+        expect(component.newWalletMnemonicLines).toEqual([]);
+        expect(component.newPassword + component.newWalletSeed + component.newWalletMnemonic).toBe('');
     });
 
     it('does not perform a second encrypted save when notifying wallet creation', () => {
@@ -184,9 +199,8 @@ describe('ConfigureWalletComponent', () => {
         const create = vi.spyOn(component.walletService, 'createNewWallet')
             .mockImplementation(async () => {
                 await pending;
-                return component.newWalletSeed;
             });
-        vi.spyOn(component, 'storePassword').mockResolvedValue(undefined);
+
         vi.spyOn(component, 'saveNewWallet').mockImplementation(() => {});
         vi.spyOn(component.walletService, 'reloadBalances').mockResolvedValue(undefined);
 
