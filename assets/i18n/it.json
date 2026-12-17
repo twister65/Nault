@@ -921,6 +921,7 @@
     "password-new": "Nuova password",
     "password-confirm": "Conferma la nuova password",
     "password-min": "La password deve contenere almeno 12 caratteri",
+    "migration-required": "La cifratura è obsoleta. Per continuare, scegli e conferma una password diversa di almeno 12 caratteri.",
     "legacy-migration-confirm": "Prima di migrare questo portafoglio legacy, verifica il seed di ripristino o un backup offline funzionante. La modifica della password crittograferà nuovamente il portafoglio locale utilizzando il nuovo formato. I backup esportati esistenti manterranno la password originale. Continuare?",
     "password-mismatch": "Le password non corrispondono!",
     "password-update": "Aggiorna password",

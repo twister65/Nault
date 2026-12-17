@@ -867,6 +867,7 @@
     "password-new": "Nouveau mot de passe",
     "password-confirm": "Confirmer le nouveau mot de passe",
     "password-min": "Le mot de passe doit contenir au moins 12 caractères",
+    "migration-required": "Votre portefeuille utilise un ancien chiffrement. Pour continuer, choisissez un mot de passe différent d’au moins 12 caractères et confirmez-le.",
     "legacy-migration-confirm": "Avant de migrer cet ancien portefeuille, vérifiez votre seed de récupération ou une sauvegarde hors ligne fonctionnelle. Le changement de mot de passe rechiffrera le portefeuille local dans le nouveau format. Les sauvegardes précédemment exportées conserveront leur ancien mot de passe. Continuer ?",
     "password-mismatch": "Les mots de passe ne correspondent pas !",
     "password-update": "Mettre à jour le mot de passe",

@@ -921,6 +921,7 @@
     "password-new": "Nieuw wachtwoord",
     "password-confirm": "Bevestig nieuw wachtwoord",
     "password-min": "Wachtwoord moet minimaal 12 tekens lang zijn",
+    "migration-required": "De versleuteling is verouderd. Kies en bevestig een ander wachtwoord van minstens 12 tekens om door te gaan.",
     "legacy-migration-confirm": "Voordat u deze verouderde portemonnee migreert, verifieert u uw herstelzaad of een werkende offline back-up. Als u het wachtwoord wijzigt, wordt de lokale portemonnee opnieuw gecodeerd met het nieuwe formaat. Bestaande geëxporteerde back-ups behouden hun oorspronkelijke wachtwoord. Doorgaan?",
     "password-mismatch": "Wachtwoorden komen niet overeen!",
     "password-update": "Wachtwoord bijwerken",

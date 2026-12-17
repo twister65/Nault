@@ -867,6 +867,7 @@
     "password-new": "New password",
     "password-confirm": "Confirm new password",
     "password-min": "Password must be at least 12 characters long",
+    "migration-required": "Your wallet uses outdated encryption. To continue, choose a different password of at least 12 characters and confirm it.",
     "legacy-migration-confirm": "Before migrating this legacy wallet, verify your recovery seed or a working offline backup. Changing the password will re-encrypt the local wallet using the new format. Existing exported backups will retain their original password. Continue?",
     "password-mismatch": "Passwords do not match!",
     "password-update": "Update password",
