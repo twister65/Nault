@@ -1,7 +1,7 @@
 # Nault PWA on Apache 2.4
 
-Use a dedicated HTTPS origin serving only trusted static files. Any executable
-file on this origin is trusted by script-src. Keep uploads and proxies separate.
+Serve only trusted scripts on the PWA origin. Any executable
+file on this origin is trusted by script-src. Keep uploads separate and enforce JSON MIME types and nosniff on APIs.
 
 1. Inspect the active configuration with `sudo apache2ctl -S` and
    `sudo apache2ctl -t -D DUMP_INCLUDES`. Check for existing security headers
@@ -13,10 +13,16 @@ file on this origin is trusted by script-src. Keep uploads and proxies separate.
    with revalidation. Never edit the generated HTML after hashing.
 3. Enable mod_headers with `sudo a2enmod headers`. From the repository run
    `sudo install -m 0644 deploy/apache/nault-csp.conf /etc/apache2/nault-csp.conf`.
-   Add the following inside the dedicated TLS VirtualHost only.
+   In nault-ssl.conf, include it inside the existing static Directory block. Keep the two Web Push includes at VirtualHost scope so proxied responses retain their own policies.
 
    ```apache
-   Include /etc/apache2/nault-csp.conf
+   <Directory /var/www/nault/current>
+       Options -Indexes +FollowSymLinks
+       AllowOverride None
+       Require all granted
+       FallbackResource /index.html
+       Include /etc/apache2/nault-csp.conf
+   </Directory>
    ```
 
 4. Run `sudo apache2ctl configtest && sudo systemctl reload apache2`.
