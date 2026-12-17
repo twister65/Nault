@@ -13,6 +13,7 @@ export const DIAGNOSTIC_CODES = [
   'ledger-signing-succeeded', 'ledger-signing-interrupted',
   'ledger-ble-reconnect-start', 'ledger-ble-gatt-ready', 'ledger-ble-reconnect-ok',
   'ledger-ble-reconnect-failed', 'ledger-ble-close-failed', 'ledger-status-failed',
+  'ledger-ble-mtu-no-notify', 'ledger-ble-mtu-unexpected-notify', 'ledger-ble-notify-stop-failed',
   'ledger-ble-mtu-timeout', 'ledger-ble-mtu-retry', 'ledger-ble-mtu-disconnected',
   'ledger-ble-session-reset-requested', 'ledger-ble-session-reset-restored',
   'pow-failed', 'pow-succeeded', 'pow-http-failed', 'pow-network-failed',
