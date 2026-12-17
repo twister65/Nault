@@ -137,6 +137,22 @@
       "ja": "「Nault について」でローカルの診断レポートを確認し、エクスポートできます。Ledger の状態を確認しても Bluetooth 接続は維持されます。署名中は状態の確認を一時停止します。",
       "ko": "‘Nault 정보’에서 로컬 진단 보고서를 확인하고 내보낼 수 있습니다. Ledger 상태를 확인해도 Bluetooth 연결이 유지됩니다. 서명 중에는 상태 확인이 일시 중지됩니다.",
       "zh-CN": "在“关于 Nault”中可预览并导出本地诊断报告。检查 Ledger 状态时会保持蓝牙连接，签名期间会暂停检查。"
+    },
+    "1.20.2": {
+      "en": "Older wallets require a new password to upgrade encryption. Nault now saves new wallets before activating them. Improved PWA security and Ledger Bluetooth reconnection.",
+      "fr": "Les anciens portefeuilles nécessitent un nouveau mot de passe pour renforcer leur chiffrement. Nault enregistre les nouveaux portefeuilles avant de les activer. Sécurité de la PWA et reconnexion Bluetooth Ledger améliorées.",
+      "es": "Las carteras antiguas requieren una nueva contraseña para actualizar el cifrado. Nault guarda las nuevas carteras antes de activarlas. Mejoras en la seguridad de la PWA y la reconexión Bluetooth de Ledger.",
+      "de": "Ältere Wallets benötigen ein neues Passwort für die stärkere Verschlüsselung. Nault speichert neue Wallets vor der Aktivierung. Verbesserte PWA-Sicherheit und Bluetooth-Wiederverbindung mit Ledger.",
+      "zh-HK": "舊錢包需要設定新密碼以升級加密方式。Nault 會先儲存新錢包，再啟用。改善了 PWA 安全性及 Ledger 藍牙重新連線。",
+      "nb": "Eldre lommebøker krever et nytt passord for å oppgradere krypteringen. Nault lagrer nye lommebøker før aktivering. Bedre PWA-sikkerhet og gjenoppkobling til Ledger via Bluetooth.",
+      "da": "Ældre tegnebøger kræver en ny adgangskode for at opgradere krypteringen. Nault gemmer nye tegnebøger før aktivering. Forbedret PWA-sikkerhed og genoprettelse af Bluetooth-forbindelsen til Ledger.",
+      "nl": "Oudere wallets vereisen een nieuw wachtwoord om de versleuteling bij te werken. Nault slaat nieuwe wallets op vóór activering. Verbeterde PWA-beveiliging en Bluetooth-herverbinding met Ledger.",
+      "fi": "Vanhemmat lompakot vaativat uuden salasanan salauksen päivittämiseksi. Nault tallentaa uudet lompakot ennen aktivointia. PWA:n tietoturvaa ja Ledgerin Bluetooth-yhteyden palautusta on parannettu.",
+      "pt-BR": "Carteiras antigas exigem uma nova senha para atualizar a criptografia. O Nault salva novas carteiras antes de ativá-las. Melhorias na segurança do PWA e na reconexão Bluetooth da Ledger.",
+      "it": "I vecchi portafogli richiedono una nuova password per aggiornare la cifratura. Nault salva i nuovi portafogli prima di attivarli. Migliorate la sicurezza della PWA e la riconnessione Bluetooth di Ledger.",
+      "ja": "旧形式のウォレットでは暗号化の更新に新しいパスワードが必要です。Nault は新しいウォレットを保存してから有効にします。PWA のセキュリティと Ledger の Bluetooth 再接続を改善しました。",
+      "ko": "기존 암호화 방식을 사용하는 지갑은 암호화를 업그레이드하려면 새 비밀번호가 필요합니다. Nault는 새 지갑을 저장한 후 활성화합니다. PWA 보안과 Ledger 블루투스 재연결을 개선했습니다.",
+      "zh-CN": "旧版钱包需要设置新密码以升级加密方式。Nault 会先保存新钱包，再启用。改进了 PWA 安全性和 Ledger 蓝牙重新连接。"
     }
   }
 }
