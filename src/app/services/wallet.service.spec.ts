@@ -1016,7 +1016,7 @@ describe('WalletService new-wallet setup without RPC dependency', () => {
         const previous = wallet.accounts;
         subscribe.mockClear();
         changed.mockClear();
-        const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+        const spy = vi.spyOn(service as any, 'commitSoftwareBackup').mockImplementation(() => { throw new Error('quota'); });
         try {
             await expect(service.createNewWallet('00'.repeat(32), password)).rejects.toThrow('quota');
         } finally { spy.mockRestore(); }
