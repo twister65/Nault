@@ -951,6 +951,7 @@ async function main() {
       { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, experimentalDecorators: true } }
     ).outputText;
     const { WalletWidgetComponent } = load(widgetCode, {
+      '../legacy-password.component': { LegacyPassword: class {} },
       '@angular/core': { Component: () => value => value, ChangeDetectionStrategy: { Eager: 1 }, ViewChild: () => () => {}, inject: () => ({ translate: key => key }) },
       '../../services/wallet.service': {},
       '../../services/notification.service': {},
@@ -1049,6 +1050,7 @@ async function main() {
       { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, experimentalDecorators: true } }
     ).outputText;
     const { WalletWidgetComponent } = load(widgetCode, {
+      '../legacy-password.component': { LegacyPassword: class {} },
       '@angular/core': { Component: () => value => value, ChangeDetectionStrategy: { Eager: 1 }, ViewChild: () => () => {}, inject: () => ({ translate: key => key }) },
       '../../services/wallet.service': {},
       '../../services/notification.service': {},
