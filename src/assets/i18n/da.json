@@ -921,6 +921,7 @@
     "password-new": "Ny adgangskode",
     "password-confirm": "Bekræft ny adgangskode",
     "password-min": "Adgangskoden skal være på mindst 12 tegn",
+    "migration-required": "Krypteringen er forældet. Vælg og bekræft en anden adgangskode på mindst 12 tegn for at fortsætte.",
     "legacy-migration-confirm": "Før du migrerer denne ældre tegnebog, skal du bekræfte dit gendannelsesseed eller en fungerende offline backup. Ændring af adgangskoden vil genkryptere den lokale tegnebog med det nye format. Eksisterende eksporterede sikkerhedskopier beholder deres oprindelige adgangskode. Fortsætte?",
     "password-mismatch": "Adgangskoder stemmer ikke overens!",
     "password-update": "Opdater adgangskode",

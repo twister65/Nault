@@ -921,6 +921,7 @@
     "password-new": "Nytt passord",
     "password-confirm": "Bekreft nytt passord",
     "password-min": "Passordet må være på minst 12 tegn",
+    "migration-required": "Krypteringen er utdatert. Velg og bekreft et annet passord på minst 12 tegn for å fortsette.",
     "legacy-migration-confirm": "Før du migrerer denne eldre lommeboken, verifiser gjenopprettingsseedet ditt eller en fungerende offline sikkerhetskopi. Hvis du endrer passordet, krypterer du den lokale lommeboken på nytt med det nye formatet. Eksisterende eksporterte sikkerhetskopier vil beholde sitt opprinnelige passord. Fortsette?",
     "password-mismatch": "Passord stemmer ikke!",
     "password-update": "Oppdater passord",

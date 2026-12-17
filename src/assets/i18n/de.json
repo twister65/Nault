@@ -994,6 +994,7 @@
     "password-new": "Neues Passwort",
     "password-confirm": "Neues Passwort bestätigen",
     "password-min": "Das Passwort muss mindestens 12 Zeichen lang sein.",
+    "migration-required": "Die Verschlüsselung ist veraltet. Wählen und bestätigen Sie ein anderes Passwort mit mindestens 12 Zeichen, um fortzufahren.",
     "legacy-migration-confirm": "Vergewissern Sie sich vor der Migration dieses älteren Wallets, dass Sie Ihren Wiederherstellungs-Seed oder eine funktionierende Offline-Sicherung haben. Beim Ändern des Passworts wird das lokale Wallet im neuen Format erneut verschlüsselt. Bereits exportierte Sicherungen behalten ihr ursprüngliches Passwort. Fortfahren?",
     "password-mismatch": "Die Passwörter stimmen nicht überein!",
     "password-update": "Passwort aktualisieren",

@@ -921,6 +921,7 @@
     "password-new": "新密碼",
     "password-confirm": "確認新密碼",
     "password-min": "密碼必須至少有 12 個字元",
+    "migration-required": "錢包使用舊版加密方式。請設定並確認一個不同的密碼（至少 12 個字元）以繼續。",
     "legacy-migration-confirm": "遷移舊版錢包前，請先核實復原種子或可用的離線備份。變更密碼會以新格式重新加密本機錢包。之前匯出的備份仍使用原有密碼。要繼續嗎？",
     "password-mismatch": "兩次輸入的密碼不一致！",
     "password-update": "更新密碼",

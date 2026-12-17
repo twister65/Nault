@@ -921,6 +921,7 @@
     "password-new": "Uusi salasana",
     "password-confirm": "Vahvista uusi salasana",
     "password-min": "Salasanan tulee olla vähintään 12 merkkiä pitkä",
+    "migration-required": "Salaus on vanhentunut. Jatka valitsemalla ja vahvistamalla uusi, eri salasana, jossa on vähintään 12 merkkiä.",
     "legacy-migration-confirm": "Ennen kuin siirrät tämän vanhan lompakon, tarkista palautussiemensi tai toimiva offline-varmuuskopio. Salasanan vaihtaminen salaa paikallisen lompakon uudelleen uudella formaatilla. Olemassa olevat viedyt varmuuskopiot säilyttävät alkuperäisen salasanansa. Jatkaa?",
     "password-mismatch": "Salasanat eivät täsmää!",
     "password-update": "Päivitä salasana",

@@ -921,6 +921,7 @@
     "password-new": "新密码",
     "password-confirm": "确认新密码",
     "password-min": "密码长度必须至少为 12 个字符",
+    "migration-required": "钱包使用旧版加密方式。请设置并确认一个不同的密码（至少 12 个字符）以继续。",
     "legacy-migration-confirm": "在迁移此旧钱包之前，请验证您的恢复种子或工作离线备份。更改密码将使用新格式重新加密本地​​钱包。现有导出的备份将保留其原始密码。继续？",
     "password-mismatch": "密码不匹配！",
     "password-update": "更新密码",

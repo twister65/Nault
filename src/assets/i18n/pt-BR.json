@@ -921,6 +921,7 @@
     "password-new": "Nova senha",
     "password-confirm": "Confirme a nova senha",
     "password-min": "A senha deve ter pelo menos 12 caracteres",
+    "migration-required": "A criptografia está desatualizada. Para continuar, escolha e confirme outra senha de pelo menos 12 caracteres.",
     "legacy-migration-confirm": "Antes de migrar esta carteira herdada, verifique sua semente de recuperação ou um backup offline funcional. Alterar a senha criptografará novamente a carteira local usando o novo formato. Os backups exportados existentes manterão a senha original. Continuar?",
     "password-mismatch": "As senhas não coincidem!",
     "password-update": "Atualizar senha",

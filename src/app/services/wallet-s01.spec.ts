@@ -1,4 +1,5 @@
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
+import * as CryptoJS from "crypto-js";
 import { BehaviorSubject } from 'rxjs';
 import { WalletService } from './wallet.service';
 import { isModernWalletCiphertext } from './wallet-encryption';
@@ -88,4 +89,68 @@ describe('S-01 WalletService persistence', () => {
         expect(service.canExportWalletQr()).toBe(true);
         expect(service.generateExportUrl()).toContain('https://nault.cc/import-wallet#');
     });
+});
+
+describe('Mandatory legacy migration', () => {
+    const original = 'old fictional password';
+    const replacement = 'new fictional password';
+    const sample = '01'.repeat(32);
+    const storeKey = 'legacy-migration-test';
+    const ciphertext = CryptoJS.AES.encrypt(sample, original).toString();
+
+    function locked(type = 'seed') {
+        localStorage.setItem(storeKey, ciphertext);
+        return Object.assign(Object.create(WalletService.prototype), {
+            storeKey, walletCiphertext: ciphertext,
+            wallet: { type, seed: ciphertext, locked: true, locked$: new BehaviorSubject(true),
+                password: '', accounts: [{ index: 7, id: 'public-test-account' }] },
+            util: { hex: { toUint8: () => new Uint8Array(32) }, account: {
+                generateAccountSecretKeyBytes: () => new Uint8Array(32),
+                generateAccountKeyPair: () => ({}) } },
+            appSettings: { settings: { walletStore: 'localStorage' } },
+            notifications: { removeNotification: vi.fn() }, processPendingBlocks: vi.fn(),
+        });
+    }
+    afterEach(() => localStorage.removeItem(storeKey));
+
+    it('never unlocks v1 on bypass, reuse, weak password, wrong credentials or cancellation', async () => {
+        const service = locked();
+        for (const candidate of [undefined, original, 'short']) {
+            expect(await service.unlockWallet(original, candidate)).toBe(false);
+        }
+        expect(await service.unlockWallet('wrong', replacement)).toBe(false);
+        expect(await service.unlockWallet(original, replacement, () => false)).toBe(false);
+        expect(service.wallet.locked).toBe(true);
+        expect(localStorage.getItem(storeKey)).toBe(ciphertext);
+        expect(service.processPendingBlocks).not.toHaveBeenCalled();
+    });
+
+    it('leaves ciphertext and session intact on storage failure', async () => {
+        const service = locked();
+        const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+        try { await expect(service.unlockWallet(original, replacement)).rejects.toThrow(); }
+        finally { spy.mockRestore(); }
+        expect(service.wallet.locked).toBe(true);
+        expect(service.wallet.seed).toBe(ciphertext);
+        expect(service.walletCiphertext).toBe(ciphertext);
+        expect(localStorage.getItem(storeKey)).toBe(ciphertext);
+    });
+
+    for (const kind of ['seed', 'privateKey', 'expandedKey']) {
+        it('commits v2 before unlocking ' + kind + ' and requires only the new password afterwards', async () => {
+            const service = locked(kind);
+            let atUnlock = '';
+            service.wallet.locked$.subscribe((value: boolean) => {
+                if (!value) atUnlock = JSON.parse(localStorage.getItem(storeKey)!).ciphertext;
+            });
+            expect(await service.unlockWallet(original, replacement)).toBe(true);
+            expect(atUnlock).toMatch(/^nault:v2:/);
+            expect(service.wallet.seed).toBe(sample);
+            expect(service.wallet.password).toBe(replacement);
+            expect(JSON.parse(localStorage.getItem(storeKey)!).accounts[0].index).toBe(7);
+            expect(service.lockWallet()).toBe(true);
+            expect(await service.unlockWallet(original)).toBe(false);
+            expect(await service.unlockWallet(replacement)).toBe(true);
+        });
+    }
 });

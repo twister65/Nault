@@ -867,6 +867,7 @@
     "password-new": "Nueva contraseña",
     "password-confirm": "Confirmar la nueva contraseña",
     "password-min": "La contraseña debe tener al menos 12 caracteres",
+    "migration-required": "El cifrado está obsoleto. Para continuar, elige y confirma otra contraseña de al menos 12 caracteres.",
     "legacy-migration-confirm": "Antes de migrar esta cartera antigua, comprueba que tienes la semilla de recuperación o una copia de seguridad sin conexión válida. Cambiar la contraseña volverá a cifrar la cartera local con el formato nuevo. Las copias ya exportadas conservarán su contraseña anterior. ¿Continuar?",
     "password-mismatch": "¡Las contraseñas no coinciden!",
     "password-update": "Actualizar contraseña",

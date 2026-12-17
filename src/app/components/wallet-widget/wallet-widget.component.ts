@@ -1,3 +1,4 @@
+import { LegacyPassword } from '../legacy-password.component';
 import { recordDiagnostic, snapshotForBluetoothReset } from '../../services/diagnostic-report';
 import { Component, ElementRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { inject } from '@angular/core';
@@ -17,6 +18,7 @@ import {DeviceUnlockService} from '../../services/device-unlock.service';
     standalone: false
 })
 export class WalletWidgetComponent implements OnInit {
+  migration = new LegacyPassword();
   private readonly translocoService = inject(TranslocoService);
   readonly deviceUnlock = inject(DeviceUnlockService);
   deviceUnlockSupported = false;
@@ -71,6 +73,9 @@ export class WalletWidgetComponent implements OnInit {
     void this.deviceUnlock.isSupported().then(supported => this.deviceUnlockSupported = supported);
     const UIkit = (window as any).UIkit;
     const modal = UIkit.modal(document.getElementById('unlock-wallet-modal'));
+    UIkit.util.on('#unlock-wallet-modal', 'hide', () => {
+      this.migration = new LegacyPassword();
+    });
     UIkit.util.on('#unlock-wallet-modal', 'hidden', () => {
       this.onModalHidden();
     });
@@ -102,6 +107,7 @@ export class WalletWidgetComponent implements OnInit {
   }
 
   onModalHidden() {
+    this.migration = new LegacyPassword();
     this.unlockPassword = '';
     this.walletService.wallet.unlockModalRequested$.next(false);
   }
@@ -240,7 +246,9 @@ export class WalletWidgetComponent implements OnInit {
   }
 
   async unlockWallet() {
-    if (this.mayAttemptUnlock === false) {
+    const form = this.migration;
+    const legacy = this.walletService.isLegacySoftwareWallet();
+    if (!this.mayAttemptUnlock || (legacy && !form.valid(this.unlockPassword))) {
       return;
     }
 
@@ -250,19 +258,21 @@ export class WalletWidgetComponent implements OnInit {
       clearTimeout(this.timeoutIdAllowingUnlock);
     }
 
-    this.timeoutIdAllowingUnlock = setTimeout(
-      () => {
-        this.allowUnlock({ focusInputElement: true });
-      },
-      500
-    );
-
-    const unlocked = await this.walletService.unlockWallet(this.unlockPassword);
-
+    let unlocked = false;
+    try {
+      unlocked = await this.walletService.unlockWallet(this.unlockPassword, legacy ? form.password : undefined,
+        () => form === this.migration);
+    } catch {
+      this.notificationService.sendError(this.translocoService.translate('ui-notifications.wallet-encryption-failed'));
+      return;
+    } finally {
+      this.timeoutIdAllowingUnlock = setTimeout(() => this.allowUnlock({ focusInputElement: form === this.migration }), 500);
+    }
+    if (form !== this.migration) return;
     if (unlocked) {
       this.notificationService.sendSuccess(this.translocoService.translate('ui-notifications.wallet-unlocked'));
       this.modal.hide();
-      if (this.unlockPassword.trim().length < 12) {
+      if (!legacy && this.unlockPassword.trim().length < 12) {
         // eslint-disable-next-line max-len
         this.notificationService.sendWarning(this.translocoService.translate('ui-notifications.wallet-password-weak'));
       }
