@@ -635,6 +635,12 @@ export class WalletService {
       stillActive() && canReplace() && revision === this.walletSecurityRevision && binding === this.walletCiphertext);
   }
 
+  private commitSoftwareBackup(backup: { type: WalletType; accounts: { id: string; index: number }[];
+      selectedAccountId: string | null; ciphertext: string; locked: true }) {
+    if (this.appSettings.settings.walletStore === 'none') this.removeWalletData();
+    else localStorage.setItem(this.storeKey, JSON.stringify(backup));
+  }
+
   private async installSoftwareWallet(secret: string, password: string,
       transfer: { kind: Exclude<WalletType, 'ledger'>; indexes: number[] }, stillActive: () => boolean, refresh = true) {
     const seedBytes = this.util.hex.toUint8(secret);
@@ -647,14 +653,10 @@ export class WalletService {
     const ciphertext = await encryptWalletSecret(secret, password, transfer.kind);
     if (!stillActive() || this.passwordWriteInProgress) throw new Error('Wallet changed during setup');
     // A storage error must happen before the current wallet is reset.
-    if (this.appSettings.settings.walletStore === 'none') {
-      localStorage.removeItem(this.storeKey);
-    } else {
-      localStorage.setItem(this.storeKey, JSON.stringify({
-        type: transfer.kind, accounts: accounts.map(a => ({ id: a.id, index: a.index })),
-        selectedAccountId: null, ciphertext, locked: true,
-      }));
-    }
+    this.commitSoftwareBackup({
+      type: transfer.kind, accounts: accounts.map(a => ({ id: a.id, index: a.index })),
+      selectedAccountId: null, ciphertext, locked: true,
+    });
     const previousIds = this.wallet.accounts.map(a => a.id);
     this.resetWallet(false);
     this.walletCiphertext = ciphertext;
@@ -762,8 +764,7 @@ export class WalletService {
         const backup = this.generateWalletExport();
         backup.ciphertext = next;
         try {
-          if (this.appSettings.settings.walletStore === 'none') this.removeWalletData();
-          else localStorage.setItem(this.storeKey, JSON.stringify(backup));
+          this.commitSoftwareBackup(backup);
         } catch { throw new WalletMigrationError(); }
         this.walletCiphertext = next;
         try { DeviceUnlockService.removeStored('wallet'); } catch { /* old binding is invalid */ }

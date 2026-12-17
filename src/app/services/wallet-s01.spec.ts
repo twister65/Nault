@@ -127,7 +127,7 @@ describe('Mandatory legacy migration', () => {
 
     it('leaves ciphertext and session intact on storage failure', async () => {
         const service = locked();
-        const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+        const spy = vi.spyOn(service, 'commitSoftwareBackup').mockImplementation(() => { throw new Error('quota'); });
         try { await expect(service.unlockWallet(original, replacement)).rejects.toThrow(); }
         finally { spy.mockRestore(); }
         expect(service.wallet.locked).toBe(true);
