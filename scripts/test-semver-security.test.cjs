@@ -1,6 +1,6 @@
 'use strict';
 
-// Security regression for GHSA-c2qf-rxjj-qqgw (CVE-2022-25883).
+// Security regressions for semver range parsing (Dependabot 324 and 326).
 // Keep semver within each consumer's major version; do NOT replace all
 // semver majors with v7 (native node-abi uses semver 5.x).
 const test = require('node:test');
@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const manifest = require('../package.json');
 const lock = require('../package-lock.json');
 
-const minPatched = { 5: [5, 7, 2], 6: [6, 3, 1], 7: [7, 5, 2] };
+const minPatched = { 5: [5, 7, 3], 6: [6, 3, 2], 7: [7, 8, 6] };
 function triplet(text) {
   assert.ok(/^[0-9]+[.][0-9]+[.][0-9]+$/.test(text), 'expected stable semver release: ' + text);
   return text.split('.').map(Number);
@@ -46,21 +46,21 @@ test('all installed semver copies are outside all three vulnerable major ranges'
   }
 });
 test('Ledger devices and legacy native build chain remain on compatible patched majors', () => {
-  assert.equal(manifest.overrides['@ledgerhq/devices'].semver, '7.8.5');
-  assert.equal(manifest.overrides['node-abi@2.30.1'].semver, '5.7.2');
-  assert.equal(manifest.overrides['tiny-async-pool'].semver, '5.7.2');
-  assert.equal(manifest.overrides['make-dir@2.1.0'].semver, '5.7.2');
-  assert.equal(manifest.overrides['make-dir@3.1.0'].semver, '6.3.1');
+  assert.equal(manifest.overrides['@ledgerhq/devices'].semver, '7.8.6');
+  assert.equal(manifest.overrides['node-abi@2.30.1'].semver, '5.7.3');
+  assert.equal(manifest.overrides['tiny-async-pool'].semver, '5.7.3');
+  assert.equal(manifest.overrides['make-dir@2.1.0'].semver, '5.7.3');
+  assert.equal(manifest.overrides['make-dir@3.1.0'].semver, '6.3.2');
   const versions = [
-    ['node_modules/@ledgerhq/devices', '7.8.5'],
-    ['node_modules/node-abi', '5.7.2'],
-    ['node_modules/tiny-async-pool', '5.7.2']
+    ['node_modules/@ledgerhq/devices', '7.8.6'],
+    ['node_modules/node-abi', '5.7.3'],
+    ['node_modules/tiny-async-pool', '5.7.3']
   ];
   for (const [parent, expected] of versions) {
     assert.ok(lock.packages[parent], parent + ' missing from lockfile');
     assert.equal(depVersion(parent, 'semver'), expected, parent + ' resolved semver version');
   }
-  // Keep the security smoke test aligned with the pinned Electron 44 patch.
+  // Keep the security smoke test aligned with the pinned Electron 45 patch.
   // Version-specific integrity is checked in the lockfile and npm ci.
   assert.match(manifest.devDependencies.electron, /^45\.[0-9]+\.[0-9]+$/);
   assert.equal(manifest.devDependencies.electron, lock.packages['node_modules/electron'].version);
