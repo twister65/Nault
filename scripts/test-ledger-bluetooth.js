@@ -560,6 +560,66 @@ async function main() {
     assert.equal(disposed.detail.phase, 'GATT service discovery');
     assert.equal(disposed.detail.connected, false);
   });
+  await check('Nano app restart waits for notification teardown and delayed GATT loss before rediscovery', async () => {
+    const order = [];
+    let releaseStop;
+    const h = gattHarness(() => order.length === 1 || order.join(',') === 'start,stop,drop,start');
+    h.notifications.startNotifications = async () => { order.push('start'); };
+    h.notifications.stopNotifications = async () => {
+      assert(h.device.gatt.connected);
+      await new Promise(resolve => { releaseStop = resolve; });
+      order.push('stop');
+    };
+    const drop = h.device.gatt.disconnect.bind(h.device.gatt);
+    h.device.gatt.disconnect = () => setImmediate(() => { order.push('drop'); drop(); });
+    const old = await SessionBLE.open(h.device, 1000, 40);
+    const closing = old.close();
+    const next = SessionBLE.open(h.device, 1000, 40);
+    await flush();
+    assert.deepEqual(order, ['start']);
+    releaseStop();
+    await closing;
+    const fresh = await next;
+    assert.deepEqual(order, ['start', 'stop', 'drop', 'start']);
+    assert.equal(fresh.mtuSize, 153);
+    await old.close();
+    assert(h.device.gatt.connected);
+    assert.equal(h.notifications.listenerCount('characteristicvaluechanged'), 1);
+    h.device.gatt.disconnect = drop;
+    drop();
+    assert.equal(h.device.listenerCount('gattserverdisconnected'), 0);
+  });
+  await check('lost MTU reply recovers only after explicit notification unsubscribe', async () => {
+    const h = gattHarness(() => h.stops() === 1);
+    const transport = await SessionBLE.open(h.device, 1000, 30);
+    assert.equal(transport.mtuSize, 153);
+    assert.equal(h.stops(), 1);
+    await transport.close();
+    assert.equal(h.stops(), 2);
+  });
+  await check('stalled notification shutdown is bounded and does not strand GATT', async () => {
+    diagnostics.clearDiagnostics();
+    const h = gattHarness();
+    h.notifications.stopNotifications = () => new Promise(() => {});
+    const transport = await SessionBLE.open(h.device, 1000);
+    await transport.close();
+    assert.equal(h.device.gatt.connected, false);
+    assert.equal(h.device.listenerCount('gattserverdisconnected'), 0);
+    assert.equal(h.notifications.listenerCount('characteristicvaluechanged'), 0);
+    const report = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+    assert.equal(report.events.at(-1).code, 'ledger-ble-notify-stop-failed');
+  });
+  await check('non-MTU notifications are distinguished from silence without recording payloads', async () => {
+    diagnostics.clearDiagnostics();
+    const h = gattHarness(() => {
+      h.receive('05000000029000');
+      return false;
+    });
+    await assert.rejects(SessionBLE.open(h.device, 1000, 30, false), /MTU negotiation timed out/);
+    const report = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+    assert.deepEqual(Array.from(report.events, event => event.code),
+      ['ledger-ble-mtu-unexpected-notify', 'ledger-ble-mtu-timeout']);
+  });
   await check('MTU timeout recreates GATT once and then receives a new MTU reply', async () => {
     diagnostics.clearDiagnostics();
     let attempts = 0;
@@ -570,7 +630,7 @@ async function main() {
     const transport = await SessionBLE.open(h.device, 1000, 30);
     assert.equal(attempts, 2, 'one missing MTU response should cause exactly one new handshake');
     const report = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
-    assert.equal(Array.from(report.events, event => event.code).join(','), 'ledger-ble-mtu-timeout,ledger-ble-mtu-retry');
+    assert.equal(Array.from(report.events, event => event.code).join(','), 'ledger-ble-mtu-no-notify,ledger-ble-mtu-timeout,ledger-ble-mtu-retry');
     assert.equal(connections, 2, 'fresh Bluetooth GATT connection is required for recovery');
     assert.equal(transport.mtuSize, 153);
     assert.equal(h.notifications.listenerCount('characteristicvaluechanged'), 1);
