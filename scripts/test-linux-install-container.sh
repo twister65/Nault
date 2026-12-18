@@ -57,6 +57,10 @@ if [[ "$installed" != "$EXPECTED_VERSION" && "$installed" != "$EXPECTED_VERSION"
 fi
 echo "Installed version: $installed"
 
+metainfo=/usr/share/metainfo/cc.nault.Nault.metainfo.xml
+test -s "$metainfo"
+grep -Fq "<release version=\"$EXPECTED_VERSION\"" "$metainfo"
+grep -Fq '<launchable type="desktop-id">cc.nault.desktop</launchable>' "$metainfo"
 desktop=/usr/share/applications/cc.nault.desktop
 test -s "$desktop"
 desktop-file-validate "$desktop"
@@ -110,5 +114,6 @@ case "$DISTRO" in
     ;;
 esac
 test ! -e "$desktop"
+test ! -e "$metainfo"
 test ! -e "$launcher"
 echo "PASS: $DISTRO install, metadata, executable, libraries and removal."
