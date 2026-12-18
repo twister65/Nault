@@ -23,7 +23,13 @@ hdiutil detach "$mount"
 trap - EXIT
 exe="$browser/Contents/MacOS/Chromium"
 lipo "$exe" -verify_arch "$arch"
-plutil -extract NSBluetoothAlwaysUsageDescription raw "$browser/Contents/Info.plist"
+# macOS checks the process requesting Bluetooth access, including the nested browser.
+browser_plist="$browser/Contents/Info.plist"
+if ! plutil -extract NSBluetoothAlwaysUsageDescription raw "$browser_plist" >/dev/null 2>&1; then
+  plutil -insert NSBluetoothAlwaysUsageDescription -string 'Connect to your Ledger Nano X.' "$browser_plist"
+  codesign --force --preserve-metadata=entitlements --sign - "$browser"
+fi
+plutil -extract NSBluetoothAlwaysUsageDescription raw "$browser_plist"
 swiftc scripts/macos/main.swift -o "$app/Contents/MacOS/Nault"
 sips -s format icns desktop-app/assets/icon.png --out "$app/Contents/Resources/Nault.icns"
 plist="$app/Contents/Info.plist"
