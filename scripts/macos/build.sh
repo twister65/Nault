@@ -18,7 +18,7 @@ curl -fLSs --retry 3 "$url/ungoogled-chromium_${version}_${arch}-macos.dmg" -o "
 echo "$digest  $work/browser.dmg" | shasum -a 256 -c -
 hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$work/browser.dmg"
 trap 'hdiutil detach "$mount"' EXIT
-ditto "$mount/Chromium.app" "$browser"
+ditto --norsrc "$mount/Chromium.app" "$browser"
 hdiutil detach "$mount"
 trap - EXIT
 exe="$browser/Contents/MacOS/Chromium"
