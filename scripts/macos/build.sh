@@ -31,7 +31,14 @@ if ! plutil -extract NSBluetoothAlwaysUsageDescription raw "$browser_plist" >/de
 fi
 plutil -extract NSBluetoothAlwaysUsageDescription raw "$browser_plist"
 swiftc scripts/macos/main.swift -o "$app/Contents/MacOS/Nault"
-sips -s format icns desktop-app/assets/icon.png --out "$app/Contents/Resources/Nault.icns"
+icons="$work/Nault.iconset"
+mkdir "$icons"
+for size in 16 32 128 256 512; do
+  double=$((size * 2))
+  sips -z "$size" "$size" desktop-app/assets/icon.png --out "$icons/icon_${size}x${size}.png"
+  sips -z "$double" "$double" desktop-app/assets/icon.png --out "$icons/icon_${size}x${size}@2x.png"
+done
+iconutil -c icns "$icons" -o "$app/Contents/Resources/Nault.icns"
 plist="$app/Contents/Info.plist"
 plutil -create xml1 "$plist"
 plutil -insert CFBundleIdentifier -string cc.nault.chromium "$plist"
