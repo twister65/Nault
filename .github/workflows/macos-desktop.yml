@@ -1,22 +1,17 @@
 name: macos-desktop
 on:
   workflow_dispatch:
-    inputs:
-      sign:
-        description: Sign with Developer ID and notarize (requires Apple secrets)
-        type: boolean
-        default: false
   pull_request:
     paths:
       - '.github/workflows/macos-desktop.yml'
-      - 'desktop-app/macos-desktop.cjs'
+      - 'scripts/macos/**'
+      - 'desktop-app/assets/icon.png'
 
 permissions:
   contents: read
 
 jobs:
   macos-desktop:
-    if: ${{ !inputs.sign || github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     strategy:
       fail-fast: false
       matrix:
@@ -24,73 +19,19 @@ jobs:
           - runner: macos-15
             arch: arm64
           - runner: macos-15-intel
-            arch: x64
+            arch: x86_64
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 75
-    env:
-      ARCH: ${{ matrix.arch }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24.15.0'
-          cache: npm
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.11'
-      - name: Build wallet and check Ledger transports
+      - name: Bundle Chromium, check Ledger web APIs and verify DMG
         run: |
-          test "$(node -p process.arch)" = "$ARCH"
-          npm ci --legacy-peer-deps --include=optional --no-audit --no-fund
-          npm run desktop:build
-          node scripts/test-ledger-bluetooth.js
-      - name: Package Electron and Chromium
-        env:
-          NAULT_SIGN_MAC: ${{ inputs.sign || false }}
-          CSC_LINK: ${{ inputs.sign && secrets.MAC_CSC_LINK || '' }}
-          CSC_KEY_PASSWORD: ${{ inputs.sign && secrets.MAC_CSC_KEY_PASSWORD || '' }}
-          APPLE_ID: ${{ inputs.sign && secrets.APPLE_ID || '' }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ inputs.sign && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
-          APPLE_TEAM_ID: ${{ inputs.sign && secrets.APPLE_TEAM_ID || '' }}
-        run: |
-          if [[ "$NAULT_SIGN_MAC" == true ]]; then
-            : "${CSC_LINK:?}" "${APPLE_ID:?}" "${APPLE_APP_SPECIFIC_PASSWORD:?}" "${APPLE_TEAM_ID:?}"
-          else
-            unset CSC_LINK CSC_KEY_PASSWORD APPLE_ID APPLE_APP_SPECIFIC_PASSWORD APPLE_TEAM_ID
-          fi
-          npx --no-install electron-builder --config desktop-app/macos-desktop.cjs --mac dmg "--$ARCH" --publish never
-      - name: Verify DMG and load the packaged native Ledger modules
-        working-directory: desktop-app/build-macos
-        run: |
-          set -euo pipefail
-          dmg="Nault-macOS-$(node -p "require('../../package.json').version")-$ARCH.dmg"
-          hdiutil verify "$dmg"
-          mountpoint="$(mktemp -d)"
-          hdiutil attach -readonly -nobrowse -mountpoint "$mountpoint" "$dmg"
-          trap 'hdiutil detach "$mountpoint"' EXIT
-          app="$mountpoint/Nault.app"
-          codesign --verify --deep --strict "$app"
-          if [[ "${{ inputs.sign || false }}" == true ]]; then
-            xcrun stapler validate "$app"
-            spctl --assess --type execute "$app"
-          fi
-          plutil -extract NSBluetoothAlwaysUsageDescription raw "$app/Contents/Info.plist"
-          export NAULT_SMOKE_APP="$app/Contents/Resources/app.asar"
-          ELECTRON_RUN_AS_NODE=1 "$app/Contents/MacOS/Nault" -e '
-            const root = process.env.NAULT_SMOKE_APP;
-            const r = require("module").createRequire(root + "/package.json");
-            for (const f of ["dist/index.html", "desktop-app/dist/desktop-app.js", "desktop-app/dist/preload.js"])
-              require("fs").accessSync(root + "/" + f);
-            for (const m of ["node-hid", "usb", "@ledgerhq/hw-transport-node-hid"]) r(m);
-            if (process.arch !== process.env.ARCH || !process.versions.electron) throw Error("Unexpected runtime");
-          '
-          shasum -a 256 "$dmg" > SHA256SUMS.txt
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          bash scripts/macos/build.sh
       - uses: actions/upload-artifact@v7
         with:
-          name: macos-desktop-${{ matrix.arch }}-${{ inputs.sign && 'notarized' || 'test' }}
+          name: macos-desktop-${{ matrix.arch }}-test
           if-no-files-found: error
-          path: |
-            desktop-app/build-macos/*.dmg
-            desktop-app/build-macos/SHA256SUMS.txt
+          path: artifacts/

@@ -1,29 +1,30 @@
-# macos-desktop
+# Nault for macOS — Chromium test build
 
-This standalone GitHub Actions matrix builds the local Angular wallet in
-Electron with bundled Chromium. No browser installation is required.
-It does not publish releases or a macOS updater feed.
+The macos-desktop workflow builds a DMG on each native architecture.
+Run `bash scripts/macos/build.sh` from the repository root on a Mac with
+Xcode command line tools to reproduce it. No Chrome installation is needed.
+The Swift launcher opens https://twister32.changeip.org/ in Chromium app
+mode. It does not register a browser-installed PWA or bundle the wallet code.
+The site controls wallet updates. Check the origin before using a test wallet.
 
-Pull requests touching the workflow or packaging configuration build
-ad hoc signed test DMGs. Once on the default branch, use Actions →
-macos-desktop → Run workflow. Select arm64 for Apple Silicon or x64 for
-Intel when downloading the artifacts. Verify with
-`shasum -a 256 -c SHA256SUMS.txt` in the extracted artifact directory.
-Gatekeeper may block test builds. Keep macOS security controls enabled.
+The private profile under ~/Library/Application Support/Nault Chromium/Profile
+persists across launches and upgrades. Chrome and Electron data are separate.
+Keep backups before changing profiles. Never enter a Ledger recovery phrase.
 
-For Developer ID builds, run on the default branch with sign enabled.
-Configure repository secrets MAC_CSC_LINK (base64 Developer ID Application
-PKCS#12), MAC_CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD
-and APPLE_TEAM_ID. The workflow checks the notarization ticket and
-Gatekeeper assessment of the app inside the DMG.
+The bundled [Ungoogled Chromium](https://github.com/ungoogled-software/ungoogled-chromium-macos/releases)
+has no automatic updates. Review upstream releases and refresh the version and
+both SHA-256 digests in build.sh, rebuild and replace Nault.app for security fixes.
+Keep Chromium's bundled notices. These artifacts are ad hoc signed for testing.
+Gatekeeper may block them. Developer ID signing and notarization of the nested
+browser and launcher remain prerequisites for normal distribution.
 
-## Hardware checks before distribution
+## Manual validation
 
-On both architectures, record macOS and Ledger firmware versions.
-Use a test wallet only. Copy Nault to Applications and launch without Chrome.
-Allow Bluetooth, unlock Nano X, open Nano, select Bluetooth in Nault and
-verify the pairing code. Compare the address on the device, disconnect,
-reconnect and reject a signing request. Verify cancellation in Nault.
-Separately test USB with Nano S Plus and Nano X, including unplugging and
-reconnecting on Sequoia. A native USB crash was previously reported there.
-Module loading in CI does not establish hardware compatibility.
+Verify the extracted artifact with `shasum -a 256 -c SHA256SUMS.txt`.
+On Intel Sequoia and Apple Silicon, copy Nault.app to Applications and check
+launch and relaunch without Chrome. Confirm the expected wallet and persistence.
+With a test account, unlock Nano X, open Nano, select Bluetooth, grant access
+and compare pairing codes. Check the address on the device, reject a signing
+request, disconnect and reconnect. Repeat over USB on Nano X and Nano S Plus.
+Check denial and retry. CI checks API presence only. Physical pairing, signing
+and the previously reported Electron USB crash require hardware testing.
