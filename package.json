@@ -165,6 +165,7 @@
       },
       "artifactName": "Nault-macOS-${version}-${arch}.${ext}"
     },
+    "afterPack": "./scripts/linux-appstream.cjs",
     "linux": {
       "target": [
         "AppImage",
@@ -203,6 +204,7 @@
       "role": "Viewer"
     },
     "pacman": {
+      "fpm": ["desktop-app/build/cc.nault.Nault.metainfo.xml=/usr/share/metainfo/cc.nault.Nault.metainfo.xml"],
       "compression": "zstd",
       "artifactName": "Nault-Linux-Arch-Manjaro-${version}-${arch}.pkg.tar.zst",
       "depends": [
@@ -219,6 +221,7 @@
       ]
     },
     "deb": {
+      "fpm": ["desktop-app/build/cc.nault.Nault.metainfo.xml=/usr/share/metainfo/cc.nault.Nault.metainfo.xml"],
       "depends": [
         "libgtk-3-0",
         "libnotify4",
@@ -236,6 +239,7 @@
       "artifactName": "Nault-Linux-Debian-Ubuntu-Mint-${version}-${arch}.${ext}"
     },
     "rpm": {
+      "fpm": ["desktop-app/build/cc.nault.Nault.metainfo.xml=/usr/share/metainfo/cc.nault.Nault.metainfo.xml"],
       "depends": [
         "libgtk-3.so.0()(64bit)",
         "libnotify.so.4()(64bit)",
