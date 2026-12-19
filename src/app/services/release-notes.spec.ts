@@ -88,6 +88,15 @@ describe('Release notes', () => {
         expect(pendingReleaseNotes('1.20.3', settings, store)).toBeNull();
     });
 
+    it('shows the localized wallet guide update once after upgrading from 1.20.3', () => {
+        store.setItem(marker, '1.20.3');
+        expect(pendingReleaseNotes('1.20.4', settings, store)).toBe('1.20.4');
+        expect(localizedReleaseNotes('1.20.4', 'en').summary).toContain('wallet assistant');
+        expect(localizedReleaseNotes('1.20.4', 'fr').summary).toContain('assistant local');
+        rememberReleaseNotes('1.20.4', store);
+        expect(pendingReleaseNotes('1.20.4', settings, store)).toBeNull();
+    });
+
     it('never blocks startup or acknowledgment if storage throws', () => {
         vi.spyOn(store, 'getItem').mockImplementation(() => {
             throw new Error('Storage unavailable');

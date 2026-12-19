@@ -169,6 +169,22 @@
       "ja": "デスクトップ版 Nault が Electron 45.8.2 に更新されました。Linux ネイティブパッケージにソフトウェアセンター用の AppStream メタデータが追加されました。",
       "ko": "Nault 데스크톱 버전은 이제 Electron 45.8.2를 사용합니다. Linux 기본 패키지에 소프트웨어 센터용 AppStream 메타데이터가 포함됩니다.",
       "zh-CN": "Nault 桌面版现已采用 Electron 45.8.2。Linux 原生软件包包含供软件中心使用的 AppStream 元数据。"
+    },
+    "1.20.4": {
+      "en": "The local wallet assistant guides you through backups and recovery. The QR scanner stays available on mobile account cards. Transaction dates follow your language. Nault checks automatic receipts before warning you and shows the pending amount when you confirm a receipt on Ledger.",
+      "fr": "L’assistant local vous guide pour sauvegarder et restaurer votre portefeuille. Le lecteur QR reste accessible sur les cartes de compte mobiles. Les dates suivent votre langue. Nault vérifie les réceptions automatiques avant de vous avertir et affiche le montant à confirmer sur Ledger.",
+      "es": "El asistente local te guía para guardar y restaurar tu cartera. El lector QR sigue disponible en las tarjetas de cuenta del móvil. Las fechas se muestran en tu idioma. Nault verifica las recepciones automáticas antes de avisarte y muestra el importe que debes confirmar en Ledger.",
+      "de": "Der lokale Assistent hilft beim Sichern und Wiederherstellen der Wallet. Der QR-Scanner bleibt auf mobilen Kontokarten verfügbar. Datumsangaben folgen der App-Sprache. Nault prüft automatische Eingänge vor einer Warnung und zeigt den auf dem Ledger zu bestätigenden Betrag an.",
+      "zh-HK": "本機助手引導您備份和還原錢包。手機帳戶卡保留二維碼掃描功能。交易日期依照應用程式語言顯示。Nault 會在發出警告前核實自動收款狀態，並顯示需要在 Ledger 上確認的收款金額。",
+      "nb": "Den lokale assistenten hjelper deg med å sikkerhetskopiere og gjenopprette lommeboken. QR-skanneren er tilgjengelig på kontokort på mobil. Datoer følger språket i appen. Nault sjekker automatiske mottak før du varsles og viser beløpet du skal bekrefte på Ledger.",
+      "da": "Den lokale assistent hjælper dig med at sikkerhedskopiere og gendanne tegnebogen. QR-scanneren er tilgængelig på kontokort på mobilen. Datoer følger appens sprog. Nault kontrollerer automatiske modtagelser før en advarsel og viser det beløb, du skal bekræfte på Ledger.",
+      "nl": "De lokale assistent helpt je om je portemonnee te back-uppen en te herstellen. De QR-scanner blijft beschikbaar op mobiele accountkaarten. Datums volgen de taal van de app. Nault controleert automatische ontvangsten voordat je een waarschuwing krijgt en toont het bedrag dat je op Ledger moet bevestigen.",
+      "fi": "Paikallinen avustaja opastaa lompakon varmuuskopioinnissa ja palautuksessa. QR-lukija pysyy käytettävissä puhelimen tilikorteilla. Päivämäärät noudattavat sovelluksen kieltä. Nault tarkistaa automaattiset vastaanotot ennen varoitusta ja näyttää Ledgerillä vahvistettavan summan.",
+      "pt-BR": "O assistente local orienta o backup e a restauração da carteira. O leitor de QR continua disponível nos cartões de conta no celular. As datas seguem o idioma do aplicativo. O Nault verifica recebimentos automáticos antes de emitir um aviso e mostra o valor a confirmar no Ledger.",
+      "it": "L’assistente locale ti guida nel backup e nel ripristino del portafoglio. Il lettore QR resta disponibile nelle schede dei conti sul telefono. Le date seguono la lingua dell’app. Nault verifica le ricezioni automatiche prima di avvisarti e mostra l’importo da confermare su Ledger.",
+      "ja": "ローカルアシスタントがウォレットのバックアップと復元を案内します。スマートフォンのアカウントカードからもQRコードを読み取れます。日付はアプリの言語で表示されます。Nault は警告の前に自動受取の状況を確認し、Ledger で承認する受取額を表示します。",
+      "ko": "로컬 도우미가 지갑 백업과 복원을 안내합니다. 모바일 계정 카드에서도 QR 스캐너를 사용할 수 있습니다. 날짜는 앱 언어에 맞게 표시됩니다. Nault는 경고 전에 자동 수신 여부를 확인하고 Ledger에서 승인할 수신 금액을 표시합니다.",
+      "zh-CN": "本地助手指导您备份和恢复钱包。手机账户卡片上仍可使用二维码扫描功能。交易日期按应用语言显示。Nault 会在发出警告前核实自动收款状态，并显示需要在 Ledger 上确认的收款金额。"
     }
   }
 }
