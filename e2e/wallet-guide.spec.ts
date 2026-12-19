@@ -1,3 +1,4 @@
+import { createOfflineWallet } from './test-wallet';
 import { expect, test } from '@playwright/test';
 
 test('local wallet guide branches offline and resets on dismissal', async ({ page, context }) => {
@@ -73,18 +74,7 @@ test.describe('French mobile guide', () => {
 test('the guide stays available with a locked wallet', async ({ page }) => {
   // Includes local wallet encryption and multiple page loads on shared CI runners.
   test.setTimeout(90_000);
-  const password = 'fictional-test-wallet-password-2026';
-  await page.goto('/configure-wallet');
-  const setup = page.locator('app-configure-wallet');
-  await setup.locator('button.wallet-option').first().click();
-  const passwords = setup.locator('input[type=password]');
-  await passwords.nth(0).fill(password);
-  await passwords.nth(1).fill(password);
-  await setup.locator('.uk-card-footer button').click();
-  await expect(setup.locator('#create-wallet')).toBeVisible();
-  await setup.locator('input[type=checkbox]').check();
-  await setup.locator('#create-wallet').click();
-  await expect(setup.locator('button[routerlink="/accounts"]')).toBeVisible();
+  await createOfflineWallet(page);
 
   for (const route of ['/about-nault', '/accounts']) {
     await page.goto(route);
