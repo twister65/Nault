@@ -349,21 +349,25 @@ export class NanoBlockService {
         ledgerBlock.previousBlock = toAcct.frontier;
       }
       try {
-        this.sendLedgerNotification();
         const sig = await this.ledgerService.withSigningSession(async () => {
           // On new accounts, we do not need to cache anything.
           if (!openEquiv) {
             await this.ledgerService.updateCache(walletAccount.index, toAcct.frontier);
           }
-          return this.ledgerService.signBlock(walletAccount.index, ledgerBlock);
+          const identifier = `ledger-receive-${sourceBlock}`;
+          const amount = srcAmount.times('1e-30').toFixed();
+          this.notifications.sendInfo(`${amount} Ӿ pending Ledger confirmation`, { identifier, length: 0 });
+          try {
+            return await this.ledgerService.signBlock(walletAccount.index, ledgerBlock);
+          } finally {
+            this.notifications.removeNotification(identifier);
+          }
         });
-        this.notifications.removeNotification('ledger-sign');
         blockData.signature = sig.signature.toUpperCase();
         recordDiagnostic(typeof blockData.signature === 'string' && blockData.signature.length > 0
           ? 'ledger-signing-succeeded' : 'ledger-signing-interrupted');
       } catch (err) {
         recordDiagnostic('ledger-signing-interrupted');
-        this.notifications.removeNotification('ledger-sign');
         if (getLedgerSigningIssue(err) === 'rejected') {
           // Do not automatically re-request an explicitly declined receive
           // after a balance refresh, WebSocket event or BLE reconnect.

@@ -1075,6 +1075,7 @@
     "ledger-ble-pairing-help": "L'associazione o l'autenticazione Bluetooth® di Ledger potrebbe non essere valida. Controlla l'associazione nelle impostazioni Bluetooth® del computer, poi riconnettiti.",
     "ledger-nano-app-not-open": "L'app Nano non è aperta sul tuo Ledger. Apri l'app Nano, quindi fai clic su Riconnetti.",
     "ledger-locked-reconnect": "Ledger bloccato. Sblocca Ledger, apri l'app Nano, quindi fai clic su Riconnetti.",
+    "ledger-receive-confirmation": "{{amount}} Ӿ in attesa di ricezione. Conferma la transazione sul tuo Ledger.",
     "ledger-confirmation-waiting": "In attesa di conferma sul dispositivo Ledger...",
     "ledger-hid-read-timeout": "Ledger Lettura HID scaduta",
     "ledger-signing-error": "Errore nella firma del blocco: {{error}}",

@@ -1075,6 +1075,7 @@
     "ledger-ble-pairing-help": "Ledger のブルートゥースのペアリングまたは認証が無効になっている可能性があります。コンピューターのブルートゥース設定でペアリングを確認してから再接続してください。",
     "ledger-nano-app-not-open": "Nano アプリは Ledger で開いていません。 Nano アプリを開き、[再接続] をクリックします。",
     "ledger-locked-reconnect": "Ledger がロックされました。 Ledger のロックを解除し、Nano アプリを開き、[再接続] をクリックします。",
+    "ledger-receive-confirmation": "{{amount}} Ӿ の受け取りが保留中です。Ledger 端末で取引を承認してください。",
     "ledger-confirmation-waiting": "Ledger デバイスでの確認を待っています...",
     "ledger-hid-read-timeout": "Ledger HID 読み取りがタイムアウトしました",
     "ledger-signing-error": "ブロック署名エラー: {{error}}",
