@@ -10,16 +10,18 @@
       "restore": "Ripristina un backup",
       "save": "Come conservo il file?",
       "file": "File Nault",
-      "words": "Frase di recupero o seed"
+      "words": "Frase di recupero o seed",
+      "qr": "Importa un codice QR"
     },
     "reply": {
       "start": "Cosa vuoi fare?",
       "transfer": "Se hai ancora accesso, crea prima un backup. Altrimenti usa un backup esistente.",
       "backup": "Per un portafoglio software, chiudi la guida e apri la gestione del portafoglio. Esporta il portafoglio Nault in un file. Non condividere il file o il codice QR.",
-      "restore": "Conserva il file cifrato offline e la password separatamente. Tieni il vecchio dispositivo finché non hai verificato gli indirizzi ripristinati.",
-      "save": "Prima di sostituire il portafoglio, assicurati di poterlo ripristinare. Quale backup hai?",
+      "restore": "Prima di sostituire il portafoglio, assicurati di poterlo ripristinare. Quale backup hai?",
+      "save": "Conserva il file cifrato offline e la password separatamente. Tieni il vecchio dispositivo finché non hai verificato gli indirizzi ripristinati.",
       "file": "Chiudi la guida. Nella configurazione del portafoglio importa il file e inserisci la password solo in Nault. Verifica gli indirizzi.",
-      "words": "Chiudi la guida. Nella configurazione del portafoglio scegli il formato corretto. Inserisci i dati segreti in privato solo in Nault. Verifica gli indirizzi."
+      "words": "Chiudi la guida. Nella configurazione del portafoglio scegli il formato corretto. Inserisci i dati segreti in privato solo in Nault. Verifica gli indirizzi.",
+      "qr": "Chiudi la guida. Nella configurazione importa un portafoglio cifrato tramite QR. Scansiona il codice di esportazione e inserisci la password solo in Nault."
     }
   },
   "diagnostic-report": {
@@ -795,8 +797,8 @@
     "word-count": "12, 15, 18, 21 o 24 parole",
     "more": "Altre opzioni",
     "import-file-key": "Importa da file o chiave privata",
-    "import-file": "Importa file",
-    "exported-wallet": "portafoglio Nault esportato",
+    "import-file": "Importa un portafoglio cifrato",
+    "exported-wallet": "Codice QR o file Nault",
     "import-private-key": "Importa chiave privata",
     "import-expanded-key": "Importa chiave privata espansa",
     "nano-mnemonic": "Nano Mnemonico",
@@ -844,7 +846,7 @@
     "private-note": "Una chiave privata fornisce l'accesso esattamente a un account.",
     "private-multi": "Per importare invece un seed di recupero multi-account,",
     "click-here": "clicca qui",
-    "file-description": "Se hai esportato il tuo portafoglio Nault in un file, utilizza il pulsante qui sotto per importarlo.",
+    "file-description": "Se hai esportato il portafoglio con una password, usa uno dei due pulsanti qui sotto per importarlo.",
     "seed-description": "Inserisci il tuo seme di recupero segreto qui sotto.",
     "mnemonic-description": "Inserisci la tua frase segreta di recupero qui sotto.",
     "mnemonic-ledger": "Se proviene da un Ledger o da un altro portafoglio multivaluta, seleziona",

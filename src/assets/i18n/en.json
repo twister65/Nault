@@ -10,16 +10,18 @@
       "restore": "Restore a backup",
       "save": "How do I store the file?",
       "file": "Nault file",
-      "words": "Recovery phrase or seed"
+      "words": "Recovery phrase or seed",
+      "qr": "Import a QR code"
     },
     "reply": {
       "start": "What would you like to do?",
       "transfer": "If you still have access to your wallet, back it up first. Otherwise, use an existing backup.",
       "backup": "For a software wallet, close this guide and open Manage Wallet. Under Export Nault wallet, choose Export as file. Keep both the file and QR code private.",
-      "restore": "Keep the encrypted file offline and store its password separately. Keep your old device intact until you verify the restored addresses.",
-      "save": "Before replacing a wallet, make sure you can restore it. What kind of backup do you have?",
-      "file": "Close this guide. In Configure Wallet, choose Import File. Select your backup and enter its password only in Nault. Then check your addresses.",
-      "words": "Close this guide. In Configure Wallet, select the format matching your backup. Enter the secret privately in Nault only. Then check your addresses."
+      "restore": "Before replacing a wallet, make sure you can restore it. What kind of backup do you have?",
+      "save": "Keep the encrypted file offline and store its password separately. Keep your old device intact until you verify the restored addresses.",
+      "file": "Close this guide. In Configure Wallet, choose Import an encrypted wallet, then Import from File. Select your backup and enter its password only in Nault. Then check your addresses.",
+      "words": "Close this guide. In Configure Wallet, select the format matching your backup. Enter the secret privately in Nault only. Then check your addresses.",
+      "qr": "Close this guide. In Configure Wallet, choose Import an encrypted wallet, then Import from QR code. Scan your wallet export QR code and enter the password only in Nault. Check your addresses."
     }
   },
   "diagnostic-report": {
@@ -741,8 +743,8 @@
     "word-count": "12, 15, 18, 21 or 24 words",
     "more": "More Options",
     "import-file-key": "Import from file or a private key",
-    "import-file": "Import File",
-    "exported-wallet": "exported Nault wallet",
+    "import-file": "Import an encrypted wallet",
+    "exported-wallet": "QR code or Nault file",
     "import-private-key": "Import Private Key",
     "import-expanded-key": "Import Expanded Private Key",
     "nano-mnemonic": "Nano Mnemonic",
@@ -790,7 +792,7 @@
     "private-note": "A private key provides access to exactly one account.",
     "private-multi": "To import a multi-account recovery seed instead,",
     "click-here": "click here",
-    "file-description": "If you exported your Nault wallet to a file, use the button below to import it.",
+    "file-description": "If you exported your wallet with a password, use one of the two buttons below to import it.",
     "seed-description": "Enter your secret recovery seed below.",
     "mnemonic-description": "Enter your secret recovery phrase below.",
     "mnemonic-ledger": "If it came from a Ledger or another multicurrency wallet, select",

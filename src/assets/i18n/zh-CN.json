@@ -10,16 +10,18 @@
       "restore": "恢复备份",
       "save": "如何保存文件？",
       "file": "Nault 文件",
-      "words": "助记词或种子"
+      "words": "助记词或种子",
+      "qr": "导入二维码"
     },
     "reply": {
       "start": "您想做什么？",
       "transfer": "如果仍能访问钱包，请先备份。否则请使用已有的备份。",
       "backup": "如果使用软件钱包，请关闭指南，在钱包管理中将 Nault 钱包导出为文件。切勿分享文件或二维码。",
-      "restore": "请离线保存加密文件，并单独保管密码。核对恢复的地址之前，请保留旧设备上的数据。",
-      "save": "替换钱包之前，请确保可以恢复当前钱包。您有什么类型的备份？",
+      "restore": "替换钱包之前，请确保可以恢复当前钱包。您有什么类型的备份？",
+      "save": "请离线保存加密文件，并单独保管密码。核对恢复的地址之前，请保留旧设备上的数据。",
       "file": "关闭指南，在钱包配置中导入文件。仅在 Nault 中输入密码，然后核对地址。",
-      "words": "关闭指南，在钱包配置中选择相应格式。请避开他人视线，仅在 Nault 中输入机密信息，然后核对地址。"
+      "words": "关闭指南，在钱包配置中选择相应格式。请避开他人视线，仅在 Nault 中输入机密信息，然后核对地址。",
+      "qr": "关闭指南，在钱包配置中选择导入加密钱包，再选择从二维码导入。扫描导出钱包的二维码，仅在 Nault 中输入密码。"
     }
   },
   "diagnostic-report": {
@@ -795,8 +797,8 @@
     "word-count": "12、15、18、21 或 24 个字",
     "more": "更多选择",
     "import-file-key": "从文件或私钥导入",
-    "import-file": "导入文件",
-    "exported-wallet": "导出Nault钱包",
+    "import-file": "导入加密钱包",
+    "exported-wallet": "二维码或 Nault 文件",
     "import-private-key": "导入私钥",
     "import-expanded-key": "导入扩展私钥",
     "nano-mnemonic": "Nano 助记符",
@@ -844,7 +846,7 @@
     "private-note": "私钥只提供对一个帐户的访问。",
     "private-multi": "要导入多帐户恢复种子，",
     "click-here": "点击这里",
-    "file-description": "如果您将 Nault 钱包导出到文件，请使用下面的按钮将其导入。",
+    "file-description": "如果您使用密码导出了钱包，请使用下方两个按钮之一导入钱包。",
     "seed-description": "在下面输入您的秘密恢复种子。",
     "mnemonic-description": "在下面输入您的秘密恢复短语。",
     "mnemonic-ledger": "如果它来自 Ledger 或其他多币种钱包，请选择",

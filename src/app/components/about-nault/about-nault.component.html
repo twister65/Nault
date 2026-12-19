@@ -64,6 +64,7 @@
   <div class="uk-card uk-card-default uk-margin">
     <div class="uk-card-body">
       <h3 class="uk-card-title">{{ 'diagnostic-report.title' | transloco }}</h3>
+      <div class="uk-margin-small-bottom"><app-wallet-guide /></div>
       <p>{{ 'diagnostic-report.intro' | transloco }}</p>
       @if (!report()) {
         <button type="button" class="uk-button uk-button-default" (click)="openDiagnosticReport()">

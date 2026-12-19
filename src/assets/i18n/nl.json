@@ -10,16 +10,18 @@
       "restore": "Een back-up herstellen",
       "save": "Hoe bewaar ik het bestand?",
       "file": "Nault-bestand",
-      "words": "Herstelzin of seed"
+      "words": "Herstelzin of seed",
+      "qr": "QR-code importeren"
     },
     "reply": {
       "start": "Wat wil je doen?",
       "transfer": "Maak eerst een back-up als je nog toegang hebt. Gebruik anders een bestaande back-up.",
       "backup": "Sluit voor een softwareportemonnee de gids en exporteer de Nault-portemonnee via het beheer als bestand. Deel het bestand en de QR-code met niemand.",
-      "restore": "Bewaar het versleutelde bestand offline en het wachtwoord apart. Bewaar je oude apparaat tot je de herstelde adressen hebt gecontroleerd.",
-      "save": "Controleer of je de huidige portemonnee kunt herstellen voordat je deze vervangt. Welke back-up heb je?",
+      "restore": "Controleer of je de huidige portemonnee kunt herstellen voordat je deze vervangt. Welke back-up heb je?",
+      "save": "Bewaar het versleutelde bestand offline en het wachtwoord apart. Bewaar je oude apparaat tot je de herstelde adressen hebt gecontroleerd.",
       "file": "Sluit de gids. Importeer het bestand bij het instellen van de portemonnee en voer het wachtwoord alleen in Nault in. Controleer de adressen.",
-      "words": "Sluit de gids. Kies bij het instellen van de portemonnee het juiste formaat. Voer geheime gegevens alleen in Nault in zonder dat iemand meekijkt. Controleer de adressen."
+      "words": "Sluit de gids. Kies bij het instellen van de portemonnee het juiste formaat. Voer geheime gegevens alleen in Nault in zonder dat iemand meekijkt. Controleer de adressen.",
+      "qr": "Sluit de gids. Importeer bij het instellen een versleutelde portemonnee via QR-code. Scan de exportcode en voer het wachtwoord alleen in Nault in."
     }
   },
   "diagnostic-report": {
@@ -795,8 +797,8 @@
     "word-count": "12, 15, 18, 21 of 24 woorden",
     "more": "Meer opties",
     "import-file-key": "Importeren uit bestand of een privésleutel",
-    "import-file": "Bestand importeren",
-    "exported-wallet": "geëxporteerde Nault-portemonnee",
+    "import-file": "Versleutelde portemonnee importeren",
+    "exported-wallet": "QR-code of Nault-bestand",
     "import-private-key": "Privésleutel importeren",
     "import-expanded-key": "Uitgebreide privésleutel importeren",
     "nano-mnemonic": "Nano Geheugensteuntje",
@@ -844,7 +846,7 @@
     "private-note": "Een privésleutel geeft toegang tot precies één account.",
     "private-multi": "Om in plaats daarvan een herstelzaad voor meerdere accounts te importeren,",
     "click-here": "klik hier",
-    "file-description": "Als u uw Nault-portemonnee naar een bestand hebt geëxporteerd, gebruikt u de onderstaande knop om deze te importeren.",
+    "file-description": "Als je de portemonnee met een wachtwoord hebt geëxporteerd, gebruik dan een van de twee knoppen hieronder om deze te importeren.",
     "seed-description": "Voer hieronder uw geheime herstelzaadje in.",
     "mnemonic-description": "Voer hieronder uw geheime herstelzin in.",
     "mnemonic-ledger": "Als het afkomstig is van een Ledger of een andere portemonnee met meerdere valuta, selecteer dan",

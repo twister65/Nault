@@ -6,8 +6,9 @@ const choices = {
   transfer: ['backup', 'restore'],
   backup: ['save'],
   save: ['restore'],
-  restore: ['file', 'words'],
+  restore: ['file', 'qr', 'words'],
   file: [],
+  qr: [],
   words: [],
 } as const;
 type Step = keyof typeof choices;
@@ -17,7 +18,7 @@ type Step = keyof typeof choices;
   imports: [TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" class="uk-button uk-button-text" aria-haspopup="dialog"
+    <button type="button" class="uk-button uk-button-default" aria-haspopup="dialog"
       (click)="step.set('start'); panel.showModal()">
       {{ 'wallet-guide.title' | transloco }}
     </button>
