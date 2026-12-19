@@ -1,4 +1,27 @@
 {
+  "wallet-guide": {
+    "title": "Assistant portefeuille",
+    "close": "Fermer",
+    "restart": "Autre question",
+    "warning": "Ne partagez jamais votre phrase de récupération, votre seed, votre clé privée ou votre mot de passe.",
+    "option": {
+      "transfer": "Je change de téléphone",
+      "backup": "Sauvegarder mon portefeuille",
+      "restore": "Restaurer une sauvegarde",
+      "save": "Comment conserver le fichier ?",
+      "file": "Fichier Nault",
+      "words": "Phrase de récupération ou seed"
+    },
+    "reply": {
+      "start": "Que souhaitez-vous faire ?",
+      "transfer": "Si vous avez encore accès à votre portefeuille, commencez par le sauvegarder. Sinon, utilisez une sauvegarde existante.",
+      "backup": "Pour un portefeuille logiciel, fermez ce guide et ouvrez Gérer le portefeuille. Dans Exporter le portefeuille Nault, choisissez Exporter dans un fichier. Ne partagez ni le fichier ni le QR code.",
+      "restore": "Conservez le fichier chiffré hors ligne et son mot de passe séparément. Gardez votre ancien appareil intact jusqu’à vérification des adresses restaurées.",
+      "save": "Avant de remplacer un portefeuille, assurez-vous de pouvoir le restaurer. Quel type de sauvegarde avez-vous ?",
+      "file": "Fermez ce guide. Dans Configurer le portefeuille, choisissez Importer un fichier. Sélectionnez votre sauvegarde et saisissez son mot de passe uniquement dans Nault. Vérifiez ensuite vos adresses.",
+      "words": "Fermez ce guide. Dans Configurer le portefeuille, sélectionnez le format correspondant à votre sauvegarde. Saisissez le secret uniquement dans Nault, à l’abri des regards. Vérifiez ensuite vos adresses."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "Impossible de conserver les diagnostics. Exportez votre rapport avant de recharger l’application.",
     "erased": "Événements de diagnostic effacés. L’aperçu a été actualisé.",

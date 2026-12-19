@@ -29,6 +29,10 @@
       }
     </div>
 
+    @if (!wallet.locked) {
+      <div class="uk-text-center"><app-wallet-guide /></div>
+    }
+
     <div class="welcome-features-container uk-margin-top">
 
       <div class="feature uk-card-body uk-card-default">

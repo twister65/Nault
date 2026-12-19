@@ -1,4 +1,27 @@
 {
+  "wallet-guide": {
+    "title": "Wallet assistant",
+    "close": "Close",
+    "restart": "Another question",
+    "warning": "Never share your recovery phrase, seed, private key or password.",
+    "option": {
+      "transfer": "I am changing phones",
+      "backup": "Back up my wallet",
+      "restore": "Restore a backup",
+      "save": "How do I store the file?",
+      "file": "Nault file",
+      "words": "Recovery phrase or seed"
+    },
+    "reply": {
+      "start": "What would you like to do?",
+      "transfer": "If you still have access to your wallet, back it up first. Otherwise, use an existing backup.",
+      "backup": "For a software wallet, close this guide and open Manage Wallet. Under Export Nault wallet, choose Export as file. Keep both the file and QR code private.",
+      "restore": "Keep the encrypted file offline and store its password separately. Keep your old device intact until you verify the restored addresses.",
+      "save": "Before replacing a wallet, make sure you can restore it. What kind of backup do you have?",
+      "file": "Close this guide. In Configure Wallet, choose Import File. Select your backup and enter its password only in Nault. Then check your addresses.",
+      "words": "Close this guide. In Configure Wallet, select the format matching your backup. Enter the secret privately in Nault only. Then check your addresses."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "Unable to preserve diagnostics. Export your report before reloading.",
     "erased": "Diagnostic events erased. The preview has been refreshed.",
