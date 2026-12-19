@@ -1041,6 +1041,7 @@
     "send-failed-detail": "无法发送交易：{{error}}",
     "receive-failed-detail": "接收交易时出错：{{error}}",
     "receive-success": "Nano 接收成功！",
+    "auto-receive-unconfirmed": "无法确认是否已自动接收。如果该笔交易仍待接收，请尝试手动接收。",
     "receive-failed": "接收交易时出错。请再试一次。",
     "rep-select-account": "至少选择一个账户来更改其代表。",
     "rep-invalid": "代表账户无效。",

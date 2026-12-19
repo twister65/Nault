@@ -987,6 +987,7 @@
     "send-failed-detail": "No se pudo enviar la transacción: {{error}}",
     "receive-failed-detail": "Error al recibir la transacción: {{error}}",
     "receive-success": "¡Nano recibidos correctamente!",
+    "auto-receive-unconfirmed": "No se pudo confirmar la recepción automática. Si la transacción sigue pendiente, intenta recibirla manualmente.",
     "receive-failed": "Error al recibir la transacción. Inténtalo de nuevo.",
     "rep-select-account": "Selecciona al menos una cuenta para cambiar su representante.",
     "rep-invalid": "Cuenta de representante no válida.",

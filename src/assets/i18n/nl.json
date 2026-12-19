@@ -1041,6 +1041,7 @@
     "send-failed-detail": "Kan transactie niet verzenden: {{error}}",
     "receive-failed-detail": "Fout bij ontvangen transactie: {{error}}",
     "receive-success": "Nano succesvol ontvangen!",
+    "auto-receive-unconfirmed": "De automatische ontvangst kon niet worden bevestigd. Als de transactie nog openstaat, probeer deze dan handmatig te ontvangen.",
     "receive-failed": "Fout bij ontvangen transactie. Probeer het opnieuw.",
     "rep-select-account": "Selecteer ten minste één account om de vertegenwoordiger ervan te wijzigen.",
     "rep-invalid": "Ongeldig representatief account.",
