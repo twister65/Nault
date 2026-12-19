@@ -1,4 +1,29 @@
 {
+  "wallet-guide": {
+    "title": "Assistente da carteira",
+    "close": "Fechar",
+    "restart": "Outra pergunta",
+    "warning": "Nunca compartilhe sua frase de recuperação, semente, chave privada ou senha.",
+    "option": {
+      "transfer": "Vou trocar de celular",
+      "backup": "Fazer backup da carteira",
+      "restore": "Restaurar um backup",
+      "save": "Como guardar o arquivo?",
+      "file": "Arquivo do Nault",
+      "words": "Frase de recuperação ou semente",
+      "qr": "Código QR"
+    },
+    "reply": {
+      "start": "O que você quer fazer?",
+      "transfer": "Se ainda tiver acesso, faça um backup primeiro. Caso contrário, use um backup existente.",
+      "backup": "Feche o guia. Use o código QR para transferir ou o arquivo para guardar uma cópia offline. Ambos são criptografados com a senha da carteira. Não os compartilhe. Gerenciar carteira → Exportar carteira Nault → Exportar como código QR / Exportar como arquivo",
+      "restore": "Antes de substituir a carteira, confirme que pode restaurá-la. Qual é o tipo de backup?",
+      "save": "Guarde o arquivo criptografado offline e a senha separadamente. Mantenha o aparelho antigo até conferir os endereços restaurados.",
+      "file": "Feche o guia. Na configuração da carteira, importe o arquivo e digite a senha apenas no Nault. Confira os endereços.",
+      "words": "Feche o guia. Na configuração da carteira, escolha o formato correto. Insira os dados secretos em particular e apenas no Nault. Confira os endereços.",
+      "qr": "Feche o guia. Na configuração, importe uma carteira criptografada por código QR. Leia o código de exportação e digite a senha apenas no Nault."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "Não foi possível preservar os diagnósticos. Exporte o relatório antes de recarregar o aplicativo.",
     "erased": "Eventos de diagnóstico apagados. A prévia foi atualizada.",
@@ -772,8 +797,8 @@
     "word-count": "12, 15, 18, 21 ou 24 palavras",
     "more": "Mais opções",
     "import-file-key": "Importar de arquivo ou chave privada",
-    "import-file": "Importar arquivo",
-    "exported-wallet": "carteira Nault exportada",
+    "import-file": "Importar carteira criptografada",
+    "exported-wallet": "Código QR ou arquivo do Nault",
     "import-private-key": "Importar chave privada",
     "import-expanded-key": "Importar chave privada expandida",
     "nano-mnemonic": "Mnemônico Nano",
@@ -821,7 +846,7 @@
     "private-note": "Uma chave privada fornece acesso a exatamente uma conta.",
     "private-multi": "Para importar uma semente de recuperação de várias contas,",
     "click-here": "clique aqui",
-    "file-description": "Se você exportou sua carteira Nault para um arquivo, use o botão abaixo para importá-la.",
+    "file-description": "Se você exportou sua carteira com senha, use um dos dois botões abaixo para importá-la.",
     "seed-description": "Insira sua semente de recuperação secreta abaixo.",
     "mnemonic-description": "Digite sua frase secreta de recuperação abaixo.",
     "mnemonic-ledger": "Se veio de uma Ledger ou outra carteira multimoeda, selecione",

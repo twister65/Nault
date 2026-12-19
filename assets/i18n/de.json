@@ -1,4 +1,29 @@
 {
+  "wallet-guide": {
+    "title": "Wallet-Assistent",
+    "close": "Schließen",
+    "restart": "Andere Frage",
+    "warning": "Gib niemals deine Wiederherstellungsphrase, deinen Seed, deinen privaten Schlüssel oder dein Passwort weiter.",
+    "option": {
+      "transfer": "Ich wechsle mein Handy",
+      "backup": "Wallet sichern",
+      "restore": "Sicherung wiederherstellen",
+      "save": "Wie bewahre ich die Datei auf?",
+      "file": "Nault-Datei",
+      "words": "Wiederherstellungsphrase oder Seed",
+      "qr": "QR-Code"
+    },
+    "reply": {
+      "start": "Was möchtest du tun?",
+      "transfer": "Wenn du noch Zugriff hast, sichere zuerst deine Wallet. Verwende sonst eine vorhandene Sicherung.",
+      "backup": "Schließe die Hilfe. Übertrage die Wallet per QR-Code oder sichere sie als Datei. Beide Exporte sind mit dem Wallet-Passwort verschlüsselt. Halte sie geheim. Wallet verwalten → Nault-Wallet exportieren → Als QR-Code exportieren / Als Datei exportieren",
+      "restore": "Prüfe vor dem Ersetzen, ob du deine Wallet wiederherstellen kannst. Welche Sicherung hast du?",
+      "save": "Bewahre die verschlüsselte Datei offline und das Passwort separat auf. Behalte das alte Gerät, bis du die wiederhergestellten Adressen geprüft hast.",
+      "file": "Schließe die Hilfe. Importiere die Datei in der Wallet-Einrichtung. Gib das Passwort nur in Nault ein. Prüfe die Adressen.",
+      "words": "Schließe die Hilfe. Wähle in der Wallet-Einrichtung das passende Format. Gib die geheimen Daten unbeobachtet und nur in Nault ein. Prüfe die Adressen.",
+      "qr": "Schließe die Hilfe. Importiere in der Wallet-Einrichtung eine verschlüsselte Wallet per QR-Code. Scanne den Exportcode und gib das Passwort nur in Nault ein."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "Die Diagnosedaten konnten nicht erhalten werden. Exportiere den Bericht vor dem Neuladen.",
     "erased": "Diagnoseereignisse gelöscht. Die Vorschau wurde aktualisiert.",
@@ -875,8 +900,8 @@
     "word-count": "12, 15, 18, 21 oder 24 Wörter",
     "more": "Weitere Optionen",
     "import-file-key": "Aus Datei oder privatem Schlüssel importieren",
-    "import-file": "Datei importieren",
-    "exported-wallet": "exportiertes Nault-Wallet",
+    "import-file": "Verschlüsselte Wallet importieren",
+    "exported-wallet": "QR-Code oder Nault-Datei",
     "import-private-key": "Privaten Schlüssel importieren",
     "import-expanded-key": "Erweiterten privaten Schlüssel importieren",
     "nano-mnemonic": "Nano-Wiederherstellungsphrase",
@@ -924,7 +949,7 @@
     "private-note": "Ein privater Schlüssel gewährt Zugriff auf genau ein Konto.",
     "private-multi": "Um stattdessen einen Wiederherstellungs-Seed für mehrere Konten zu importieren,",
     "click-here": "hier klicken",
-    "file-description": "Wenn Sie Ihr Nault-Wallet in eine Datei exportiert haben, können Sie es über die Schaltfläche unten importieren.",
+    "file-description": "Wenn du deine Wallet mit einem Passwort exportiert hast, verwende zum Importieren eine der beiden Schaltflächen unten.",
     "seed-description": "Geben Sie unten Ihren geheimen Wiederherstellungs-Seed ein.",
     "mnemonic-description": "Geben Sie unten Ihre geheime Wiederherstellungsphrase ein.",
     "mnemonic-ledger": "Wenn sie von einer Ledger oder einem anderen Multiwährungs-Wallet stammt, wählen Sie",

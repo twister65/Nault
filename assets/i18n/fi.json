@@ -1,4 +1,29 @@
 {
+  "wallet-guide": {
+    "title": "Lompakkoavustaja",
+    "close": "Sulje",
+    "restart": "Muu kysymys",
+    "warning": "Älä koskaan jaa palautuslausetta, siemenarvoa, yksityistä avainta tai salasanaa.",
+    "option": {
+      "transfer": "Vaihdan puhelinta",
+      "backup": "Varmuuskopioi lompakko",
+      "restore": "Palauta varmuuskopio",
+      "save": "Miten säilytän tiedoston?",
+      "file": "Nault-tiedosto",
+      "words": "Palautuslause tai siemenarvo",
+      "qr": "QR-koodi"
+    },
+    "reply": {
+      "start": "Mitä haluat tehdä?",
+      "transfer": "Jos pääset vielä lompakkoon, varmuuskopioi se ensin. Muuten käytä aiempaa varmuuskopiota.",
+      "backup": "Sulje opas. Käytä siirtoon QR-koodia tai varmuuskopiointiin tiedostoa. Molemmat salataan lompakon salasanalla. Älä jaa niitä. Hallinnoi lompakkoa → Vie Nault-lompakko → Vie QR-koodina / Vie tiedostona",
+      "restore": "Varmista ennen lompakon korvaamista, että voit palauttaa sen. Millainen varmuuskopio sinulla on?",
+      "save": "Säilytä salattu tiedosto ilman verkkoyhteyttä ja salasana erillään. Säilytä vanha laite, kunnes olet tarkistanut palautetut osoitteet.",
+      "file": "Sulje opas. Tuo tiedosto lompakon käyttöönotossa ja kirjoita salasana vain Naultiin. Tarkista osoitteet.",
+      "words": "Sulje opas. Valitse oikea muoto lompakon käyttöönotossa. Syötä salaiset tiedot vain Naultiin muiden näkemättä. Tarkista osoitteet.",
+      "qr": "Sulje opas. Tuo salattu lompakko käyttöönotossa QR-koodilla. Skannaa viennin QR-koodi ja kirjoita salasana vain Naultiin."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "Diagnostiikkatietoja ei voitu säilyttää. Vie raportti ennen uudelleenlatausta.",
     "erased": "Diagnostiikkatapahtumat poistettu. Esikatselu on päivitetty.",
@@ -772,8 +797,8 @@
     "word-count": "12, 15, 18, 21 tai 24 sanaa",
     "more": "Lisää vaihtoehtoja",
     "import-file-key": "Tuo tiedostosta tai yksityisestä avaimesta",
-    "import-file": "Tuo tiedosto",
-    "exported-wallet": "viety Nault-lompakko",
+    "import-file": "Tuo salattu lompakko",
+    "exported-wallet": "QR-koodi tai Nault-tiedosto",
     "import-private-key": "Tuo yksityinen avain",
     "import-expanded-key": "Tuo laajennettu yksityinen avain",
     "nano-mnemonic": "Nano Muistomerkki",
@@ -821,7 +846,7 @@
     "private-note": "Yksityinen avain tarjoaa pääsyn tarkalleen yhdelle tilille.",
     "private-multi": "Jos haluat tuoda sen sijaan usean tilin palautussiemen,",
     "click-here": "napsauta tästä",
-    "file-description": "Jos vietit Nault-lompakkosi tiedostoon, tuo se alla olevalla painikkeella.",
+    "file-description": "Jos veit lompakon salasanalla suojattuna, tuo se käyttämällä jompaakumpaa alla olevista painikkeista.",
     "seed-description": "Kirjoita salainen palautussiemensi alle.",
     "mnemonic-description": "Kirjoita salainen palautuslauseesi alle.",
     "mnemonic-ledger": "Jos se tuli Ledger:stä tai muusta monivaluuttalompakosta, valitse",

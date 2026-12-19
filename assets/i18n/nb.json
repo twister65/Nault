@@ -1,4 +1,29 @@
 {
+  "wallet-guide": {
+    "title": "Lommebokassistent",
+    "close": "Lukk",
+    "restart": "Et annet spørsmål",
+    "warning": "Del aldri gjenopprettingsfrasen, seed-verdien, den private nøkkelen eller passordet ditt.",
+    "option": {
+      "transfer": "Jeg bytter telefon",
+      "backup": "Sikkerhetskopier lommeboken",
+      "restore": "Gjenopprett en sikkerhetskopi",
+      "save": "Hvordan oppbevarer jeg filen?",
+      "file": "Nault-fil",
+      "words": "Gjenopprettingsfrase eller seed",
+      "qr": "QR-kode"
+    },
+    "reply": {
+      "start": "Hva vil du gjøre?",
+      "transfer": "Hvis du fortsatt har tilgang, lag en sikkerhetskopi først. Bruk ellers en eksisterende kopi.",
+      "backup": "Lukk veiledningen. Bruk QR-koden for overføring eller filen for sikkerhetskopiering uten nett. Begge er kryptert med lommebokpassordet. Ikke del dem. Administrer lommebok → Eksporter Nault-lommebok → Eksporter som QR-kode / Eksporter som fil",
+      "restore": "Sjekk at du kan gjenopprette lommeboken før du erstatter den. Hva slags kopi har du?",
+      "save": "Oppbevar den krypterte filen frakoblet og passordet separat. Behold den gamle enheten til du har sjekket de gjenopprettede adressene.",
+      "file": "Lukk veiledningen. Importer filen under oppsett av lommeboken. Skriv passordet bare i Nault. Sjekk adressene.",
+      "words": "Lukk veiledningen. Velg riktig format under oppsett av lommeboken. Skriv hemmelige opplysninger bare i Nault uten innsyn. Sjekk adressene.",
+      "qr": "Lukk veiledningen. Importer en kryptert lommebok via QR-kode under oppsettet. Skann eksportkoden og skriv passordet bare i Nault."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "Kunne ikke bevare diagnostikkdata. Eksporter rapporten før du laster inn på nytt.",
     "erased": "Diagnosehendelser slettet. Forhåndsvisningen er oppdatert.",
@@ -772,8 +797,8 @@
     "word-count": "12, 15, 18, 21 eller 24 ord",
     "more": "Flere alternativer",
     "import-file-key": "Importer fra fil eller en privat nøkkel",
-    "import-file": "Importer fil",
-    "exported-wallet": "eksportert Nault-lommebok",
+    "import-file": "Importer kryptert lommebok",
+    "exported-wallet": "QR-kode eller Nault-fil",
     "import-private-key": "Importer privat nøkkel",
     "import-expanded-key": "Importer utvidet privat nøkkel",
     "nano-mnemonic": "Nano Mnemonic",
@@ -821,7 +846,7 @@
     "private-note": "En privat nøkkel gir tilgang til nøyaktig én konto.",
     "private-multi": "For å importere et gjenopprettingsfrø for flere kontoer i stedet,",
     "click-here": "klikk her",
-    "file-description": "Hvis du eksporterte Nault-lommeboken til en fil, bruk knappen nedenfor for å importere den.",
+    "file-description": "Hvis du eksporterte lommeboken med passord, bruker du en av de to knappene nedenfor for å importere den.",
     "seed-description": "Skriv inn ditt hemmelige gjenopprettingsfrø nedenfor.",
     "mnemonic-description": "Skriv inn din hemmelige gjenopprettingsfrase nedenfor.",
     "mnemonic-ledger": "Hvis den kom fra en Ledger eller en annen lommebok med flere valutaer, velg",

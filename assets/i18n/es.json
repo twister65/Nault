@@ -1,4 +1,29 @@
 {
+  "wallet-guide": {
+    "title": "Asistente de cartera",
+    "close": "Cerrar",
+    "restart": "Otra pregunta",
+    "warning": "Nunca compartas tu frase de recuperación, semilla, clave privada ni contraseña.",
+    "option": {
+      "transfer": "Cambio de teléfono",
+      "backup": "Crear una copia de seguridad",
+      "restore": "Restaurar una copia",
+      "save": "¿Cómo guardo el archivo?",
+      "file": "Archivo de Nault",
+      "words": "Frase de recuperación o semilla",
+      "qr": "Código QR"
+    },
+    "reply": {
+      "start": "¿Qué quieres hacer?",
+      "transfer": "Si aún tienes acceso, crea una copia. Si no, usa una copia existente.",
+      "backup": "Cierra la guía. Usa el código QR para transferir la cartera o el archivo para guardarla sin conexión. Ambos se cifran con tu contraseña. No los compartas. Administrar cartera → Exportar cartera Nault → Exportar como código QR / Exportar como archivo",
+      "restore": "Antes de sustituir tu cartera, comprueba que puedes restaurarla. ¿Qué copia tienes?",
+      "save": "Guarda el archivo cifrado sin conexión y la contraseña por separado. Conserva el dispositivo anterior hasta verificar las direcciones restauradas.",
+      "file": "Cierra la guía. En Configurar cartera, importa el archivo e introduce su contraseña solo en Nault. Verifica las direcciones.",
+      "words": "Cierra la guía. En Configurar cartera, elige el formato correcto. Introduce el secreto en privado y solo en Nault. Verifica las direcciones.",
+      "qr": "Cierra la guía. Al configurar la cartera, importa una cartera cifrada por QR. Escanea el código de exportación e introduce la contraseña solo en Nault."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "No se pudieron conservar los diagnósticos. Exporta el informe antes de recargar la aplicación.",
     "erased": "Eventos de diagnóstico borrados. Se ha actualizado la vista previa.",
@@ -718,8 +743,8 @@
     "word-count": "12, 15, 18, 21 o 24 palabras",
     "more": "Más opciones",
     "import-file-key": "Importar archivo o clave privada",
-    "import-file": "Importar archivo",
-    "exported-wallet": "Cartera Nault exportada",
+    "import-file": "Importar una cartera cifrada",
+    "exported-wallet": "Código QR o archivo de Nault",
     "import-private-key": "Importar clave privada",
     "import-expanded-key": "Importar clave privada expandida",
     "nano-mnemonic": "Frase mnemónica Nano",
@@ -767,7 +792,7 @@
     "private-note": "Una clave privada da acceso a una sola cuenta.",
     "private-multi": "Para importar en su lugar una semilla de recuperación de varias cuentas,",
     "click-here": "haz clic aquí",
-    "file-description": "Si exportaste tu cartera Nault a un archivo, usa el botón de abajo para importarla.",
+    "file-description": "Si exportaste tu cartera con contraseña, usa uno de los dos botones de abajo para importarla.",
     "seed-description": "Introduce tu semilla secreta de recuperación a continuación.",
     "mnemonic-description": "Introduce tu frase secreta de recuperación a continuación.",
     "mnemonic-ledger": "Si procede de un Ledger u otra cartera multidivisa, selecciona",
