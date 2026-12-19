@@ -1100,6 +1100,7 @@
     "ledger-ble-pairing-help": "Ledger-laitteen Bluetooth®-pariliitos tai todennus ei ehkä ole kelvollinen. Tarkista pariliitos tietokoneen Bluetooth®-asetuksista ja yhdistä uudelleen.",
     "ledger-nano-app-not-open": "Nano-sovellus ei ole avoinna Ledger-laitteessa. Avaa Nano-sovellus ja napsauta sitten Yhdistä uudelleen.",
     "ledger-locked-reconnect": "Ledger lukittu. Avaa Ledger, avaa Nano-sovellus ja napsauta sitten Yhdistä uudelleen.",
+    "ledger-receive-confirmation": "{{amount}} Ӿ odottaa vastaanottoa. Vahvista tapahtuma Ledger-laitteellasi.",
     "ledger-confirmation-waiting": "Odotetaan vahvistusta Ledger-laitteella...",
     "ledger-hid-read-timeout": "Ledger HID:n luku aikakatkaistiin",
     "ledger-signing-error": "Allekirjoitusvirhe: {{error}}",

@@ -1100,6 +1100,7 @@
     "ledger-ble-pairing-help": "Bluetooth®-parringen eller godkendelsen af Ledger kan være ugyldig. Kontrollér parringen i computerens Bluetooth®-indstillinger, og opret forbindelse igen.",
     "ledger-nano-app-not-open": "Nano-appen er ikke åben på din Ledger. Åbn Nano-appen, og klik derefter på Genopret forbindelse.",
     "ledger-locked-reconnect": "Ledger låst. Lås din Ledger op, åbn Nano-appen, og klik derefter på Genopret forbindelse.",
+    "ledger-receive-confirmation": "{{amount}} Ӿ afventer modtagelse. Bekræft transaktionen på din Ledger.",
     "ledger-confirmation-waiting": "Venter på bekræftelse på Ledger-enheden...",
     "ledger-hid-read-timeout": "Ledger HID-læsning timeout",
     "ledger-signing-error": "Fejl ved signering af blok: {{error}}",

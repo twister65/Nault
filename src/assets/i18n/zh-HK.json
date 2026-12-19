@@ -1100,6 +1100,7 @@
     "ledger-ble-pairing-help": "Ledger 藍牙配對或驗證可能有問題。請檢查電腦的藍牙配對設定，然後重新連線。",
     "ledger-nano-app-not-open": "你的 Ledger 尚未開啟 Nano 應用程式。請開啟後按「重新連線」。",
     "ledger-locked-reconnect": "Ledger 已鎖定。請解鎖 Ledger、開啟 Nano 應用程式，然後按「重新連線」。",
+    "ledger-receive-confirmation": "有 {{amount}} Ӿ 待接收。請在 Ledger 裝置上確認交易。",
     "ledger-confirmation-waiting": "正在等待 Ledger 裝置確認…",
     "ledger-hid-read-timeout": "讀取 Ledger HID 逾時",
     "ledger-signing-error": "區塊簽署錯誤：{{error}}",

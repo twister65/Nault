@@ -16,6 +16,7 @@ describe('localizeNotificationMessage', () => {
         'ui-notifications.tracked-received': 'L’adresse suivie {{account}} a reçu {{amount}} Ӿ.',
         'ui-notifications.tracked-representative': 'L’adresse suivie {{account}} a changé de représentant : {{representative}}.',
         'ui-notifications.bluetooth-unavailable': 'Bluetooth indisponible. Vérifiez le Bluetooth de votre ordinateur et de votre Ledger, ou reconnectez-vous en USB.',
+        'ui-notifications.ledger-receive-confirmation': '{{amount}} Ӿ est en attente de réception, veuillez confirmer la transaction sur la clé Ledger.',
         'ui-notifications.ledger-confirmation-waiting': 'En attente de confirmation sur la Ledger…',
         'ui-notifications.ledger-wallet-mismatch': 'La Ledger connectée ne correspond pas au portefeuille configuré. Pour utiliser cette clé, sélectionnez « Configurer un nouveau portefeuille » → « Utiliser Ledger ».',
         'ui-notifications.ledger-not-ready': 'La Ledger n’est pas prête. Déverrouillez-la, ouvrez l’application Nano, puis cliquez sur « Reconnecter ».',
@@ -148,6 +149,8 @@ describe('localizeNotificationMessage', () => {
     });
 
     it('localizes the Ledger confirmation prompt without changing its identifier', () => {
+        expect(localizeNotificationMessage('1 Ӿ pending Ledger confirmation', translate))
+            .toBe('1 Ӿ est en attente de réception, veuillez confirmer la transaction sur la clé Ledger.');
         expect(localizeNotificationMessage('Waiting for confirmation on Ledger Device...', translate))
             .toBe('En attente de confirmation sur la Ledger…');
     });

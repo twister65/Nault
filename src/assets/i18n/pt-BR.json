@@ -1100,6 +1100,7 @@
     "ledger-ble-pairing-help": "O pareamento ou a autenticação Bluetooth® do Ledger pode ser inválido. Verifique o pareamento nas configurações Bluetooth® do computador e reconecte o dispositivo.",
     "ledger-nano-app-not-open": "O aplicativo Nano não está aberto em seu Ledger. Abra o aplicativo Nano e clique em Reconectar.",
     "ledger-locked-reconnect": "Ledger bloqueado. Desbloqueie seu Ledger, abra o aplicativo Nano e clique em Reconectar.",
+    "ledger-receive-confirmation": "Há {{amount}} Ӿ aguardando recebimento. Confirme a transação no seu Ledger.",
     "ledger-confirmation-waiting": "Aguardando confirmação no dispositivo Ledger...",
     "ledger-hid-read-timeout": "Tempo limite de leitura do Ledger HID expirou",
     "ledger-signing-error": "Erro ao assinar bloco: {{error}}",

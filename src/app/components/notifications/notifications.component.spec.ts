@@ -25,6 +25,22 @@ describe('NotificationsComponent', () => {
         // Constructor smoke test; lifecycle scenarios supply explicit inputs and I/O mocks.
     });
 
+    it('renders and clears a Ledger prompt emitted outside Angular without a user click', async () => {
+        const service = TestBed.inject(NotificationService);
+        const translator = TestBed.inject(TranslocoService);
+        vi.spyOn(translator, 'translate').mockReturnValue('1 Ӿ en attente');
+        fixture.autoDetectChanges();
+        const identifier = 'ledger-receive-source';
+        fixture.ngZone!.runOutsideAngular(() => {
+            service.sendInfo('1 Ӿ pending Ledger confirmation', { identifier, length: 0 });
+        });
+        await fixture.whenStable();
+        expect(fixture.nativeElement.textContent).toContain('1 Ӿ en attente');
+        fixture.ngZone!.runOutsideAngular(() => service.removeNotification(identifier));
+        await fixture.whenStable();
+        expect(fixture.nativeElement.textContent).not.toContain('1 Ӿ en attente');
+    });
+
     it('should create', () => {
         expect(component).toBeTruthy();
     });
@@ -41,7 +57,7 @@ describe('NotificationsComponent offline language loading', () => {
             selectTranslation: () => ready$.asObservable(),
             translate: (key: string) => loaded && key === 'ui-notifications.ledger-nano-app-not-open' ? french : key
         } as unknown as TranslocoService;
-        const notices = new NotificationsComponent(service, i18n);
+        const notices = new NotificationsComponent(service, i18n, { markForCheck: vi.fn() } as any);
         notices.ngOnInit();
         try {
             service.sendWarning('Nano app is not open on your Ledger. Open the Nano app, then click Reconnect.', { identifier: 'ledger-connection-help', length: 0 });
@@ -66,7 +82,7 @@ describe('NotificationsComponent offline language loading', () => {
             selectTranslation: () => translationsReady$.asObservable(),
             translate: (key: string) => ready && key === 'ui-notifications.nano-price-unavailable' ? french : key
         } as unknown as TranslocoService;
-        const notices = new NotificationsComponent(service, i18n);
+        const notices = new NotificationsComponent(service, i18n, { markForCheck: vi.fn() } as any);
 
         notices.ngOnInit();
         try {
@@ -95,7 +111,7 @@ describe('NotificationsComponent offline language loading', () => {
             selectTranslation: () => translationsReady$.asObservable(),
             translate: (key: string) => ready ? (translations[key] || key) : key
         } as unknown as TranslocoService;
-        const notices = new NotificationsComponent(service, i18n);
+        const notices = new NotificationsComponent(service, i18n, { markForCheck: vi.fn() } as any);
 
         notices.ngOnInit();
         try {
@@ -130,7 +146,7 @@ describe('NotificationsComponent pending-receive action', () => {
             selectTranslation: () => translations$.asObservable(),
             translate: (key: string) => key
         } as unknown as TranslocoService;
-        const notices = new NotificationsComponent(service, translator);
+        const notices = new NotificationsComponent(service, translator, { markForCheck: vi.fn() } as any);
         const unlock = vi.fn().mockName('unlock');
         notices.ngOnInit();
         try {
