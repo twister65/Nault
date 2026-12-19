@@ -79,6 +79,15 @@ describe('Release notes', () => {
         expect(pendingReleaseNotes('1.20.2', settings, store)).toBeNull();
     });
 
+    it('shows the desktop changes once after upgrading from 1.20.2', () => {
+        store.setItem(marker, '1.20.2');
+        expect(pendingReleaseNotes('1.20.3', settings, store)).toBe('1.20.3');
+        expect(localizedReleaseNotes('1.20.3', 'fr').summary).toContain('logithèques');
+        expect(localizedReleaseNotes('1.20.3', 'en').summary).toContain('Electron 45.8.2');
+        rememberReleaseNotes('1.20.3', store);
+        expect(pendingReleaseNotes('1.20.3', settings, store)).toBeNull();
+    });
+
     it('never blocks startup or acknowledgment if storage throws', () => {
         vi.spyOn(store, 'getItem').mockImplementation(() => {
             throw new Error('Storage unavailable');

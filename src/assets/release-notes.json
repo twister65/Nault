@@ -153,6 +153,22 @@
       "ja": "旧形式のウォレットでは暗号化の更新に新しいパスワードが必要です。Nault は新しいウォレットを保存してから有効にします。PWA のセキュリティと Ledger の Bluetooth 再接続を改善しました。",
       "ko": "기존 암호화 방식을 사용하는 지갑은 암호화를 업그레이드하려면 새 비밀번호가 필요합니다. Nault는 새 지갑을 저장한 후 활성화합니다. PWA 보안과 Ledger 블루투스 재연결을 개선했습니다.",
       "zh-CN": "旧版钱包需要设置新密码以升级加密方式。Nault 会先保存新钱包，再启用。改进了 PWA 安全性和 Ledger 蓝牙重新连接。"
+    },
+    "1.20.3": {
+      "en": "Nault Desktop now uses Electron 45.8.2. Native Linux packages include AppStream metadata for software centers.",
+      "fr": "Nault pour ordinateur utilise désormais Electron 45.8.2. Les paquets Linux natifs incluent les métadonnées AppStream pour les logithèques.",
+      "es": "Nault para escritorio ahora usa Electron 45.8.2. Los paquetes nativos de Linux incluyen metadatos AppStream para los centros de software.",
+      "de": "Nault Desktop verwendet jetzt Electron 45.8.2. Native Linux-Pakete enthalten AppStream-Metadaten für Softwarezentren.",
+      "zh-HK": "Nault 桌面版現已採用 Electron 45.8.2。Linux 原生套件包含供軟件中心使用的 AppStream 中繼資料。",
+      "nb": "Nault for datamaskiner bruker nå Electron 45.8.2. Innebygde Linux-pakker inneholder AppStream-metadata for programvaresentre.",
+      "da": "Nault til computere bruger nu Electron 45.8.2. Linux-pakker indeholder AppStream-metadata til softwarecentre.",
+      "nl": "Nault Desktop gebruikt nu Electron 45.8.2. Linux-pakketten bevatten AppStream-metadata voor softwarecentra.",
+      "fi": "Naultin työpöytäversio käyttää nyt Electronin versiota 45.8.2. Linux-paketit sisältävät AppStream-metatiedot sovelluskauppoja varten.",
+      "pt-BR": "O Nault para computador agora usa o Electron 45.8.2. Os pacotes nativos do Linux incluem metadados AppStream para as centrais de aplicativos.",
+      "it": "Nault per desktop ora usa Electron 45.8.2. I pacchetti nativi per Linux includono metadati AppStream per i centri software.",
+      "ja": "デスクトップ版 Nault が Electron 45.8.2 に更新されました。Linux ネイティブパッケージにソフトウェアセンター用の AppStream メタデータが追加されました。",
+      "ko": "Nault 데스크톱 버전은 이제 Electron 45.8.2를 사용합니다. Linux 기본 패키지에 소프트웨어 센터용 AppStream 메타데이터가 포함됩니다.",
+      "zh-CN": "Nault 桌面版现已采用 Electron 45.8.2。Linux 原生软件包包含供软件中心使用的 AppStream 元数据。"
     }
   }
 }
