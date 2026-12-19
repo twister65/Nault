@@ -87,7 +87,7 @@ Incoming, outgoing and PWA update alerts have been functionally tested on Androi
 
 On Windows 11, Firefox delivery was intermittent when the PWA was closed; opening the PWA allowed notifications to arrive. Tapping a Firefox notification may open a browser tab instead of the standalone PWA window (also observed on Android). Edge opened the installed PWA. Update notifications were observed to lead to successful PWA updates after tapping them. Browser and OS background policies can delay or suppress delivery: Web Push is best-effort, not a guaranteed security alarm.
 
-Apple supports standard Web Push for Home Screen web apps from iOS/iPadOS 16.4. Nault's frontend and test backend have been prepared for Apple Web Push, including provider-specific VAPID audience signing. **Real-device Web Push delivery on iOS/iPadOS and macOS has not been tested**; Apple Web Push remains unverified. The previous macOS wallet and Ledger tests do not establish notification compatibility.
+Apple supports standard Web Push for Home Screen web apps from iOS/iPadOS 16.4. Nault's frontend and test backend include Apple Web Push support with provider-specific VAPID audience signing. Incoming, outgoing, and PWA update notifications have been functionally tested on a real iPhone 8 running iOS 16.7 (installed via Google Chrome). Real-device Web Push delivery on iPadOS and macOS remains untested.
 
 See [Web Push on iOS and iPadOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) and the [Web Push backend design](docs/pwa-receivable-web-push-backend.md).
 
