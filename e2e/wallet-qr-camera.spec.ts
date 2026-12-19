@@ -1,3 +1,4 @@
+import { createOfflineWallet } from './test-wallet';
 import { test, expect } from '@playwright/test';
 
 // Browser launch options are worker-scoped: keep virtual camera tests isolated.
@@ -34,4 +35,25 @@ test('Wallet scanner opens as a page and Cancel returns to file import, releasin
   await expect(scanner).toBeVisible();
   await scanner.locator('.qr-scanner-cancel').click();
   await expect(open).toBeVisible();
+});
+
+test('mobile account cards keep refresh and camera actions after account selection', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 360, height: 800 });
+  const { accounts } = await createOfflineWallet(page);
+
+  await accounts.click();
+  await page.locator('a.account-container').first().click();
+  const card = page.locator('app-account-details .nano-card.is-card');
+  await expect(card.locator('.balance-refresh-button')).toBeVisible();
+  await expect(card.locator('.balance-qr-button')).toBeEnabled();
+  await expect(card.locator('.balance-qr-button')).toBeInViewport();
+  await page.locator('.mobile-top-bar .nav-button').click();
+  const menu = page.locator('.nav-open .nano-card.is-card');
+  await expect(menu.locator('.balance-refresh-button')).toBeVisible();
+  await expect(menu.locator('.balance-qr-button')).toBeEnabled();
+  await expect(menu.locator('.balance-qr-button')).toBeInViewport();
+  await page.locator('.mobile-top-bar .nav-button').click();
+  await card.locator('.balance-qr-button').click();
+  await expect(page).toHaveURL(/\/qr-scan/);
 });

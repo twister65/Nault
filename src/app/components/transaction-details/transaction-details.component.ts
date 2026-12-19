@@ -1,3 +1,4 @@
+import { transactionDates } from '../../transaction-dates';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {Subscription} from 'rxjs';
 import {ActivatedRoute, ChildActivationEnd, Router} from '@angular/router';
@@ -22,6 +23,7 @@ export class TransactionDetailsComponent implements OnInit {
   routerSub: Subscription | null = null;
   transaction: any = {};
   hashID = '';
+  transactionDate = '';
   blockType = '';
   loadingBlock = false;
   isStateBlock = true;
@@ -163,6 +165,11 @@ export class TransactionDetailsComponent implements OnInit {
     }
 
     this.transaction = hashData;
+    const timestamp = Number(hashData.local_timestamp) * 1000;
+    const dates = transactionDates(this.translocoService.getActiveLang());
+    this.transactionDate = timestamp && Number.isFinite(timestamp)
+      ? dates.date(timestamp) + ' ' + dates.time(timestamp)
+      : 'N/A';
 
     let fromAccount = '';
     let toAccount = '';

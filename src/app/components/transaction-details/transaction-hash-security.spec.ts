@@ -2,7 +2,7 @@ import { expect, vi } from "vitest";
 import { TransactionDetailsComponent } from './transaction-details.component';
 
 describe('TransactionDetailsComponent RPC block hash validation', () => {
-    const makeComponent = (hash: string, blocksInfo: (hashes: string[]) => Promise<any>) => new TransactionDetailsComponent({ wallet: { accounts: [] } } as any, { snapshot: { params: { transaction: hash } } } as any, {} as any, { getAccountName: () => null } as any, { blocksInfo } as any, {} as any, {} as any, { translate: () => 'Account' } as any);
+    const makeComponent = (hash: string, blocksInfo: (hashes: string[]) => Promise<any>) => new TransactionDetailsComponent({ wallet: { accounts: [] } } as any, { snapshot: { params: { transaction: hash } } } as any, {} as any, { getAccountName: () => null } as any, { blocksInfo } as any, {} as any, {} as any, { translate: () => 'Account', getActiveLang: () => 'en' } as any);
 
     it('rejects prototype property names without requesting remote data', async () => {
         const request = vi.fn().mockName('blocksInfo').mockResolvedValue({ blocks: {} });

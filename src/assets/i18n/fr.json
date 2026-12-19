@@ -1,4 +1,29 @@
 {
+  "wallet-guide": {
+    "title": "Assistant portefeuille",
+    "close": "Fermer",
+    "restart": "Autre question",
+    "warning": "Ne partagez jamais votre phrase de récupération, votre seed, votre clé privée ou votre mot de passe.",
+    "option": {
+      "transfer": "Je change de téléphone",
+      "backup": "Sauvegarder mon portefeuille",
+      "restore": "Restaurer une sauvegarde",
+      "save": "Comment conserver le fichier ?",
+      "file": "Fichier Nault",
+      "words": "Phrase de récupération ou seed",
+      "qr": "QR code"
+    },
+    "reply": {
+      "start": "Que souhaitez-vous faire ?",
+      "transfer": "Si vous avez encore accès à votre portefeuille, commencez par le sauvegarder. Sinon, utilisez une sauvegarde existante.",
+      "backup": "Fermez ce guide et ouvrez Gérer le portefeuille. Dans Exporter le portefeuille Nault, choisissez « Exporter en QR code » pour un transfert direct ou « Exporter dans un fichier » pour une sauvegarde hors ligne. Les deux exports sont chiffrés avec le mot de passe du portefeuille. Ne partagez ni le QR code ni le fichier.",
+      "restore": "Avant de remplacer un portefeuille, assurez-vous de pouvoir le restaurer. Quel type de sauvegarde avez-vous ?",
+      "save": "Conservez le fichier chiffré hors ligne et son mot de passe séparément. Gardez votre ancien appareil intact jusqu’à vérification des adresses restaurées.",
+      "file": "Fermez ce guide. Dans Configurer le portefeuille, choisissez Importer un portefeuille chiffré, puis Importer depuis un fichier. Sélectionnez votre sauvegarde et saisissez son mot de passe uniquement dans Nault. Vérifiez ensuite vos adresses.",
+      "words": "Fermez ce guide. Dans Configurer le portefeuille, sélectionnez le format correspondant à votre sauvegarde. Saisissez le secret uniquement dans Nault, à l’abri des regards. Vérifiez ensuite vos adresses.",
+      "qr": "Fermez ce guide. Dans Configurer le portefeuille, choisissez Importer un portefeuille chiffré, puis Importer depuis un QR code. Scannez le QR code d’exportation de votre portefeuille et saisissez le mot de passe uniquement dans Nault. Vérifiez ensuite vos adresses."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "Impossible de conserver les diagnostics. Exportez votre rapport avant de recharger l’application.",
     "erased": "Événements de diagnostic effacés. L’aperçu a été actualisé.",
@@ -718,8 +743,8 @@
     "word-count": "12, 15, 18, 21 ou 24 mots",
     "more": "Autres options",
     "import-file-key": "Importer un fichier ou une clé privée",
-    "import-file": "Importer un fichier",
-    "exported-wallet": "Portefeuille Nault exporté",
+    "import-file": "Importer un portefeuille chiffré",
+    "exported-wallet": "QR code ou fichier Nault",
     "import-private-key": "Importer une clé privée",
     "import-expanded-key": "Importer une clé privée étendue",
     "nano-mnemonic": "Phrase mnémonique Nano",
@@ -767,7 +792,7 @@
     "private-note": "Une clé privée donne accès à un seul compte.",
     "private-multi": "Pour importer plutôt une seed de récupération multicompte,",
     "click-here": "cliquez ici",
-    "file-description": "Si vous avez exporté votre portefeuille Nault dans un fichier, utilisez le bouton ci-dessous pour l'importer.",
+    "file-description": "Si vous avez exporté votre portefeuille avec un mot de passe, utilisez un des deux boutons ci-dessous pour l'importer.",
     "seed-description": "Saisissez votre seed secrète de récupération ci-dessous.",
     "mnemonic-description": "Saisissez votre phrase secrète de récupération ci-dessous.",
     "mnemonic-ledger": "Si elle provient d'une Ledger ou d'un portefeuille multidevise, choisissez",

@@ -1,4 +1,29 @@
 {
+  "wallet-guide": {
+    "title": "Tegnebogsassistent",
+    "close": "Luk",
+    "restart": "Et andet spørgsmål",
+    "warning": "Del aldrig din gendannelsesfrase, dit seed, din private nøgle eller din adgangskode.",
+    "option": {
+      "transfer": "Jeg skifter telefon",
+      "backup": "Sikkerhedskopiér tegnebogen",
+      "restore": "Gendan en sikkerhedskopi",
+      "save": "Hvordan gemmer jeg filen?",
+      "file": "Nault-fil",
+      "words": "Gendannelsesfrase eller seed",
+      "qr": "QR-kode"
+    },
+    "reply": {
+      "start": "Hvad vil du gøre?",
+      "transfer": "Har du stadig adgang, så lav en sikkerhedskopi først. Brug ellers en eksisterende kopi.",
+      "backup": "Luk guiden. Brug QR-koden til overførsel eller filen til en offline sikkerhedskopi. Begge er krypteret med tegnebogens adgangskode. Del dem ikke. Administrer tegnebog → Eksporter Nault tegnebog → Eksportér som QR-kode / Eksporter som fil",
+      "restore": "Kontrollér, at du kan gendanne tegnebogen, før du erstatter den. Hvilken kopi har du?",
+      "save": "Gem den krypterede fil offline og adgangskoden separat. Behold den gamle enhed, indtil du har kontrolleret de gendannede adresser.",
+      "file": "Luk guiden. Importér filen under opsætning af tegnebogen. Indtast kun adgangskoden i Nault. Kontrollér adresserne.",
+      "words": "Luk guiden. Vælg det rigtige format under opsætning af tegnebogen. Indtast kun hemmelige oplysninger i Nault uden tilskuere. Kontrollér adresserne.",
+      "qr": "Luk guiden. Importér en krypteret tegnebog via QR-kode under opsætningen. Scan eksportkoden, og indtast kun adgangskoden i Nault."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "Diagnostikken kunne ikke bevares. Eksportér rapporten, før du genindlæser.",
     "erased": "Diagnosehændelser slettet. Forhåndsvisningen er opdateret.",
@@ -772,8 +797,8 @@
     "word-count": "12, 15, 18, 21 eller 24 ord",
     "more": "Flere muligheder",
     "import-file-key": "Importer fra fil eller en privat nøgle",
-    "import-file": "Importer fil",
-    "exported-wallet": "eksporteret Nault tegnebog",
+    "import-file": "Importér krypteret tegnebog",
+    "exported-wallet": "QR-kode eller Nault-fil",
     "import-private-key": "Importer privat nøgle",
     "import-expanded-key": "Importer udvidet privat nøgle",
     "nano-mnemonic": "Nano Mnemonic",
@@ -821,7 +846,7 @@
     "private-note": "En privat nøgle giver adgang til præcis én konto.",
     "private-multi": "For at importere et gendannelsesseed for flere konti i stedet,",
     "click-here": "klik her",
-    "file-description": "Hvis du eksporterede din Nault tegnebog til en fil, skal du bruge knappen nedenfor til at importere den.",
+    "file-description": "Hvis du har eksporteret tegnebogen med en adgangskode, kan du importere den med en af de to knapper nedenfor.",
     "seed-description": "Indtast dit hemmelige gendannelsesfrø nedenfor.",
     "mnemonic-description": "Indtast din hemmelige gendannelsessætning nedenfor.",
     "mnemonic-ledger": "Hvis det kom fra en Ledger eller en anden multivaluta-pung, skal du vælge",

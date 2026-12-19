@@ -1,3 +1,4 @@
+import { createOfflineWallet } from './test-wallet';
 import { test, expect } from '@playwright/test';
 test('Nault boots into its actual wallet shell, not its loading placeholder', async ({ page }) => {
   await page.goto('/');
@@ -188,18 +189,9 @@ test('Recovery import requires valid seed format and a valid 24-word Nano checks
 });
 
 test('Password change requires an unlocked wallet and clears its fields on relock', async ({ page }) => {
-  const password = 'fictional-test-wallet-password-2026';
-  await page.goto('/configure-wallet');
-  const setup = page.locator('app-configure-wallet');
-  await setup.locator('button.wallet-option').first().click();
-  const passwords = setup.locator('input[type=password]');
-  await passwords.nth(0).fill(password);
-  await passwords.nth(1).fill(password);
-  await setup.locator('.uk-card-footer button').click();
-  await expect(setup.locator('#create-wallet')).toBeVisible();
-  await setup.locator('input[type=checkbox]').check();
-  await setup.locator('#create-wallet').click();
-  await expect(setup.locator('button[routerlink="/accounts"]')).toBeVisible();
+  // Includes local wallet encryption and multiple page loads on shared CI runners.
+  test.setTimeout(90_000);
+  const { password } = await createOfflineWallet(page);
   // Reloading restores the encrypted test wallet in its locked state.
   await page.goto('/manage-wallet');
   const manage = page.locator('app-manage-wallet');

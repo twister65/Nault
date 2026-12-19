@@ -1,6 +1,8 @@
 import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './e2e',
+  // Avoid concurrent wallet encryption and browser contention on shared runners.
+  workers: process.env.CI ? 1 : undefined,
   timeout: 30_000,
   expect: { timeout: 20_000 },
   use: {

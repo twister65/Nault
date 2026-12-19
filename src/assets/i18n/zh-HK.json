@@ -1,4 +1,29 @@
 {
+  "wallet-guide": {
+    "title": "錢包助手",
+    "close": "關閉",
+    "restart": "其他問題",
+    "warning": "切勿分享助記詞、種子、私鑰或密碼。",
+    "option": {
+      "transfer": "更換手機",
+      "backup": "備份錢包",
+      "restore": "還原備份",
+      "save": "如何儲存檔案？",
+      "file": "Nault 檔案",
+      "words": "助記詞或種子",
+      "qr": "二維碼"
+    },
+    "reply": {
+      "start": "您想做甚麼？",
+      "transfer": "如果仍可存取錢包，請先備份。否則請使用現有備份。",
+      "backup": "關閉指南。使用二維碼直接轉移錢包，或匯出檔案作離線備份。兩者均以錢包密碼加密，請勿分享。 管理錢包 → 匯出 Nault 錢包 → 匯出為 QR 碼 / 匯出為檔案",
+      "restore": "取代錢包前，請確保可以還原目前的錢包。您有哪種備份？",
+      "save": "請離線儲存加密檔案，並分開保管密碼。核對還原的地址前，請保留舊裝置上的資料。",
+      "file": "關閉指南，在錢包設定中匯入檔案。只在 Nault 中輸入密碼，然後核對地址。",
+      "words": "關閉指南，在錢包設定中選擇相應格式。請避開他人視線，只在 Nault 中輸入機密資料，然後核對地址。",
+      "qr": "關閉指南，在錢包設定中選擇匯入加密錢包，再選擇從二維碼匯入。掃描匯出錢包的二維碼，只在 Nault 中輸入密碼。"
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "無法保留診斷記錄。請在重新載入前匯出報告。",
     "erased": "已清除診斷事件並更新預覽。",
@@ -772,8 +797,8 @@
     "word-count": "12、15、18、21 或 24 個字詞",
     "more": "更多選項",
     "import-file-key": "從檔案或私鑰匯入",
-    "import-file": "匯入檔案",
-    "exported-wallet": "已匯出的 Nault 錢包",
+    "import-file": "匯入加密錢包",
+    "exported-wallet": "二維碼或 Nault 檔案",
     "import-private-key": "匯入私鑰",
     "import-expanded-key": "匯入擴展私鑰",
     "nano-mnemonic": "Nano 助記詞",
@@ -821,7 +846,7 @@
     "private-note": "一把私鑰只能存取一個帳戶。",
     "private-multi": "如要改為匯入多帳戶復原種子，",
     "click-here": "按此",
-    "file-description": "如果你曾將 Nault 錢包匯出成檔案，請按下方按鈕匯入。",
+    "file-description": "如果您使用密碼匯出了錢包，請使用下方兩個按鈕之一匯入錢包。",
     "seed-description": "請在下方輸入秘密復原種子。",
     "mnemonic-description": "請在下方輸入秘密復原助記詞。",
     "mnemonic-ledger": "如助記詞來自 Ledger 或其他多幣種錢包，請選擇",
