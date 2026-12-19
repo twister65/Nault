@@ -1041,6 +1041,7 @@
     "send-failed-detail": "Impossibile inviare la transazione: {{error}}",
     "receive-failed-detail": "Errore durante la ricezione della transazione: {{error}}",
     "receive-success": "Nano ricevuto con successo!",
+    "auto-receive-unconfirmed": "Impossibile confermare la ricezione automatica. Se la transazione è ancora in sospeso, prova a riceverla manualmente.",
     "receive-failed": "Errore durante la ricezione della transazione. Per favore riprova.",
     "rep-select-account": "Seleziona almeno un account per cambiarne il rappresentante.",
     "rep-invalid": "Conto rappresentante non valido.",

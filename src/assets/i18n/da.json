@@ -1041,6 +1041,7 @@
     "send-failed-detail": "Kan ikke sende transaktion: {{error}}",
     "receive-failed-detail": "Fejl ved modtagelse af transaktion: {{error}}",
     "receive-success": "Nano modtaget med succes!",
+    "auto-receive-unconfirmed": "Den automatiske modtagelse kunne ikke bekræftes. Hvis transaktionen stadig afventer modtagelse, så prøv at modtage den manuelt.",
     "receive-failed": "Fejl ved modtagelse af transaktion. Prøv venligst igen.",
     "rep-select-account": "Vælg mindst én konto for at ændre dens repræsentant.",
     "rep-invalid": "Ugyldig repræsentantkonto.",

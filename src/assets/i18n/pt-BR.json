@@ -1041,6 +1041,7 @@
     "send-failed-detail": "Não foi possível enviar a transação: {{error}}",
     "receive-failed-detail": "Erro ao receber transação: {{error}}",
     "receive-success": "Nano recebido com sucesso!",
+    "auto-receive-unconfirmed": "Não foi possível confirmar o recebimento automático. Se a transação ainda estiver pendente, tente recebê-la manualmente.",
     "receive-failed": "Erro ao receber transação. Por favor, tente novamente.",
     "rep-select-account": "Selecione pelo menos uma conta para alterar seu representante.",
     "rep-invalid": "Conta de representante inválida.",
