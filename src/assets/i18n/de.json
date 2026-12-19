@@ -332,6 +332,7 @@
     "send-failed-detail": "Transaktion konnte nicht gesendet werden: {{error}}",
     "receive-failed-detail": "Fehler beim Empfangen der Transaktion: {{error}}",
     "receive-success": "Nano erfolgreich empfangen!",
+    "auto-receive-unconfirmed": "Der automatische Empfang konnte nicht bestätigt werden. Falls die Transaktion noch aussteht, versuchen Sie, sie manuell zu empfangen.",
     "receive-failed": "Fehler beim Empfangen der Transaktion. Bitte erneut versuchen.",
     "rep-select-account": "Wählen Sie mindestens ein Konto aus, dessen Repräsentant geändert werden soll.",
     "rep-invalid": "Ungültiges Repräsentantenkonto.",

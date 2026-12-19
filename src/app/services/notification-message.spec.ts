@@ -7,6 +7,7 @@ describe('localizeNotificationMessage', () => {
         'ui-notifications.pending-unlock-multiple': 'Des transactions entrantes sont en attente — déverrouillez le portefeuille pour les recevoir.',
         'ui-notifications.pwa-update-ready': 'Une mise à jour a été installée en arrière-plan et sera appliquée au prochain démarrage.',
         'ui-notifications.node-offline': 'Impossible de se connecter au nœud Nano. Les soldes affichés peuvent être inexacts !',
+        'ui-notifications.auto-receive-unconfirmed': 'Impossible de confirmer la réception automatique. Si la transaction est toujours en attente, essayez de la recevoir manuellement.',
         'ui-notifications.refresh-balance-failed': 'Impossible d’actualiser les soldes. Vérifiez votre connexion.',
         'ui-notifications.nano-price-unavailable': 'Impossible de récupérer le dernier cours du Nano. Vérifiez votre connexion Internet ou les paramètres de votre bloqueur de publicités, puis actualisez la page pour afficher des montants en monnaie fiduciaire à jour.',
         'ui-notifications.ledger-pending-reconnect': 'Des Ӿ sont en attente de réception. Déverrouillez votre Ledger, ouvrez l’application Nano, puis cliquez sur « Reconnecter » pour les recevoir.',
@@ -48,6 +49,7 @@ describe('localizeNotificationMessage', () => {
     });
 
     it('localizes the balance refresh error emitted at offline startup', () => {
+        expect(localizeNotificationMessage('There was a problem receiving the transaction, try manually!', translate)).toBe('Impossible de confirmer la réception automatique. Si la transaction est toujours en attente, essayez de la recevoir manuellement.');
         expect(localizeNotificationMessage('Unable to refresh balances. Check your connection.', translate)).toBe('Impossible d’actualiser les soldes. Vérifiez votre connexion.');
     });
 

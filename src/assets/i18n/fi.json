@@ -1041,6 +1041,7 @@
     "send-failed-detail": "Tapahtumaa ei voi lähettää: {{error}}",
     "receive-failed-detail": "Virhe tapahtuman vastaanottamisessa: {{error}}",
     "receive-success": "Nano vastaanotettu onnistuneesti!",
+    "auto-receive-unconfirmed": "Automaattista vastaanottoa ei voitu vahvistaa. Jos tapahtuma on vielä kesken, yritä vastaanottaa se manuaalisesti.",
     "receive-failed": "Virhe tapahtuman vastaanottamisessa. Yritä uudelleen.",
     "rep-select-account": "Valitse vähintään yksi tili vaihtaaksesi sen edustajaa.",
     "rep-invalid": "Virheellinen edustajatili.",

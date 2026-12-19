@@ -1041,6 +1041,7 @@
     "send-failed-detail": "거래를 보낼 수 없습니다: {{error}}",
     "receive-failed-detail": "거래 수신 오류: {{error}}",
     "receive-success": "Nano 수신 성공!",
+    "auto-receive-unconfirmed": "자동 수신을 확인할 수 없습니다. 거래가 아직 대기 중이면 수동으로 받아 보세요.",
     "receive-failed": "거래 수신 중 오류가 발생했습니다. 다시 시도해 주세요.",
     "rep-select-account": "대표자를 변경하려면 하나 이상의 계정을 선택하세요.",
     "rep-invalid": "대표계정이 잘못되었습니다.",

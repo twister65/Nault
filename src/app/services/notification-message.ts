@@ -15,6 +15,8 @@ export function localizeNotificationMessage(message: string, translate: Notifica
       return translate('ui-notifications.pwa-update-ready');
     case 'Unable to connect to the nano node, your balances may be inaccurate!':
       return translate('ui-notifications.node-offline');
+    case 'There was a problem receiving the transaction, try manually!':
+      return translate('ui-notifications.auto-receive-unconfirmed');
     case 'Unable to refresh balances. Check your connection.':
       return translate('ui-notifications.refresh-balance-failed');
     case 'There was an issue retrieving latest nano price.  Ensure your AdBlocker is disabled on this page then reload to see accurate FIAT values.':
