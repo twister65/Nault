@@ -11,12 +11,12 @@
       "save": "¿Cómo guardo el archivo?",
       "file": "Archivo de Nault",
       "words": "Frase de recuperación o semilla",
-      "qr": "Importar un código QR"
+      "qr": "Código QR"
     },
     "reply": {
       "start": "¿Qué quieres hacer?",
       "transfer": "Si aún tienes acceso, crea una copia. Si no, usa una copia existente.",
-      "backup": "Para una cartera de software, cierra la guía. En Gestionar cartera, exporta la cartera de Nault a un archivo. No compartas el archivo ni el código QR.",
+      "backup": "Cierra la guía. Usa el código QR para transferir la cartera o el archivo para guardarla sin conexión. Ambos se cifran con tu contraseña. No los compartas. Administrar cartera → Exportar cartera Nault → Exportar como código QR / Exportar como archivo",
       "restore": "Antes de sustituir tu cartera, comprueba que puedes restaurarla. ¿Qué copia tienes?",
       "save": "Guarda el archivo cifrado sin conexión y la contraseña por separado. Conserva el dispositivo anterior hasta verificar las direcciones restauradas.",
       "file": "Cierra la guía. En Configurar cartera, importa el archivo e introduce su contraseña solo en Nault. Verifica las direcciones.",

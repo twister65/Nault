@@ -11,12 +11,12 @@
       "save": "Hvordan gemmer jeg filen?",
       "file": "Nault-fil",
       "words": "Gendannelsesfrase eller seed",
-      "qr": "Importér QR-kode"
+      "qr": "QR-kode"
     },
     "reply": {
       "start": "Hvad vil du gøre?",
       "transfer": "Har du stadig adgang, så lav en sikkerhedskopi først. Brug ellers en eksisterende kopi.",
-      "backup": "For en softwaretegnebog skal du lukke guiden og eksportere Nault-tegnebogen som fil under administration af tegnebogen. Del hverken filen eller QR-koden.",
+      "backup": "Luk guiden. Brug QR-koden til overførsel eller filen til en offline sikkerhedskopi. Begge er krypteret med tegnebogens adgangskode. Del dem ikke. Administrer tegnebog → Eksporter Nault tegnebog → Eksportér som QR-kode / Eksporter som fil",
       "restore": "Kontrollér, at du kan gendanne tegnebogen, før du erstatter den. Hvilken kopi har du?",
       "save": "Gem den krypterede fil offline og adgangskoden separat. Behold den gamle enhed, indtil du har kontrolleret de gendannede adresser.",
       "file": "Luk guiden. Importér filen under opsætning af tegnebogen. Indtast kun adgangskoden i Nault. Kontrollér adresserne.",

@@ -12,6 +12,7 @@ test('local wallet guide branches offline and resets on dismissal', async ({ pag
   await panel.getByText('I am changing phones').click();
   await panel.getByText('Back up my wallet').click();
   await expect(panel).toContainText('Export as file');
+  await expect(panel).toContainText('Export as QR code');
   await panel.getByText('How do I store the file?').click();
   await expect(panel).toContainText('Keep the encrypted file offline');
   await panel.getByText('Restore a backup').click();
@@ -40,9 +41,13 @@ test.describe('French mobile guide', () => {
     await page.goto('/about-nault');
     await page.getByRole('button', { name: 'Assistant portefeuille' }).click();
     const panel = page.getByRole('dialog', { name: 'Assistant portefeuille' });
+    await panel.getByText('Sauvegarder mon portefeuille').click();
+    await expect(panel).toContainText('Exporter en QR code');
+    await expect(panel).toContainText('Exporter dans un fichier');
+    await panel.getByText('Autre question').click();
     await panel.getByText('Restaurer une sauvegarde').click();
     await expect(panel).toContainText('Quel type de sauvegarde');
-    await panel.getByText('Importer un QR code').click();
+    await panel.getByRole('button', { name: 'QR code', exact: true }).click();
     await expect(panel).toContainText('Importer depuis un QR code');
     await panel.getByText('Autre question').click();
     await panel.getByText('Restaurer une sauvegarde').click();

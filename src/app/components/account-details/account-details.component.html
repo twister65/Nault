@@ -300,15 +300,7 @@
                 !== accountHistory[transactionIdx - 1].local_date_string
               )
             )"
-          >{{
-              (transaction.local_date_string === dateStringToday)
-            ? 'Today'
-            : (
-                (transaction.local_date_string === dateStringYesterday)
-              ? 'Yesterday'
-              : transaction.local_date_string
-            )
-          }}</div>
+          >{{ dates.heading(transaction.local_date_string) }}</div>
           <app-nano-transaction-mobile
             [transaction]="transaction"
             [settingIdenticonsStyle]="settings.settings.identiconsStyle"

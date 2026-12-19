@@ -11,12 +11,12 @@
       "save": "How do I store the file?",
       "file": "Nault file",
       "words": "Recovery phrase or seed",
-      "qr": "Import a QR code"
+      "qr": "QR code"
     },
     "reply": {
       "start": "What would you like to do?",
       "transfer": "If you still have access to your wallet, back it up first. Otherwise, use an existing backup.",
-      "backup": "For a software wallet, close this guide and open Manage Wallet. Under Export Nault wallet, choose Export as file. Keep both the file and QR code private.",
+      "backup": "Close this guide and open Manage Wallet. Under Export Nault wallet, choose Export as QR code for a direct transfer or Export as file for an offline backup. Both use your wallet password for encryption. Keep the QR code and file private.",
       "restore": "Before replacing a wallet, make sure you can restore it. What kind of backup do you have?",
       "save": "Keep the encrypted file offline and store its password separately. Keep your old device intact until you verify the restored addresses.",
       "file": "Close this guide. In Configure Wallet, choose Import an encrypted wallet, then Import from File. Select your backup and enter its password only in Nault. Then check your addresses.",

@@ -11,12 +11,12 @@
       "save": "Come conservo il file?",
       "file": "File Nault",
       "words": "Frase di recupero o seed",
-      "qr": "Importa un codice QR"
+      "qr": "Codice QR"
     },
     "reply": {
       "start": "Cosa vuoi fare?",
       "transfer": "Se hai ancora accesso, crea prima un backup. Altrimenti usa un backup esistente.",
-      "backup": "Per un portafoglio software, chiudi la guida e apri la gestione del portafoglio. Esporta il portafoglio Nault in un file. Non condividere il file o il codice QR.",
+      "backup": "Chiudi la guida. Usa il codice QR per il trasferimento o il file per il backup offline. Entrambi sono cifrati con la password del portafoglio. Non condividerli. Gestisci Portafoglio → Esporta portafoglio Nault → Esporta come codice QR / Esporta come file",
       "restore": "Prima di sostituire il portafoglio, assicurati di poterlo ripristinare. Quale backup hai?",
       "save": "Conserva il file cifrato offline e la password separatamente. Tieni il vecchio dispositivo finché non hai verificato gli indirizzi ripristinati.",
       "file": "Chiudi la guida. Nella configurazione del portafoglio importa il file e inserisci la password solo in Nault. Verifica gli indirizzi.",

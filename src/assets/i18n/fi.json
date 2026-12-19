@@ -11,12 +11,12 @@
       "save": "Miten säilytän tiedoston?",
       "file": "Nault-tiedosto",
       "words": "Palautuslause tai siemenarvo",
-      "qr": "Tuo QR-koodi"
+      "qr": "QR-koodi"
     },
     "reply": {
       "start": "Mitä haluat tehdä?",
       "transfer": "Jos pääset vielä lompakkoon, varmuuskopioi se ensin. Muuten käytä aiempaa varmuuskopiota.",
-      "backup": "Jos käytät ohjelmistolompakkoa, sulje opas ja vie Nault-lompakko tiedostoon lompakon hallinnasta. Älä jaa tiedostoa tai QR-koodia.",
+      "backup": "Sulje opas. Käytä siirtoon QR-koodia tai varmuuskopiointiin tiedostoa. Molemmat salataan lompakon salasanalla. Älä jaa niitä. Hallinnoi lompakkoa → Vie Nault-lompakko → Vie QR-koodina / Vie tiedostona",
       "restore": "Varmista ennen lompakon korvaamista, että voit palauttaa sen. Millainen varmuuskopio sinulla on?",
       "save": "Säilytä salattu tiedosto ilman verkkoyhteyttä ja salasana erillään. Säilytä vanha laite, kunnes olet tarkistanut palautetut osoitteet.",
       "file": "Sulje opas. Tuo tiedosto lompakon käyttöönotossa ja kirjoita salasana vain Naultiin. Tarkista osoitteet.",

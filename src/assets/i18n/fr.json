@@ -11,12 +11,12 @@
       "save": "Comment conserver le fichier ?",
       "file": "Fichier Nault",
       "words": "Phrase de récupération ou seed",
-      "qr": "Importer un QR code"
+      "qr": "QR code"
     },
     "reply": {
       "start": "Que souhaitez-vous faire ?",
       "transfer": "Si vous avez encore accès à votre portefeuille, commencez par le sauvegarder. Sinon, utilisez une sauvegarde existante.",
-      "backup": "Pour un portefeuille logiciel, fermez ce guide et ouvrez Gérer le portefeuille. Dans Exporter le portefeuille Nault, choisissez Exporter dans un fichier. Ne partagez ni le fichier ni le QR code.",
+      "backup": "Fermez ce guide et ouvrez Gérer le portefeuille. Dans Exporter le portefeuille Nault, choisissez « Exporter en QR code » pour un transfert direct ou « Exporter dans un fichier » pour une sauvegarde hors ligne. Les deux exports sont chiffrés avec le mot de passe du portefeuille. Ne partagez ni le QR code ni le fichier.",
       "restore": "Avant de remplacer un portefeuille, assurez-vous de pouvoir le restaurer. Quel type de sauvegarde avez-vous ?",
       "save": "Conservez le fichier chiffré hors ligne et son mot de passe séparément. Gardez votre ancien appareil intact jusqu’à vérification des adresses restaurées.",
       "file": "Fermez ce guide. Dans Configurer le portefeuille, choisissez Importer un portefeuille chiffré, puis Importer depuis un fichier. Sélectionnez votre sauvegarde et saisissez son mot de passe uniquement dans Nault. Vérifiez ensuite vos adresses.",

@@ -11,12 +11,12 @@
       "save": "Wie bewahre ich die Datei auf?",
       "file": "Nault-Datei",
       "words": "Wiederherstellungsphrase oder Seed",
-      "qr": "QR-Code importieren"
+      "qr": "QR-Code"
     },
     "reply": {
       "start": "Was möchtest du tun?",
       "transfer": "Wenn du noch Zugriff hast, sichere zuerst deine Wallet. Verwende sonst eine vorhandene Sicherung.",
-      "backup": "Bei einer Software-Wallet schließe die Hilfe und exportiere die Nault-Wallet in der Wallet-Verwaltung als Datei. Halte Datei und QR-Code geheim.",
+      "backup": "Schließe die Hilfe. Übertrage die Wallet per QR-Code oder sichere sie als Datei. Beide Exporte sind mit dem Wallet-Passwort verschlüsselt. Halte sie geheim. Wallet verwalten → Nault-Wallet exportieren → Als QR-Code exportieren / Als Datei exportieren",
       "restore": "Prüfe vor dem Ersetzen, ob du deine Wallet wiederherstellen kannst. Welche Sicherung hast du?",
       "save": "Bewahre die verschlüsselte Datei offline und das Passwort separat auf. Behalte das alte Gerät, bis du die wiederhergestellten Adressen geprüft hast.",
       "file": "Schließe die Hilfe. Importiere die Datei in der Wallet-Einrichtung. Gib das Passwort nur in Nault ein. Prüfe die Adressen.",
