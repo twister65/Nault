@@ -987,6 +987,7 @@
     "send-failed-detail": "Unable to send transaction: {{error}}",
     "receive-failed-detail": "Error receiving transaction: {{error}}",
     "receive-success": "Nano received successfully!",
+    "auto-receive-unconfirmed": "Automatic receipt could not be confirmed. If the transaction is still pending, try receiving it manually.",
     "receive-failed": "Error receiving transaction. Please try again.",
     "rep-select-account": "Select at least one account to change its representative.",
     "rep-invalid": "Invalid representative account.",

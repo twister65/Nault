@@ -1041,6 +1041,7 @@
     "send-failed-detail": "トランザクションを送信できません: {{error}}",
     "receive-failed-detail": "トランザクション受信エラー: {{error}}",
     "receive-success": "Nano を無事受け取りました！",
+    "auto-receive-unconfirmed": "自動受取を確認できませんでした。取引がまだ保留中の場合は、手動で受け取ってみてください。",
     "receive-failed": "トランザクション受信中にエラーが発生しました。もう一度試してください。",
     "rep-select-account": "代表者を変更するには、アカウントを少なくとも 1 つ選択してください。",
     "rep-invalid": "代表アカウントが無効です。",
