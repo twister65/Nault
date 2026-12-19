@@ -180,6 +180,7 @@ export class WalletService {
   // Reflect account additions, removals and wallet replacement in Web Push enrollment.
   readonly accountsChanged$ = new Subject<void>();
   processingPending = false;
+  private reconcilingReceive = false;
   // A manual receive may be waiting for wallet unlock. Reserve its account
   // before showing the unlock dialog so unlockWallet() cannot concurrently
   // auto-receive from that account. Other accounts may still auto-receive.
@@ -331,7 +332,7 @@ export class WalletService {
             // Incoming transaction
             if (this.addressBook.getTransactionTrackingById(addressLink)) {
               this.notifications.sendInfo(`Tracked address ${accountHrefLink} can now receive ${trackedAmount} Ӿ`, { length: 10000 });
-              console.log(`Tracked incoming block to: ${address} - Ӿ${trackedAmount}`);
+              console.log(`Tracked incoming block to: ${addressLink} - Ӿ${trackedAmount}`);
             }
             // Outgoing transaction
             if (this.addressBook.getTransactionTrackingById(address)) {
@@ -1372,7 +1373,8 @@ export class WalletService {
 
     this.wallet.balanceInitialized = true;
 
-    if (this.wallet.pendingBlocks.length) {
+    // A verification refresh must not schedule another attempt at the same source.
+    if (this.wallet.pendingBlocks.length && !this.reconcilingReceive) {
       // Receiving a block calls reloadBalances(): do not await it from inside
       // the current balance-refresh promise (that would deadlock).
       setTimeout(() => {
@@ -1581,6 +1583,27 @@ export class WalletService {
     return result;
   }
 
+  private async confirmedReceive(account: string, source: string): Promise<string | null> {
+    this.reconcilingReceive = true;
+    try {
+      await this.reloadBalances().catch(() => this.notifications.sendWarning('Unable to refresh balances. Check your connection.'));
+      // A stale or incomplete receivable list alone cannot prove receipt.
+      const { history } = await this.api.accountHistory(account, 25, true);
+      if (!Array.isArray(history)) return null;
+      const match = history.find(block =>
+        block?.type === 'state' && (block.subtype === 'receive' || block.subtype === 'open') &&
+        (block.confirmed === true || block.confirmed === 'true') &&
+        typeof block.link === 'string' && block.link.toUpperCase() === source.toUpperCase() &&
+        typeof block.hash === 'string' && /^[a-f0-9]{64}$/i.test(block.hash)
+      );
+      return match?.hash ?? null;
+    } catch {
+      return null;
+    } finally {
+      this.reconcilingReceive = false;
+    }
+  }
+
   async processPendingBlocks() {
     if (this.processingPending || this.wallet.locked || !this.wallet.pendingBlocks.length || this.appSettings.settings.pendingOption === 'manual') return;
     if (this.isLedgerWallet() && this.ledgerService.ledger.status !== LedgerStatus.READY) {
@@ -1598,23 +1621,36 @@ export class WalletService {
     // on the Ledger again by any automatic trigger. Other pending sources may
     // still be processed; explicit manual receive bypasses this queue.
     const nextBlock = this.wallet.pendingBlocks.find(
-      block => !this.rejectedAutoReceiveHashes.has(block.hash) &&
+      block => !this.successfulBlocks.includes(block.hash) &&
+        !this.rejectedAutoReceiveHashes.has(block.hash) &&
         !this.manualReceiveAccounts?.has(block.account)
     );
     if (!nextBlock) return;
 
-    this.processingPending = true;
-    if (this.successfulBlocks.includes(nextBlock.hash)) {
-      return setTimeout(() => this.processPendingBlocks(), 1500); // Block has already been processed
-    }
     const walletAccount = this.getWalletAccount(nextBlock.account);
-    if (!walletAccount) {
-      this.processingPending = false;
-      return; // Dispose of the block, no matching account
-    }
+    if (!walletAccount) return;
 
-    const newHash = await this.nanoBlock.generateReceive(walletAccount, nextBlock.hash, this.isLedgerWallet());
-    if (newHash) {
+    this.processingPending = true;
+    try {
+      const ledger = this.isLedgerWallet();
+      let newHash: string | null;
+      try {
+        newHash = await this.nanoBlock.generateReceive(walletAccount, nextBlock.hash, ledger);
+      } catch (error) {
+        if (ledger) throw error;
+        newHash = null;
+      }
+
+      const needsVerification = !newHash;
+      if (needsVerification) {
+        if (ledger) return null; // Preserve Ledger cancellation.
+        newHash = await this.confirmedReceive(nextBlock.account, nextBlock.hash);
+        if (this.getWalletAccount(nextBlock.account) !== walletAccount) return;
+        if (!newHash) {
+          return this.notifications.sendError(`There was a problem receiving the transaction, try manually!`, {length: 10000});
+        }
+      }
+
       if (this.successfulBlocks.length >= 15) this.successfulBlocks.shift();
       this.successfulBlocks.push(nextBlock.hash);
 
@@ -1625,7 +1661,7 @@ export class WalletService {
       // remove after processing
       // list also updated with reloadBalances but not if called too fast
       this.removePendingBlock(nextBlock.hash);
-      await this.reloadBalances();
+      if (!needsVerification) await this.reloadBalances();
       this.wallet.pendingBlocksUpdate$.next({
         account: nextBlock.account,
         sourceHash: nextBlock.hash,
@@ -1633,16 +1669,9 @@ export class WalletService {
         hasBeenReceived: true,
       });
       this.wallet.pendingBlocksUpdate$.next(null);
-    } else {
-      if (this.isLedgerWallet()) {
-        this.processingPending = false;
-        return null; // Denied to receive, stop processing
-      }
+    } finally {
       this.processingPending = false;
-      return this.notifications.sendError(`There was a problem receiving the transaction, try manually!`, {length: 10000});
     }
-
-    this.processingPending = false;
 
     setTimeout(() => this.processPendingBlocks(), 1500);
   }

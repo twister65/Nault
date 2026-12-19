@@ -34,6 +34,68 @@ describe('WalletService rejected Ledger auto-receive (0x6985)', () => {
         return { service, rejected$, nanoBlock };
     }
 
+    describe('software wallet automatic receive verification', () => {
+        const source = 'A'.repeat(64);
+        const receive = { type: 'state', subtype: 'receive', link: source.toLowerCase(), confirmed: 'true', hash: 'B'.repeat(64) };
+
+        function softwareWallet() {
+            const { service, nanoBlock } = setup();
+            service.wallet.type = 'seed';
+            service.wallet.pendingBlocks[0].hash = source;
+            const accountHistory = vi.fn().mockResolvedValue({ history: [receive] });
+            const notifications = { sendError: vi.fn(), sendSuccess: vi.fn(), removeNotification: vi.fn(), sendWarning: vi.fn() };
+            Object.assign(service, {
+                api: { accountHistory }, notifications,
+                util: { nano: { rawToMnano: () => new BigNumber(1) } },
+                noZerosPipe: { transform: () => '1' }
+            });
+            const refresh = vi.spyOn(service, 'reloadBalances').mockResolvedValue(undefined);
+            return { service, nanoBlock, notifications, accountHistory, refresh };
+        }
+
+        it('recovers a confirmed receipt after a missing publish hash without republishing', async () => {
+            const { service, nanoBlock, notifications, accountHistory, refresh } = softwareWallet();
+            await service.processPendingBlocks();
+            expect(refresh).toHaveBeenCalledOnce();
+            expect(accountHistory).toHaveBeenCalledWith('nano_account', 25, true);
+            expect(service.wallet.pendingBlocks).toEqual([]);
+            expect(service.successfulBlocks).toContain(source);
+            expect(notifications.sendError).not.toHaveBeenCalled();
+            expect(notifications.sendSuccess).toHaveBeenCalledOnce();
+            expect(nanoBlock.generateReceive).toHaveBeenCalledOnce();
+        });
+
+        it('recognizes a confirmed open after a timeout', async () => {
+            const { service, nanoBlock, accountHistory, notifications } = softwareWallet();
+            nanoBlock.generateReceive.mockRejectedValue(new Error('timeout'));
+            accountHistory.mockResolvedValue({ history: [{ ...receive, confirmed: true, subtype: 'open' }] });
+            await service.processPendingBlocks();
+            expect(notifications.sendSuccess).toHaveBeenCalledOnce();
+            expect(service.processingPending).toBe(false);
+        });
+
+        for (const mismatch of [{ confirmed: 'false' }, { link: 'C'.repeat(64) }, { subtype: 'send' }, { hash: '' }]) {
+            it('keeps the warning despite an empty pending list for ' + JSON.stringify(mismatch), async () => {
+                const { service, accountHistory, notifications, refresh } = softwareWallet();
+                refresh.mockImplementation(async () => { service.wallet.pendingBlocks = []; });
+                accountHistory.mockResolvedValue({ history: [{ ...receive, ...mismatch }] });
+                await service.processPendingBlocks();
+                expect(notifications.sendError).toHaveBeenCalledOnce();
+                expect(notifications.sendSuccess).not.toHaveBeenCalled();
+                expect(service.processingPending).toBe(false);
+            });
+        }
+
+        it('releases the queue when verification is unavailable', async () => {
+            const { service, notifications, accountHistory } = softwareWallet();
+            accountHistory.mockRejectedValue(new Error('offline'));
+            await service.processPendingBlocks();
+            expect(notifications.sendError).toHaveBeenCalledOnce();
+            expect(service.processingPending).toBe(false);
+            expect(service.wallet.pendingBlocks).toHaveLength(1);
+        });
+    });
+
     it('does not automatically re-prompt the same pending receive after explicit rejection', async () => {
         const { service, rejected$, nanoBlock } = setup();
         nanoBlock.generateReceive.mockImplementation(async () => {
