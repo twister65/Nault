@@ -1,4 +1,27 @@
 {
+  "wallet-guide": {
+    "title": "Assistente del portafoglio",
+    "close": "Chiudi",
+    "restart": "Altra domanda",
+    "warning": "Non condividere mai la frase di recupero, il seed, la chiave privata o la password.",
+    "option": {
+      "transfer": "Cambio telefono",
+      "backup": "Esegui il backup",
+      "restore": "Ripristina un backup",
+      "save": "Come conservo il file?",
+      "file": "File Nault",
+      "words": "Frase di recupero o seed"
+    },
+    "reply": {
+      "start": "Cosa vuoi fare?",
+      "transfer": "Se hai ancora accesso, crea prima un backup. Altrimenti usa un backup esistente.",
+      "backup": "Per un portafoglio software, chiudi la guida e apri la gestione del portafoglio. Esporta il portafoglio Nault in un file. Non condividere il file o il codice QR.",
+      "restore": "Conserva il file cifrato offline e la password separatamente. Tieni il vecchio dispositivo finché non hai verificato gli indirizzi ripristinati.",
+      "save": "Prima di sostituire il portafoglio, assicurati di poterlo ripristinare. Quale backup hai?",
+      "file": "Chiudi la guida. Nella configurazione del portafoglio importa il file e inserisci la password solo in Nault. Verifica gli indirizzi.",
+      "words": "Chiudi la guida. Nella configurazione del portafoglio scegli il formato corretto. Inserisci i dati segreti in privato solo in Nault. Verifica gli indirizzi."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "Impossibile conservare i dati diagnostici. Esporta il rapporto prima di ricaricare l’applicazione.",
     "erased": "Eventi diagnostici cancellati. L’anteprima è stata aggiornata.",

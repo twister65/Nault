@@ -1,4 +1,27 @@
 {
+  "wallet-guide": {
+    "title": "Asistente de cartera",
+    "close": "Cerrar",
+    "restart": "Otra pregunta",
+    "warning": "Nunca compartas tu frase de recuperación, semilla, clave privada ni contraseña.",
+    "option": {
+      "transfer": "Cambio de teléfono",
+      "backup": "Crear una copia de seguridad",
+      "restore": "Restaurar una copia",
+      "save": "¿Cómo guardo el archivo?",
+      "file": "Archivo de Nault",
+      "words": "Frase de recuperación o semilla"
+    },
+    "reply": {
+      "start": "¿Qué quieres hacer?",
+      "transfer": "Si aún tienes acceso, crea una copia. Si no, usa una copia existente.",
+      "backup": "Para una cartera de software, cierra la guía. En Gestionar cartera, exporta la cartera de Nault a un archivo. No compartas el archivo ni el código QR.",
+      "restore": "Guarda el archivo cifrado sin conexión y la contraseña por separado. Conserva el dispositivo anterior hasta verificar las direcciones restauradas.",
+      "save": "Antes de sustituir tu cartera, comprueba que puedes restaurarla. ¿Qué copia tienes?",
+      "file": "Cierra la guía. En Configurar cartera, importa el archivo e introduce su contraseña solo en Nault. Verifica las direcciones.",
+      "words": "Cierra la guía. En Configurar cartera, elige el formato correcto. Introduce el secreto en privado y solo en Nault. Verifica las direcciones."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "No se pudieron conservar los diagnósticos. Exporta el informe antes de recargar la aplicación.",
     "erased": "Eventos de diagnóstico borrados. Se ha actualizado la vista previa.",

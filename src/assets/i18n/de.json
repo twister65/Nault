@@ -1,4 +1,27 @@
 {
+  "wallet-guide": {
+    "title": "Wallet-Assistent",
+    "close": "Schließen",
+    "restart": "Andere Frage",
+    "warning": "Gib niemals deine Wiederherstellungsphrase, deinen Seed, deinen privaten Schlüssel oder dein Passwort weiter.",
+    "option": {
+      "transfer": "Ich wechsle mein Handy",
+      "backup": "Wallet sichern",
+      "restore": "Sicherung wiederherstellen",
+      "save": "Wie bewahre ich die Datei auf?",
+      "file": "Nault-Datei",
+      "words": "Wiederherstellungsphrase oder Seed"
+    },
+    "reply": {
+      "start": "Was möchtest du tun?",
+      "transfer": "Wenn du noch Zugriff hast, sichere zuerst deine Wallet. Verwende sonst eine vorhandene Sicherung.",
+      "backup": "Bei einer Software-Wallet schließe die Hilfe und exportiere die Nault-Wallet in der Wallet-Verwaltung als Datei. Halte Datei und QR-Code geheim.",
+      "restore": "Bewahre die verschlüsselte Datei offline und das Passwort separat auf. Behalte das alte Gerät, bis du die wiederhergestellten Adressen geprüft hast.",
+      "save": "Prüfe vor dem Ersetzen, ob du deine Wallet wiederherstellen kannst. Welche Sicherung hast du?",
+      "file": "Schließe die Hilfe. Importiere die Datei in der Wallet-Einrichtung. Gib das Passwort nur in Nault ein. Prüfe die Adressen.",
+      "words": "Schließe die Hilfe. Wähle in der Wallet-Einrichtung das passende Format. Gib die geheimen Daten unbeobachtet und nur in Nault ein. Prüfe die Adressen."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "Die Diagnosedaten konnten nicht erhalten werden. Exportiere den Bericht vor dem Neuladen.",
     "erased": "Diagnoseereignisse gelöscht. Die Vorschau wurde aktualisiert.",

@@ -1,4 +1,27 @@
 {
+  "wallet-guide": {
+    "title": "Lompakkoavustaja",
+    "close": "Sulje",
+    "restart": "Muu kysymys",
+    "warning": "Älä koskaan jaa palautuslausetta, siemenarvoa, yksityistä avainta tai salasanaa.",
+    "option": {
+      "transfer": "Vaihdan puhelinta",
+      "backup": "Varmuuskopioi lompakko",
+      "restore": "Palauta varmuuskopio",
+      "save": "Miten säilytän tiedoston?",
+      "file": "Nault-tiedosto",
+      "words": "Palautuslause tai siemenarvo"
+    },
+    "reply": {
+      "start": "Mitä haluat tehdä?",
+      "transfer": "Jos pääset vielä lompakkoon, varmuuskopioi se ensin. Muuten käytä aiempaa varmuuskopiota.",
+      "backup": "Jos käytät ohjelmistolompakkoa, sulje opas ja vie Nault-lompakko tiedostoon lompakon hallinnasta. Älä jaa tiedostoa tai QR-koodia.",
+      "restore": "Säilytä salattu tiedosto ilman verkkoyhteyttä ja salasana erillään. Säilytä vanha laite, kunnes olet tarkistanut palautetut osoitteet.",
+      "save": "Varmista ennen lompakon korvaamista, että voit palauttaa sen. Millainen varmuuskopio sinulla on?",
+      "file": "Sulje opas. Tuo tiedosto lompakon käyttöönotossa ja kirjoita salasana vain Naultiin. Tarkista osoitteet.",
+      "words": "Sulje opas. Valitse oikea muoto lompakon käyttöönotossa. Syötä salaiset tiedot vain Naultiin muiden näkemättä. Tarkista osoitteet."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "Diagnostiikkatietoja ei voitu säilyttää. Vie raportti ennen uudelleenlatausta.",
     "erased": "Diagnostiikkatapahtumat poistettu. Esikatselu on päivitetty.",

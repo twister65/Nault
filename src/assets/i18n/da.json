@@ -1,4 +1,27 @@
 {
+  "wallet-guide": {
+    "title": "Tegnebogsassistent",
+    "close": "Luk",
+    "restart": "Et andet spørgsmål",
+    "warning": "Del aldrig din gendannelsesfrase, dit seed, din private nøgle eller din adgangskode.",
+    "option": {
+      "transfer": "Jeg skifter telefon",
+      "backup": "Sikkerhedskopiér tegnebogen",
+      "restore": "Gendan en sikkerhedskopi",
+      "save": "Hvordan gemmer jeg filen?",
+      "file": "Nault-fil",
+      "words": "Gendannelsesfrase eller seed"
+    },
+    "reply": {
+      "start": "Hvad vil du gøre?",
+      "transfer": "Har du stadig adgang, så lav en sikkerhedskopi først. Brug ellers en eksisterende kopi.",
+      "backup": "For en softwaretegnebog skal du lukke guiden og eksportere Nault-tegnebogen som fil under administration af tegnebogen. Del hverken filen eller QR-koden.",
+      "restore": "Gem den krypterede fil offline og adgangskoden separat. Behold den gamle enhed, indtil du har kontrolleret de gendannede adresser.",
+      "save": "Kontrollér, at du kan gendanne tegnebogen, før du erstatter den. Hvilken kopi har du?",
+      "file": "Luk guiden. Importér filen under opsætning af tegnebogen. Indtast kun adgangskoden i Nault. Kontrollér adresserne.",
+      "words": "Luk guiden. Vælg det rigtige format under opsætning af tegnebogen. Indtast kun hemmelige oplysninger i Nault uden tilskuere. Kontrollér adresserne."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "Diagnostikken kunne ikke bevares. Eksportér rapporten, før du genindlæser.",
     "erased": "Diagnosehændelser slettet. Forhåndsvisningen er opdateret.",

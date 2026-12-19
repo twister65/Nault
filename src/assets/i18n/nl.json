@@ -1,4 +1,27 @@
 {
+  "wallet-guide": {
+    "title": "Portemonneeassistent",
+    "close": "Sluiten",
+    "restart": "Andere vraag",
+    "warning": "Deel nooit je herstelzin, seed, privésleutel of wachtwoord.",
+    "option": {
+      "transfer": "Ik wissel van telefoon",
+      "backup": "Een back-up maken",
+      "restore": "Een back-up herstellen",
+      "save": "Hoe bewaar ik het bestand?",
+      "file": "Nault-bestand",
+      "words": "Herstelzin of seed"
+    },
+    "reply": {
+      "start": "Wat wil je doen?",
+      "transfer": "Maak eerst een back-up als je nog toegang hebt. Gebruik anders een bestaande back-up.",
+      "backup": "Sluit voor een softwareportemonnee de gids en exporteer de Nault-portemonnee via het beheer als bestand. Deel het bestand en de QR-code met niemand.",
+      "restore": "Bewaar het versleutelde bestand offline en het wachtwoord apart. Bewaar je oude apparaat tot je de herstelde adressen hebt gecontroleerd.",
+      "save": "Controleer of je de huidige portemonnee kunt herstellen voordat je deze vervangt. Welke back-up heb je?",
+      "file": "Sluit de gids. Importeer het bestand bij het instellen van de portemonnee en voer het wachtwoord alleen in Nault in. Controleer de adressen.",
+      "words": "Sluit de gids. Kies bij het instellen van de portemonnee het juiste formaat. Voer geheime gegevens alleen in Nault in zonder dat iemand meekijkt. Controleer de adressen."
+    }
+  },
   "diagnostic-report": {
     "reset-save-failed": "De diagnostische gegevens konden niet worden bewaard. Exporteer het rapport voordat je opnieuw laadt.",
     "erased": "Diagnosegebeurtenissen gewist. Het voorbeeld is bijgewerkt.",
