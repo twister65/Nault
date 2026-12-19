@@ -4,6 +4,11 @@
 export type NotificationTranslator = (key: string, params?: Record<string, string>) => string;
 
 export function localizeNotificationMessage(message: string, translate: NotificationTranslator): string {
+  const pendingReceive = /^([0-9]+(?:\.[0-9]+)?) Ӿ pending Ledger confirmation$/.exec(message);
+  if (pendingReceive) {
+    return translate('ui-notifications.ledger-receive-confirmation', { amount: pendingReceive[1] });
+  }
+
   switch (message) {
     case 'New incoming transaction - Unlock the wallet to receive':
       return translate('ui-notifications.pending-unlock-single');

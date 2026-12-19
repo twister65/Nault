@@ -151,6 +151,10 @@ describe('NanoBlockService Ledger signing boundary (#58)', () => {
         });
         service.ledgerService.signBlock.mockRejectedValue({ statusCode: 0x6985 });
         expect(await service.generateReceive(account, 'source', true)).toBeNull();
+        expect(service.notifications.sendInfo).toHaveBeenCalledWith(
+            '0.000000000000000000000000000001 Ӿ pending Ledger confirmation',
+            { identifier: 'ledger-receive-source', length: 0 });
+        expect(service.notifications.removeNotification).toHaveBeenCalledWith('ledger-receive-source');
         expect(rejected).toEqual([{ account: 'nano_test', sourceBlock: 'source' }]);
         expect(service.ledgerService.signBlock).toHaveBeenCalledTimes(1);
         expect(service.api.process).not.toHaveBeenCalled();
@@ -160,6 +164,22 @@ describe('NanoBlockService Ledger signing boundary (#58)', () => {
         expect(await service.generateReceive(account, 'source', true)).toBeNull();
         expect(rejected).toEqual([]);
         expect(service.api.process).not.toHaveBeenCalled();
+    });
+
+    it('shows the incoming amount only while the Ledger signs a receive', async () => {
+        const { service, account } = setup();
+        service.ledgerService.ledger = { status: LedgerStatus.READY };
+        service.api.blocksInfo = vi.fn().mockResolvedValue({
+            blocks: { source: { amount: '1000000000000000000000000000000' } }
+        });
+        service.ledgerService.signBlock.mockImplementation(async () => {
+            expect(service.notifications.sendInfo).toHaveBeenCalledWith('1 Ӿ pending Ledger confirmation',
+                { identifier: 'ledger-receive-source', length: 0 });
+            expect(service.notifications.removeNotification).not.toHaveBeenCalledWith('ledger-receive-source');
+            return { signature: 'signed' };
+        });
+        expect(await service.generateReceive(account, 'source', true)).toBe('processed');
+        expect(service.notifications.removeNotification).toHaveBeenCalledWith('ledger-receive-source');
     });
 
     it('publishes a pending source only once when manual and auto-receive overlap', async () => {

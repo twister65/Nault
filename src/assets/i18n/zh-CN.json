@@ -1075,6 +1075,7 @@
     "ledger-ble-pairing-help": "Ledger 蓝牙配对或身份验证可能无效。请检查电脑蓝牙设置中的配对状态，然后重新连接。",
     "ledger-nano-app-not-open": "Nano 应用程序未在您的 Ledger 上打开。打开 Nano 应用程序，然后单击“重新连接”。",
     "ledger-locked-reconnect": "Ledger 已锁定。解锁您的 Ledger，打开 Nano 应用程序，然后单击重新连接。",
+    "ledger-receive-confirmation": "有 {{amount}} Ӿ 待接收。请在 Ledger 设备上确认交易。",
     "ledger-confirmation-waiting": "等待 Ledger 设备确认...",
     "ledger-hid-read-timeout": "Ledger HID 读取超时",
     "ledger-signing-error": "错误签名块：{{error}}",

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import {NotificationService, NotificationType, NotificationOptions} from '../../services/notification.service';
 import { TranslocoService } from '@jsverse/transloco';
@@ -26,7 +26,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   }> = [];
   private readonly subscriptions = new Subscription();
 
-  constructor(private notificationService: NotificationService, private translocoService: TranslocoService) { }
+  constructor(private notificationService: NotificationService, private translocoService: TranslocoService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     // Offline startup can emit an RPC error before the lazy language chunk resolves.
@@ -66,6 +66,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
       };
 
       this.notifications.push(newNotification);
+      this.cdr.markForCheck();
       if (length) {
         setTimeout(() => this.removeNotification(newNotification), length);
       }
@@ -91,6 +92,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     const existingNotification = this.notifications.findIndex(n => n === notification);
     if (existingNotification !== -1) {
       this.notifications.splice(existingNotification, 1);
+      this.cdr.markForCheck();
     }
   }
 
