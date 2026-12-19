@@ -1,3 +1,4 @@
+import { BalanceHeaderComponent } from './balance-header.component';
 import { WalletGuideComponent } from './wallet-guide.component';
 import { LegacyPasswordComponent } from './components/legacy-password.component';
 import { BrowserModule } from '@angular/platform-browser';
@@ -135,7 +136,7 @@ export class DiagnosticErrorHandler extends ErrorHandler {
         ZXingScannerModule,
         NgbModule,
         ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production && !environment.desktop }),
-        TranslocoRootModule, WalletGuideComponent, ReleaseNotesDialogComponent], providers: [
+        TranslocoRootModule, WalletGuideComponent, BalanceHeaderComponent, ReleaseNotesDialogComponent], providers: [
         { provide: ErrorHandler, useClass: DiagnosticErrorHandler },
         UtilService,
         WalletService,

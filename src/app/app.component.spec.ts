@@ -1,3 +1,5 @@
+import { BalanceHeaderComponent } from './balance-header.component';
+import { QrCameraAvailabilityService } from './services/qr-camera-availability.service';
 import { expect, vi } from "vitest";
 import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { Renderer2 } from '@angular/core';
@@ -132,8 +134,8 @@ describe('AppComponent', () => {
         expect(notify).toHaveBeenCalledTimes(1);
     });
 
-    it('offers the QR shortcut only on the web/PWA total balance card', () => {
-        const app = TestBed.inject(AppComponent);
+    it('offers the QR shortcut on both web/PWA balance cards', () => {
+        const app = TestBed.createComponent(BalanceHeaderComponent).componentInstance;
         const desktop = environment.desktop;
         const selectedAccount = app.wallet.selectedAccount;
         try {
@@ -141,7 +143,7 @@ describe('AppComponent', () => {
             app.wallet.selectedAccount = null;
             expect(app.showQrScanShortcut).toBe(true);
             app.wallet.selectedAccount = {} as NonNullable<typeof selectedAccount>;
-            expect(app.showQrScanShortcut).toBe(false);
+            expect(app.showQrScanShortcut).toBe(true);
             app.wallet.selectedAccount = null;
             environment.desktop = true;
             expect(app.showQrScanShortcut).toBe(false);
@@ -152,7 +154,7 @@ describe('AppComponent', () => {
     });
 
     it('requires both a configured wallet and a detected video input before opening QR scan', async () => {
-        const app = TestBed.inject(AppComponent);
+        const app = TestBed.createComponent(BalanceHeaderComponent).componentInstance;
         const configured = vi.spyOn(TestBed.inject(WalletService), 'isConfigured').mockReturnValue(false);
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
         const enumerateDevices = vi.fn<MediaDevices['enumerateDevices']>().mockResolvedValue([
@@ -160,7 +162,7 @@ describe('AppComponent', () => {
         ]);
         const media = { enumerateDevices } as unknown as MediaDevices;
         expect(app.canScanQr).toBe(false);
-        await app.refreshQrCameraAvailability(media);
+        await TestBed.inject(QrCameraAvailabilityService).refresh(media);
         expect(app.canScanQr).toBe(false);
         app.openQrScanner();
         expect(navigate).not.toHaveBeenCalled();
@@ -172,29 +174,29 @@ describe('AppComponent', () => {
         navigate.mockClear();
 
         enumerateDevices.mockResolvedValue([{ kind: 'audioinput' } as MediaDeviceInfo]);
-        await app.refreshQrCameraAvailability(media);
+        await TestBed.inject(QrCameraAvailabilityService).refresh(media);
         expect(app.canScanQr).toBe(false);
         app.openQrScanner();
         expect(navigate).not.toHaveBeenCalled();
 
         enumerateDevices.mockResolvedValue([{ kind: 'videoinput' } as MediaDeviceInfo]);
-        await app.refreshQrCameraAvailability(media);
+        await TestBed.inject(QrCameraAvailabilityService).refresh(media);
         expect(app.canScanQr).toBe(true);
         enumerateDevices.mockRejectedValue(new Error('Permission denied'));
-        await app.refreshQrCameraAvailability(media);
+        await TestBed.inject(QrCameraAvailabilityService).refresh(media);
         expect(app.canScanQr).toBe(false);
     });
 
     it('ignores a stale camera enumeration after a newer device check', async () => {
-        const app = TestBed.inject(AppComponent);
+        const app = TestBed.createComponent(BalanceHeaderComponent).componentInstance;
         vi.spyOn(TestBed.inject(WalletService), 'isConfigured').mockReturnValue(true);
         let resolveFirst!: (devices: MediaDeviceInfo[]) => void;
         const enumerateDevices = vi.fn<MediaDevices['enumerateDevices']>()
             .mockReturnValueOnce(new Promise<MediaDeviceInfo[]>(resolve => { resolveFirst = resolve; }))
             .mockResolvedValueOnce([]);
         const media = { enumerateDevices } as unknown as MediaDevices;
-        const first = app.refreshQrCameraAvailability(media);
-        await app.refreshQrCameraAvailability(media);
+        const first = TestBed.inject(QrCameraAvailabilityService).refresh(media);
+        await TestBed.inject(QrCameraAvailabilityService).refresh(media);
         resolveFirst([{ kind: 'videoinput' } as MediaDeviceInfo]);
         await first;
         expect(app.canScanQr).toBe(false);

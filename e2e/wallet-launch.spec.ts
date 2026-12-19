@@ -188,6 +188,8 @@ test('Recovery import requires valid seed format and a valid 24-word Nano checks
 });
 
 test('Password change requires an unlocked wallet and clears its fields on relock', async ({ page }) => {
+  // Includes local wallet encryption and multiple page loads on shared CI runners.
+  test.setTimeout(90_000);
   const password = 'fictional-test-wallet-password-2026';
   await page.goto('/configure-wallet');
   const setup = page.locator('app-configure-wallet');

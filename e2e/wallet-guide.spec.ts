@@ -71,6 +71,8 @@ test.describe('French mobile guide', () => {
 });
 
 test('the guide stays available with a locked wallet', async ({ page }) => {
+  // Includes local wallet encryption and multiple page loads on shared CI runners.
+  test.setTimeout(90_000);
   const password = 'fictional-test-wallet-password-2026';
   await page.goto('/configure-wallet');
   const setup = page.locator('app-configure-wallet');
