@@ -54,9 +54,20 @@ Use the downloaded file's exact name if your shell does not expand the sample pa
 
 #### macOS (Intel and Apple Silicon): use the PWA
 
-This fork no longer publishes native macOS desktop packages (DMG or updater ZIP), due to Apple signing/notarization requirements, unreliable macOS CI runner availability and a native Ledger USB crash observed on macOS Sequoia. Existing releases remain available for historical reference, but will not receive new native macOS updates. Use the [Nault PWA](https://twister32.changeip.org/) in **Google Chrome** and install it from Chrome's install option for a standalone window. No Gatekeeper bypass is needed.
+**Install Nault with Google Chrome.** This is the recommended way to use this fork on a Mac. You do not need a Nault DMG or a Gatekeeper exception. Older native macOS releases no longer receive updates. Safari does not support the USB and Bluetooth interfaces Nault uses for Ledger devices.
 
-On an Intel MacBook Air running macOS Sequoia 15.8.3, the Chrome PWA was successfully tested in November 2026 with Ledger Nano S Plus over USB (WebHID), Ledger Nano X over Bluetooth (including pairing and reconnection), Nano transactions and remote proof of work. Apple Silicon has not yet been hardware-tested for this fork. Safari does not provide the required WebHID/Web Bluetooth support for these Ledger connections; use Chrome for Ledger on macOS. These tests predate the Web Push rollout and did not validate system notifications.
+1. Install or update [Google Chrome for Mac](https://www.google.com/chrome/). Open a regular window in the Chrome profile you intend to use for Nault.
+2. Open [https://twister32.changeip.org/](https://twister32.changeip.org/) and verify the address before setting up your wallet.
+3. Click the **Install** icon in the address bar. If it is missing, open Chrome’s **⋮** menu and choose **Cast, save, and share → Install page as app…**. Confirm **Install**.
+4. Open **Nault** in its own window. To keep it in the Dock, right-click its icon and select **Options → Keep in Dock**. You can also reopen it from `chrome://apps` in the same Chrome profile.
+
+**Switching from another browser or a test DMG?** The Chrome PWA uses separate local storage. Verify your offline backup before removing an old installation or clearing site data. Never enter a Ledger recovery phrase into Nault.
+
+- **Ledger:** Unlock the device, open the Nano app and select the Ledger connection in Nault. Connect a Nano S Plus with a USB data cable or enable Bluetooth on a Nano X. Choose the device in Chrome’s prompt and grant access. For Bluetooth, verify that the pairing codes match.
+- **Touch ID:** For a password-protected software wallet, unlock it and go to **Manage Wallet → Unlock with device security → Enable device unlock**. Follow the prompts and keep your wallet password. Ledger wallets use the hardware device for approval.
+- **Web Push:** In the installed app, open **Display Settings**, enable the alerts you want and allow notifications when prompted. If alerts do not appear, check **System Settings → Notifications** in macOS and the [Web Push requirements](#optional-pwa-notifications).
+
+**Tested on Mac:** On a MacBook Neo (Apple Silicon), installation through Chrome worked without a Gatekeeper exception. Web Push, Touch ID for a software wallet and Ledger connectivity all worked. On an Intel MacBook Air running macOS Sequoia 15.8.3, tests in November 2026 covered Nano S Plus over USB (WebHID), Nano X over Bluetooth (pairing and reconnection), Nano transactions and remote proof of work. The Intel tests predated Web Push.
 
 #### Web App
 You can also use this Nault fork from any device on the web at [twister32.changeip.org](https://twister32.changeip.org/). Encrypted v2 wallet backup QR links created on this site point back to its own `/import-wallet` page. For recovery, also retain a securely stored offline seed or encrypted JSON backup; a QR link alone is not a durable backup.
