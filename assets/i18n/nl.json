@@ -1075,6 +1075,7 @@
     "ledger-ble-pairing-help": "De Bluetooth®-koppeling of verificatie van Ledger is mogelijk ongeldig. Controleer de koppeling in de Bluetooth®-instellingen van je computer en maak opnieuw verbinding.",
     "ledger-nano-app-not-open": "De Nano-app is niet geopend op uw Ledger. Open de Nano-app en klik vervolgens op Opnieuw verbinden.",
     "ledger-locked-reconnect": "Ledger vergrendeld. Ontgrendel uw Ledger, open de Nano-app en klik vervolgens op Opnieuw verbinden.",
+    "ledger-receive-confirmation": "{{amount}} Ӿ wacht op ontvangst. Bevestig de transactie op je Ledger.",
     "ledger-confirmation-waiting": "Wachten op bevestiging op Ledger-apparaat...",
     "ledger-hid-read-timeout": "Ledger Time-out voor HID-lezen",
     "ledger-signing-error": "Foutondertekeningsblok: {{error}}",
