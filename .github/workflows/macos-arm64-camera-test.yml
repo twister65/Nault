@@ -65,6 +65,10 @@ jobs:
           node --test scripts/test-desktop-camera-permission.test.cjs
           node scripts/test-ledger-bluetooth.js
       - name: Build test-only ARM64 app with ad-hoc signature
+        # The job accepts only this repository's camera PR or a manual dispatch.
+        # Allow the explicit "-" identity on PRs; no signing credentials are used.
+        env:
+          CSC_FOR_PULL_REQUEST: 'true'
         run: npx --no-install electron-builder --config desktop-app/macos-arm64-camera-test.json --mac dir --arm64 --publish never
       - name: Verify app identity, ARM64 architecture, camera purpose, signing and native modules
         shell: bash
@@ -84,6 +88,9 @@ jobs:
           fi
           test ! -e "$app_path/Contents/Resources/app-update.yml"
           codesign --verify --deep --strict --verbose=2 "$app_path"
+          sig_info="$(codesign -d --verbose=4 "$app_path" 2>&1)"
+          printf '%s\n' "$sig_info"
+          grep -Fxq 'Signature=adhoc' <<<"$sig_info"
           export NAULT_SMOKE_APP="$app_path/Contents/Resources/app.asar"
           ELECTRON_RUN_AS_NODE=1 "$binary" -e '
             const fs = require("fs"), p = require("path"), app = process.env.NAULT_SMOKE_APP;

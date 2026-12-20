@@ -116,6 +116,14 @@ test('macOS ARM64 camera experiment stays isolated from production releases', ()
   assert.match(testWorkflow, /runs-on: macos-15/);
   assert.match(testWorkflow, /--mac dir --arm64 --publish never/);
   assert.match(testWorkflow, /codesign --verify --deep --strict/);
+  assert.match(testWorkflow, /github\.event\.pull_request\.head\.repo\.full_name == github\.repository/);
+  assert.match(testWorkflow, /CSC_IDENTITY_AUTO_DISCOVERY: 'false'/);
+  const macBuildStep = require('js-yaml').load(testWorkflow).jobs['arm64-test'].steps.find(
+    step => step.name === 'Build test-only ARM64 app with ad-hoc signature'
+  );
+  assert.equal(macBuildStep.env.CSC_FOR_PULL_REQUEST, 'true');
+  assert.equal((testWorkflow.match(/CSC_FOR_PULL_REQUEST:/g) || []).length, 1);
+  assert.match(testWorkflow, /Signature=adhoc/);
   assert.match(testWorkflow, /test ! -e "\$app_path\/Contents\/Resources\/app-update.yml"/);
   assert.match(testWorkflow, /actions\/upload-artifact@/);
   assert.doesNotMatch(testWorkflow, /(?:contents: write|id-token: write|gh release|^\s*push:)/m);
