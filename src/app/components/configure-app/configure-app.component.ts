@@ -665,43 +665,48 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
 
   async setPushAmounts(enabled: boolean): Promise<void> {
     if (!(await this.receivablePush.setShowAmounts(enabled))) {
-      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.' + (this.receivablePush.failureKey || 'failed')));
     }
+  }
+
+  async retryPushAvailability(): Promise<void> {
+    await this.receivablePush.retryAvailability();
+    this.changeDetector.markForCheck();
   }
 
   async enableReceivablePush(): Promise<void> {
     if (!(await this.receivablePush.enableReceivable())) {
-      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.' + (this.receivablePush.failureKey || 'failed')));
     }
   }
 
   async disableReceivablePush(): Promise<void> {
     if (!(await this.receivablePush.disableReceivable())) {
-      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.' + (this.receivablePush.failureKey || 'failed')));
     }
   }
 
   async enableOutgoingPush(): Promise<void> {
     if (!(await this.receivablePush.enableOutgoing())) {
-      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.' + (this.receivablePush.failureKey || 'failed')));
     }
   }
 
   async disableOutgoingPush(): Promise<void> {
     if (!(await this.receivablePush.disableOutgoing())) {
-      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.' + (this.receivablePush.failureKey || 'failed')));
     }
   }
 
   async enableUpdatePush(): Promise<void> {
     if (!(await this.receivablePush.enableUpdates())) {
-      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.' + (this.receivablePush.failureKey || 'failed')));
     }
   }
 
   async disableUpdatePush(): Promise<void> {
     if (!(await this.receivablePush.disableUpdates())) {
-      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.' + (this.receivablePush.failureKey || 'failed')));
     }
   }
 

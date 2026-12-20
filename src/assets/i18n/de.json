@@ -129,6 +129,8 @@
       "status.ready": "Verfügbar (nicht aktiviert).",
       "status.enabled": "Für diesen Browser aktiviert.",
       "status.busy": "Registrierung wird aktualisiert…",
+      "retry": "Erneut versuchen",
+      "browser-timeout": "Der Benachrichtigungsdienst des Browsers antwortet nicht.",
       "status.error": "Registrierung erfordert Aufmerksamkeit. Erneut versuchen oder deaktivieren.",
       "outgoing-title": "Sendebenachrichtigung",
       "outgoing-description": "Hinweis bei bestätigtem Versand von einem öffentlichen Konto, auch bei geschlossenem Nault oder Versand von einem anderen Gerät. Dieselben öffentlichen Adressen und der Push-Endpunkt werden übermittelt; keine privaten Schlüssel.",

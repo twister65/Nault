@@ -249,6 +249,8 @@
       "status.ready": "사용 가능(비활성화됨).",
       "status.enabled": "이 브라우저에서 활성화됨.",
       "status.busy": "등록 업데이트 중…",
+      "retry": "다시 시도",
+      "browser-timeout": "브라우저 알림 서비스가 응답하지 않습니다.",
       "status.error": "등록을 확인해야 합니다. 다시 시도하거나 비활성화하세요.",
       "outgoing-title": "송금 알림",
       "outgoing-description": "공개 계정의 송신이 확정되면 다른 기기에서 보냈거나 Nault가 닫혀 있어도 알립니다. 같은 공개 주소와 푸시 엔드포인트만 공유하며 개인 키는 보내지 않습니다.",
