@@ -1107,6 +1107,7 @@
     "ledger-ble-mtu-timeout": "A negociação da MTU da conexão Bluetooth® com o Ledger expirou. Reconecte o dispositivo.",
     "ledger-ble-connection-timeout": "A conexão Bluetooth® com o Ledger excedeu o tempo limite. Tente conectar novamente.",
     "ledger-ble-disconnected": "A conexão Bluetooth® com o Ledger foi interrompida. Selecione Reconectar.",
+    "ledger-ble-operation-in-progress": "Já existe uma operação Bluetooth® em andamento. Feche o Nault completamente e reabra-o antes de reconectar sua Ledger.",
     "ledger-ble-pairing-help": "O pareamento ou a autenticação Bluetooth® do Ledger pode ser inválido. Verifique o pareamento nas configurações Bluetooth® do computador e reconecte o dispositivo.",
     "ledger-nano-app-not-open": "O aplicativo Nano não está aberto em seu Ledger. Abra o aplicativo Nano e clique em Reconectar.",
     "ledger-locked-reconnect": "Ledger bloqueado. Desbloqueie seu Ledger, abra o aplicativo Nano e clique em Reconectar.",

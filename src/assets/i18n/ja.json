@@ -1107,6 +1107,7 @@
     "ledger-ble-mtu-timeout": "Ledger のブルートゥース接続で MTU のネゴシエーションがタイムアウトしました。デバイスを再接続してください。",
     "ledger-ble-connection-timeout": "Ledger のブルートゥース接続がタイムアウトしました。再接続してください。",
     "ledger-ble-disconnected": "Ledger のブルートゥース接続が切断されました。「再接続」を選択してください。",
+    "ledger-ble-operation-in-progress": "ブルートゥースの処理がすでに進行中です。Ledger を再接続する前に Nault を完全に終了し、再起動してください。",
     "ledger-ble-pairing-help": "Ledger のブルートゥースのペアリングまたは認証が無効になっている可能性があります。コンピューターのブルートゥース設定でペアリングを確認してから再接続してください。",
     "ledger-nano-app-not-open": "Nano アプリは Ledger で開いていません。 Nano アプリを開き、[再接続] をクリックします。",
     "ledger-locked-reconnect": "Ledger がロックされました。 Ledger のロックを解除し、Nano アプリを開き、[再接続] をクリックします。",

@@ -417,6 +417,11 @@ async function main() {
     { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 } }
   ).outputText;
   const diagnostics = load(diagnosticCode, {});
+  const notificationCode = ts.transpileModule(
+    fs.readFileSync(path.join(root, 'src/app/services/notification-message.ts'), 'utf8'),
+    { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 } }
+  ).outputText;
+  const notificationMessages = load(notificationCode, {});
   const sessionCode = ts.transpileModule(fs.readFileSync(path.join(root, 'src/app/services/ledger-web-ble.ts'), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 }
   }).outputText;
@@ -996,6 +1001,9 @@ async function main() {
       'src/app/components/wallet-widget/wallet-widget.component.html'), 'utf8');
     const component = fs.readFileSync(path.join(root,
       'src/app/components/wallet-widget/wallet-widget.component.ts'), 'utf8');
+    // The diagnostic remains raw for decisions, but the sidebar shows the localized warning.
+    assert.match(template, /\{\{ localizedLedgerStatusText \}\}/);
+    assert.doesNotMatch(template, /\{\{ ledgerStatus\.statusText \}\}/);
     // A Nano X configured over USB must be reconnectable via Bluetooth on ChromeOS.
     assert.match(template, /@if \(canReconnectUsb\) \{\s*<a \(click\)="reconnectUsb\(\)"/);
     assert.match(template, /@if \(canReconnectBluetooth\) \{\s*<a \(click\)="reconnectBluetooth\(\)"/);
@@ -1015,6 +1023,7 @@ async function main() {
       '@angular/core': { Component: () => value => value, ChangeDetectionStrategy: { Eager: 1 }, ViewChild: () => () => {}, inject: () => ({ translate: key => key }) },
       '../../services/wallet.service': {},
       '../../services/notification.service': {},
+      '../../services/notification-message': notificationMessages,
       '../../services/ledger.service': { LedgerStatus: { READY: 'ready', NOT_CONNECTED: 'not-connected' } },
       '../../services/diagnostic-report': diagnostics,
       '../../services/app-settings.service': {},
@@ -1038,6 +1047,25 @@ async function main() {
     };
     diagnostics.clearDiagnostics();
     const widget = new WalletWidgetComponent({ wallet: {} }, notifications, ledger, {}, {});
+    const raw = 'Ledger Nano X Bluetooth authentication failed. Your device may not be paired correctly. Re-pair it in your computer Bluetooth settings (Linux: bluetoothctl), then click Reconnect.';
+    const fr = require(path.join(root, 'src/assets/i18n/fr.json'));
+    const en = require(path.join(root, 'src/assets/i18n/en.json'));
+    let locale = fr;
+    widget.translocoService.translate = key => locale['ui-notifications'][key.split('.').pop()] || key;
+    ledger.ledger.status = 'not-connected';
+    widget.lastReportedLedgerStatus = { status: 'not-connected', statusText: raw };
+    assert.equal(widget.localizedLedgerStatusText, fr['ui-notifications']['ledger-ble-pairing-help']);
+    assert.equal(widget.ledgerStatus.statusText, raw);
+    widget.lastReportedLedgerStatus.statusText = 'Bluetooth connection failed: Connection already in progress.';
+    assert.equal(widget.localizedLedgerStatusText, fr['ui-notifications']['ledger-ble-operation-in-progress']);
+    assert.equal(notificationMessages.localizeNotificationMessage(
+      'Bluetooth connection failed: Connection already in progress.', key => fr['ui-notifications'][key.split('.').pop()]),
+      fr['ui-notifications']['ledger-ble-operation-in-progress']);
+    widget.lastReportedLedgerStatus.statusText = raw;
+    locale = en;
+    assert.equal(widget.localizedLedgerStatusText, en['ui-notifications']['ledger-ble-pairing-help']);
+    ledger.ledger.status = 'ready';
+    assert.equal(widget.localizedLedgerStatusText, '', 'do not display an old pairing warning after reconnect');
     widget.lastReportedLedgerStatus = { status: 'ready', statusText: '' };
     await widget.reconnectUsb();
     assert.equal(ledger.transportMode, 'USB');
@@ -1114,6 +1142,7 @@ async function main() {
       '@angular/core': { Component: () => value => value, ChangeDetectionStrategy: { Eager: 1 }, ViewChild: () => () => {}, inject: () => ({ translate: key => key }) },
       '../../services/wallet.service': {},
       '../../services/notification.service': {},
+      '../../services/notification-message': notificationMessages,
       '../../services/ledger.service': { LedgerStatus: { READY: 'ready', NOT_CONNECTED: 'not-connected' } },
       '../../services/diagnostic-report': diagnostics,
       '../../services/app-settings.service': {},

@@ -59,6 +59,9 @@ export function localizeNotificationMessage(message: string, translate: Notifica
       return translate('ui-notifications.ledger-ble-mtu-timeout');
     case 'Bluetooth connection timed out':
       return translate('ui-notifications.ledger-ble-connection-timeout');
+    case 'Connection already in progress.':
+    case 'GATT operation already in progress.':
+      return translate('ui-notifications.ledger-ble-operation-in-progress');
     case 'Ledger Bluetooth disconnected. Click Reconnect.':
     case 'Ledger Bluetooth connection closed':
       return translate('ui-notifications.ledger-ble-disconnected');
