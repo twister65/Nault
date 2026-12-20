@@ -131,6 +131,19 @@ async function main() {
     assert.equal(identifyNativeLedgerUsbModel({ device: { getDeviceInfo: () => { throw Error('unavailable'); } } }), null);
   });
 
+  await check('macOS native USB IPC is not registered, even if a stale renderer tries to use it', async () => {
+    const handlers = {};
+    let incoming = 0;
+    const { initialize } = load(fs.readFileSync(path.join(root, 'desktop-app/dist/lib/ledger.js'), 'utf8'), {
+      './ledger-hid-worker-transport': {}, 'hw-app-nano': {}, rxjs: require('rxjs'),
+      electron: {ipcMain: {handle(channel, fn) {handlers[channel]=fn;},on(){++incoming;}}}
+    });
+    initialize(event => event.trusted === true, false);
+    assert.deepEqual(Object.keys(handlers), ['ledger-release-usb']);
+    assert.equal(incoming,0);
+    assert.equal(handlers['ledger-release-usb']({trusted:true}),true);
+    assert.throws(() => handlers['ledger-release-usb']({trusted:false}), /Untrusted/);
+  });
   await check('native BLE IPC is rejected without importing Noble', async () => {
     const { LedgerService } = load(fs.readFileSync(path.join(root, 'desktop-app/dist/lib/ledger.js'), 'utf8'), {
       './ledger-hid-worker-transport': {}, 'hw-app-nano': {}, rxjs: require('rxjs'), electron: {}
@@ -771,6 +784,52 @@ async function main() {
     { getAppSetting(key) { return preferences[key]; }, setAppSetting(key, value) { preferences[key] = value; } });
   service.pollLedgerStatus = () => {};
   await flush();
+  await check('macOS Desktop uses WebHID exclusively, with non-native account reads and signing', async () => {
+    const chosen = {vendorId:0x2c97, productId:0x5000};
+    const selected = [];
+    const ipc = [];
+    class FakeHid extends EventEmitter {
+      static isSupported() { return Promise.resolve(true); }
+      static async open(device) { selected.push(device); const t = new FakeHid(); t.device=device; return t; }
+      async close() {}
+    }
+    const nav = {userActivation:{isActive:true}, hid:{async requestDevice(options) {
+      assert.equal(options.filters[0].vendorId, 0x2c97); return [chosen];
+    }}};
+    const {LedgerService: MacLedger} = load(code, {
+      './ledger-web-ble': {__esModule:true,default:BLE}, './ledger-ble-control':control,
+      './diagnostic-report':diagnostics, '@angular/core':{Injectable:()=>v=>v},
+      'hw-app-nano':{__esModule:true,default:Nano},
+      '@ledgerhq/hw-transport-webusb':{__esModule:true,default:BLE},
+      '@ledgerhq/hw-transport-webhid':{__esModule:true,default:FakeHid},
+      rxjs:require('rxjs'),'../../environments/environment':{environment:{desktop:true}}
+    }, {navigator:nav,window:{naultDesktop:{ledgerUsbMode:'webhid'}}});
+    const mac = new MacLedger({}, {connect(){},on(){},send(_c,d){ipc.push(d);return true;}},
+      {sendWarning(){},removeNotification(){}},{getAppSetting(){},setAppSetting(){}});
+    mac.pollLedgerStatus=()=>{};
+    await flush();
+    assert.equal(mac.usesDesktopUsb,false);
+    assert.equal(mac.supportsUSB,true);
+    assert.equal(mac.supportsWebUSB,false);
+    mac.enableBluetoothMode(false);
+    assert.equal(mac.transportMode,'HID');
+    assert.equal(await mac.loadLedger(),true);
+    assert.equal(selected.length,1);
+    assert.equal(mac.connectedDeviceModel,'nanoSPlus');
+    await mac.getLedgerAccount(0,true);
+    await mac.signBlock(0,{});
+    assert.equal(ipc.length,0);
+    mac.ledger.transport.emit('disconnect');
+    assert.equal(mac.ledger.status,'not-connected');
+    nav.userActivation.isActive=false;
+    assert.equal(await mac.loadLedger(true),false);
+    assert.equal(selected.length,1);
+    nav.userActivation.isActive=true;
+    nav.hid.requestDevice=async()=>[];
+    assert.equal(await mac.loadLedger(true),false);
+    assert.equal(mac.lastUsbSelectionCancelled,true);
+    assert.equal(ipc.length,0);
+  });
   await check('browser USB selects only WebUSB or WebHID, never legacy U2F', async () => {
     const browser = Object.create(LedgerService.prototype);
     browser.supportsWebUSB = true;

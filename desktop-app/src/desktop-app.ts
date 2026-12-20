@@ -7,6 +7,7 @@ import * as path from 'path';
 import { accessSync, constants } from 'fs';
 import { initialize } from './lib/ledger';
 import { configureWebBluetooth } from './lib/web-bluetooth';
+import { configureWebHid } from './lib/web-hid';
 import { configureWalletPermissions } from './lib/wallet-permissions';
 import { desktopLabels } from './lib/desktop-locale';
 import { DiagnosticReloadHandoff } from './lib/diagnostic-reload';
@@ -268,7 +269,7 @@ function isTrustedLedgerSender(event: IpcMainEvent | IpcMainInvokeEvent): boolea
 // Validate the sender before handling any Ledger IPC, including account reads
 // and signing requests. This does not replace transaction confirmation on
 // the physical Ledger display.
-initialize(isTrustedLedgerSender);
+initialize(isTrustedLedgerSender, process.platform !== 'darwin');
 
 // Read-only desktop locale bridge. Enforce the same main-frame/file origin
 // restrictions as Ledger IPC; never expose Electron or general IPC to Angular.
@@ -348,17 +349,12 @@ function createWindow () {
     }
   });
 
-  // WebHID is deliberately NOT enabled in this PR. The existing Ledger
-  // connection uses a native HID worker; Chromium has no reason to receive
-  // permission to open a hardware device. Future WebHID support must
-  // explicitly authorize trusted main-frame requests and Ledger vendor IDs.
-  const walletSession = currentWindow.webContents.session;
-  configureWalletPermissions(walletSession, currentWindow.webContents, isTrustedWalletURL);
-  walletSession.setDevicePermissionHandler(() => false);
-  walletSession.on('select-hid-device', (event, _details, callback) => {
-    event.preventDefault();
-    callback();
-  });
+  // macOS uses the Chromium WebHID path to avoid the native node-hid crash.
+  // Windows/Linux keep the native transport and deny all browser HID access.
+  const webHidEnabled = process.platform === 'darwin';
+  configureWalletPermissions(currentWindow.webContents.session, currentWindow.webContents, isTrustedWalletURL, webHidEnabled);
+  configureWebHid(currentWindow, webHidEnabled, isTrustedWalletURL,
+    () => applicationMenuLocale ?? app.getLocale());
 
   configureWebBluetooth(currentWindow, isTrustedWalletURL,
     () => applicationMenuLocale ?? app.getLocale());

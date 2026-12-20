@@ -256,7 +256,7 @@ export class ConfigureWalletComponent implements OnInit, OnDestroy {
     // Switching modes already discards the previous transport. When already
     // using USB, explicitly release the old session to select a new Ledger.
     // Avoid two consecutive asynchronous closes when switching Bluetooth → USB.
-    if (!this.ledgerService.isDesktop) {
+    if (!this.ledgerService.isDesktop || this.ledgerService.usesMacWebHid) {
       if (!switchingFromBluetooth) this.ledgerService.resetLedger();
       this.ledger.status = LedgerStatus.NOT_CONNECTED;
       this.ledgerService.ledgerStatus$.next({ status: LedgerStatus.NOT_CONNECTED, statusText: '' });

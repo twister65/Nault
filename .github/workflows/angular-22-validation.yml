@@ -121,7 +121,7 @@ jobs:
       - name: Build Electron renderer and TypeScript main/preload
         run: npm run desktop:build
       - name: Verify Desktop QR camera permission isolation
-        run: node --test scripts/test-desktop-camera-permission.test.cjs
+        run: node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop-webhid.test.cjs
       - name: Lint TypeScript, HTML templates and inline Angular templates
         run: |
           npm run lint

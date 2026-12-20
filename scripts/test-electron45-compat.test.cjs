@@ -32,15 +32,19 @@ test('sandboxed preload does not use globals removed in Electron 45', () => {
   assert.doesNotMatch(preload, /contextBridge\.exposeInMainWorld\([^,]+,\s*ipcRenderer/);
 });
 
-test('desktop retains sandbox, a narrow IPC bridge, and blocked WebHID', () => {
+test('desktop retains sandbox, a narrow IPC bridge, and macOS-only WebHID', () => {
   const main = read('desktop-app/src/desktop-app.ts');
   const preload = read('desktop-app/src/preload.ts');
   for (const policy of ['sandbox: true', 'contextIsolation: true', 'nodeIntegration: false', 'webSecurity: true']) {
     assert.ok(main.includes(policy), `Expected ${policy}`);
   }
   assert.match(main, /isTrustedLedgerSender\(event/);
-  assert.match(main, /setDevicePermissionHandler\(\(\) => false\)/);
-  assert.match(main, /select-hid-device/);
+  assert.match(main, /const webHidEnabled = process.platform === 'darwin'/);
+  assert.match(main, /initialize\(isTrustedLedgerSender, process.platform !== 'darwin'\)/);
+  const hid = read('desktop-app/src/lib/web-hid.ts');
+  assert.match(hid, /setDevicePermissionHandler/);
+  assert.match(hid, /select-hid-device/);
+  assert.match(hid, /details.frame !== contents.mainFrame/);
   // Keep trusted URL validation and require the explicit active-locale resolver.
   assert.match(main, /configureWebBluetooth\(currentWindow, isTrustedWalletURL,\s*\(\) => applicationMenuLocale \?\? app\.getLocale\(\)\)/);
   assert.match(preload, /const allowedIncoming = new Set\(\['ledger', 'deeplink'\]\)/);
