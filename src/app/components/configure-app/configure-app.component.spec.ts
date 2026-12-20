@@ -27,13 +27,11 @@ describe('ConfigureAppComponent', () => {
         // Constructor smoke test; lifecycle scenarios supply explicit inputs and I/O mocks.
     });
 
-    // The PoW DOM tests do not depend on the public representative monitor.
-    // Angular may capture the original lifecycle hook before an instance spy
-    // is installed. Its 500 ms delayed refresh can otherwise leave a mocked
-    // HTTP request pending until the service's 7 s network timeout.
-    // Isolate only that unrelated I/O boundary; keep the actual component,
-    // language loader, change detection and native browser interactions.
+    // Angular can capture ngOnInit before the instance spy is installed.
+    // Keep fixture.whenStable() independent of the node statistics requests
+    // and the delayed representative lookup in these PoW settings tests.
     async function loadSettingsTranslations(): Promise<TranslocoService> {
+        vi.spyOn(component, 'updateNodeStats').mockResolvedValue(undefined);
         const monitor = TestBed.inject(RepresentativeMonitorService);
         vi.spyOn(monitor, 'getSnapshot').mockImplementation(async () => {
             console.info('[Vitest timing] isolated representative monitor request');
