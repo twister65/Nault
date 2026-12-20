@@ -1,34 +1,20 @@
-name: macOS ARM64 camera test build
+name: macOS ARM64 Desktop build (isolated test)
 
 # Test-only Apple Silicon Desktop artifact. No tag or release trigger.
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [master]
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - '.github/workflows/macos-arm64-camera-test.yml'
-      - 'desktop-app/**'
-      - 'src/**'
-      - 'scripts/**'
-      - 'angular.json'
-      - 'tsconfig.json'
-      - 'package.json'
-      - 'package-lock.json'
 
 permissions:
   contents: read
 
 concurrency:
-  group: macos-arm64-camera-test-${{ github.event.pull_request.number || github.ref }}
+  group: macos-arm64-isolated-test-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   arm64-test:
-    # Automatically validate relevant non-draft PRs from our own repository.
-    # Manual dispatch can also build master, without queuing a duplicate job
-    # after each merge. Never build fork PRs or Intel macOS here.
-    if: github.repository == 'twister65/Nault' && (github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository))
+    # Manual isolation for hardware testing; the release workflow validates PR packages.
+    if: github.repository == 'twister65/Nault' && github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     name: Apple Silicon test package (not notarized)
     timeout-minutes: 60
@@ -67,10 +53,6 @@ jobs:
           node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop-webhid.test.cjs scripts/test-electron45-compat.test.cjs
           node scripts/test-ledger-bluetooth.js
       - name: Build test-only ARM64 app with ad-hoc signature
-        # The job accepts only this repository's eligible PRs or a manual dispatch.
-        # Allow the explicit "-" identity on PRs; no signing credentials are used.
-        env:
-          CSC_FOR_PULL_REQUEST: 'true'
         run: npx --no-install electron-builder --config desktop-app/macos-arm64-camera-test.json --mac dir --arm64 --publish never
       - name: Verify app identity, ARM64 architecture, camera purpose, signing and native modules
         shell: bash
@@ -116,7 +98,7 @@ jobs:
             "$GITHUB_REPOSITORY" "$GITHUB_SHA" "${PR_HEAD_SHA:-$GITHUB_SHA}" > BUILD.txt
         env:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      - name: Upload macOS ARM64 camera test artifact
+      - name: Upload isolated macOS ARM64 Desktop test artifact
         uses: actions/upload-artifact@v7
         with:
           name: Nault-Camera-Test-macOS-arm64

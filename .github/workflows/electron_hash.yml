@@ -3,6 +3,7 @@ on:
   push:
     tags: ['v*']
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 permissions:
   contents: read
@@ -125,6 +126,79 @@ jobs:
           name: desktop-linux-pacman
           if-no-files-found: error
           path: desktop-app/build/*.pkg.tar.zst
+  macos-arm64-release:
+    name: macOS ARM64 Desktop build
+    # No Intel runner or fork/draft PR build. PRs test production-shaped packages,
+    # but only version tags can attest and publish them.
+    if: github.repository == 'twister65/Nault' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      CI: 'true'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      CXXFLAGS: '-std=c++20'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v6
+        id: python
+        with:
+          python-version: '3.11'
+      - name: Confirm native ARM64 runner and Node.js
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          node -e "if (process.arch !== 'arm64') throw Error('Expected native ARM64 Node.js')"
+          sw_vers
+          node --version
+      - name: Verify release tag matches package and lockfile versions
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          node -e "const p=require('./package.json'),l=require('./package-lock.json'),v=process.env.RELEASE_TAG.replace(/^v/,''); if(p.version!==v||l.version!==v||l.packages[''].version!==v) throw Error('Release tag/version mismatch')"
+      - name: Install locked dependencies and native modules
+        env:
+          NODE_GYP_FORCE_PYTHON: ${{ steps.python.outputs.python-path }}
+        run: npm ci --legacy-peer-deps --include=optional --no-audit --no-fund
+      - name: Compile Desktop renderer and Electron main process
+        run: npm run desktop:build
+      - name: Verify camera permissions, WebHID and Ledger regressions
+        run: |
+          node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop-webhid.test.cjs scripts/test-electron45-compat.test.cjs
+          node scripts/test-ledger-bluetooth.js
+      - name: Package experimental ARM64 DMG and ZIP (ad hoc, not notarized)
+        env:
+          CSC_FOR_PULL_REQUEST: 'true'
+        run: npx --no-install electron-builder --config desktop-app/macos-arm64-release.cjs --mac dmg zip --arm64 --publish never
+      - name: Verify native app, installer contents and disabled update feed
+        run: bash scripts/verify-macos-arm64-release.sh
+      - name: Attest macOS ARM64 package provenance (SLSA)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: |
+            desktop-app/build-macos-arm64/Nault-macOS-*-arm64-experimental.dmg
+            desktop-app/build-macos-arm64/Nault-macOS-*-arm64-experimental.zip
+      - name: Upload experimental macOS ARM64 packages only
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-macos-arm64
+          if-no-files-found: error
+          path: |
+            desktop-app/build-macos-arm64/Nault-macOS-*-arm64-experimental.dmg
+            desktop-app/build-macos-arm64/Nault-macOS-*-arm64-experimental.zip
+
   linux-install-smoke:
     name: Install / remove native package (${{ matrix.distro }})
     needs: release
@@ -174,7 +248,9 @@ jobs:
 
   release-preview:
     name: Verify and preview OS-grouped downloads
-    needs: release
+    needs: [release, macos-arm64-release]
+    # A tag requires all platforms; fork/draft PRs can still preview Windows/Linux.
+    if: ${{ !cancelled() && needs.release.result == 'success' && (needs.macos-arm64-release.result == 'success' || (!startsWith(github.ref, 'refs/tags/v') && needs.macos-arm64-release.result == 'skipped')) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -201,6 +277,7 @@ jobs:
         shell: bash
         env:
           RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          REQUIRE_MACOS_ARM64: ${{ needs.macos-arm64-release.result == 'success' && '1' || '0' }}
         run: |
           node scripts/assemble-release-assets.cjs desktop-platforms release-ready release-downloads.md "$RELEASE_TAG"
           cat release-downloads.md >> "$GITHUB_STEP_SUMMARY"
@@ -277,6 +354,20 @@ jobs:
           test -s packages/latest-linux.yml
           test "$(find packages -maxdepth 1 -type f -name '*.exe' | wc -l)" -ge 1
           test -s packages/latest.yml
+          test "$(find packages -maxdepth 1 -type f -name '*-arm64-experimental.dmg' | wc -l)" -eq 1
+          test "$(find packages -maxdepth 1 -type f -name '*-arm64-experimental.zip' | wc -l)" -eq 1
+          test ! -e packages/latest-mac.yml
           (cd packages && sha256sum --check SHA256SUMS)
+          # A pre-existing draft must not silently retain obsolete Intel assets,
+          # macOS updater feeds, or any other unverified release binary.
+          find packages -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort > expected-assets
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | LC_ALL=C sort > draft-assets
+          if test -n "$(comm -13 expected-assets draft-assets)"; then
+            echo 'Unexpected existing draft assets; review the draft before publishing.' >&2
+            comm -13 expected-assets draft-assets >&2
+            exit 1
+          fi
           gh release upload "$RELEASE_TAG" packages/* --clobber
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | LC_ALL=C sort > uploaded-assets
+          diff -u expected-assets uploaded-assets
           gh release edit "$RELEASE_TAG" --draft=false

@@ -23,6 +23,8 @@ test('release CI verifies packages before publishing them', () => {
   }
   assert.match(workflow, /bash scripts\/verify-linux-packages\.sh/);
   assert.match(workflow, /sha256sum --check SHA256SUMS/);
+  assert.match(workflow, /comm -13 expected-assets draft-assets/);
+  assert.match(workflow, /diff -u expected-assets uploaded-assets/);
 });
 
 test('Linux archive validation materializes full manifests before grep', () => {
@@ -116,17 +118,13 @@ test('macOS ARM64 camera experiment stays isolated from production releases', ()
   assert.match(testWorkflow, /runs-on: macos-15/);
   assert.match(testWorkflow, /--mac dir --arm64 --publish never/);
   assert.match(testWorkflow, /codesign --verify --deep --strict/);
-  assert.match(testWorkflow, /github\.event\.pull_request\.head\.repo\.full_name == github\.repository/);
   assert.match(testWorkflow, /CSC_IDENTITY_AUTO_DISCOVERY: 'false'/);
   const workflow = require('js-yaml').load(testWorkflow);
   const macJob = workflow.jobs['arm64-test'];
   assert.equal(macJob['runs-on'], 'macos-15');
   assert.match(macJob.if, /github\.event_name == 'workflow_dispatch'/);
-  assert.match(macJob.if, /!github\.event\.pull_request\.draft/);
   assert.doesNotMatch(macJob.if, /github\.head_ref|feat\/desktop-qr-camera/);
-  assert.ok(workflow.on.pull_request.paths.includes('src/**'));
-  assert.ok(workflow.on.pull_request.paths.includes('desktop-app/**'));
-  assert.ok(workflow.on.pull_request.paths.includes('scripts/**'));
+  assert.ok(!workflow.on.pull_request, 'Avoid duplicate macOS builds for PRs');
   assert.equal(workflow.permissions.contents, 'read');
   assert.equal(macJob.env.CXXFLAGS, '-std=c++20');
   assert.equal(macJob.steps.find(step => step.uses?.startsWith('actions/setup-node@')).with['node-version'], '24');
@@ -134,16 +132,47 @@ test('macOS ARM64 camera experiment stays isolated from production releases', ()
   assert.match(macJob.steps.find(step => step.name === 'Install locked dependencies and native modules').env.NODE_GYP_FORCE_PYTHON, /steps\.python\.outputs\.python-path/);
   assert.match(testWorkflow, /scripts\/test-desktop-webhid\.test\.cjs/);
   assert.doesNotMatch(testWorkflow, /macos-[^\s]+-intel|--x64|x86_64/);
-  const macBuildStep = macJob.steps.find(
-    step => step.name === 'Build test-only ARM64 app with ad-hoc signature'
-  );
-  assert.equal(macBuildStep.env.CSC_FOR_PULL_REQUEST, 'true');
-  assert.equal((testWorkflow.match(/CSC_FOR_PULL_REQUEST:/g) || []).length, 1);
   assert.match(testWorkflow, /Signature=adhoc/);
   assert.match(testWorkflow, /test ! -e "\$app_path\/Contents\/Resources\/app-update.yml"/);
   assert.match(testWorkflow, /actions\/upload-artifact@/);
   assert.doesNotMatch(testWorkflow, /(?:contents: write|id-token: write|gh release|^\s*push:)/m);
-  assert.doesNotMatch(release, /macos-arm64-camera-test|macos-15/);
+  assert.doesNotMatch(release, /macos-arm64-camera-test/);
+  const productionConfig = require('../desktop-app/macos-arm64-release.cjs');
+  assert.equal(productionConfig.appId, 'cc.nault');
+  assert.equal(productionConfig.productName, 'Nault');
+  assert.equal(productionConfig.publish, null);
+  assert.equal(productionConfig.npmRebuild, false);
+  assert.equal(productionConfig.mac.identity, '-');
+  assert.equal(productionConfig.mac.notarize, false);
+  assert.deepEqual(productionConfig.mac.target, [
+    {target: 'dmg', arch: ['arm64']}, {target: 'zip', arch: ['arm64']}
+  ]);
+  assert.equal(productionConfig.mac.artifactName, 'Nault-macOS-${version}-${arch}-experimental.${ext}');
+  assert.ok(productionConfig.mac.extendInfo.NSCameraUsageDescription);
+  const releaseJobs = require('js-yaml').load(release).jobs;
+  const job = releaseJobs['macos-arm64-release'];
+  assert.equal(job['runs-on'], 'macos-15');
+  assert.equal(job.name, 'macOS ARM64 Desktop build');
+  assert.match(job.if, /github\.event\.pull_request\.head\.repo\.full_name == github\.repository/);
+  assert.match(job.if, /!github\.event\.pull_request\.draft/);
+  assert.match(job.if, /startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.equal(job.env.CXXFLAGS, '-std=c++20');
+  assert.equal(job.steps.find(step => step.uses?.startsWith('actions/setup-node@')).with['node-version'], '24');
+  assert.equal(job.steps.find(step => step.uses?.startsWith('actions/setup-python@')).with['python-version'], '3.11');
+  assert.match(job.steps.find(step => step.name?.startsWith('Package experimental')).run, /--mac dmg zip --arm64 --publish never/);
+  assert.match(job.steps.find(step => step.name?.startsWith('Attest macOS')).if, /refs\/tags\/v/);
+  const preview = releaseJobs['release-preview'];
+  assert.deepEqual(preview.needs, ['release', 'macos-arm64-release']);
+  assert.match(preview.if, /needs\.macos-arm64-release\.result == 'success'/);
+  assert.match(preview.if, /needs\.macos-arm64-release\.result == 'skipped'/);
+  assert.doesNotMatch(JSON.stringify(job), /macos-[^\s]+-intel|--x64|x86_64/);
+  const verifier = fs.readFileSync('scripts/verify-macos-arm64-release.sh', 'utf8');
+  assert.match(verifier, /codesign --verify --deep --strict/);
+  assert.match(verifier, /ditto -x -k/);
+  assert.match(verifier, /hdiutil attach/);
+  assert.match(verifier, /test ! -e "\$bundle\/Contents\/Resources\/app-update.yml"/);
+  const main = fs.readFileSync('desktop-app/src/desktop-app.ts', 'utf8');
+  assert.match(main, /if \(process\.platform === 'darwin'\) \{\s+if \(manual\) \{\s+await shell\.openExternal\('https:\/\/github\.com\/twister65\/Nault\/releases'\)[\s\S]*?return;\s+\}[\s\S]*?await autoUpdater\.checkForUpdates\(\)/);
 });
 
 test('release notes recommend macOS PWA and retain Windows and Linux downloads', () => {
@@ -155,7 +184,7 @@ test('release notes recommend macOS PWA and retain Windows and Linux downloads',
   assert.equal(p.build.rpm.artifactName, 'Nault-Linux-Fedora-openSUSE-${version}-${arch}.${ext}');
   assert.equal(p.build.pacman.artifactName, 'Nault-Linux-Arch-Manjaro-${version}-${arch}.pkg.tar.zst');
   const w = fs.readFileSync('.github/workflows/electron_hash.yml','utf8');
-  assert.ok(!w.includes('macos-15'));
+  assert.ok(w.includes('runs-on: macos-15'));
   assert.ok(!fs.existsSync('.github/workflows/macos-bluetooth.yml'));
   assert.ok(w.includes('node scripts/assemble-release-assets.cjs'));
   assert.ok(w.includes('needs: [release-preview, linux-install-smoke]'));
@@ -169,7 +198,7 @@ test('release notes recommend macOS PWA and retain Windows and Linux downloads',
 });
 
 
-test('release assembler ignores builder-debug metadata and publishes Windows and Linux only', () => {
+test('release assembler verifies experimental ARM64 packages and rejects missing or Intel packages', () => {
   const path = require('node:path');
   const os = require('node:os');
   const crypto = require('node:crypto');
@@ -237,6 +266,38 @@ test('release assembler ignores builder-debug metadata and publishes Windows and
     fs.mkdirSync(path.join(input, 'desktop-macos-15'));
     const rejected = cp.spawnSync(process.execPath, ['scripts/assemble-release-assets.cjs', input, path.join(root, 'rejected'), notes, ''], {encoding: 'utf8'});
     assert.notEqual(rejected.status, 0);
-    assert.match(rejected.stderr, /Unexpected retired macOS artifacts/);
+    assert.match(rejected.stderr, /Unexpected macOS architecture/);
+    fs.rmdirSync(path.join(input, 'desktop-macos-15'));
+    function assemble(name, tag = '', requireMac = false) {
+      return cp.spawnSync(process.execPath, [
+        'scripts/assemble-release-assets.cjs', input, path.join(root, name), notes, tag
+      ], {encoding: 'utf8', env: {...process.env, REQUIRE_MACOS_ARM64: requireMac ? '1' : '0'}});
+    }
+    const tag = 'v' + version;
+    assert.match(assemble('missing-tag', tag).stderr, /Missing required macOS ARM64 packages/);
+    assert.match(assemble('missing-preview', '', true).stderr, /Missing required macOS ARM64 packages/);
+    const macDir = path.join(input, 'desktop-macos-arm64');
+    fs.mkdirSync(macDir);
+    const dmg = 'Nault-macOS-' + version + '-arm64-experimental.dmg';
+    const zip = 'Nault-macOS-' + version + '-arm64-experimental.zip';
+    fs.writeFileSync(path.join(macDir, dmg), 'fake dmg');
+    assert.match(assemble('incomplete', tag).stderr, /Expected only the experimental ARM64 DMG and ZIP/);
+    fs.writeFileSync(path.join(macDir, zip), 'fake zip');
+    fs.writeFileSync(path.join(macDir, 'latest-mac.yml'), 'undesired feed');
+    assert.match(assemble('extra-feed', tag).stderr, /updater metadata is forbidden/);
+    fs.rmSync(path.join(macDir, 'latest-mac.yml'));
+    fs.writeFileSync(path.join(macDir, 'Nault-macOS-' + version + '-x64.zip'), 'Intel zip');
+    assert.match(assemble('intel', tag).stderr, /Expected only the experimental ARM64 DMG and ZIP/);
+    fs.rmSync(path.join(macDir, 'Nault-macOS-' + version + '-x64.zip'));
+    const valid = assemble('with-mac', tag, true);
+    assert.equal(valid.status, 0, valid.stderr + valid.stdout);
+    const names = fs.readdirSync(path.join(root, 'with-mac'));
+    assert.ok(names.includes(dmg) && names.includes(zip));
+    assert.ok(!names.some(name => name.startsWith('latest-mac')));
+    const releaseNotes = fs.readFileSync(notes, 'utf8');
+    assert.match(releaseNotes, /ad-hoc signed, not notarized/);
+    assert.match(releaseNotes, /No Intel \(x64\) Desktop package and no automatic macOS updates/);
+    const sums = fs.readFileSync(path.join(root, 'with-mac', 'SHA256SUMS'), 'utf8');
+    assert.ok(sums.includes(dmg) && sums.includes(zip));
   } finally { fs.rmSync(root, {recursive: true, force: true}); }
 });

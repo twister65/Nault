@@ -52,9 +52,9 @@ Then compare the output hash with the one listed in the corresponding checksums 
 
 Use the downloaded file's exact name if your shell does not expand the sample pattern. Native packages are updated by installing the next release package unless a package repository is configured; GitHub downloads alone do not set up an APT/DNF/Pacman repository. For verification and functional test guidance, see [Linux packaging](docs/linux-packaging.md).
 
-#### macOS (Intel and Apple Silicon): use the PWA
+#### macOS (Intel and Apple Silicon)
 
-**Install Nault with Google Chrome.** This is the recommended way to use this fork on a Mac. You do not need a Nault DMG or a Gatekeeper exception. Older native macOS releases no longer receive updates. Safari does not support the USB and Bluetooth interfaces Nault uses for Ledger devices.
+**Install Nault with Google Chrome.** This is the recommended way to use this fork on a Mac. You do not need a Nault DMG or a Gatekeeper exception. Experimental Desktop DMG and ZIP packages are available with new releases for **Apple Silicon (ARM64) only**. They are ad-hoc signed, not notarized, may be rejected by Gatekeeper, and have no automatic updates. Intel Desktop builds remain disabled. For development or testing, see the [local macOS ARM64 compilation guide](docs/ledger-usb-macos.md#local-apple-silicon-desktop-build). Safari does not support the USB and Bluetooth interfaces Nault uses for Ledger devices.
 
 1. Install or update [Google Chrome for Mac](https://www.google.com/chrome/). Open a regular window in the Chrome profile you intend to use for Nault.
 2. Open [https://twister32.changeip.org/](https://twister32.changeip.org/) and verify the address before setting up your wallet.
@@ -72,7 +72,7 @@ Use the downloaded file's exact name if your shell does not expand the sample pa
 #### Web App
 You can also use this Nault fork from any device on the web at [twister32.changeip.org](https://twister32.changeip.org/). Encrypted v2 wallet backup QR links created on this site point back to its own `/import-wallet` page. For recovery, also retain a securely stored offline seed or encrypted JSON backup; a QR link alone is not a durable backup.
 
-Both the Windows/Linux desktop app and compatible web browsers support Ledger Nano hardware wallets. For macOS, the Chrome PWA is recommended. For help using it, please refer to [this guide](https://docs.nault.cc/2020/08/04/ledger-guide.html).
+The Windows/Linux desktop app, experimental macOS ARM64 desktop app and compatible web browsers support Ledger Nano hardware wallets. For macOS, the Chrome PWA is recommended. For help using it, please refer to [this guide](https://docs.nault.cc/2020/08/04/ledger-guide.html).
 
 The original upstream web image remains available in the [upstream Docker Hub repository](https://hub.docker.com/r/nault/nault) using: `docker pull nault/nault:latest`. This upstream image is **not** the same as this fork's latest `master` and may not support v2 wallet backups.
 
