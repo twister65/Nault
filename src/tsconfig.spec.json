@@ -3,10 +3,15 @@
   "compilerOptions": {
     "outDir": "../out-tsc/spec",
     "types": [
-      "jasmine",
+      "vitest/globals",
       "node"
     ],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "typeRoots": [
+      "../node_modules/@types",
+      "./typings",
+      "../node_modules"
+    ]
   },
   "files": [
     "polyfills.ts"

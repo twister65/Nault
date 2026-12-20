@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
@@ -7,21 +7,29 @@ import { BarcodeFormat } from '@zxing/library';
 import { BehaviorSubject } from 'rxjs';
 import { UtilService } from '../../services/util.service';
 import * as bip39 from 'bip39';
+import { parseWalletQr } from '../../services/wallet-qr-transfer';
+import { ZXingScannerComponent } from '@zxing/ngx-scanner';
+import { stopQrCamera } from '../../services/qr-camera-stop';
 
-export type QRType = 'account' | 'hash' | 'mnemonic' | 'generic';
+export type QRType = 'account' | 'hash' | 'mnemonic' | 'generic' | 'walletTransfer';
 
 @Component({
     selector: 'app-qr-modal',
-    templateUrl: './qr-modal.component.html',
+    templateUrl: '../qr-scan/qr-scan.component.html',
     styleUrls: ['./qr-modal.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class QrModalComponent implements OnInit {
+export class QrModalComponent implements OnInit, OnDestroy {
   private readonly translocoService = inject(TranslocoService);
+  @ViewChild(ZXingScannerComponent) scanner?: ZXingScannerComponent;
+  private stopped = false;
 
 
-  @Input() title = 'QR Scanner';
+
+  get walletTransferOnly(): boolean {
+    return this.type === 'walletTransfer';
+  }
   @Input() reference!: string;
   @Input() type!: QRType;
   availableDevices: MediaDeviceInfo[] = [];
@@ -52,11 +60,22 @@ export class QrModalComponent implements OnInit {
   }
 
   onCamerasFound(devices: MediaDeviceInfo[]): void {
+    if (this.stopped) return;
     this.availableDevices = devices;
     this.hasDevices = Boolean(devices && devices.length);
   }
 
   onCodeResult(resultString: string) {
+    if (this.stopped) return;
+    if (this.type === 'walletTransfer') {
+      try {
+        parseWalletQr(resultString);
+        this.finishScan(resultString);
+      } catch {
+        this.notifcationService.sendWarning(this.translocoService.translate('ui-notifications.qr-unrecognized'), { length: 5000, identifier: 'qr-not-recognized' });
+      }
+      return;
+    }
     let type: QRType | null = null;
     let content = '';
     // account
@@ -67,11 +86,21 @@ export class QrModalComponent implements OnInit {
       type = 'mnemonic';
       content = resultString;
     } else if (resultString.length === 128) {
-      // includes deterministic R value material which we ignore
-      resultString = resultString.substring(0, 64);
-      if (this.util.nano.isValidHash(resultString)) {
-        type = 'hash';
-        content = resultString;
+      // Never silently turn a 128-character expanded key into a 64-character
+      // seed or ordinary private key in the recovery forms. Preserve the full
+      // expanded key for validation before its existing import transformation.
+      if (this.reference === 'expanded1') {
+        if (/^[0-9a-fA-F]{128}$/.test(resultString)) {
+          type = 'hash';
+          content = resultString;
+        }
+      } else if (this.reference !== 'seed1' && this.reference !== 'priv1') {
+        // Preserve the legacy handling of other scanner callers.
+        resultString = resultString.substring(0, 64);
+        if (this.util.nano.isValidHash(resultString)) {
+          type = 'hash';
+          content = resultString;
+        }
       }
     } else if (this.util.nano.isValidHash(resultString)) {
       type = 'hash';
@@ -93,14 +122,35 @@ export class QrModalComponent implements OnInit {
 
     // check that the result is valid and matched the requested type
     if (type != null && type === this.type || this.type === 'generic') {
-      this.activeModal.close({reference: this.reference, content: content});
+      this.finishScan(content);
     } else {
       this.notifcationService.sendWarning(this.translocoService.translate('ui-notifications.qr-unrecognized'), { length: 5000, identifier: 'qr-not-recognized' });
       return;
     }
   }
 
+  private finishScan(content: string): void {
+    this.stopCamera();
+    this.activeModal.close({ reference: this.reference, content });
+  }
+
+  stopCamera(): void {
+    if (this.stopped) return;
+    this.stopped = true;
+    stopQrCamera(this.scanner);
+  }
+
+  cancelScan(): void {
+    this.stopCamera();
+    this.activeModal.dismiss('QR scanner dismissed');
+  }
+
+  ngOnDestroy(): void {
+    this.stopCamera();
+  }
+
   onDeviceSelectChange(selected: string) {
+    if (this.stopped) return;
     const device = this.availableDevices.find(x => x.deviceId === selected);
     this.currentDevice = device || null;
   }

@@ -2,15 +2,26 @@ import { Injectable, Optional } from '@angular/core';
 import { RpcTransportService } from './rpc-transport.service';
 import { secureEndpoint } from './endpoint-policy';
 import { catchError, map, takeUntil, timeout } from 'rxjs/operators';
-import { EMPTY, concat, firstValueFrom, timer } from 'rxjs';
+import { EMPTY, Subject, concat, firstValueFrom, timer } from 'rxjs';
 import { HttpHeaders } from '@angular/common/http';
 import {NodeService} from './node.service';
 import {AppSettingsService} from './app-settings.service';
 import { TxType } from './util.service';
 import { DesktopService } from './desktop.service';
 
+export interface PublishedBalanceBlock {
+  receivedSource?: string;
+  account: string;
+  previous: string;
+  hash: string;
+  balance: string;
+}
+
 @Injectable()
 export class ApiService {
+  // A successful process response is independent of WebSocket confirmation.
+  // Emit only public block metadata; never emit signatures, keys or PoW.
+  readonly balanceBlockPublished$ = new Subject<PublishedBalanceBlock>();
   storeKey = `nanovault-active-difficulty`;
   // A failed WS handshake and a manual server save may ask for the same
   // health check concurrently. Share one request per selected endpoint.
@@ -150,7 +161,7 @@ export class ApiService {
   // Nano's legacy property-tree serialization represents an empty collection
   // as an empty string. Only normalize that exact sentinel, not missing,
   // null, array or otherwise malformed data.
-  private normalizeWalletRead(action: string, response: any): any {
+  private normalizeWalletRead(action: string, response: any, requestData: Record<string, unknown>): any {
     const field = action === 'accounts_balances' ? 'balances' :
       action === 'accounts_frontiers' ? 'frontiers' :
       action === 'accounts_receivable' ? 'blocks' : null;
@@ -161,6 +172,33 @@ export class ApiService {
     const record = (value: any): boolean =>
       !!value && typeof value === 'object' && !Array.isArray(value);
     const raw = (value: any): boolean => typeof value === 'string' && /^\d+$/.test(value);
+    // Nano node V25+ reports accounts with no open block under "errors":
+    // { errors: { nano_address: "Account not found" } } may contain NO
+    // "frontiers" (or "balances") member when every queried account is
+    // unopened. Do not treat this legitimate response as malformed, nor
+    // fabricate a zero balance for arbitrary errors or missing fields.
+    if ((field === 'balances' || field === 'frontiers') &&
+        response && Object.prototype.hasOwnProperty.call(response, 'errors')) {
+      const expected = Array.isArray(requestData.accounts) &&
+        requestData.accounts.every(account => typeof account === 'string')
+        ? requestData.accounts as string[] : [];
+      const errors = response.errors;
+      const entries = record(errors) ? Object.entries(errors) : [];
+      if (!expected.length || !record(errors) || !entries.length ||
+          entries.some(([account, reason]) =>
+            !expected.includes(account) || reason !== 'Account not found')) {
+        throw { isValidationFailure: true, isWalletCompatibilityFailure: true };
+      }
+      const reported = record(response[field]) ? response[field] : null;
+      if (expected.some(account =>
+        !Object.prototype.hasOwnProperty.call(errors, account) &&
+        !(reported && Object.prototype.hasOwnProperty.call(reported, account)))) {
+        throw { isValidationFailure: true, isWalletCompatibilityFailure: true };
+      }
+      if (response[field] === undefined && entries.length === expected.length) {
+        response = { ...response, [field]: {} };
+      }
+    }
     const map = response?.[field];
     const valid = record(map) && Object.values(map).every((entry: any) => {
       if (field === 'balances') {
@@ -226,7 +264,8 @@ export class ApiService {
       server.allowFailover && !!server.ws && !server.auth &&
       server.api === firstUrl &&
       (settings.serverName === 'random' || server.value === settings.serverName));
-    if (!url && !skipError && allowFailover && !this.node.internetRecoveryPending &&
+    if (!url && !skipError && allowFailover && !settings.serverPinned &&
+        !this.node.internetRecoveryPending &&
         action !== 'process' && action !== 'work_generate' &&
         knownSource && (settings.serverName === 'random' || settings.serverName === knownSource.value)) {
       const candidates: string[] = [];
@@ -316,7 +355,7 @@ export class ApiService {
             if (!skipError && !isPoW) this.noteRpcSuccess(endpoint, expectedNetworkGeneration);
             return res;
           }
-          if (walletRead) res = this.normalizeWalletRead(action, res);
+          if (walletRead) res = this.normalizeWalletRead(action, res, data);
           if (typeof validateResponse === 'function' && validateResponse(res).err != null) {
             throw { isValidationFailure: true };
           }
@@ -641,7 +680,24 @@ export class ApiService {
     return await this.request('work_generate', { hash, difficulty }, false, workServer, validateResponse, timeoutMs);
   }
   async process(block: unknown, subtype: TxType): Promise<{ hash: string, error?: string }> {
-    return await this.request('process', { json_block: 'true', block, subtype: TxType[subtype] }, false);
+    const response = await this.request('process', { json_block: 'true', block, subtype: TxType[subtype] }, false);
+    const state = block as { account?: unknown; previous?: unknown; link?: unknown; balance?: unknown } | null;
+    const receiving = subtype === TxType.receive || subtype === TxType.open;
+    if ((subtype === TxType.send || receiving) && response && !response.error &&
+        typeof response.hash === 'string' && /^[a-f0-9]{64}$/i.test(response.hash) &&
+        typeof state?.account === 'string' &&
+        typeof state.previous === 'string' && /^[a-f0-9]{64}$/i.test(state.previous) &&
+        typeof state.balance === 'string' && /^\d+$/.test(state.balance)) {
+      this.balanceBlockPublished$.next({
+        account: state.account.replace(/^xrb_/, 'nano_'),
+        previous: state.previous.toUpperCase(),
+        hash: response.hash.toUpperCase(),
+        balance: state.balance,
+        ...(receiving && typeof state.link === 'string' && /^[a-f0-9]{64}$/i.test(state.link)
+          ? { receivedSource: state.link.toUpperCase() } : {})
+      });
+    }
+    return response;
   }
   async accountHistory(account: string, count = 25, raw = false, offset = 0, reverse = false): Promise<{history: any }> {
     // use unlimited count if 0

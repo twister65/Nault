@@ -21,6 +21,15 @@ export function configureWebBluetooth(
     showing: boolean;
   };
   let scan: Scan | null = null;
+  // Chromium also reports a powered-off adapter or a failed scan as an
+  // apparent user cancellation. Only this native dialog can confirm that
+  // the user actually clicked Cancel. No device metadata is retained.
+  let userCancelledAt: number | null = null;
+  const takeUserCancellation = () => {
+    const result = userCancelledAt;
+    userCancelledAt = null;
+    return result;
+  };
   const pairingCancels = new Set<() => void>();
 
   function finish(request: Scan, id = '') {
@@ -56,6 +65,7 @@ export function configureWebBluetooth(
         console.info('[Ledger BLE chooser] refreshed', { visibleDevices: request.devices.length });
         request.refresh = setTimeout(() => { void show(request); }, 500);
       } else {
+        if (result.response === 0) userCancelledAt = Date.now();
         const device = devices[result.response - 2];
         finish(request, device && request.devices.some(d => d.deviceId === device.deviceId) ? device.deviceId : '');
       }
@@ -72,6 +82,7 @@ export function configureWebBluetooth(
       console.info('[Ledger BLE chooser] scan updated', { devices: devices.length });
       return;
     }
+    userCancelledAt = null;
     console.info('[Ledger BLE chooser] scan started', { devices: devices.length });
     const request: Scan = {
       callback, devices, timer: null, abort: new AbortController(), showing: false
@@ -125,6 +136,7 @@ export function configureWebBluetooth(
   });
 
   const cancelAll = () => {
+    userCancelledAt = null;
     if (scan) finish(scan);
     selected.clear();
     for (const cancel of pairingCancels) cancel();
@@ -134,5 +146,5 @@ export function configureWebBluetooth(
   });
   contents.on('render-process-gone', cancelAll);
   contents.on('destroyed', cancelAll);
-  return cancelAll;
+  return { cancelAll, takeUserCancellation };
 }

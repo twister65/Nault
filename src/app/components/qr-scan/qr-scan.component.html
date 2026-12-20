@@ -1,7 +1,8 @@
 <div class="uk-animation-slide-left-small" uk-grid>
   <div class="uk-width-1-1">
 
-    <h2 class="uk-heading-divider">{{ 'general.scan-qr-code' | transloco }}</h2>
+    <h2 class="uk-heading-divider">{{ (walletTransferOnly ? 'wallet-qr.import' : 'general.scan-qr-code') | transloco }}</h2>
+    <button type="button" class="uk-button uk-button-default qr-scanner-cancel" (click)="cancelScan()">{{ 'general.cancel' | transloco }}</button>
 
     <div uk-grid class="uk-margin-top">
 

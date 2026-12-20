@@ -1,5 +1,9 @@
+import { BalanceHeaderComponent } from './balance-header.component';
+import { WalletGuideComponent } from './wallet-guide.component';
+import { LegacyPasswordComponent } from './components/legacy-password.component';
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { ErrorHandler, Injectable, NgModule } from '@angular/core';
+import { recordDiagnostic } from './services/diagnostic-report';
 
 
 import { AppComponent } from './app.component';
@@ -71,7 +75,16 @@ import { KeygeneratorComponent } from './components/keygenerator/keygenerator.co
 import { NanoTransactionMobileComponent } from './components/helpers/nano-transaction-mobile/nano-transaction-mobile.component';
 import { TranslocoRootModule } from './transloco/transloco-root.module';
 import { NoPaddingZerosPipe } from './pipes/no-padding-zeros.pipe';
+import { ReleaseNotesDialogComponent } from './components/release-notes-dialog/release-notes-dialog.component';
 import { AboutNaultComponent } from './components/about-nault/about-nault.component';
+
+@Injectable()
+export class DiagnosticErrorHandler extends ErrorHandler {
+  override handleError(error: unknown): void {
+    recordDiagnostic('angular-error');
+    super.handleError(error);
+  }
+}
 
 @NgModule({ declarations: [
         AppComponent,
@@ -85,6 +98,7 @@ import { AboutNaultComponent } from './components/about-nault/about-nault.compon
         AddressBookComponent,
         ReceiveComponent,
         WalletWidgetComponent,
+        LegacyPasswordComponent,
         ManageWalletComponent,
         ConfigureAppComponent,
         AboutNaultComponent,
@@ -122,7 +136,8 @@ import { AboutNaultComponent } from './components/about-nault/about-nault.compon
         ZXingScannerModule,
         NgbModule,
         ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production && !environment.desktop }),
-        TranslocoRootModule], providers: [
+        TranslocoRootModule, WalletGuideComponent, BalanceHeaderComponent, ReleaseNotesDialogComponent], providers: [
+        { provide: ErrorHandler, useClass: DiagnosticErrorHandler },
         UtilService,
         WalletService,
         NotificationService,

@@ -19,7 +19,7 @@
                 <label class="uk-form-label" for="form-horizontal-text2">Account to create a block for</label>
                 <div class="uk-form-controls">
                   <div class="uk-inline uk-width-1-1">
-                    <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('account1','account')" uk-tooltip title="Scan from QR code"></a>
+                    <button type="button" class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" [disabled]="!cameraAvailable()" [style.opacity]="cameraAvailable() ? null : 0.4" (click)="openQR('account1','account')" [attr.aria-label]="'general.scan-qr-code' | transloco" uk-tooltip [title]="'general.scan-qr-code' | transloco"></button>
                     <input (blur)="validateDestination()" (input)="searchAddressBook()" (focus)="searchAddressBook()" (keyup.enter)="start()" [(ngModel)]="toAccountID" class="uk-input" [ngClass]="{ 'uk-form-success': toAccountStatus === 1, 'uk-form-danger': toAccountStatus === 0 }" type="text" placeholder="nano_1abc..." autocomplete="off">
 
                     @if ((addressBookResults$ | async).length) {

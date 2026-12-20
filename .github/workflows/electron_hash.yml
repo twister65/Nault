@@ -52,10 +52,13 @@ jobs:
         run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Verify tar APIs used by native build tooling
         run: node scripts/test-build-dependencies.cjs
-      - name: Build and package without publishing
-        run: |
-          npm run desktop:build
-          npm run desktop:local
+      - name: Build Desktop renderer and main process
+        run: npm run desktop:build
+      - name: Test Electron QR scanner with a virtual camera
+        if: runner.os == 'Linux' && github.event_name == 'pull_request'
+        run: xvfb-run -a node scripts/test-desktop-camera.cjs
+      - name: Package without publishing
+        run: npm run desktop:local
       - name: Verify Linux packages and application-menu integration
         if: runner.os == 'Linux'
         shell: bash

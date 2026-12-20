@@ -33,6 +33,8 @@ jobs:
           set -euo pipefail
           npm ci --legacy-peer-deps --no-audit --no-fund 2>&1 | tee /tmp/nautl-npm-deprecations.log
           node scripts/check-deprecated-dependencies.cjs /tmp/nautl-npm-deprecations.log
+      - name: Install Chromium for Vitest
+        run: npx --no-install playwright install --with-deps chromium
       - name: Assert Angular 22 and TypeScript 6 with ESLint 10
         run: |
           node - <<'NODE'
@@ -54,17 +56,19 @@ jobs:
           const lock = require('./package-lock.json');
           const manifest = require('./package.json');
           for (const [name, expected] of Object.entries({
-            electron: '45.5.0',
-            vite: '8.3.3',
-            undici: '7.30.1',
+            electron: '45.8.2',
+            vite: '8.3.8',
+            undici: '7.30.4',
             'fast-uri': '3.1.9'
           })) {
             const entry = lock.packages['node_modules/' + name];
             assert.equal(entry?.version, expected, name);
             assert.match(entry?.integrity || '', /^sha512-/, name + ' integrity');
           }
-          assert.equal(lock.packages['node_modules/node-gyp/node_modules/undici']?.version, '6.29.1');
-          assert.equal(manifest.devDependencies.electron, '45.5.0');
+          assert.equal(lock.packages['node_modules/node-gyp/node_modules/undici']?.version, '8.14.1');
+          assert.equal(lock.packages['node_modules/node-gyp']?.version, '13.2.0');
+          assert.equal(lock.packages['node_modules/tar']?.version, '8.1.8');
+          assert.equal(manifest.devDependencies.electron, '45.8.2');
           console.log('Security patch versions verified');
           NODE
       - name: Verify patched electron-updater dependency chain
@@ -79,14 +83,27 @@ jobs:
       - name: Verify patched tar-fs extraction dependency for Ledger HID installation
         run: npm run test:tar-fs-security
 
-      - name: Verify patched lodash for Ledger HID, Electron settings and Karma
+      - name: Verify patched lodash for Ledger HID and Electron settings
         run: npm run test:lodash-security
 
-      - name: Verify patched Socket.IO test runner dependency versions
+      - name: Reject retired Socket.IO dependencies and verify patched ws
         run: npm run test:socketio-security
 
       - name: Verify patched tmp and brace-expansion development dependencies
         run: npm run test:dev-tool-security
+      - name: Audit patched glob, minimatch and CSS parser dependencies
+        shell: bash
+        run: |
+          npm audit --json > /tmp/nault-targeted-audit.json || true
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('/tmp/nault-targeted-audit.json', 'utf8'));
+          if (report.error || !report.vulnerabilities || !report.metadata?.vulnerabilities) throw Error('Incomplete npm audit');
+          const affected = Object.entries(report.vulnerabilities).filter(([name]) =>
+            ['minimatch', '@isaacs/nonrecursive-glob-match', 'css-what', 'glob', 'path-scurry', 'minipass', 'lru-cache'].includes(name));
+          console.log(JSON.stringify({totals: report.metadata.vulnerabilities, affected}, null, 2));
+          if (affected.length) process.exitCode = 1;
+          NODE
 
       - name: Check Nano BIP39 derivation, signatures and patched CryptoJS dependency tree
         run: npm run test:nano-crypto-compat
@@ -103,6 +120,8 @@ jobs:
           NODE
       - name: Build Electron renderer and TypeScript main/preload
         run: npm run desktop:build
+      - name: Verify Desktop QR camera permission isolation
+        run: node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop-webhid.test.cjs
       - name: Lint TypeScript, HTML templates and inline Angular templates
         run: |
           npm run lint
@@ -114,7 +133,7 @@ jobs:
         run: |
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           export CHROME_BIN
-          npm test -- --watch=false --browsers=ChromeHeadlessCI --progress=false \
+          npm test -- --watch=false --browsers=chromiumHeadless --progress=false \
             --include=src/app/services/api.service.spec.ts \
             --include=src/app/services/wallet.service.spec.ts \
             --include=src/app/services/websocket.service.spec.ts \
@@ -131,4 +150,5 @@ jobs:
         run: |
           CHROME_BIN="$(command -v google-chrome || command -v chromium)"
           export CHROME_BIN
-          npm test -- --watch=false --browsers=ChromeHeadlessCI --progress=false
+          npm test -- --watch=false --browsers=chromiumHeadless --progress=false --reporters=default --reporters=json --output-file=vitest-results.json
+          node scripts/check-vitest-results.cjs vitest-results.json

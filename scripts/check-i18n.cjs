@@ -85,12 +85,21 @@ assert.ok(
 );
 console.log('Bluetooth SIG word marks and attribution validated in all 14 languages');
 
+// The replacement dialog shares its introduction between software and Ledger
+// wallets. It must not describe a software wallet as a hardware wallet.
+for (const language of ['en', ...languages]) {
+  const wallet = read(language)['ui-wallet-setup'];
+  assert.doesNotMatch(wallet['overwrite-ledger-before'], /ledger/i,
+    language + ': the shared wallet replacement introduction must be wallet-neutral');
+}
+console.log('Wallet replacement introduction validated in all 14 languages');
+
 // Known Ledger BLE errors are translated for every supported locale, without
 // changing Bluetooth transport behavior or hiding unknown diagnostics.
 for (const language of ['en', ...languages]) {
   const labels = read(language)['ui-notifications'];
   for (const key of ['ledger-ble-mtu-timeout', 'ledger-ble-connection-timeout',
-                     'ledger-ble-disconnected', 'ledger-ble-pairing-help']) {
+                     'ledger-ble-disconnected', 'ledger-ble-pairing-help', 'ledger-ble-operation-in-progress']) {
     assert.ok(labels[key]?.trim(), language + ': missing Ledger BLE diagnostic: ' + key);
   }
   assert.ok(labels['ledger-ble-mtu-timeout'].includes('MTU'),
@@ -214,3 +223,34 @@ assert.deepEqual(untranslated, [
   'welcome.any-node-always-available.1.2-link-nault'
 ], 'Unexpected untranslated Hong Kong Chinese labels');
 console.log('Official localized Nano accepted-here badge and currency symbol validated');
+
+// Release summaries are bundled locally and must exist for every supported language.
+const releaseNotes = require('../src/assets/release-notes.json');
+const currentRelease = require('../package.json').version;
+const releaseLanguages = ['en', ...languages].sort();
+assert.deepEqual(Object.keys(releaseNotes.labels).sort(), releaseLanguages);
+assert.ok(releaseNotes.releases[currentRelease], 'Missing localized release summary for ' + currentRelease);
+for (const language of releaseLanguages) {
+  for (const key of ['title', 'understood']) {
+    assert.ok(releaseNotes.labels[language][key]?.trim(), 'Missing release dialog ' + key + ': ' + language);
+  }
+}
+for (const [version, summaries] of Object.entries(releaseNotes.releases)) {
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+  assert.deepEqual(Object.keys(summaries).sort(), releaseLanguages);
+  for (const language of releaseLanguages) {
+    assert.ok(typeof summaries[language] === 'string' && summaries[language].trim().length > 0 && summaries[language].length <= 500,
+      'Invalid short release summary: ' + version + '/' + language);
+  }
+}
+console.log('Localized release notes validated for ' + currentRelease);
+
+// The theme switch caption describes the active theme, not the next action.
+assert.ok(sidebarMarkup.includes("{{ (settings.settings.lightModeEnabled ? 'ui-shell.light-mode' : 'ui-shell.night-mode') | transloco }}"),
+  'The theme switch caption must follow the actual light-mode setting');
+for (const language of ['en', ...languages]) {
+  const shell = read(language)['ui-shell'];
+  assert.notEqual(shell['light-mode'], shell['night-mode'], language + ': distinguish the active themes');
+}
+assert.equal(read('fr')['ui-shell']['light-mode'], 'Mode clair');
+assert.equal(read('fr')['ui-shell']['night-mode'], 'Mode sombre');

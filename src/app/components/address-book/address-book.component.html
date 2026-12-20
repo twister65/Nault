@@ -179,7 +179,8 @@
                   <div class="uk-form-controls">
                     <div class="uk-inline uk-width-1-1">
                       @if (creatingNewEntry) {
-                        <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('account1','account')" uk-tooltip [title]="t('general.scan-qr-code')"></a>
+                        <button type="button" class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" [disabled]="!cameraAvailable()" [style.opacity]="cameraAvailable() ? null : 0.4"
+                          [attr.aria-label]="t('general.scan-qr-code')" (click)="openQR('account1','account')" uk-tooltip [title]="t('general.scan-qr-code')"></button>
                       }
                       <input type="text" class="uk-input" id="new-address-account" [(ngModel)]="newAddressAccount" [disabled]="!creatingNewEntry" placeholder="nano_abc123">
                     </div>

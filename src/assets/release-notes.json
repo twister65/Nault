@@ -1,0 +1,206 @@
+{
+  "labels": {
+    "en": {
+      "title": "Nault has been updated",
+      "understood": "Got it"
+    },
+    "fr": {
+      "title": "Nault a été mis à jour",
+      "understood": "Compris"
+    },
+    "es": {
+      "title": "Nault se ha actualizado",
+      "understood": "Entendido"
+    },
+    "de": {
+      "title": "Nault wurde aktualisiert",
+      "understood": "Verstanden"
+    },
+    "zh-HK": {
+      "title": "Nault 已更新",
+      "understood": "明白"
+    },
+    "nb": {
+      "title": "Nault er oppdatert",
+      "understood": "Forstått"
+    },
+    "da": {
+      "title": "Nault er blevet opdateret",
+      "understood": "Forstået"
+    },
+    "nl": {
+      "title": "Nault is bijgewerkt",
+      "understood": "Begrepen"
+    },
+    "fi": {
+      "title": "Nault on päivitetty",
+      "understood": "Selvä"
+    },
+    "pt-BR": {
+      "title": "Nault foi atualizado",
+      "understood": "Entendi"
+    },
+    "it": {
+      "title": "Nault è stato aggiornato",
+      "understood": "Ho capito"
+    },
+    "ja": {
+      "title": "Nault が更新されました",
+      "understood": "了解"
+    },
+    "ko": {
+      "title": "Nault가 업데이트되었습니다",
+      "understood": "확인"
+    },
+    "zh-CN": {
+      "title": "Nault 已更新",
+      "understood": "知道了"
+    }
+  },
+  "releases": {
+    "1.19.9": {
+      "en": "Improved automatic switching between public Nano nodes, compatibility with older nodes, and reliable balance display. Better recovery after Internet interruptions.",
+      "fr": "Amélioration de la bascule automatique entre les nœuds publics Nano, de la compatibilité avec les anciens nœuds et de la fiabilité de l’affichage du solde. Meilleure récupération après une coupure Internet.",
+      "es": "Mejoras en el cambio automático entre nodos públicos de Nano, la compatibilidad con nodos antiguos y la fiabilidad de los saldos mostrados. Mejor recuperación tras interrupciones de Internet.",
+      "de": "Verbesserter automatischer Wechsel zwischen öffentlichen Nano-Knoten, bessere Kompatibilität mit älteren Knoten und zuverlässigere Guthabenanzeige. Bessere Wiederherstellung nach Internetunterbrechungen.",
+      "zh-HK": "改善 Nano 公共節點的自動切換、舊版節點的相容性及餘額顯示的可靠性，並提升網絡中斷後的恢復能力。",
+      "nb": "Forbedret automatisk bytte mellom offentlige Nano-noder, kompatibilitet med eldre noder og pålitelig saldovisning. Bedre gjenoppretting etter nettverksbrudd.",
+      "da": "Forbedret automatisk skift mellem offentlige Nano-noder, kompatibilitet med ældre noder og mere pålidelig saldovisning. Bedre genoprettelse efter internetafbrydelser.",
+      "nl": "Verbeterde automatische overschakeling tussen openbare Nano-nodes, compatibiliteit met oudere nodes en betrouwbare saldoweergave. Beter herstel na internetonderbrekingen.",
+      "fi": "Parannettu automaattista vaihtoa julkisten Nano-solmujen välillä, yhteensopivuutta vanhempien solmujen kanssa ja saldonäytön luotettavuutta. Parempi palautuminen verkkokatkosten jälkeen.",
+      "pt-BR": "Melhorias na troca automática entre nós públicos da Nano, na compatibilidade com nós antigos e na confiabilidade da exibição do saldo. Melhor recuperação após interrupções da internet.",
+      "it": "Migliorati il passaggio automatico tra nodi pubblici Nano, la compatibilità con i nodi meno recenti e l’affidabilità della visualizzazione del saldo. Migliore ripristino dopo interruzioni di Internet.",
+      "ja": "Nano の公開ノード間の自動切り替え、旧バージョンのノードとの互換性、残高表示の信頼性を改善しました。インターネット接続が切断された後の復旧も改善しました。",
+      "ko": "Nano 공개 노드 간 자동 전환, 이전 노드와의 호환성 및 잔액 표시의 신뢰성을 개선했습니다. 인터넷 연결 중단 후 복구 기능도 개선했습니다.",
+      "zh-CN": "改进 Nano 公共节点的自动切换、旧版节点的兼容性及余额显示的可靠性，并提升网络中断后的恢复能力。"
+    },
+    "1.19.10": {
+      "en": "About Nault now displays the Electron or Angular version. After an update, a short release summary appears in your language. Improved balance refresh after sending, graphical authentication for Linux updates, and updated Electron, Angular and security dependencies.",
+      "fr": "À propos de Nault affiche désormais la version d’Electron ou d’Angular. Après une mise à jour, un court résumé apparaît dans votre langue. Amélioration de l’actualisation du solde après un envoi et de l’authentification graphique des mises à jour Linux. Electron, Angular et dépendances de sécurité actualisés.",
+      "es": "Acerca de Nault muestra ahora la versión de Electron o Angular. Tras actualizar, aparece un resumen en tu idioma. Mejoras en la actualización del saldo tras enviar y en la autenticación gráfica de las actualizaciones de Linux. Electron, Angular y dependencias de seguridad actualizados.",
+      "de": "Über Nault zeigt jetzt die Electron- oder Angular-Version an. Nach einem Update erscheint eine kurze Zusammenfassung in deiner Sprache. Verbesserte Guthabenaktualisierung nach dem Senden und grafische Authentifizierung für Linux-Updates. Electron, Angular und Sicherheitsabhängigkeiten aktualisiert.",
+      "zh-HK": "「關於 Nault」現顯示 Electron 或 Angular 版本。更新後會以你的語言顯示簡短版本摘要。改善傳送後的餘額更新及 Linux 更新的圖形介面驗證，並更新 Electron、Angular 和安全相關依賴套件。",
+      "nb": "Om Nault viser nå Electron- eller Angular-versjonen. Etter en oppdatering vises et kort sammendrag på ditt språk. Forbedret saldooppdatering etter sending og grafisk autentisering for Linux-oppdateringer. Electron, Angular og sikkerhetsavhengigheter er oppdatert.",
+      "da": "Om Nault viser nu Electron- eller Angular-versionen. Efter en opdatering vises et kort resumé på dit sprog. Forbedret saldoopdatering efter afsendelse og grafisk godkendelse af Linux-opdateringer. Electron, Angular og sikkerhedsafhængigheder er opdateret.",
+      "nl": "Over Nault toont nu de Electron- of Angular-versie. Na een update verschijnt een korte samenvatting in je taal. Verbeterde saldovernieuwing na verzending en grafische authenticatie voor Linux-updates. Electron, Angular en beveiligingsafhankelijkheden zijn bijgewerkt.",
+      "fi": "Tietoja Naultista näyttää nyt Electron- tai Angular-version. Päivityksen jälkeen näytetään lyhyt yhteenveto omalla kielelläsi. Saldon päivitystä lähetyksen jälkeen ja Linux-päivitysten graafista tunnistautumista on parannettu. Electron, Angular ja tietoturvariippuvuudet on päivitetty.",
+      "pt-BR": "Sobre o Nault agora exibe a versão do Electron ou do Angular. Após uma atualização, aparece um resumo no seu idioma. Melhorias na atualização do saldo após envios e na autenticação gráfica para atualizações do Linux. Electron, Angular e dependências de segurança atualizados.",
+      "it": "Informazioni su Nault mostra ora la versione di Electron o Angular. Dopo un aggiornamento appare un breve riepilogo nella tua lingua. Migliorati l’aggiornamento del saldo dopo l’invio e l’autenticazione grafica per gli aggiornamenti Linux. Electron, Angular e dipendenze di sicurezza aggiornati.",
+      "ja": "「Nault について」に Electron または Angular のバージョンが表示されます。更新後は設定言語で変更内容の概要が表示されます。送金後の残高更新と Linux 更新時のグラフィカル認証を改善しました。Electron、Angular およびセキュリティ関連の依存パッケージも更新しました。",
+      "ko": "Nault 정보에 Electron 또는 Angular 버전이 표시됩니다. 업데이트 후 설정된 언어로 간단한 변경 사항을 확인할 수 있습니다. 송금 후 잔액 갱신과 Linux 업데이트의 그래픽 인증을 개선했습니다. Electron, Angular 및 보안 관련 종속성을 업데이트했습니다.",
+      "zh-CN": "“关于 Nault”现显示 Electron 或 Angular 版本。更新后会以所选语言显示简短版本摘要。改进转账后的余额刷新及 Linux 更新的图形界面身份验证，并更新 Electron、Angular 和安全相关依赖。"
+    },
+    "1.19.11": {
+      "en": "Receive pending funds directly from the New badge on the Accounts page, with software wallets and Ledger. Updated security dependencies and browser targets, removed dynamic eval from the Nano secure random loader, and migrated the test suite to Vitest.",
+      "fr": "Recevez directement les fonds en attente depuis le bouton Nouveau de la page Comptes, avec un portefeuille logiciel ou Ledger. Dépendances de sécurité et cibles de navigateurs actualisées, suppression d’eval du générateur aléatoire sécurisé Nano et migration des tests vers Vitest.",
+      "es": "Recibe fondos pendientes directamente con el botón Nuevo de la página Cuentas, tanto con monederos de software como con Ledger. Dependencias de seguridad y navegadores objetivo actualizados, eliminación de eval del generador aleatorio seguro de Nano y migración de las pruebas a Vitest.",
+      "de": "Empfange ausstehende Beträge direkt über die Schaltfläche Neu auf der Kontoseite, mit Software-Wallets oder Ledger. Sicherheitsabhängigkeiten und Browserziele wurden aktualisiert, eval aus dem sicheren Nano-Zufallszahlengenerator entfernt und die Tests auf Vitest umgestellt.",
+      "zh-HK": "現在可在帳戶頁面直接按「新增」按鈕接收待收款項，支援軟件錢包和 Ledger。更新安全相關依賴套件及目標瀏覽器，移除 Nano 安全亂數載入器中的 eval，並將測試遷移至 Vitest。",
+      "nb": "Motta ventende midler direkte med Ny-knappen på kontosiden, både med programvarelommebok og Ledger. Sikkerhetsavhengigheter og nettlesermål er oppdatert, eval er fjernet fra Nanos sikre tilfeldighetsgenerator, og testene er flyttet til Vitest.",
+      "da": "Modtag ventende beløb direkte med Ny-knappen på kontosiden, både med software-wallet og Ledger. Sikkerhedsafhængigheder og browsermål er opdateret, eval er fjernet fra Nanos sikre tilfældighedsgenerator, og testene er flyttet til Vitest.",
+      "nl": "Ontvang openstaande bedragen rechtstreeks via de knop Nieuw op de accountpagina, met softwarewallets of Ledger. Beveiligingsafhankelijkheden en browserdoelen zijn bijgewerkt, eval is verwijderd uit de veilige Nano-willekeurigheidsgenerator en de tests zijn gemigreerd naar Vitest.",
+      "fi": "Vastaanota odottavat varat suoraan Tilit-sivun Uusi-painikkeesta ohjelmistolompakolla tai Ledgerillä. Tietoturvariippuvuudet ja selaintavoitteet on päivitetty, eval on poistettu Nanon turvallisesta satunnaislukugeneraattorista ja testit on siirretty Vitestiin.",
+      "pt-BR": "Receba fundos pendentes diretamente pelo botão Novo na página de contas, com carteiras de software ou Ledger. Dependências de segurança e navegadores-alvo atualizados, remoção de eval do gerador aleatório seguro do Nano e migração dos testes para Vitest.",
+      "it": "Ricevi i fondi in sospeso direttamente dal pulsante Nuovo nella pagina Conti, con portafogli software o Ledger. Aggiornate le dipendenze di sicurezza e i browser di destinazione, rimosso eval dal generatore casuale sicuro di Nano e migrati i test a Vitest.",
+      "ja": "アカウント画面の「新規」ボタンから、ソフトウェアウォレットまたは Ledger で受取待ちの資金を直接受け取れます。セキュリティ関連の依存パッケージと対象ブラウザーを更新し、Nano の安全な乱数生成処理から eval を削除して、テストを Vitest に移行しました。",
+      "ko": "계정 화면의 새 항목 버튼에서 소프트웨어 지갑 또는 Ledger로 수신 대기 중인 자금을 직접 받을 수 있습니다. 보안 관련 종속성과 대상 브라우저를 업데이트하고, Nano의 안전한 난수 생성 처리에서 eval을 제거했으며 테스트를 Vitest로 전환했습니다.",
+      "zh-CN": "现在可在账户页面通过“新”按钮直接接收待收款项，支持软件钱包和 Ledger。更新安全相关依赖及目标浏览器，移除 Nano 安全随机数加载器中的 eval，并将测试迁移至 Vitest。"
+    },
+    "1.20.0": {
+      "en": "Simpler and safer wallet setup, masked recovery secrets with format checks, and encrypted wallet transfer by QR code. Improved camera controls, password changes and biometric enrollment on supported devices. Wallet creation no longer waits for balance RPC; public node recovery and private RPC credential handling are improved.",
+      "fr": "Configuration du portefeuille simplifiée et sécurisée, masquage et validation des secrets de récupération, transfert chiffré par QR code. Amélioration du lecteur QR, du changement de mot de passe et de l’activation biométrique sur les appareils compatibles. Création indépendante du RPC de solde, meilleure bascule des nœuds publics et protection des identifiants RPC privés.",
+      "es": "Configuración de cartera más sencilla y segura, secretos de recuperación ocultos y validados, y transferencia cifrada por código QR. Mejoras en la cámara, el cambio de contraseña y la activación biométrica en dispositivos compatibles. La creación no espera al RPC de saldo; mejor recuperación de nodos públicos y protección de credenciales RPC privadas.",
+      "de": "Einfachere und sicherere Wallet-Einrichtung, maskierte und geprüfte Wiederherstellungsdaten sowie verschlüsselte Wallet-Übertragung per QR-Code. Verbesserte Kamerasteuerung, Passwortänderung und biometrische Einrichtung auf unterstützten Geräten. Wallet-Erstellung unabhängig vom Guthaben-RPC; verbesserter Wechsel öffentlicher Knoten und Schutz privater RPC-Zugangsdaten.",
+      "zh-HK": "簡化並加強錢包設定，遮蔽及驗證復原資料，支援透過加密 QR 碼轉移錢包。改善相機操作、密碼變更及相容裝置的生物辨識啟用流程。建立錢包不再等待餘額 RPC，並改善公共節點切換及私人 RPC 憑證保護。",
+      "nb": "Enklere og sikrere lommebokoppsett, skjulte og validerte gjenopprettingsdata og kryptert overføring via QR-kode. Bedre kamerastyring, passordendring og biometrisk aktivering på støttede enheter. Opprettelse venter ikke lenger på saldo-RPC; bedre bytte av offentlige noder og beskyttelse av private RPC-opplysninger.",
+      "da": "Enklere og sikrere wallet-opsætning, skjulte og validerede gendannelsesdata samt krypteret overførsel via QR-kode. Forbedret kamerastyring, ændring af adgangskode og biometrisk aktivering på understøttede enheder. Oprettelse af wallet venter ikke længere på saldo-RPC; bedre skift af offentlige noder og beskyttelse af private RPC-oplysninger.",
+      "nl": "Eenvoudigere en veiligere walletconfiguratie, gemaskeerde en gevalideerde herstelgegevens en versleutelde overdracht via QR-code. Verbeterde camerabediening, wachtwoordwijziging en biometrische activering op ondersteunde apparaten. Walletaanmaak wacht niet meer op saldo-RPC; verbeterd herstel via openbare nodes en bescherming van privé-RPC-inloggegevens.",
+      "fi": "Helpompi ja turvallisempi lompakon käyttöönotto, piilotetut ja tarkistetut palautustiedot sekä salattu siirto QR-koodilla. Parannettu kameran hallintaa, salasanan vaihtoa ja biometristä käyttöönottoa tuetuilla laitteilla. Luonti ei enää odota saldon RPC-kyselyä; julkisten solmujen vaihtoa ja yksityisten RPC-tunnusten suojausta on parannettu.",
+      "pt-BR": "Configuração da carteira mais simples e segura, segredos de recuperação ocultos e validados e transferência criptografada por código QR. Melhorias na câmera, na troca de senha e na ativação biométrica em dispositivos compatíveis. Criação independente do RPC de saldo, melhor recuperação por nós públicos e proteção de credenciais RPC privadas.",
+      "it": "Configurazione del portafoglio più semplice e sicura, segreti di recupero mascherati e convalidati e trasferimento cifrato tramite codice QR. Migliorati fotocamera, modifica della password e attivazione biometrica sui dispositivi compatibili. Creazione indipendente dall’RPC del saldo, migliore commutazione dei nodi pubblici e protezione delle credenziali RPC private.",
+      "ja": "ウォレット設定を簡素化・強化し、復元情報のマスクと形式検証、暗号化 QR コードによる移行に対応しました。カメラ操作、パスワード変更、対応端末での生体認証登録を改善しました。ウォレット作成は残高 RPC を待たずに完了し、公開ノードの切り替えとプライベート RPC 認証情報の保護も改善しました。",
+      "ko": "더 간편하고 안전한 지갑 설정, 복구 정보 마스킹 및 검증, 암호화된 QR 코드 지갑 전송을 지원합니다. 카메라 제어, 비밀번호 변경 및 지원 기기의 생체 인증 등록을 개선했습니다. 지갑 생성은 잔액 RPC를 기다리지 않으며, 공개 노드 전환과 비공개 RPC 인증 정보 보호도 개선했습니다.",
+      "zh-CN": "简化并加强钱包设置，隐藏并验证恢复信息，支持通过加密二维码迁移钱包。改进摄像头操作、密码修改及兼容设备的生物识别启用流程。创建钱包不再等待余额 RPC，并改善公共节点切换与私有 RPC 凭据保护。"
+    },
+    "1.20.1": {
+      "en": "Preview and export a local diagnostic report from About. Checking the status of a connected Ledger keeps Bluetooth connected. Status checks pause during signing.",
+      "fr": "Depuis « À propos », consultez et exportez un rapport de diagnostic local. Vérifier l’état de la Ledger conserve la connexion Bluetooth. Les vérifications sont suspendues pendant la signature.",
+      "es": "Consulta y exporta un informe de diagnóstico local desde «Acerca de». Comprobar el estado de Ledger mantiene la conexión Bluetooth. Las comprobaciones se suspenden durante la firma.",
+      "de": "Unter „Über Nault“ kannst du einen lokalen Diagnosebericht ansehen und exportieren. Die Bluetooth-Verbindung bleibt bei der Ledger-Statusprüfung bestehen. Während des Signierens pausieren die Prüfungen.",
+      "zh-HK": "在「關於 Nault」可預覽及匯出本機診斷報告。檢查 Ledger 狀態時會保留藍牙連線，簽署期間則暫停檢查。",
+      "nb": "Se og eksporter en lokal diagnoserapport fra «Om Nault». Bluetooth-tilkoblingen beholdes når du sjekker Ledger-statusen. Statuskontroller settes på pause under signering.",
+      "da": "Se og eksportér en lokal diagnoserapport under „Om Nault“. Bluetooth-forbindelsen bevares, når du tjekker Ledger-enhedens status. Statuskontrol sættes på pause under signering.",
+      "nl": "Bekijk en exporteer een lokaal diagnoserapport via ‘Over Nault’. De Bluetooth-verbinding blijft behouden bij het controleren van de Ledger-status. Tijdens het ondertekenen worden controles gepauzeerd.",
+      "fi": "Voit tarkastella ja viedä paikallisen diagnostiikkaraportin Tietoja Naultista -sivulla. Bluetooth-yhteys säilyy, kun tarkistat Ledger-laitteen tilan. Tarkistukset keskeytetään allekirjoituksen ajaksi.",
+      "pt-BR": "Visualize e exporte um relatório de diagnóstico local em “Sobre o Nault”. Verificar o estado da Ledger mantém a conexão Bluetooth. As verificações são pausadas durante a assinatura.",
+      "it": "Visualizza ed esporta un rapporto diagnostico locale da «Informazioni su Nault». La verifica dello stato del Ledger mantiene attiva la connessione Bluetooth. Le verifiche vengono sospese durante la firma.",
+      "ja": "「Nault について」でローカルの診断レポートを確認し、エクスポートできます。Ledger の状態を確認しても Bluetooth 接続は維持されます。署名中は状態の確認を一時停止します。",
+      "ko": "‘Nault 정보’에서 로컬 진단 보고서를 확인하고 내보낼 수 있습니다. Ledger 상태를 확인해도 Bluetooth 연결이 유지됩니다. 서명 중에는 상태 확인이 일시 중지됩니다.",
+      "zh-CN": "在“关于 Nault”中可预览并导出本地诊断报告。检查 Ledger 状态时会保持蓝牙连接，签名期间会暂停检查。"
+    },
+    "1.20.2": {
+      "en": "Older wallets require a new password to upgrade encryption. Nault now saves new wallets before activating them. Improved PWA security and Ledger Bluetooth reconnection.",
+      "fr": "Les anciens portefeuilles nécessitent un nouveau mot de passe pour renforcer leur chiffrement. Nault enregistre les nouveaux portefeuilles avant de les activer. Sécurité de la PWA et reconnexion Bluetooth Ledger améliorées.",
+      "es": "Las carteras antiguas requieren una nueva contraseña para actualizar el cifrado. Nault guarda las nuevas carteras antes de activarlas. Mejoras en la seguridad de la PWA y la reconexión Bluetooth de Ledger.",
+      "de": "Ältere Wallets benötigen ein neues Passwort für die stärkere Verschlüsselung. Nault speichert neue Wallets vor der Aktivierung. Verbesserte PWA-Sicherheit und Bluetooth-Wiederverbindung mit Ledger.",
+      "zh-HK": "舊錢包需要設定新密碼以升級加密方式。Nault 會先儲存新錢包，再啟用。改善了 PWA 安全性及 Ledger 藍牙重新連線。",
+      "nb": "Eldre lommebøker krever et nytt passord for å oppgradere krypteringen. Nault lagrer nye lommebøker før aktivering. Bedre PWA-sikkerhet og gjenoppkobling til Ledger via Bluetooth.",
+      "da": "Ældre tegnebøger kræver en ny adgangskode for at opgradere krypteringen. Nault gemmer nye tegnebøger før aktivering. Forbedret PWA-sikkerhed og genoprettelse af Bluetooth-forbindelsen til Ledger.",
+      "nl": "Oudere wallets vereisen een nieuw wachtwoord om de versleuteling bij te werken. Nault slaat nieuwe wallets op vóór activering. Verbeterde PWA-beveiliging en Bluetooth-herverbinding met Ledger.",
+      "fi": "Vanhemmat lompakot vaativat uuden salasanan salauksen päivittämiseksi. Nault tallentaa uudet lompakot ennen aktivointia. PWA:n tietoturvaa ja Ledgerin Bluetooth-yhteyden palautusta on parannettu.",
+      "pt-BR": "Carteiras antigas exigem uma nova senha para atualizar a criptografia. O Nault salva novas carteiras antes de ativá-las. Melhorias na segurança do PWA e na reconexão Bluetooth da Ledger.",
+      "it": "I vecchi portafogli richiedono una nuova password per aggiornare la cifratura. Nault salva i nuovi portafogli prima di attivarli. Migliorate la sicurezza della PWA e la riconnessione Bluetooth di Ledger.",
+      "ja": "旧形式のウォレットでは暗号化の更新に新しいパスワードが必要です。Nault は新しいウォレットを保存してから有効にします。PWA のセキュリティと Ledger の Bluetooth 再接続を改善しました。",
+      "ko": "기존 암호화 방식을 사용하는 지갑은 암호화를 업그레이드하려면 새 비밀번호가 필요합니다. Nault는 새 지갑을 저장한 후 활성화합니다. PWA 보안과 Ledger 블루투스 재연결을 개선했습니다.",
+      "zh-CN": "旧版钱包需要设置新密码以升级加密方式。Nault 会先保存新钱包，再启用。改进了 PWA 安全性和 Ledger 蓝牙重新连接。"
+    },
+    "1.20.3": {
+      "en": "Nault Desktop now uses Electron 45.8.2. Native Linux packages include AppStream metadata for software centers.",
+      "fr": "Nault pour ordinateur utilise désormais Electron 45.8.2. Les paquets Linux natifs incluent les métadonnées AppStream pour les logithèques.",
+      "es": "Nault para escritorio ahora usa Electron 45.8.2. Los paquetes nativos de Linux incluyen metadatos AppStream para los centros de software.",
+      "de": "Nault Desktop verwendet jetzt Electron 45.8.2. Native Linux-Pakete enthalten AppStream-Metadaten für Softwarezentren.",
+      "zh-HK": "Nault 桌面版現已採用 Electron 45.8.2。Linux 原生套件包含供軟件中心使用的 AppStream 中繼資料。",
+      "nb": "Nault for datamaskiner bruker nå Electron 45.8.2. Innebygde Linux-pakker inneholder AppStream-metadata for programvaresentre.",
+      "da": "Nault til computere bruger nu Electron 45.8.2. Linux-pakker indeholder AppStream-metadata til softwarecentre.",
+      "nl": "Nault Desktop gebruikt nu Electron 45.8.2. Linux-pakketten bevatten AppStream-metadata voor softwarecentra.",
+      "fi": "Naultin työpöytäversio käyttää nyt Electronin versiota 45.8.2. Linux-paketit sisältävät AppStream-metatiedot sovelluskauppoja varten.",
+      "pt-BR": "O Nault para computador agora usa o Electron 45.8.2. Os pacotes nativos do Linux incluem metadados AppStream para as centrais de aplicativos.",
+      "it": "Nault per desktop ora usa Electron 45.8.2. I pacchetti nativi per Linux includono metadati AppStream per i centri software.",
+      "ja": "デスクトップ版 Nault が Electron 45.8.2 に更新されました。Linux ネイティブパッケージにソフトウェアセンター用の AppStream メタデータが追加されました。",
+      "ko": "Nault 데스크톱 버전은 이제 Electron 45.8.2를 사용합니다. Linux 기본 패키지에 소프트웨어 센터용 AppStream 메타데이터가 포함됩니다.",
+      "zh-CN": "Nault 桌面版现已采用 Electron 45.8.2。Linux 原生软件包包含供软件中心使用的 AppStream 元数据。"
+    },
+    "1.20.4": {
+      "en": "The local wallet assistant guides you through backups and recovery. The QR scanner stays available on mobile account cards. Transaction dates follow your language. Nault checks automatic receipts before warning you and shows the pending amount when you confirm a receipt on Ledger.",
+      "fr": "L’assistant local vous guide pour sauvegarder et restaurer votre portefeuille. Le lecteur QR reste accessible sur les cartes de compte mobiles. Les dates suivent votre langue. Nault vérifie les réceptions automatiques avant de vous avertir et affiche le montant à confirmer sur Ledger.",
+      "es": "El asistente local te guía para guardar y restaurar tu cartera. El lector QR sigue disponible en las tarjetas de cuenta del móvil. Las fechas se muestran en tu idioma. Nault verifica las recepciones automáticas antes de avisarte y muestra el importe que debes confirmar en Ledger.",
+      "de": "Der lokale Assistent hilft beim Sichern und Wiederherstellen der Wallet. Der QR-Scanner bleibt auf mobilen Kontokarten verfügbar. Datumsangaben folgen der App-Sprache. Nault prüft automatische Eingänge vor einer Warnung und zeigt den auf dem Ledger zu bestätigenden Betrag an.",
+      "zh-HK": "本機助手引導您備份和還原錢包。手機帳戶卡保留二維碼掃描功能。交易日期依照應用程式語言顯示。Nault 會在發出警告前核實自動收款狀態，並顯示需要在 Ledger 上確認的收款金額。",
+      "nb": "Den lokale assistenten hjelper deg med å sikkerhetskopiere og gjenopprette lommeboken. QR-skanneren er tilgjengelig på kontokort på mobil. Datoer følger språket i appen. Nault sjekker automatiske mottak før du varsles og viser beløpet du skal bekrefte på Ledger.",
+      "da": "Den lokale assistent hjælper dig med at sikkerhedskopiere og gendanne tegnebogen. QR-scanneren er tilgængelig på kontokort på mobilen. Datoer følger appens sprog. Nault kontrollerer automatiske modtagelser før en advarsel og viser det beløb, du skal bekræfte på Ledger.",
+      "nl": "De lokale assistent helpt je om je portemonnee te back-uppen en te herstellen. De QR-scanner blijft beschikbaar op mobiele accountkaarten. Datums volgen de taal van de app. Nault controleert automatische ontvangsten voordat je een waarschuwing krijgt en toont het bedrag dat je op Ledger moet bevestigen.",
+      "fi": "Paikallinen avustaja opastaa lompakon varmuuskopioinnissa ja palautuksessa. QR-lukija pysyy käytettävissä puhelimen tilikorteilla. Päivämäärät noudattavat sovelluksen kieltä. Nault tarkistaa automaattiset vastaanotot ennen varoitusta ja näyttää Ledgerillä vahvistettavan summan.",
+      "pt-BR": "O assistente local orienta o backup e a restauração da carteira. O leitor de QR continua disponível nos cartões de conta no celular. As datas seguem o idioma do aplicativo. O Nault verifica recebimentos automáticos antes de emitir um aviso e mostra o valor a confirmar no Ledger.",
+      "it": "L’assistente locale ti guida nel backup e nel ripristino del portafoglio. Il lettore QR resta disponibile nelle schede dei conti sul telefono. Le date seguono la lingua dell’app. Nault verifica le ricezioni automatiche prima di avvisarti e mostra l’importo da confermare su Ledger.",
+      "ja": "ローカルアシスタントがウォレットのバックアップと復元を案内します。スマートフォンのアカウントカードからもQRコードを読み取れます。日付はアプリの言語で表示されます。Nault は警告の前に自動受取の状況を確認し、Ledger で承認する受取額を表示します。",
+      "ko": "로컬 도우미가 지갑 백업과 복원을 안내합니다. 모바일 계정 카드에서도 QR 스캐너를 사용할 수 있습니다. 날짜는 앱 언어에 맞게 표시됩니다. Nault는 경고 전에 자동 수신 여부를 확인하고 Ledger에서 승인할 수신 금액을 표시합니다.",
+      "zh-CN": "本地助手指导您备份和恢复钱包。手机账户卡片上仍可使用二维码扫描功能。交易日期按应用语言显示。Nault 会在发出警告前核实自动收款状态，并显示需要在 Ledger 上确认的收款金额。"
+    },
+    "1.20.5": {
+      "en": "Scan a wallet QR code from the balance card before setup. Send and Address Book show the scanner button only when a camera is detected. Your balance refreshes more reliably after receiving Nano.",
+      "fr": "Avant la configuration, scannez le code QR du portefeuille depuis la carte du solde. Dans Envoyer et le carnet d’adresses, le bouton du lecteur apparaît uniquement si une caméra est détectée. Le solde s’actualise plus fiablement après réception de Nano.",
+      "es": "Antes de configurar la cartera, escanea su código QR desde la tarjeta de saldo. En Enviar y en la libreta de direcciones, el botón del lector solo aparece si se detecta una cámara. El saldo se actualiza con mayor fiabilidad al recibir Nano.",
+      "de": "Scanne den Wallet-QR-Code vor der Einrichtung über die Guthabenanzeige. Unter Senden und im Adressbuch erscheint die Scan-Taste nur, wenn eine Kamera erkannt wird. Nach dem Empfang von Nano wird das Guthaben zuverlässiger aktualisiert.",
+      "zh-HK": "設定前即可從餘額卡掃描錢包二維碼。傳送頁面和通訊錄只會在偵測到相機時顯示掃描按鈕。收到 Nano 後，餘額更新更可靠。",
+      "nb": "Skann lommebokens QR-kode fra saldokortet før oppsett. I Send og adresseboken vises skanneknappen bare når et kamera oppdages. Saldoen oppdateres mer pålitelig etter mottak av Nano.",
+      "da": "Scan tegnebogens QR-kode fra saldokortet før opsætning. I Send og adressebogen vises scanningsknappen kun, når der registreres et kamera. Saldoen opdateres mere pålideligt efter modtagelse af Nano.",
+      "nl": "Scan vóór het instellen de QR-code van de wallet via de saldokaart. Bij Verzenden en in het adresboek verschijnt de scanknop alleen als er een camera wordt gedetecteerd. Het saldo wordt na ontvangst van Nano betrouwbaarder bijgewerkt.",
+      "fi": "Skannaa lompakon QR-koodi saldokortista ennen käyttöönottoa. Lähetysnäkymässä ja osoitekirjassa skannauspainike näkyy vain, jos kamera havaitaan. Saldo päivittyy luotettavammin, kun vastaanotat Nanoa.",
+      "pt-BR": "Antes da configuração, leia o código QR da carteira pelo cartão de saldo. Em Enviar e no catálogo de endereços, o botão de leitura só aparece quando uma câmera é detectada. O saldo é atualizado com mais precisão após o recebimento de Nano.",
+      "it": "Prima della configurazione, scansiona il codice QR del portafoglio dalla scheda del saldo. In Invia e nella rubrica, il pulsante di scansione appare solo se viene rilevata una fotocamera. Il saldo si aggiorna in modo più affidabile dopo la ricezione di Nano.",
+      "ja": "初期設定前に残高カードからウォレットのQRコードを読み取れます。送信画面とアドレス帳では、カメラが検出された場合のみスキャンボタンが表示されます。Nano 受取後の残高更新の信頼性が向上しました。",
+      "ko": "설정 전에 잔액 카드에서 지갑 QR 코드를 스캔할 수 있습니다. 보내기 화면과 주소록에서는 카메라가 감지될 때만 스캔 버튼이 표시됩니다. Nano를 받은 후 잔액이 더 안정적으로 갱신됩니다.",
+      "zh-CN": "设置前即可从余额卡片扫描钱包二维码。发送页面和地址簿仅在检测到摄像头时显示扫描按钮。收到 Nano 后，余额更新更可靠。"
+    }
+  }
+}

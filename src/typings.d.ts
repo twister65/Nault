@@ -6,11 +6,16 @@ interface NodeModule {
 
 // The preload exposes only the desktop messages needed by the web renderer.
 interface NaultDesktopBridge {
+  readonly electronVersion?: string;
+  readonly ledgerUsbMode?: 'webhid' | 'native';
+  saveDiagnosticReload?(events: unknown): Promise<boolean>;
+  takeDiagnosticReload?(): Promise<unknown>;
   on(channel: string, listener: (...args: any[]) => void): boolean;
   send(channel: string, ...args: any[]): boolean;
   getSystemLocale(): Promise<string>;
   setMenuLanguage(language: string): Promise<boolean>;
   isNetworkOnline(): Promise<boolean>;
+  takeBluetoothChooserCancellation?(): Promise<number | null>;
   releaseLedgerUsb(): Promise<boolean>;
   beginLedgerSigning(): Promise<boolean>;
   endLedgerSigning(): Promise<boolean>;

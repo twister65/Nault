@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { NgModule } from '@angular/core';
 import { HttpClientTestingModule, provideHttpClientTesting } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -15,6 +16,6 @@ export class ComponentTestModule {}
 // Constructor smoke tests must not probe hardware or fetch/instantiate WASM.
 // Lifecycle and behavior tests configure their own explicit boundary doubles.
 export function isolateConstructorIO() {
-  spyOn(LedgerService.prototype, 'checkBrowserSupport').and.returnValue(Promise.resolve());
-  spyOn(MusigService.prototype, 'getWASM').and.returnValue(EMPTY);
+  vi.spyOn(LedgerService.prototype, 'checkBrowserSupport').mockReturnValue(Promise.resolve());
+  vi.spyOn(MusigService.prototype, 'getWASM').mockReturnValue(EMPTY);
 }

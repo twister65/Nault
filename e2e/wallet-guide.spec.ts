@@ -1,0 +1,144 @@
+import { createOfflineWallet } from './test-wallet';
+import { expect, test } from '@playwright/test';
+
+test('local wallet guide branches offline and resets on dismissal', async ({ page, context }) => {
+  await page.goto('/');
+  const guide = page.locator('app-wallet-guide');
+  const launch = guide.getByRole('button', { name: 'Wallet assistant' });
+  await expect(launch).toBeVisible();
+  await context.setOffline(true);
+  await launch.click();
+  const panel = guide.getByRole('dialog');
+  await expect(panel.locator('input,textarea,[contenteditable],a')).toHaveCount(0);
+  await panel.getByText('I am changing phones').click();
+  await panel.getByText('Back up my wallet').click();
+  await expect(panel).toContainText('Export as file');
+  await expect(panel).toContainText('Export as QR code');
+  await panel.getByText('How do I store the file?').click();
+  await expect(panel).toContainText('Keep the encrypted file offline');
+  await panel.getByText('Restore a backup').click();
+  await panel.getByText('Nault file').click();
+  await expect(panel).toContainText('Import an encrypted wallet');
+  await panel.getByText('Another question').click();
+  await panel.getByText('Restore a backup').click();
+  await panel.getByText('Recovery phrase or seed').click();
+  await expect(panel).toContainText('Enter the secret privately');
+  await page.keyboard.press('Escape');
+  await expect(launch).toBeFocused();
+  await launch.click();
+  await expect(panel).toContainText('What would you like');
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(panel).toBeHidden();
+  await context.setOffline(false);
+  await page.goto('/configure-wallet');
+  await expect(page.locator('app-configure-wallet')).toBeVisible();
+  await expect(guide).toHaveCount(0);
+});
+
+test('Ledger Nano X Windows troubleshooting is available offline and never handles secrets', async ({ page, context }) => {
+  await page.goto('/');
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Wallet assistant' }).click();
+  const panel = page.getByRole('dialog', { name: 'Wallet assistant' });
+  const openLedgerGuide = () => panel.getByRole('button', { name: 'Ledger Nano X Bluetooth® on Windows (Desktop)', exact: true }).click();
+  const restart = () => panel.getByRole('button', { name: 'Another question' }).click();
+
+  await openLedgerGuide();
+  await expect(panel).toContainText('Nault Desktop (Electron)');
+  await expect(panel).toContainText('Nano S Plus uses USB');
+  await panel.getByRole('button', { name: 'Already paired, but connection fails' }).click();
+  await expect(panel).toContainText('remove the old Nano X pairing');
+  await expect(panel).toContainText('codes on both displays match');
+  await expect(panel).toContainText('check its history before sending again');
+  await panel.getByRole('button', { name: 'Pairing still fails' }).click();
+  await expect(panel).toContainText('As a last resort');
+  await expect(panel).toContainText('ALL Bluetooth pairings');
+  await expect(panel).toContainText('without erasing the wallet');
+  await expect(panel).toContainText('Do not select Reset device');
+  await expect(panel).toContainText('use USB');
+  await restart();
+  await openLedgerGuide();
+  await panel.getByRole('button', { name: 'A connection is already in progress' }).click();
+  await expect(panel).toContainText('close Nault completely');
+  await expect(panel).toContainText('try reconnecting once');
+  await panel.getByRole('button', { name: 'Already paired, but connection fails' }).click();
+  await expect(panel).toContainText('remove the old Nano X pairing');
+  await restart();
+  await openLedgerGuide();
+  await panel.getByRole('button', { name: 'The Nano app is closed' }).click();
+  await expect(panel).toContainText('open the Nano app');
+  await expect(panel).toContainText('check its history before sending again');
+  await expect(panel.locator('input,textarea,[contenteditable],a')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(panel).toBeHidden();
+  await page.getByRole('button', { name: 'Wallet assistant' }).click();
+  await expect(panel).toContainText('What would you like');
+  await context.setOffline(false);
+});
+
+test.describe('French mobile guide', () => {
+  test.use({ locale: 'fr-FR', viewport: { width: 320, height: 568 } });
+
+  test('keeps choices and dismissal accessible', async ({ page }) => {
+    await page.goto('/about-nault');
+    await page.getByRole('button', { name: 'Assistant portefeuille' }).click();
+    const panel = page.getByRole('dialog', { name: 'Assistant portefeuille' });
+    await panel.getByText('Sauvegarder mon portefeuille').click();
+    await expect(panel).toContainText('Exporter en QR code');
+    await expect(panel).toContainText('Exporter dans un fichier');
+    await panel.getByText('Autre question').click();
+    await panel.getByText('Restaurer une sauvegarde').click();
+    await expect(panel).toContainText('Quel type de sauvegarde');
+    await panel.getByRole('button', { name: 'QR code', exact: true }).click();
+    await expect(panel).toContainText('Importer depuis un QR code');
+    await panel.getByText('Autre question').click();
+    await panel.getByText('Restaurer une sauvegarde').click();
+    await panel.getByText('Phrase de récupération ou seed').click();
+    await expect(panel).toContainText('à l’abri des regards');
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await panel.getByText('Fermer').click();
+    await expect(panel).toBeHidden();
+  });
+
+  test('Ledger pairing instructions fit a narrow French screen', async ({ page }) => {
+    await page.goto('/about-nault');
+    await page.getByRole('button', { name: 'Assistant portefeuille' }).click();
+    const panel = page.getByRole('dialog', { name: 'Assistant portefeuille' });
+    await panel.getByRole('button', { name: 'Ledger Nano X en Bluetooth® sous Windows (Desktop)', exact: true }).click();
+    await panel.getByRole('button', { name: 'Déjà appairée, mais la connexion échoue' }).click();
+    await expect(panel).toContainText('supprimez l’ancien appairage de la Nano X');
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await panel.getByRole('button', { name: 'L’appairage échoue toujours' }).click();
+    await expect(panel).toContainText('Ne choisissez pas « Reset device »');
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await panel.getByRole('button', { name: 'Autre question' }).click();
+    await expect(panel).toContainText('Que souhaitez-vous faire ?');
+    await panel.getByRole('button', { name: 'Fermer' }).click();
+    await expect(panel).toBeHidden();
+  });
+
+  test('shows both encrypted import options', async ({ page }) => {
+    await page.goto('/configure-wallet');
+    const card = page.locator('button.wallet-option').filter({ hasText: 'Importer un portefeuille chiffré' });
+    await expect(card).toContainText('QR code ou fichier Nault');
+    await card.click();
+    await expect(page.getByRole('heading', { name: 'Importer un portefeuille chiffré' })).toBeVisible();
+    await expect(page.getByText("Si vous avez exporté votre portefeuille avec un mot de passe, utilisez un des deux boutons ci-dessous pour l'importer.")).toBeVisible();
+    await expect(page.getByText('Importer depuis un QR code')).toBeVisible();
+    await expect(page.getByText('Importer depuis un fichier')).toBeVisible();
+  });
+});
+
+test('the guide stays available with a locked wallet', async ({ page }) => {
+  // Includes local wallet encryption and multiple page loads on shared CI runners.
+  test.setTimeout(90_000);
+  await createOfflineWallet(page);
+
+  for (const route of ['/about-nault', '/accounts']) {
+    await page.goto(route);
+    await expect(page.locator('app-wallet-widget .nav-status-row [uk-icon="icon: lock; ratio: 1.2;"]').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Wallet assistant' }).click();
+    await expect(page.getByRole('dialog', { name: 'Wallet assistant' })).toBeVisible();
+    await expect(page.locator('#unlock-wallet-modal')).toBeHidden();
+  }
+});

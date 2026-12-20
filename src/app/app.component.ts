@@ -1,5 +1,7 @@
+import { recordDiagnostic } from './services/diagnostic-report';
 import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject} from '@angular/core';
 import { DeviceUnlockService } from './services/device-unlock.service';
+import { QrCameraAvailabilityService } from './services/qr-camera-availability.service';
 import { ReceivablePushService } from './services/receivable-push.service';
 import { WalletOverviewRefreshService } from './services/wallet-overview-refresh.service';
 import {WalletService, WalletAccount} from './services/wallet.service';
@@ -22,6 +24,7 @@ import { DesktopService, LedgerService } from './services';
 import { environment } from 'environments/environment';
 import { DeeplinkService } from './services/deeplink.service';
 import { TranslocoService } from '@jsverse/transloco';
+import { pendingReleaseNotes, rememberReleaseNotes, runningReleaseVersion } from './services/release-notes';
 
 
 @Component({
@@ -71,6 +74,18 @@ export class AppComponent implements OnInit, OnDestroy {
   @ViewChild('accountsDropdown') accountsDropdown!: ElementRef<HTMLElement>;
 
   wallet = this.walletService.wallet;
+
+  private readonly qrCamera = inject(QrCameraAvailabilityService);
+
+  refreshQrCameraAvailability(devices = navigator.mediaDevices): Promise<void> {
+    return this.qrCamera.refresh(devices);
+  }
+
+  @HostListener('window:focus')
+  onQrCameraFocus(): void {
+    void this.refreshQrCameraAvailability();
+  }
+
   node = this.nodeService.node;
   nanoPrice = this.price.price;
   fiatTimeout = 5 * 60 * 1000; // Update fiat prices every 5 minutes
@@ -94,6 +109,12 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly deviceUnlock = inject(DeviceUnlockService);
   private readonly receivablePush = inject(ReceivablePushService);
   showAndroidPushGuide = false;
+  releaseNotesVersion: string | null = null;
+
+  acknowledgeReleaseNotes(): void {
+    if (this.releaseNotesVersion) rememberReleaseNotes(this.releaseNotesVersion);
+    this.releaseNotesVersion = null;
+  }
 
   dismissAndroidPushGuide(): void {
     this.receivablePush.dismissStartupGuide();
@@ -269,6 +290,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.qrCamera.stop();
     if (this.nativeNetworkTimer !== null) {
       clearInterval(this.nativeNetworkTimer);
       this.nativeNetworkTimer = null;
@@ -342,6 +364,7 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.nodeService.internetRecoveryPending) return;
     this.nodeService.markInternetInterrupted();
     this.wsRestoredDuringInterruption = false;
+    recordDiagnostic('network-offline');
     console.info('[Nano network] Internet disconnected; preserving selected server.');
     this.cancelNetworkRecovery();
     if (this.settings.settings.serverAPI) {
@@ -361,6 +384,7 @@ export class AppComponent implements OnInit, OnDestroy {
       // socket.connected may still describe an old TCP connection from
       // before the cable was unplugged. Only connected$ after a fresh
       // handshake can confirm recovery, never a stale socket flag.
+      recordDiagnostic('network-restored');
       console.info('[Nano network] Link available; reconnecting the selected server.');
     }
     this.networkRecoveryAttempts = 0;
@@ -369,7 +393,9 @@ export class AppComponent implements OnInit, OnDestroy {
 
   // Android does not always dispatch 'online' while the PWA is suspended.
   @HostListener('document:visibilitychange') onNetworkVisibilityChange(): void {
-    if (document.visibilityState !== 'visible' || !navigator.onLine) return;
+    if (document.visibilityState !== 'visible') return;
+    this.onQrCameraFocus();
+    if (!navigator.onLine) return;
     // Focus/DevTools visibility changes must not start unnecessary burn-account
     // probes for an empty wallet while the WebSocket is already connected or
     // performing its normal handshake. WS failures have a dedicated handler.
@@ -394,11 +420,14 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
+    this.qrCamera.start();
     void this.deviceUnlock.isSupported().then(supported => this.deviceUnlockSupported = supported);
     this.onWindowResize(window);
     // Resolve Electron's native OS locale before choosing the initial Angular
     // language. Browsers fall back to their navigator culture as before.
     const nativeLocale = await this.desktop.getSystemLocale();
+    // Read the previous launch marker before settings initialization can create it.
+    const pendingNotes = pendingReleaseNotes(runningReleaseVersion(), this.settings.storeKey);
     this.settings.loadAppSettings(nativeLocale);
     // Start the one-shot decision gate before WebSocket account restoration
     // can queue automatic PoW. Ordinary public PoW and wallet RPC continue.
@@ -453,6 +482,7 @@ export class AppComponent implements OnInit, OnDestroy {
     // Offer a dismissible unlock prompt AFTER wallet restoration, including
     // an empty wallet when a saved vault exists; the phrase is never persisted.
     this.offerPowVaultUnlock();
+    this.releaseNotesVersion = pendingNotes;
     if (!this.showPowVaultUnlock) {
       this.powApiKeyVault.resolveStartupUnlockDecision();
     }
@@ -551,6 +581,7 @@ export class AppComponent implements OnInit, OnDestroy {
     // Angular 17 emits version lifecycle events through versionUpdates.
     this.updates.versionUpdates.subscribe((event) => {
       if (event.type === 'VERSION_READY') {
+        recordDiagnostic('sw-update-ready');
         console.log(`SW update available. Current: ${event.currentVersion.hash}. New: ${event.latestVersion.hash}`);
         this.notifications.sendInfo(
           'An update was installed in the background and will be applied on next launch.',
@@ -558,6 +589,7 @@ export class AppComponent implements OnInit, OnDestroy {
             action: { labelKey: 'ui-notifications.apply-update', run: () => { void this.applySwUpdate(); } } }
         );
       } else if (event.type === 'VERSION_INSTALLATION_FAILED') {
+        recordDiagnostic('sw-install-failed');
         console.error('SW update installation failed:', event.error);
       }
     });
@@ -644,6 +676,7 @@ export class AppComponent implements OnInit, OnDestroy {
       // activateUpdate() alone would leave mixed old/new chunks in memory.
       window.location.reload();
     } catch (_error) {
+      recordDiagnostic('sw-activation-failed');
       this.notifications.sendWarning(this.translate.translate('ui-notifications.update-activation-failed'));
     }
   }
