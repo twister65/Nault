@@ -28,6 +28,8 @@ describe('QrModalComponent', () => {
     });
 
     it('stops the scanner on cancel and ignores subsequent scan events', () => {
+        component.type = 'account';
+        fixture.detectChanges();
         const disable = vi.fn();
         const stop = vi.fn();
         const pause = vi.fn();
@@ -35,8 +37,7 @@ describe('QrModalComponent', () => {
         component.scanner = { set enable(value: boolean) { disable(value); }, previewElemRef: { nativeElement: preview } } as any;
         const dismiss = vi.spyOn(component.activeModal, 'dismiss').mockImplementation(() => {});
         const close = vi.spyOn(component.activeModal, 'close').mockImplementation(() => {});
-        component.type = 'generic';
-        component.dismiss();
+        fixture.nativeElement.querySelector('.qr-scanner-cancel').click();
         expect(disable).toHaveBeenCalledWith(false);
         expect(stop).toHaveBeenCalledTimes(1);
         expect(preview.srcObject).toBeNull();

@@ -57,3 +57,28 @@ test('mobile account cards keep refresh and camera actions after account selecti
   await card.locator('.balance-qr-button').click();
   await expect(page).toHaveURL(/\/qr-scan/);
 });
+
+for (const width of [360, 1280]) {
+  test(`Cancel preserves the send destination and releases video at ${width}px`, async ({ page }) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({ width, height: 800 });
+    await createOfflineWallet(page);
+    await page.goto('/send');
+    const destination = page.locator('.form-input-destination input');
+    await destination.fill('nano_');
+    await page.locator('.form-input-destination .uk-form-icon').click();
+    const scanner = page.locator('app-qr-modal');
+    const cancel = scanner.locator('.qr-scanner-cancel');
+    await expect(cancel).toBeInViewport();
+    const video = scanner.locator('video');
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) =>
+      (v.srcObject as MediaStream | null)?.getVideoTracks()[0]?.readyState
+    )).toBe('live');
+    const track = await video.evaluateHandle((v: HTMLVideoElement) =>
+      (v.srcObject as MediaStream).getVideoTracks()[0]);
+    await cancel.click();
+    await expect(scanner).toHaveCount(0);
+    await expect(destination).toHaveValue('nano_');
+    await expect.poll(() => track.evaluate(t => t.readyState)).toBe('ended');
+  });
+}

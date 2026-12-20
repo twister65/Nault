@@ -30,7 +30,9 @@
                     <label class="uk-form-label" for="form-horizontal-text2">{{ 'ui-send.to-address' | transloco }}</label>
                     <div class="uk-form-controls">
                       <div class="form-input-destination uk-inline uk-width-1-1">
-                        <a class="hide-on-small-viewports uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('account1','account')" uk-tooltip [title]="'ui-send.scan-qr' | transloco"></a>
+                        <button type="button" class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera"
+                          [disabled]="preparingTransaction" (click)="openQR('account1','account')"
+                          [attr.aria-label]="'ui-send.scan-qr' | transloco" uk-tooltip [title]="'ui-send.scan-qr' | transloco"></button>
                         <input (blur)="validateDestination()" (input)="onDestinationAddressInput()" (keydown.enter)="lookupAlias()" (focus)="searchAddressBook()" [(ngModel)]="toAccountID" [ngClass]="{ 'uk-form-success': toAccountStatus === 2, 'uk-form-danger': toAccountStatus === 0 }" class="uk-input" id="form-horizontal-text2" type="text" [placeholder]="'ui-send.search-placeholder' | transloco" autocomplete="off">
                         @if ((aliasResults$ | async).length || (addressBookResults$ | async).length) {
                           <div [hidden]="!showAddressBook && !isDestinationAccountAlias" class="nlt-dropdown uk-animation-slide-down-small uk-width-1-1 uk-card uk-card-default uk-card-body uk-position-absolute" style="z-index: 15000">
@@ -148,16 +150,6 @@
                   <button class="uk-button uk-button-secondary uk-disabled uk-width-1-1@s uk-width-auto@m uk-float-right nlt-icon-button" type="button">
                     <span class="spinner" uk-spinner="ratio: 0.5;"></span>
                     {{ 'ui-send.preparing' | transloco }}
-                  </button>
-                }
-                @if ((sendDestinationType !== 'own-address')) {
-                  <button
-                    class="only-on-small-viewports uk-button uk-button-secondary uk-width-1-1@s uk-width-auto@m uk-float-right nlt-icon-button"
-                    [class.uk-disabled]="preparingTransaction"
-                    type="button"
-                    (click)="preparingTransaction ? return : openQR('account1','account')"
-                    >
-                    {{ 'general.scan-qr-code' | transloco }}
                   </button>
                 }
               </div>
