@@ -32,6 +32,7 @@ let manualUpdateCheck = false;
 let updatePromptOpen = false;
 let saveTimeout: ReturnType<typeof setTimeout> | null = null;
 let isDownloading = false;
+let takeBluetoothChooserCancellation: () => number | null = () => null;
 const nano_schemes = ['nano', 'nanorep', 'nanoseed', 'nanokey', 'nanosign', 'nanoprocess'];
 
 /**
@@ -294,6 +295,13 @@ ipcMain.handle('app-network-online', event => {
   return net.isOnline();
 });
 
+// One-shot timestamp of explicit native chooser cancellation; only the trusted
+// local wallet can read it. No Bluetooth identifiers or additional access.
+ipcMain.handle('ledger-bluetooth-chooser-cancellation', event => {
+  if (!isTrustedLedgerSender(event)) throw new Error('Untrusted Bluetooth chooser request');
+  return takeBluetoothChooserCancellation();
+});
+
 // The only cross-document diagnostic transfer: the trusted local main frame
 // can save a validated BLE-reset snapshot and the next document consumes it.
 ipcMain.handle('app-diagnostic-reload-save', (event, events: unknown) => {
@@ -356,8 +364,8 @@ function createWindow () {
   configureWebHid(currentWindow, webHidEnabled, isTrustedWalletURL,
     () => applicationMenuLocale ?? app.getLocale());
 
-  configureWebBluetooth(currentWindow, isTrustedWalletURL,
-    () => applicationMenuLocale ?? app.getLocale());
+  takeBluetoothChooserCancellation = configureWebBluetooth(currentWindow, isTrustedWalletURL,
+    () => applicationMenuLocale ?? app.getLocale()).takeUserCancellation;
 
   // Track window state
   mainWindowStateKeeper.track(currentWindow);
@@ -368,6 +376,7 @@ function createWindow () {
   // Emitted when the window is closed.
   currentWindow.on('closed', function () {
     diagnosticReload.clear();
+    takeBluetoothChooserCancellation = () => null;
     mainWindow = null;
   });
 

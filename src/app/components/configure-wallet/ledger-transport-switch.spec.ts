@@ -302,6 +302,22 @@ describe('Use Ledger explicitly configures the attached device', () => {
         }
     });
 
+    it('shows the localized Bluetooth-unavailable hint rather than the generic setup error', async () => {
+        const c = setup({ ready: false });
+        c.ledgerService.transportMode = 'Bluetooth';
+        c.ledgerService.bluetoothErrorMessage = 'Bluetooth unavailable. Check Bluetooth on your computer and Ledger, or choose Reconnect via USB.';
+        const saved = localStorage.getItem(c.walletService.storeKey);
+        try {
+            await ConfigureWalletComponent.prototype.importLedgerWallet.call(c.component);
+            expect(c.notifications.sendWarning).toHaveBeenCalledWith('ui-notifications.bluetooth-unavailable');
+            expect(c.component.confirmWalletOverwrite).not.toHaveBeenCalled();
+            expect(c.walletService.activatePreparedLedgerWallet).not.toHaveBeenCalled();
+            expect(localStorage.getItem(c.walletService.storeKey)).toBe(saved);
+        } finally {
+            c.cleanup();
+        }
+    });
+
     it('keeps the previous wallet while the Ledger account scan is in progress', async () => {
         let finishScan!: (v: any[]) => void;
         const pending = new Promise<any[]>(resolve => { finishScan = resolve; });

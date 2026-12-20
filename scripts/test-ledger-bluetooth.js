@@ -33,11 +33,11 @@ function mainHarness() {
     setTimeout(fn, delay) { timers.set(++next, { fn, delay }); return next; },
     clearTimeout(id) { timers.delete(id); }
   });
-  const cancel = configureWebBluetooth(window, candidate => candidate === 'file:///wallet/index.html');
+  const { cancelAll: cancel, takeUserCancellation } = configureWebBluetooth(window, candidate => candidate === 'file:///wallet/index.html');
   const results = [];
   const devices = [{ deviceId: 'ledger-a', deviceName: 'Nano X A' }, { deviceId: 'ledger-b', deviceName: 'Nano X B' }];
   const select = (list = devices) => contents.emit('select-bluetooth-device', { preventDefault() {} }, list, id => results.push(id));
-  return { contents, dialogs, timers, cancel, results, devices, select };
+  return { contents, dialogs, timers, cancel, results, devices, select, takeUserCancellation };
 }
 async function check(name, fn) { await fn(); console.log('PASS:', name); passed++; }
 async function main() {
@@ -48,11 +48,23 @@ async function main() {
   });
   await check('cancel selection', async () => {
     const h = mainHarness(); h.select(); h.dialogs[0].resolve({ response: 0 }); await flush();
-    assert.deepEqual(h.results, ['']); h.cancel();
+    assert.deepEqual(h.results, ['']);
+    assert.equal(typeof h.takeUserCancellation(), 'number');
+    assert.equal(h.takeUserCancellation(), null, 'user cancellation is one-shot');
+    h.cancel();
+  });
+  await check('no native chooser event or navigation does not imply user cancellation', async () => {
+    const h = mainHarness();
+    assert.equal(h.takeUserCancellation(), null);
+    h.select(); h.dialogs[0].resolve({ response: 0 }); await flush();
+    h.contents.emit('did-start-navigation', {}, 'file:///other', false, true);
+    assert.equal(h.takeUserCancellation(), null);
+    h.cancel();
   });
   await check('scan timeout rejects late dialog selection', async () => {
     const h = mainHarness(); h.select(); [...h.timers.values()].find(t => t.delay === 60000).fn();
-    h.dialogs[0].resolve({ response: 2 }); await flush(); assert.deepEqual(h.results, ['']); h.cancel();
+    h.dialogs[0].resolve({ response: 2 }); await flush(); assert.deepEqual(h.results, ['']);
+    assert.equal(h.takeUserCancellation(), null); h.cancel();
   });
   await check('untrusted page cannot select a device', async () => {
     const h = mainHarness(); h.contents.url = 'https://example.com'; h.select();
@@ -764,6 +776,7 @@ async function main() {
     async signBlock() { calls.push('sign'); }
   }
   const navigator = { userActivation: { isActive: true } };
+  const desktopBridge = {};
   const code = ts.transpileModule(fs.readFileSync(path.join(root, 'src/app/services/ledger.service.ts'), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, experimentalDecorators: true }
   }).outputText;
@@ -775,7 +788,7 @@ async function main() {
     '@ledgerhq/hw-transport-webusb': { __esModule: true, default: BLE },
     '@ledgerhq/hw-transport-webhid': { __esModule: true, default: BLE }, '@ledgerhq/hw-transport-web-ble': { __esModule: true, default: BLE },
     rxjs: require('rxjs'), '../../environments/environment': { environment: { desktop: true } }
-  }, { navigator });
+  }, { navigator, window: { naultDesktop: desktopBridge } });
   const sends = []; let listener;
   const preferences = {};
   const removedNotifications = [];
@@ -998,6 +1011,43 @@ async function main() {
     } finally {
       BLE.fail = false;
       service.notifications.sendWarning = oldWarning;
+      sub.unsubscribe();
+    }
+  });
+  await check('Electron generic chooser cancellation without an explicit user cancel shows Bluetooth unavailable', async () => {
+    const cancelled = Error('User cancelled the requestDevice() chooser.');
+    cancelled.name = 'TransportOpenUserCancelled';
+    BLE.fail = cancelled;
+    let status;
+    const warnings = [];
+    const oldWarning = service.notifications.sendWarning;
+    service.notifications.sendWarning = message => warnings.push(message);
+    const sub = service.ledgerStatus$.subscribe(value => { status = value; });
+    try {
+      // Powered-off adapter: Electron returns cancellation before any chooser.
+      desktopBridge.takeBluetoothChooserCancellation = async () => null;
+      assert.equal(await service.loadLedger(), false);
+      assert.equal(service.lastBluetoothSelectionCancelled, false);
+      assert.match(status.statusText, /Bluetooth unavailable/);
+      assert.match(service.bluetoothErrorMessage, /Bluetooth unavailable/);
+      assert.equal(warnings.length, 1);
+      // A stale cancel from a previous connection cannot silence a new failure.
+      desktopBridge.takeBluetoothChooserCancellation = async () => Date.now() - 10000;
+      assert.equal(await service.loadLedger(true), false);
+      assert.equal(service.lastBluetoothSelectionCancelled, false);
+      assert.match(service.bluetoothErrorMessage, /Bluetooth unavailable/);
+      assert.equal(warnings.length, 1, 'hidden notifications still provide an inline hint');
+      // Deliberate cancellation remains silent and leaves the wallet untouched.
+      desktopBridge.takeBluetoothChooserCancellation = async () => Date.now();
+      assert.equal(await service.loadLedger(), false);
+      assert.equal(service.lastBluetoothSelectionCancelled, true);
+      assert.equal(status.statusText, '');
+      assert.equal(service.bluetoothErrorMessage, '');
+      assert.equal(warnings.length, 1);
+    } finally {
+      delete desktopBridge.takeBluetoothChooserCancellation;
+      service.notifications.sendWarning = oldWarning;
+      BLE.fail = false;
       sub.unsubscribe();
     }
   });

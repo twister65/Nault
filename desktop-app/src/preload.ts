@@ -45,6 +45,9 @@ contextBridge.exposeInMainWorld('naultDesktop', {
   isNetworkOnline(): Promise<boolean> {
     return ipcRenderer.invoke('app-network-online');
   },
+  takeBluetoothChooserCancellation(): Promise<number | null> {
+    return ipcRenderer.invoke('ledger-bluetooth-chooser-cancellation');
+  },
   // A single privileged, allowlisted action. No generic invoke is exposed.
   releaseLedgerUsb(): Promise<boolean> {
     return ipcRenderer.invoke('ledger-release-usb');

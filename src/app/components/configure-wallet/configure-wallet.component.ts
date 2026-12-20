@@ -301,7 +301,12 @@ export class ConfigureWalletComponent implements OnInit, OnDestroy {
       const connected = await this.ledgerService.loadLedger(true, this.ledgerService.transportMode === 'Bluetooth');
       if (!connected || this.ledger.status !== LedgerStatus.READY) {
         if (!this.ledgerService.lastUsbSelectionCancelled && !this.ledgerService.lastBluetoothSelectionCancelled) {
-          this.notifications.sendWarning(this.translocoService.translate(
+          // Prefer the actionable, translated Bluetooth hint over the generic
+          // USB/Nano-app warning when the wireless adapter cannot be used.
+          const hint = this.ledgerService.transportMode === 'Bluetooth' && this.ledgerService.bluetoothErrorMessage
+            ? localizeNotificationMessage(this.ledgerService.bluetoothErrorMessage, key => this.translocoService.translate(key))
+            : '';
+          this.notifications.sendWarning(hint || this.translocoService.translate(
             this.ledger.status === LedgerStatus.LOCKED
               ? 'ui-notifications.ledger-unlock' : 'ui-notifications.ledger-connect-failed'));
         }

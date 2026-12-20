@@ -47,6 +47,8 @@ test('desktop retains sandbox, a narrow IPC bridge, and macOS-only WebHID', () =
   assert.match(hid, /details.frame !== contents.mainFrame/);
   // Keep trusted URL validation and require the explicit active-locale resolver.
   assert.match(main, /configureWebBluetooth\(currentWindow, isTrustedWalletURL,\s*\(\) => applicationMenuLocale \?\? app\.getLocale\(\)\)/);
+  assert.match(main, /ipcMain\.handle\('ledger-bluetooth-chooser-cancellation', event => \{\s*if \(!isTrustedLedgerSender\(event\)\) throw/);
+  assert.match(preload, /takeBluetoothChooserCancellation\(\): Promise<number \| null>/);
   assert.match(preload, /const allowedIncoming = new Set\(\['ledger', 'deeplink'\]\)/);
   assert.match(preload, /const allowedOutgoing = new Set\(\['ledger', 'deeplink-ready'\]\)/);
 });

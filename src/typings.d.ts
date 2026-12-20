@@ -15,6 +15,7 @@ interface NaultDesktopBridge {
   getSystemLocale(): Promise<string>;
   setMenuLanguage(language: string): Promise<boolean>;
   isNetworkOnline(): Promise<boolean>;
+  takeBluetoothChooserCancellation?(): Promise<number | null>;
   releaseLedgerUsb(): Promise<boolean>;
   beginLedgerSigning(): Promise<boolean>;
   endLedgerSigning(): Promise<boolean>;

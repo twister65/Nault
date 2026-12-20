@@ -885,6 +885,7 @@ export class LedgerService {
     recordDiagnostic('ledger-ble-reconnect-start');
     console.info('[Ledger BLE] reconnect started', { forceReconnect, hadTransport: !!previous });
     const generation = this.bluetoothGeneration;
+    const attemptStartedAt = Date.now();
     let timeout;
     let active = true;
     const connect = async () => {
@@ -945,15 +946,31 @@ export class LedgerService {
         this.reportWalletMismatch();
         return false;
       }
+      const detail = String(failure.message || error || '');
+      const cancelled = failure.name === 'TransportOpenUserCancelled';
+      let adapterUnavailable = cancelled &&
+        /bluetooth adapter not available|adapter not available|bluetooth unavailable|bluetooth is disabled/i.test(detail);
+      // Electron can return the very same cancellation error when its native
+      // scan never starts (e.g. the Mac's Bluetooth radio is powered off).
+      // Ask the trusted main process whether the user actually chose Cancel.
+      // Do this only after requestDevice fails: no awaits before user activation.
+      if (cancelled && this.isDesktop && typeof window !== 'undefined' &&
+          window.naultDesktop?.takeBluetoothChooserCancellation) {
+        try {
+          const cancelledAt = await window.naultDesktop.takeBluetoothChooserCancellation();
+          // Ignore a stale cancellation from an earlier connection attempt.
+          if (typeof cancelledAt !== 'number' || !Number.isFinite(cancelledAt) ||
+              cancelledAt < attemptStartedAt || cancelledAt > Date.now()) adapterUnavailable = true;
+        } catch {
+          // Older/failed IPC must not change the original browser classification.
+        }
+      }
+      if (generation !== this.bluetoothGeneration) return false;
       this.resetLedger();
       const readinessIssue = getLedgerReadinessIssue(error);
       this.ledger.status = readinessIssue === 'locked' ? LedgerStatus.LOCKED : LedgerStatus.NOT_CONNECTED;
-      const detail = String(failure.message || error || '');
-      const adapterUnavailable = failure.name === 'TransportOpenUserCancelled' &&
-        /bluetooth adapter not available|adapter not available|bluetooth unavailable|bluetooth is disabled/i.test(detail);
-      // Closing the browser's Bluetooth chooser is not a connection failure.
-      // Do not show a warning, and do not confuse it with a disabled adapter.
-      const chooserCancelled = failure.name === 'TransportOpenUserCancelled' && !adapterUnavailable;
+      // The PWA has no native chooser report; retain its existing behavior.
+      const chooserCancelled = cancelled && !adapterUnavailable;
       if (chooserCancelled) {
         this.lastBluetoothSelectionCancelled = true;
         this.ledgerStatus$.next({ status: this.ledger.status, statusText: '' });
@@ -976,9 +993,10 @@ export class LedgerService {
         // the established no-pairing-advice behavior for a generic disconnect.
         this.bluetoothErrorMessage = `Bluetooth connection failed: ${detail}`;
       }
-      const message = adapterUnavailable
-        ? 'Bluetooth unavailable. Check Bluetooth on your computer and Ledger, or choose Reconnect via USB.'
-        : this.bluetoothErrorMessage || `Bluetooth connection failed: ${detail}`;
+      if (adapterUnavailable) {
+        this.bluetoothErrorMessage = 'Bluetooth unavailable. Check Bluetooth on your computer and Ledger, or choose Reconnect via USB.';
+      }
+      const message = this.bluetoothErrorMessage || `Bluetooth connection failed: ${detail}`;
       this.ledgerStatus$.next({ status: this.ledger.status, statusText: message });
       if (!hideNotifications) {
         this.notifications.sendWarning(message, readinessIssue
