@@ -1,3 +1,4 @@
+import { recordDiagnostic } from './diagnostic-report';
 import { Injectable } from '@angular/core';
 import { SwPush } from '@angular/service-worker';
 import { firstValueFrom } from 'rxjs';
@@ -242,6 +243,7 @@ export class ReceivablePushService {
       this.presentationSupported = config.notificationPresentationVersion === 1;
       this.status = this.hasSubscription ? (this.permissionInactive ? 'error' : 'enabled') : 'ready';
     } catch {
+      recordDiagnostic('push-config-unavailable');
       // A missing backend is expected on all existing deployments. No toast,
       // console error, or retry loop on a fresh PWA installation.
       this.vapidPublicKey = null;
@@ -347,6 +349,7 @@ export class ReceivablePushService {
       this.status = 'enabled';
       return true;
     } catch {
+      recordDiagnostic('push-registration-failed');
       if (subscription) {
         try { await this.swPush.unsubscribe(); } catch { /* no registration confirmed */ }
       }
@@ -381,6 +384,7 @@ export class ReceivablePushService {
       this.status = this.vapidPublicKey ? 'ready' : 'unavailable';
       return true;
     } catch {
+      recordDiagnostic('push-removal-failed');
       this.status = 'error';
       return false;
     } finally {
@@ -444,6 +448,7 @@ export class ReceivablePushService {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...binding, snapshot: signature }));
       this.status = 'enabled';
     } catch {
+      recordDiagnostic('push-sync-failed');
       this.status = 'error';
     } finally {
       this.busy = false;

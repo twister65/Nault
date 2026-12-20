@@ -477,7 +477,7 @@
 
                 <div class="uk-form-controls">
                   <div class="uk-inline uk-width-1-1">
-                    <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('rep1','account')" uk-tooltip [title]="t('general.scan-qr-code')"></a>
+                    <button type="button" class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" [disabled]="!cameraAvailable()" [style.opacity]="cameraAvailable() ? null : 0.4" (click)="openQR('rep1','account')" [attr.aria-label]="'general.scan-qr-code' | transloco" uk-tooltip [title]="t('general.scan-qr-code')"></button>
                     <input (blur)="validateRepresentative()" (input)="searchRepresentatives()" (focus)="searchRepresentatives()"
                       [(ngModel)]="defaultRepresentative" class="uk-input"
                       [ngClass]="{ 'uk-form-success': repStatus === 2, 'uk-form-danger': repStatus === 0 }"

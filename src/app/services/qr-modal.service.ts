@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { QrCameraAvailabilityService } from './qr-camera-availability.service';
 import {NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { QrModalComponent, QRType } from '../components/qr-modal/qr-modal.component';
 
@@ -11,6 +12,7 @@ export interface QRScanResult {
   providedIn: 'root'
 })
 export class QrModalService {
+  readonly cameraAvailable = inject(QrCameraAvailabilityService).available;
 
   constructor(
     private modalService: NgbModal) { }
@@ -20,14 +22,29 @@ export class QrModalService {
    * @param reference Unique reference ID for example a text input
    * @param type String type to match in QR
    */
-  openQR(reference: string, type: QRType): Promise<QRScanResult> {
+  openQR(reference: string, type: QRType, signal?: AbortSignal): Promise<QRScanResult> {
+    if (signal?.aborted) return Promise.reject(new Error('QR scanner cancelled'));
+    if (!this.cameraAvailable()) return Promise.reject(new Error('QR camera unavailable'));
     const response = this.getDeferredPromise();
-    const modalRef = this.modalService.open(QrModalComponent, {windowClass: 'scanner-modal'});
-    modalRef.componentInstance.reference = reference;
-    modalRef.componentInstance.type = type;
+    let component: QrModalComponent | undefined;
+    const modalRef = this.modalService.open(QrModalComponent, {
+      windowClass: 'scanner-modal',
+      beforeDismiss: () => { component?.stopCamera(); return true; },
+    });
+    const instance: QrModalComponent = modalRef.componentInstance;
+    component = instance;
+    instance.reference = reference;
+    instance.type = type;
+    const abort = () => {
+      instance.stopCamera();
+      modalRef.dismiss('QR scanner cancelled');
+    };
+    signal?.addEventListener('abort', abort, { once: true });
     modalRef.result.then((data) => {
+      signal?.removeEventListener('abort', abort);
       response.resolve(data);
     }, () => {
+      signal?.removeEventListener('abort', abort);
       response.reject();
     });
     return response.promise;

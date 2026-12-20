@@ -51,3 +51,67 @@ test('production dependency graph contains no crypto-js 3.1.9-1', () => {
     if (path.endsWith('/crypto-js')) assert.notEqual(metadata.version, '3.1.9-1', path);
   }
 });
+
+
+// The temporary upstream compatibility patch must be narrowly scoped,
+// idempotent and reject a changed/ambiguous dependency instead of guessing.
+test('replace only the pinned dynamic Node crypto loader and reject drift', () => {
+  const { patchSource } = require('./prepare-nanocurrency-web-compat.cjs');
+  const before = "const nodeCrypto = eval('require')('crypto');";
+  const after = 'const nodeCrypto = process.getBuiltinModule("node:crypto");';
+  assert.equal(patchSource(before), after);
+  assert.equal(patchSource(after), after);
+  assert.throws(() => patchSource(before + before), /Unexpected/);
+  assert.throws(() => patchSource('const nodeCrypto = otherLoader();'), /Unexpected/);
+  const installed = require('node:fs').readFileSync(require.resolve('nanocurrency-web'), 'utf8');
+  assert.ok(installed.includes('process.getBuiltinModule("node:crypto")'));
+  assert.equal(patchSource(installed), installed);
+});
+
+function withDynamicCodeDisabled(code) {
+  require('node:child_process').execFileSync(process.execPath, [
+    '--disallow-code-generation-from-strings', '-e', code
+  ], { cwd: require('node:path').resolve(__dirname, '..'), stdio: 'pipe' });
+}
+
+test('wallet generation prefers Web Crypto and never invokes the Node fallback when available', () => {
+  withDynamicCodeDisabled(
+    "const assert = require('node:assert/strict');" +
+    "const { wallet } = require('nanocurrency-web');" +
+    "const entropy = '5a'.repeat(32);" +
+    "let calls = 0;" +
+    "Object.defineProperty(globalThis, 'crypto', { configurable: true, value: {" +
+    "getRandomValues(array) { calls++; return array.fill(0x5a); } }});" +
+    "process.getBuiltinModule = () => { throw new Error('Node fallback must not be used'); };" +
+    "assert.deepEqual(wallet.generateLegacy(), wallet.generateLegacy(entropy));" +
+    "assert.deepEqual(wallet.generate(), wallet.generate(entropy));" +
+    "assert.equal(calls, 2);"
+  );
+});
+
+test('native Node crypto fallback works with dynamic code generation disabled', () => {
+  withDynamicCodeDisabled(
+    "const assert = require('node:assert/strict');" +
+    "const { wallet } = require('nanocurrency-web');" +
+    "Object.defineProperty(globalThis, 'crypto', { configurable: true, value: undefined });" +
+    "const nativeGet = process.getBuiltinModule.bind(process);" +
+    "let calls = 0;" +
+    "process.getBuiltinModule = id => { assert.equal(id, 'node:crypto'); calls++; return nativeGet(id); };" +
+    "const generated = wallet.generateLegacy();" +
+    "assert.match(generated.seed, /^[0-9a-f]{64}$/i);" +
+    "assert.equal(calls, 1);"
+  );
+});
+
+test('browser-like runtime fails closed without secure entropy', () => {
+  withDynamicCodeDisabled(
+    "const assert = require('node:assert/strict');" +
+    "const { wallet } = require('nanocurrency-web');" +
+    "Object.defineProperty(globalThis, 'crypto', { configurable: true, value: undefined });" +
+    "const nativeProcess = globalThis.process;" +
+    "try { globalThis.process = { browser: true, env: {}, version: [] };" +
+    "assert.throws(() => wallet.generateLegacy(), /Secure random entropy/);" +
+    "assert.throws(() => wallet.generate(), /Secure random entropy/);" +
+    "} finally { globalThis.process = nativeProcess; }"
+  );
+});

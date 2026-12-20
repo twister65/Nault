@@ -1,14 +1,14 @@
 <div class="uk-animation-slide-left-small" uk-grid>
   <div class="uk-width-1-1">
-    <h2 class="uk-heading-divider">Import Wallet</h2>
+    <h2 class="uk-heading-divider">{{ 'ui-wallet-setup.import-wallet' | transloco }}</h2>
 
     @if (activePanel == 'error') {
       <div class="uk-card uk-card-default uk-margin">
         <div class="uk-card-header">
-          <h3 class="uk-card-title">Bad Import Data</h3>
+          <h3 class="uk-card-title">{{ 'ui-notifications.import-data-bad' | transloco }}</h3>
         </div>
         <div class="uk-card-body">
-          <p>There was an issue reading the import data for your wallet.  Double check the address and try again.</p>
+          <p>{{ 'ui-notifications.import-data-link-bad' | transloco }}</p>
         </div>
       </div>
     }
@@ -19,32 +19,40 @@
           <div>
             @if (!walletService.isLedgerWallet()) {
               <div class="uk-alert uk-alert-danger">
-                <b>You already have a local Nault wallet configured</b><br>
-                Before going any further, be 100% certain you have backed up the secret recovery phrase for your current wallet!<br>
-                Without it, <b>any funds you have will become completely unrecoverable!</b>
+                <b>{{ 'ui-wallet-setup.already-configured' | transloco }}</b><br>
+                {{ 'ui-wallet-setup.backup-first' | transloco }}<br>
+                {{ 'ui-wallet-setup.without-it' | transloco }} <b>{{ 'ui-wallet-setup.unrecoverable' | transloco }}</b>
               </div>
             }
             @if (walletService.isLedgerWallet()) {
               <div class="uk-alert uk-alert-info">
-                <b>You are about to import a new wallet, which will disconnect your Ledger device from Nault</b><br>
-                If you need to use the Ledger wallet later, simply import your device again.
+                {{ 'wallet-qr.ledger-replace' | transloco }}
               </div>
             }
           </div>
         }
         <div class="uk-card-header">
-          <h3 class="uk-card-title">Confirm Wallet Import</h3>
+          <h3 class="uk-card-title">{{ 'ui-wallet-setup.import-wallet' | transloco }}</h3>
         </div>
         <div class="uk-card-body">
-          <p>You are about to import a wallet {{hostname ? 'from ' + hostname : ''}} - just enter your {{hostname ? 'wallet' : ''}} password to decrypt it!</p>
+          <p>{{ 'wallet-qr.password-help' | transloco }}</p>
+          @if (hostname && !portableImport) { <p class="uk-text-meta">{{ hostname }}</p> }
+          @if (portableImport && walletService.isConfigured()) {
+            @if (walletService.isLocked()) {
+              <p class="uk-text-warning">{{ 'wallet-qr.unlock-destination' | transloco }}</p>
+            }
+            <label><input type="checkbox" class="uk-checkbox" [(ngModel)]="replaceConfirmed" [disabled]="importBusy || walletService.isLocked()"> {{ 'wallet-qr.replace-confirm' | transloco }}</label>
+          }
           <div uk-grid>
             <div class="uk-width-1-1">
-              <input class="uk-input" [(ngModel)]="walletPassword" placeholder="Wallet Password" type="password">
+              <input class="uk-input" [(ngModel)]="walletPassword" [placeholder]="'ui-ledger.enter-wallet-password' | transloco" type="password" autocomplete="current-password" [disabled]="importBusy" (keyup.enter)="decryptWallet()">
+              @if (legacy) { <app-legacy-password [form]="migration"></app-legacy-password> }
             </div>
           </div>
         </div>
         <div class="uk-card-footer uk-text-right">
-          <button (click)="decryptWallet()" class="uk-button uk-button-secondary">Import Wallet</button>
+          <button type="button" routerLink="/configure-wallet" class="uk-button uk-button-default">{{ 'general.cancel' | transloco }}</button>
+          <button type="button" (click)="decryptWallet()" [disabled]="!canImport" class="uk-button uk-button-primary">{{ 'ui-wallet-setup.import-wallet' | transloco }}</button>
         </div>
       </div>
     }
@@ -52,13 +60,13 @@
     @if (activePanel == 'imported') {
       <div class="uk-card uk-card-default uk-margin">
         <div class="uk-card-header">
-          <h3 class="uk-card-title">Wallet Imported</h3>
+          <h3 class="uk-card-title">{{ 'ui-notifications.wallet-imported' | transloco }}</h3>
         </div>
         <div class="uk-card-body">
-          <p>Your wallet has been successfully imported!</p>
+          <p>{{ 'ui-notifications.wallet-imported' | transloco }}</p>
         </div>
         <div class="uk-card-footer uk-text-right">
-          <button routerLink="/accounts" class="uk-button uk-button-secondary">View Accounts</button>
+          <button routerLink="/accounts" class="uk-button uk-button-secondary">{{ 'ui-wallet-setup.view-accounts' | transloco }}</button>
         </div>
       </div>
     }

@@ -216,7 +216,7 @@
                         <label class="uk-form-label" for="source-wallet">Signing Wallet <span uk-icon="icon: info;" uk-tooltip title="The seed or mnemonic that contains the account you are signing for."></span></label>
                         <div class="uk-form-controls">
                           <div class="uk-inline uk-width-1-1" style="height: 40px;">
-                            <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('seed1','generic')" uk-tooltip title="Scan from QR code"></a>
+                            <button type="button" class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" [disabled]="!cameraAvailable()" [style.opacity]="cameraAvailable() ? null : 0.4" (click)="openQR('seed1','generic')" [attr.aria-label]="'general.scan-qr-code' | transloco" uk-tooltip [title]="'general.scan-qr-code' | transloco"></button>
                             <input [(ngModel)]="sourceSecret" class="uk-input uk-margin-small-bottom {{validSeed ? '':'uk-form-danger'}}" id="source-wallet" type="text" (ngModelChange)="seedChange(sourceSecret)" placeholder="Secret recovery seed, BIP39 seed or 24-word secret recovery mnemonic" autocomplete="off">
                           </div>
                         </div>
@@ -248,7 +248,7 @@
                         <div class="uk-form-controls">
                           <div class="uk-width-1-1">
                             <div class="uk-inline uk-width-1-1" style="height: 40px; margin-bottom: 10px;">
-                              <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('priv1','hash')" uk-tooltip title="Scan from QR code"></a>
+                              <button type="button" class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" [disabled]="!cameraAvailable()" [style.opacity]="cameraAvailable() ? null : 0.4" (click)="openQR('priv1','hash')" [attr.aria-label]="'general.scan-qr-code' | transloco" uk-tooltip [title]="'general.scan-qr-code' | transloco"></button>
                               <input [(ngModel)]="sourcePriv" class="uk-input uk-margin-small-bottom {{validPrivkey ? '':'uk-form-danger'}}" maxLength="128" id="source-wallet" type="text" (ngModelChange)="privkeyChange(sourcePriv)" placeholder="Private key or Expanded private key" autocomplete="off">
                             </div>
                             <label><input class="uk-checkbox" type="checkbox" name="expanded" value='expanded' [(ngModel)]="privateKeyExpanded" (change)="privkeyChange(sourcePriv)"> Expanded private key </label><span uk-icon="icon: info;" uk-tooltip title="If using a 64 or 128 char expanded key."></span>
@@ -283,7 +283,7 @@
                         <div class="uk-form-controls">
                           <div class="uk-width-1-1">
                             <div class="uk-inline uk-width-1-1" style="height: 40px; margin-bottom: 10px;">
-                              <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('priv1','hash')" uk-tooltip title="Scan from QR code"></a>
+                              <button type="button" class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" [disabled]="!cameraAvailable()" [style.opacity]="cameraAvailable() ? null : 0.4" (click)="openQR('priv1','hash')" [attr.aria-label]="'general.scan-qr-code' | transloco" uk-tooltip [title]="'general.scan-qr-code' | transloco"></button>
                               <input [(ngModel)]="sourcePriv" class="uk-input uk-margin-small-bottom {{validPrivkey ? '':'uk-form-danger'}}" [disabled]="this.activeStep > 1" maxLength="64" id="source-wallet" type="text" (ngModelChange)="privkeyChangeMulti(sourcePriv)" placeholder="Private key" autocomplete="off">
                             </div>
                           </div>

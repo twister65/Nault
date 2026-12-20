@@ -37,6 +37,7 @@ const routes: Routes = [
   { path: 'import-address-book', component: ImportAddressBookComponent },
   { path: 'import-wallet', component: ImportWalletComponent },
   { path: 'manage-wallet', component: ManageWalletComponent },
+  { path: 'qr-scan/wallet', component: QrScanComponent, data: { walletTransferOnly: true } },
   { path: 'qr-scan', component: QrScanComponent },
   { path: 'send', component: SendComponent, canActivate: [walletConfiguredGuard] },
   { path: 'receive', component: ReceiveComponent, canActivate: [walletConfiguredGuard] },

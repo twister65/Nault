@@ -1,6 +1,6 @@
 <h2 class="uk-heading-divider">{{ 'ui-wallet-setup.title' | transloco }}</h2>
 
-@if (isConfigured() && !walletService.isLedgerWallet() && (activePanel === panels.landing || activePanel === panels.import || activePanel === panels.mnemonicTypeSelection)) {
+@if (isConfigured() && !walletService.isLedgerWallet() && (activePanel === panels.landing || activePanel === panels.import)) {
   <div class="uk-margin-small-bottom">
     <div class="uk-alert uk-alert-danger nlt-inline-alert">
       <div class="icon-column">
@@ -66,98 +66,6 @@
             <h2>{{ 'ui-wallet-setup.import-seed' | transloco }}</h2>
             <p>{{ 'ui-wallet-setup.hex64' | transloco }}</p>
           </button>
-          <button class="wallet-option" (click)="setPanel(panels.mnemonicTypeSelection);">
-            <div class="icon">
-              <div class="mnemonic">
-                <div class="mnemonic-row">
-                  <div class="number">1.</div>
-                  <div class="word">{{ exampleMnemonicWords[0] }}</div>
-                </div>
-                <div class="mnemonic-row">
-                  <div class="number">2.</div>
-                  <div class="word">{{ exampleMnemonicWords[1] }}</div>
-                </div>
-                <div class="mnemonic-row">
-                  <div class="number">3.</div>
-                  <div class="word">{{ exampleMnemonicWords[2] }}</div>
-                </div>
-                <div class="mnemonic-row">
-                  <div class="number">4.</div>
-                  <div class="word">{{ exampleMnemonicWords[3] }}</div>
-                </div>
-              </div>
-            </div>
-            <h2>{{ 'ui-wallet-setup.import-mnemonic' | transloco }}</h2>
-            <p>{{ 'ui-wallet-setup.word-count' | transloco }}</p>
-          </button>
-          @if (!showMoreImportOptions) {
-            <button class="wallet-option more-options" (click)="showMoreImportOptions = true;">
-              <div class="icon">
-                <div class="more-options">···</div>
-              </div>
-              <h2>{{ 'ui-wallet-setup.more' | transloco }}</h2>
-              <p>{{ 'ui-wallet-setup.import-file-key' | transloco }}</p>
-            </button>
-          }
-          @if (showMoreImportOptions) {
-            <button class="wallet-option" (click)="setPanel(panels.import); selectedImportOption = 'file';">
-              <div class="icon">
-                <svg width="120" height="120" version="1.1" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-                  <path d="m111.24 21.503c6.0699 1.9309 10.664 6.5178 13.516 14.24m-88.044-14.24h74.527l0.32099 14.165 13.195 0.07558v99.871c0 1.5009-1.2083 2.7092-2.7092 2.7092h-85.334c-1.5009 0-2.7092-1.2083-2.7092-2.7092v-111.4c0-1.5009 1.2083-2.7092 2.7092-2.7092z" fill="none" stroke="#000" stroke-width="2"/>
-                </svg>
-              </div>
-              <h2>{{ 'ui-wallet-setup.import-file' | transloco }}</h2>
-              <p>{{ 'ui-wallet-setup.exported-wallet' | transloco }}</p>
-            </button>
-          }
-          @if (showMoreImportOptions) {
-            <button class="wallet-option" (click)="setPanel(panels.import); selectedImportOption = 'privateKey';">
-              <div class="icon">
-                <div class="seed">{{ examplePrivateKey }}</div>
-              </div>
-              <h2>{{ 'ui-wallet-setup.import-private-key' | transloco }}</h2>
-              <p>{{ 'ui-wallet-setup.hex64' | transloco }}</p>
-            </button>
-          }
-          @if (showMoreImportOptions) {
-            <button class="wallet-option" (click)="setPanel(panels.import); selectedImportOption = 'expandedKey';">
-              <div class="icon">
-                <div class="seed">{{ exampleExpandedPrivateKey }}</div>
-              </div>
-              <h2 class="long-header">{{ 'ui-wallet-setup.import-expanded-key' | transloco }}</h2>
-              <p>{{ 'ui-wallet-setup.hex64or128' | transloco }}</p>
-            </button>
-          }
-        </div>
-      </div>
-    </div>
-  </div>
-}
-
-@if (( (activePanel === panels.import) || (activePanel === panels.mnemonicTypeSelection) )) {
-  <div
-    class="import-panel-navigation"
-  (click)="
-      (
-          (activePanel === panels.import)
-        && (
-             (selectedImportOption === 'mnemonic')
-          || (selectedImportOption === 'bip39-mnemonic')
-        )
-      )
-    ? setPanel(panels.mnemonicTypeSelection)
-    : setPanel(panels.landing)
-  ">
-    <span uk-icon="icon: arrow-left; ratio: 1.5;"></span>
-    <span class="label">{{ 'ui-wallet-setup.back' | transloco }}</span>
-  </div>
-}
-
-@if (activePanel === panels.mnemonicTypeSelection) {
-  <div class="uk-card uk-card-default wallet-setup-card">
-    <div class="uk-card-body">
-      <div class="landing-container uk-grid-divider" uk-grid>
-        <div>
           <button class="wallet-option" (click)="setPanel(panels.import); selectedImportOption = 'mnemonic';">
             <div class="icon">
               <div class="mnemonic">
@@ -179,39 +87,29 @@
                 </div>
               </div>
             </div>
-            <h2>{{ 'ui-wallet-setup.nano-mnemonic' | transloco }}</h2>
+            <h2>{{ 'ui-wallet-setup.import-mnemonic' | transloco }}</h2>
             <p>{{ 'ui-wallet-setup.words24' | transloco }}</p>
           </button>
-        </div>
-        <div>
-          <button class="wallet-option" (click)="setPanel(panels.import); selectedImportOption = 'bip39-mnemonic';">
+          <button class="wallet-option" (click)="setPanel(panels.import); selectedImportOption = 'file';">
             <div class="icon">
-              <div class="mnemonic">
-                <div class="mnemonic-row">
-                  <div class="number">1.</div>
-                  <div class="word">{{ exampleMnemonicWords[0] }}</div>
-                </div>
-                <div class="mnemonic-row">
-                  <div class="number">2.</div>
-                  <div class="word">{{ exampleMnemonicWords[1] }}</div>
-                </div>
-                <div class="mnemonic-row">
-                  <div class="number">3.</div>
-                  <div class="word">{{ exampleMnemonicWords[2] }}</div>
-                </div>
-                <div class="mnemonic-row">
-                  <div class="number">4.</div>
-                  <div class="word">{{ exampleMnemonicWords[3] }}</div>
-                </div>
-              </div>
+              <svg width="120" height="120" version="1.1" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+                <path d="m111.24 21.503c6.0699 1.9309 10.664 6.5178 13.516 14.24m-88.044-14.24h74.527l0.32099 14.165 13.195 0.07558v99.871c0 1.5009-1.2083 2.7092-2.7092 2.7092h-85.334c-1.5009 0-2.7092-1.2083-2.7092-2.7092v-111.4c0-1.5009 1.2083-2.7092 2.7092-2.7092z" fill="none" stroke="#000" stroke-width="2"/>
+              </svg>
             </div>
-            <h2>{{ 'ui-wallet-setup.bip39-mnemonic' | transloco }}</h2>
-            <p>{{ 'ui-wallet-setup.word-count' | transloco }}</p>
+            <h2>{{ 'ui-wallet-setup.import-file' | transloco }}</h2>
+            <p>{{ 'ui-wallet-setup.exported-wallet' | transloco }}</p>
           </button>
         </div>
       </div>
     </div>
   </div>
+}
+
+@if (activePanel === panels.import) {
+  <button type="button" class="import-panel-navigation" (click)="setPanel(panels.landing)">
+    <span uk-icon="icon: arrow-left; ratio: 1.5;"></span>
+    <span class="label">{{ 'ui-wallet-setup.back' | transloco }}</span>
+  </button>
 }
 
 @if ((activePanel === panels.import) && ( (selectedImportOption === 'mnemonic') || (selectedImportOption === 'bip39-mnemonic') )) {
@@ -238,7 +136,8 @@
       </div>
       <p style="max-width: 580px;">
         <b>{{ 'ui-wallet-setup.note' | transloco }}</b> {{ 'ui-wallet-setup.seed-note' | transloco }}<br>
-        {{ 'ui-wallet-setup.seed-single' | transloco }} <a class="inline-link" (click)="selectedImportOption = 'privateKey';">{{ 'ui-wallet-setup.click-here' | transloco }}</a>
+        {{ 'ui-wallet-setup.seed-single' | transloco }} <button type="button" class="uk-button uk-button-text advanced-private-key" (click)="maskSecret = true; selectedImportOption = 'privateKey';">{{ 'ui-wallet-setup.click-here' | transloco }}</button><br>
+        <button type="button" class="uk-button uk-button-text advanced-expanded-key" (click)="maskSecret = true; selectedImportOption = 'expandedKey';">{{ 'ui-wallet-setup.import-expanded-key' | transloco }}</button>
       </p>
     </div>
   </div>
@@ -253,7 +152,7 @@
       </div>
       <p style="max-width: 580px;">
         <b>{{ 'ui-wallet-setup.note' | transloco }}</b> {{ 'ui-wallet-setup.private-note' | transloco }}<br>
-        {{ 'ui-wallet-setup.private-multi' | transloco }} <a class="inline-link" (click)="selectedImportOption = 'seed';">{{ 'ui-wallet-setup.click-here' | transloco }}</a>
+        {{ 'ui-wallet-setup.private-multi' | transloco }} <a class="inline-link" (click)="maskSecret = true; selectedImportOption = 'seed';">{{ 'ui-wallet-setup.click-here' | transloco }}</a>
       </p>
     </div>
   </div>
@@ -280,9 +179,14 @@
               {{ 'ui-wallet-setup.seed-description' | transloco }}
             </p>
             <div class="uk-inline uk-width-1-1">
-              <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('seed1','hash')" uk-tooltip [title]="'ui-send.scan-qr' | transloco"></a>
-              <input type="text" class="uk-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importSeedModel" [placeholder]="'ui-wallet-setup.seed-placeholder' | transloco">
+              <input [type]="maskSecret ? 'password' : 'text'" class="uk-input recovery-secret-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importSeedModel" (paste)="pasteRecoveryHex($event, 'importSeedModel')" [placeholder]="'ui-wallet-setup.seed-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.seed-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" [class.uk-form-danger]="seedLength > 0 && !seedValid" [attr.aria-invalid]="seedLength > 0 && !seedValid" aria-describedby="seed-format-status">
             </div>
+            <p id="seed-format-status" class="uk-text-small uk-margin-small-top recovery-format-status" aria-live="polite">
+              <span [class.uk-text-success]="seedValid">{{ seedLength }} / 64 · {{ 'ui-wallet-setup.hex64' | transloco }}</span>
+              @if (seedValid) { <span uk-icon="icon: check; ratio: 0.8" aria-hidden="true"></span> }
+              @if (seedLength > 0 && !seedValid) { <span class="uk-text-danger"> · {{ 'ui-notifications.seed-invalid' | transloco }}</span> }
+            </p>
+            <label class="uk-display-block uk-margin-small-top"><input type="checkbox" class="uk-checkbox recovery-secret-mask-toggle" [(ngModel)]="maskSecret"> {{ 'ui-wallet-setup.mask-secret' | transloco }}</label>
           </div>
         </div>
       }
@@ -291,12 +195,21 @@
           <div class="uk-width-1-1">
             <h3>{{ 'ui-wallet-setup.import-secret-mnemonic' | transloco }}</h3>
             <p>
-              {{ 'ui-wallet-setup.mnemonic-description' | transloco }}<br>{{ 'ui-wallet-setup.mnemonic-ledger' | transloco }} <a (click)="selectedImportOption = 'bip39-mnemonic';">{{ 'ui-wallet-setup.bip39-mnemonic' | transloco }}</a> {{ 'ui-wallet-setup.mnemonic-import-suffix' | transloco }}
+              {{ 'ui-wallet-setup.mnemonic-description' | transloco }}<br>{{ 'ui-wallet-setup.mnemonic-ledger' | transloco }} <a (click)="setMnemonicMask(true); selectedImportOption = 'bip39-mnemonic';">{{ 'ui-wallet-setup.bip39-mnemonic' | transloco }}</a> {{ 'ui-wallet-setup.mnemonic-import-suffix' | transloco }}
             </p>
             <div class="uk-inline uk-width-1-1">
-              <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('mnemo1','mnemonic')" uk-tooltip [title]="'ui-send.scan-qr' | transloco"></a>
-              <textarea class="uk-textarea" rows="3" [(ngModel)]="importSeedMnemonicModel" [placeholder]="'ui-wallet-setup.mnemonic-placeholder' | transloco"></textarea>
+              @if (maskMnemonic) {
+                <input type="password" class="uk-input mnemonic-secret-input" [(ngModel)]="importSeedMnemonicModel" [placeholder]="'ui-wallet-setup.mnemonic-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.mnemonic-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" (paste)="pasteMnemonic($event)" [class.uk-form-danger]="nanoMnemonicStatus === 'invalid'" [attr.aria-invalid]="nanoMnemonicStatus === 'invalid'" aria-describedby="nano-format-status">
+              } @else {
+                <textarea class="uk-textarea mnemonic-secret-input" rows="3" [(ngModel)]="importSeedMnemonicModel" [placeholder]="'ui-wallet-setup.mnemonic-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.mnemonic-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" [class.uk-form-danger]="nanoMnemonicStatus === 'invalid'" [attr.aria-invalid]="nanoMnemonicStatus === 'invalid'" aria-describedby="nano-format-status"></textarea>
+              }
             </div>
+            <p id="nano-format-status" class="uk-text-small uk-margin-small-top recovery-format-status" aria-live="polite">
+              <span [class.uk-text-success]="nanoMnemonicStatus === 'valid'">{{ nanoWordCount }} / 24 · {{ 'ui-wallet-setup.words24' | transloco }}</span>
+              @if (nanoMnemonicStatus === 'valid') { <span uk-icon="icon: check; ratio: 0.8" aria-hidden="true"></span> }
+              @if (nanoMnemonicStatus === 'invalid') { <span class="uk-text-danger"> · {{ 'ui-notifications.mnemonic-invalid' | transloco }}</span> }
+            </p>
+            <label class="uk-display-block uk-margin-small-top"><input type="checkbox" class="uk-checkbox mnemonic-mask-toggle" [ngModel]="maskMnemonic" (ngModelChange)="setMnemonicMask($event)"> {{ 'ui-wallet-setup.mask-mnemonic' | transloco }}</label>
           </div>
         </div>
       }
@@ -305,16 +218,25 @@
           <div class="uk-width-1-1">
             <h3>{{ 'ui-wallet-setup.import-bip39' | transloco }}</h3>
             <p>
-              {{ 'ui-wallet-setup.bip-description' | transloco }}<br>{{ 'ui-wallet-setup.bip-nault' | transloco }} <a (click)="selectedImportOption = 'mnemonic';">{{ 'ui-wallet-setup.nano-mnemonic' | transloco }}</a> {{ 'ui-wallet-setup.mnemonic-import-suffix' | transloco }}
+              {{ 'ui-wallet-setup.bip-description' | transloco }}<br>{{ 'ui-wallet-setup.bip-nault' | transloco }} <a (click)="setMnemonicMask(true); selectedImportOption = 'mnemonic';">{{ 'ui-wallet-setup.nano-mnemonic' | transloco }}</a> {{ 'ui-wallet-setup.mnemonic-import-suffix' | transloco }}
             </p>
             <div class="uk-form-horizontal">
               <div class="uk-margin">
                 <label class="uk-form-label" for="form-horizontal-select">{{ 'ui-wallet-setup.bip39-mnemonic' | transloco }}</label>
                 <div class="uk-form-controls">
                   <div class="uk-inline uk-width-expand">
-                    <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('mnemo2','mnemonic')" uk-tooltip [title]="'ui-send.scan-qr' | transloco"></a>
-                    <textarea class="uk-textarea" rows="2" [(ngModel)]="importSeedBip39MnemonicModel" [placeholder]="'ui-wallet-setup.bip-placeholder' | transloco" autocomplete="off"></textarea>
+                    @if (maskMnemonic) {
+                      <input type="password" class="uk-input mnemonic-secret-input" [(ngModel)]="importSeedBip39MnemonicModel" [placeholder]="'ui-wallet-setup.bip-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.bip-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" (paste)="pasteMnemonic($event, true)" [class.uk-form-danger]="bip39MnemonicStatus === 'invalid'" [attr.aria-invalid]="bip39MnemonicStatus === 'invalid'" aria-describedby="bip39-format-status">
+                    } @else {
+                      <textarea class="uk-textarea mnemonic-secret-input" rows="2" [(ngModel)]="importSeedBip39MnemonicModel" [placeholder]="'ui-wallet-setup.bip-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.bip-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" [class.uk-form-danger]="bip39MnemonicStatus === 'invalid'" [attr.aria-invalid]="bip39MnemonicStatus === 'invalid'" aria-describedby="bip39-format-status"></textarea>
+                    }
                   </div>
+                  <p id="bip39-format-status" class="uk-text-small uk-margin-small-top recovery-format-status" aria-live="polite">
+                    <span [class.uk-text-success]="bip39MnemonicStatus === 'valid'">{{ bip39WordCount }} · {{ 'ui-wallet-setup.word-count' | transloco }}</span>
+                    @if (bip39MnemonicStatus === 'valid') { <span uk-icon="icon: check; ratio: 0.8" aria-hidden="true"></span> }
+                    @if (bip39MnemonicStatus === 'invalid') { <span class="uk-text-danger"> · {{ 'ui-notifications.mnemonic-invalid' | transloco }}</span> }
+                  </p>
+                  <label class="uk-display-block uk-margin-small-top"><input type="checkbox" class="uk-checkbox mnemonic-mask-toggle" [ngModel]="maskMnemonic" (ngModelChange)="setMnemonicMask($event)"> {{ 'ui-wallet-setup.mask-mnemonic' | transloco }}</label>
                 </div>
               </div>
             </div>
@@ -443,9 +365,14 @@
                 {{ 'ui-wallet-setup.private-description' | transloco }}
               </p>
               <div class="uk-inline uk-width-1-1">
-                <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('priv1','hash')" uk-tooltip [title]="'ui-send.scan-qr' | transloco"></a>
-                <input type="text" class="uk-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importPrivateKeyModel" [placeholder]="'ui-wallet-setup.private-placeholder' | transloco">
+                <input [type]="maskSecret ? 'password' : 'text'" class="uk-input recovery-secret-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importPrivateKeyModel" (paste)="pasteRecoveryHex($event, 'importPrivateKeyModel')" [placeholder]="'ui-wallet-setup.private-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.private-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" [class.uk-form-danger]="privateKeyLength > 0 && !privateKeyValid" [attr.aria-invalid]="privateKeyLength > 0 && !privateKeyValid" aria-describedby="private-format-status">
               </div>
+              <p id="private-format-status" class="uk-text-small uk-margin-small-top recovery-format-status" aria-live="polite">
+                <span [class.uk-text-success]="privateKeyValid">{{ privateKeyLength }} / 64 · {{ 'ui-wallet-setup.hex64' | transloco }}</span>
+                @if (privateKeyValid) { <span uk-icon="icon: check; ratio: 0.8" aria-hidden="true"></span> }
+                @if (privateKeyLength > 0 && !privateKeyValid) { <span class="uk-text-danger"> · {{ 'ui-notifications.private-key-invalid' | transloco }}</span> }
+              </p>
+              <label class="uk-display-block uk-margin-small-top"><input type="checkbox" class="uk-checkbox recovery-secret-mask-toggle" [(ngModel)]="maskSecret"> {{ 'ui-wallet-setup.mask-secret' | transloco }}</label>
             </div>
           </div>
         }
@@ -457,28 +384,34 @@
                 {{ 'ui-wallet-setup.expanded-description' | transloco }}
               </p>
               <div class="uk-inline uk-width-1-1">
-                <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('expanded1','hash')" uk-tooltip [title]="'ui-send.scan-qr' | transloco"></a>
-                <input type="text" class="uk-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importExpandedKeyModel" [placeholder]="'ui-wallet-setup.expanded-placeholder' | transloco">
+                <input [type]="maskSecret ? 'password' : 'text'" class="uk-input recovery-secret-input" (keyup.enter)="setPasswordInit()" [(ngModel)]="importExpandedKeyModel" (paste)="pasteRecoveryHex($event, 'importExpandedKeyModel')" [placeholder]="'ui-wallet-setup.expanded-placeholder' | transloco" [attr.aria-label]="'ui-wallet-setup.expanded-placeholder' | transloco" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" [class.uk-form-danger]="expandedKeyLength > 0 && !expandedKeyValid" [attr.aria-invalid]="expandedKeyLength > 0 && !expandedKeyValid" aria-describedby="expanded-format-status">
               </div>
+              <p id="expanded-format-status" class="uk-text-small uk-margin-small-top recovery-format-status" aria-live="polite">
+                <span [class.uk-text-success]="expandedKeyValid">{{ expandedKeyLength }} · {{ 'ui-wallet-setup.hex64or128' | transloco }}</span>
+                @if (expandedKeyValid) { <span uk-icon="icon: check; ratio: 0.8" aria-hidden="true"></span> }
+                @if (expandedKeyLength > 0 && !expandedKeyValid) { <span class="uk-text-danger"> · {{ 'ui-notifications.private-key-invalid' | transloco }}</span> }
+              </p>
+              <label class="uk-display-block uk-margin-small-top"><input type="checkbox" class="uk-checkbox recovery-secret-mask-toggle" [(ngModel)]="maskSecret"> {{ 'ui-wallet-setup.mask-secret' | transloco }}</label>
             </div>
           </div>
         }
       </div>
       <div class="uk-card-footer uk-text-right nlt-button-group">
         @if (selectedImportOption === 'file') {
+          <button type="button" class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1 wallet-transfer-qr-button" [disabled]="!canScanImportQr || walletQrBusy" (click)="openWalletQr()"><span uk-icon="icon: camera" aria-hidden="true"></span> {{ 'wallet-qr.import' | transloco }}</button>
           <div class="js-upload uk-width-auto@s uk-width-1-1" uk-form-custom style="display: inline-block;">
             <input type="file" id="import-from-file" (change)="importFromFile($event.target.files)" multiple>
             <button class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" type="button" tabindex="-1">{{ 'ui-wallet-setup.import-from-file' | transloco }}</button>
           </div>
         }
         @if (selectedImportOption === 'mnemonic') {
-          <button class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" (click)="setPasswordInit()">{{ 'ui-wallet-setup.import-from-mnemonic' | transloco }}</button>
+          <button class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" [disabled]="nanoMnemonicStatus !== 'valid'" (click)="setPasswordInit()">{{ 'ui-wallet-setup.import-from-mnemonic' | transloco }}</button>
         }
         @if (selectedImportOption === 'bip39-mnemonic') {
-          <button class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" [disabled]="!validIndex" (click)="setPasswordInit()">{{ 'ui-wallet-setup.import-from-mnemonic' | transloco }}</button>
+          <button class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" [disabled]="!validIndex || bip39MnemonicStatus !== 'valid'" (click)="setPasswordInit()">{{ 'ui-wallet-setup.import-from-mnemonic' | transloco }}</button>
         }
         @if (selectedImportOption === 'seed') {
-          <button class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" (click)="setPasswordInit()">{{ 'ui-wallet-setup.import-from-seed' | transloco }}</button>
+          <button class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" [disabled]="!seedValid" (click)="setPasswordInit()">{{ 'ui-wallet-setup.import-from-seed' | transloco }}</button>
         }
         @if (selectedImportOption === 'ledger' && !ledgerService.isAndroidWeb) {
           <!-- Configure a new hardware wallet even while the previous Ledger is READY.
@@ -492,10 +425,10 @@
           <button [disabled]="ledgerSetupInProgress" class="uk-button uk-button-default uk-width-auto@s uk-width-1-1" (click)="refreshLedgerStatus()">{{ 'ui-wallet-setup.refresh-ledger' | transloco }}</button>
         }
         @if (selectedImportOption === 'privateKey') {
-          <button class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" (click)="setPasswordInit()">{{ 'ui-wallet-setup.import-from-private' | transloco }}</button>
+          <button class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" [disabled]="!privateKeyValid" (click)="setPasswordInit()">{{ 'ui-wallet-setup.import-from-private' | transloco }}</button>
         }
         @if (selectedImportOption === 'expandedKey') {
-          <button class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" (click)="setPasswordInit()">{{ 'ui-wallet-setup.import-from-expanded' | transloco }}</button>
+          <button class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" [disabled]="!expandedKeyValid" (click)="setPasswordInit()">{{ 'ui-wallet-setup.import-from-expanded' | transloco }}</button>
         }
       </div>
       @if (selectedImportOption === 'ledger') {
@@ -567,11 +500,11 @@
           </div>
           <hr/>
           <div class="uk-width-1-1">
-            <label style="cursor: pointer;"><input type="checkbox" class="uk-checkbox" [(ngModel)]="hasConfirmedBackup"> &nbsp; {{ 'configure-wallet.new-wallet.i-have-securely-stored-recovery-phrases' | transloco }}</label>
+            <label style="cursor: pointer;"><input type="checkbox" class="uk-checkbox" [(ngModel)]="hasConfirmedBackup" [disabled]="creatingNewWallet"> &nbsp; {{ 'configure-wallet.new-wallet.i-have-securely-stored-recovery-phrases' | transloco }}</label>
           </div>
         </div>
         <div class="uk-card-footer uk-text-right nlt-button-group">
-          <button class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" id="create-wallet" [disabled]="!hasConfirmedBackup" (click)="confirmNewSeed()">{{ 'configure-wallet.new-wallet.create-wallet' | transloco }}</button>
+          <button class="uk-button uk-button-primary uk-width-auto@s uk-width-1-1" id="create-wallet" [disabled]="!hasConfirmedBackup || creatingNewWallet" (click)="confirmNewSeed()">{{ 'configure-wallet.new-wallet.create-wallet' | transloco }}</button>
         </div>
       </div>
     }

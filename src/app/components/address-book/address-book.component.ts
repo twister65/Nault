@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
+import {AfterViewInit, Component, OnInit, inject, OnDestroy, ChangeDetectionStrategy} from '@angular/core';
 import {AddressBookService, AddressBookEntry} from '../../services/address-book.service';
 import {Subscription} from 'rxjs';
 import type {QRType} from '../qr-modal/qr-modal.component';
@@ -6,6 +6,7 @@ import {WalletService} from '../../services/wallet.service';
 import {NotificationService} from '../../services/notification.service';
 import {ModalService} from '../../services/modal.service';
 import {UtilService} from '../../services/util.service';
+import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
 import { QrModalService } from '../../services/qr-modal.service';
 import {Router} from '@angular/router';
 import * as QRCode from 'qrcode';
@@ -31,6 +32,7 @@ export interface BalanceAccount {
 })
 
 export class AddressBookComponent implements OnInit, AfterViewInit, OnDestroy {
+  readonly cameraAvailable = inject(QrCameraAvailabilityService).available;
 
   nano = 1000000000000000000000000;
   activePanel = 0;
@@ -358,6 +360,7 @@ export class AddressBookComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // open qr reader modal
   openQR(reference: string, type: QRType) {
+    if (!this.cameraAvailable()) return;
     const qrResult = this.qrModalService.openQR(reference, type);
     qrResult.then((data) => {
       switch (data.reference) {

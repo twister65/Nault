@@ -1,7 +1,5 @@
-.modal-content {
-    border: none !important;
-}
-
-.scanner-modal {
-    max-width: 80%;
+:host {
+  display: block;
+  padding: 1rem;
+  padding-top: max(1rem, env(safe-area-inset-top));
 }

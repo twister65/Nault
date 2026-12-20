@@ -25,6 +25,7 @@
             {{ (viewAdvanced ? 'accounts.validate-management' : 'accounts.manage-accounts-mode') | transloco }}
           </button>
         </h2>
+        <app-wallet-guide />
       </div>
       @if (viewAdvanced) {
         <div class="uk-width-auto@m uk-width-1-1 uk-text-right accounts-management-actions">

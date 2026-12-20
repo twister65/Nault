@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import BigNumber from 'bignumber.js';
 import {AddressBookService, AddressBookEntry} from '../../services/address-book.service';
 import {BehaviorSubject} from 'rxjs';
@@ -11,6 +11,7 @@ import {AppSettingsService} from '../../services/app-settings.service';
 import {ActivatedRoute} from '@angular/router';
 import {PriceService} from '../../services/price.service';
 import {NanoBlockService} from '../../services/nano-block.service';
+import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
 import { QrModalService } from '../../services/qr-modal.service';
 import type {QRType} from '../qr-modal/qr-modal.component';
 import { environment } from 'environments/environment';
@@ -28,6 +29,7 @@ const nacl = (window as unknown as {nacl: unknown}).nacl;
     standalone: false
 })
 export class SendComponent implements OnInit {
+  readonly cameraAvailable = inject(QrCameraAvailabilityService).available;
   nano = 1000000000000000000000000;
 
   activePanel = 'send';
@@ -706,6 +708,7 @@ export class SendComponent implements OnInit {
 
   // open qr reader modal
   openQR(reference: string, type: QRType) {
+    if (this.preparingTransaction || !this.cameraAvailable()) return;
     const qrResult = this.qrModalService.openQR(reference, type);
     qrResult.then((data) => {
       switch (data.reference) {

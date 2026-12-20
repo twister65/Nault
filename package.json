@@ -1,6 +1,6 @@
 {
   "name": "nault",
-  "version": "1.19.10",
+  "version": "1.20.5",
   "license": "MIT",
   "description": "Wallet for interacting with nano",
   "author": "The Nano Community / Andrew Steele",
@@ -35,7 +35,7 @@
     "test:socketio-security": "node --test scripts/test-socketio-security.test.cjs",
     "test:dev-tool-security": "node --test scripts/test-dev-tool-security.test.cjs scripts/test-cross-spawn-security.test.cjs",
     "test:cross-spawn-security": "node --test scripts/test-cross-spawn-security.test.cjs",
-    "postinstall": "node scripts/prepare-glob-compat.cjs",
+    "postinstall": "node scripts/prepare-glob-compat.cjs && node scripts/prepare-nanocurrency-web-compat.cjs",
     "prepare:glob-compat": "node scripts/prepare-glob-compat.cjs",
     "pretest": "npm run prepare:glob-compat",
     "predesktop:local": "npm run prepare:glob-compat",
@@ -44,15 +44,15 @@
   },
   "private": true,
   "dependencies": {
-    "@angular-devkit/core": "^22.3.1",
-    "@angular/common": "^22.3.3",
-    "@angular/compiler": "^22.3.3",
-    "@angular/core": "^22.3.3",
-    "@angular/forms": "^22.3.3",
-    "@angular/localize": "^22.3.3",
-    "@angular/platform-browser": "^22.3.3",
-    "@angular/router": "^22.3.3",
-    "@angular/service-worker": "^22.3.3",
+    "@angular-devkit/core": "^22.3.2",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/forms": "^22.3.4",
+    "@angular/localize": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
+    "@angular/service-worker": "^22.3.4",
     "@jsverse/transloco": "^8.4.0",
     "@ledgerhq/devices": "7.0.2",
     "@ledgerhq/hw-transport": "^6.27.1",
@@ -103,38 +103,31 @@
     "@angular-eslint/eslint-plugin-template": "^22.6.0",
     "@angular-eslint/schematics": "^22.6.0",
     "@angular-eslint/template-parser": "^22.6.0",
-    "@angular/build": "^22.3.1",
-    "@angular/cli": "^22.3.1",
-    "@angular/compiler-cli": "^22.3.3",
-    "@angular/language-service": "^22.3.3",
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "@angular/language-service": "^22.3.4",
     "@playwright/test": "^1.64.1",
     "@types/bip39": "^2.4.0",
-    "@types/jasmine": "~3.6.0",
     "@types/ledgerhq__hw-transport": "^4.21.3",
     "@types/node": "^12.20.39",
     "@types/qrcode": "^0.8.1",
     "@types/ws": "8.5.3",
     "@typescript-eslint/eslint-plugin": "8.72.0",
     "@typescript-eslint/parser": "8.72.0",
+    "@vitest/browser-playwright": "5.1.2",
     "angular-eslint": "22.6.0",
-    "electron": "45.7.0",
+    "brace-expansion": "1.1.21",
+    "electron": "45.8.2",
     "electron-builder": "^26.18.0",
     "eslint": "10.13.0",
-    "istanbul-lib-instrument": "^6.0.3",
-    "jasmine-core": "~3.6.0",
-    "karma": "6.4.4",
-    "karma-chrome-launcher": "~3.1.0",
-    "karma-cli": "~2.0.0",
-    "karma-coverage": "^2.2.1",
-    "karma-coverage-istanbul-reporter": "~3.0.2",
-    "karma-jasmine": "~4.0.0",
-    "karma-jasmine-html-reporter": "^1.5.0",
+    "jsdom": "31.3.0",
     "less": "^4.9.1",
     "ts-node": "~3.2.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.0",
     "uikit": "^3.9.4",
-    "brace-expansion": "1.1.21"
+    "vitest": "5.1.2"
   },
   "build": {
     "publish": {
@@ -161,6 +154,7 @@
       ],
       "category": "public.app-category.finance",
       "extendInfo": {
+        "NSCameraUsageDescription": "Scan QR codes in Nault when you open the QR scanner.",
         "CFBundleURLTypes": [
           {
             "CFBundleURLName": "nano",
@@ -172,6 +166,7 @@
       },
       "artifactName": "Nault-macOS-${version}-${arch}.${ext}"
     },
+    "afterPack": "./scripts/linux-appstream.cjs",
     "linux": {
       "target": [
         "AppImage",
@@ -210,6 +205,7 @@
       "role": "Viewer"
     },
     "pacman": {
+      "fpm": ["desktop-app/build/cc.nault.Nault.metainfo.xml=/usr/share/metainfo/cc.nault.Nault.metainfo.xml"],
       "compression": "zstd",
       "artifactName": "Nault-Linux-Arch-Manjaro-${version}-${arch}.pkg.tar.zst",
       "depends": [
@@ -226,6 +222,7 @@
       ]
     },
     "deb": {
+      "fpm": ["desktop-app/build/cc.nault.Nault.metainfo.xml=/usr/share/metainfo/cc.nault.Nault.metainfo.xml"],
       "depends": [
         "libgtk-3-0",
         "libnotify4",
@@ -243,6 +240,7 @@
       "artifactName": "Nault-Linux-Debian-Ubuntu-Mint-${version}-${arch}.${ext}"
     },
     "rpm": {
+      "fpm": ["desktop-app/build/cc.nault.Nault.metainfo.xml=/usr/share/metainfo/cc.nault.Nault.metainfo.xml"],
       "depends": [
         "libgtk-3.so.0()(64bit)",
         "libnotify.so.4()(64bit)",
@@ -268,7 +266,7 @@
     "sha.js": "2.4.12",
     "tar": "8.1.8",
     "@angular/build": {
-      "vite": "8.3.3"
+      "vite": "8.3.8"
     },
     "@electron/get": {
       "undici": "7.30.4"
@@ -277,29 +275,25 @@
       "fast-uri": "3.1.9"
     },
     "@ledgerhq/devices": {
-      "semver": "7.8.5"
+      "semver": "7.8.6"
     },
     "tiny-async-pool": {
-      "semver": "5.7.2"
+      "semver": "5.7.3"
     },
     "make-dir@2.1.0": {
-      "semver": "5.7.2"
+      "semver": "5.7.3"
     },
     "make-dir@3.1.0": {
-      "semver": "6.3.1"
+      "semver": "6.3.2"
     },
     "node-abi@2.30.1": {
-      "semver": "5.7.2"
+      "semver": "5.7.3"
     },
     "tar-fs": "2.1.4",
     "lodash": "4.18.1",
-    "engine.io": "6.6.12",
-    "socket.io-parser": "4.2.7",
-    "ws": "8.21.0",
+    "ws": "8.23.0",
     "tmp": "0.2.7",
-    "body-parser": "1.20.9",
     "diff": "3.5.1",
-    "follow-redirects": "1.16.2",
     "minimatch@^10.0.0": "11.0.13",
     "minimatch@^9.0.3": "11.0.13",
     "cross-spawn@^7.0.0": "7.1.2",
@@ -315,6 +309,15 @@
       "minimatch": "11.0.13",
       "path-scurry": "3.0.1",
       "minipass": "7.1.3"
+    },
+    "@angular-eslint/schematics": {
+      "semver": "7.8.6"
+    },
+    "app-builder-lib": {
+      "semver": "7.8.6"
+    },
+    "electron-updater": {
+      "semver": "7.8.6"
     }
   },
   "browser": {

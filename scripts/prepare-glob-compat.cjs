@@ -9,11 +9,7 @@ const adapter = path.join(__dirname, 'glob-legacy-compat.cjs');
 const modules = path.join(root, 'node_modules');
 assert.equal(require(path.join(modules, 'glob/package.json')).version, '14.0.9');
 const changes = [
-  ['karma', '6.4.4', 'lib/file-list.js', "require('glob')"],
-  ['karma', '6.4.4', 'lib/completion.js', "require('glob')"],
-  ['@electron/asar', '3.4.1', 'lib/crawlfs.js', 'require("glob")'],
-  ['rimraf', '3.0.2', 'rimraf.js', 'require("glob")'],
-  ['istanbul-lib-source-maps/node_modules/rimraf', '2.7.1', 'rimraf.js', 'require("glob")']
+  ['@electron/asar', '3.4.1', 'lib/crawlfs.js', 'require("glob")']
 ];
 const writes = [];
 for (const [module, version, relative, original] of changes) {
@@ -31,4 +27,4 @@ for (const [module, version, relative, original] of changes) {
   writes.push([target, source.replace(original, replacement)]);
 }
 for (const [file, content] of writes) fs.writeFileSync(file, content);
-console.log('Verified glob 14 compatibility in all five legacy consumer files');
+console.log('Verified glob 14 compatibility in the legacy Electron ASAR consumer');

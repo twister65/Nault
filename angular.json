@@ -111,7 +111,8 @@
             "testing": {
               "polyfills": [
                 "src/polyfills.ts",
-                "zone.js/testing"
+                "zone.js/testing",
+                "zone.js/plugins/vitest-patch"
               ],
               "optimization": false,
               "sourceMap": true
@@ -142,10 +143,12 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "runner": "karma",
-            "runnerConfig": "karma.conf.js",
+            "runner": "vitest",
             "buildTarget": "nault:build:testing",
-            "tsConfig": "src/tsconfig.spec.json"
+            "tsConfig": "src/tsconfig.spec.json",
+            "browsers": [
+              "chromiumHeadless"
+            ]
           }
         },
         "lint": {

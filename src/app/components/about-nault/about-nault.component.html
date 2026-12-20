@@ -22,8 +22,12 @@
         <div class="uk-margin">
           <div class="uk-form-label">{{ 'about-nault.version' | transloco }}</div>
           <div class="uk-form-controls">
-            @if (releaseVersion) {
-              <code>{{ releaseVersion }}</code>
+            @if (releaseVersion && releaseUrl) {
+              <a [href]="releaseUrl" target="_blank" rel="noopener noreferrer"><code>{{ releaseVersion }}</code></a>
+              <span class="version-status" role="img"
+                [attr.data-status]="versionStatus(releaseVersion, latestNault())"
+                [attr.aria-label]="('about-nault.status-' + versionStatus(releaseVersion, latestNault()) | transloco)"
+                [attr.title]="('about-nault.status-' + versionStatus(releaseVersion, latestNault()) | transloco) + (latestNault() ? ' (' + latestNault() + ')' : '')"></span>
             } @else {
               <span>{{ 'about-nault.unknown' | transloco }}</span>
             }
@@ -32,8 +36,12 @@
         <div class="uk-margin">
           <div class="uk-form-label">{{ frameworkName }}</div>
           <div class="uk-form-controls">
-            @if (frameworkVersion) {
-              <code>{{ frameworkVersion }}</code>
+            @if (frameworkVersion && frameworkUrl) {
+              <a [href]="frameworkUrl" target="_blank" rel="noopener noreferrer"><code>{{ frameworkVersion }}</code></a>
+              <span class="version-status" role="img"
+                [attr.data-status]="versionStatus(frameworkVersion, latestFramework())"
+                [attr.aria-label]="('about-nault.status-' + versionStatus(frameworkVersion, latestFramework()) | transloco)"
+                [attr.title]="('about-nault.status-' + versionStatus(frameworkVersion, latestFramework()) | transloco) + (latestFramework() ? ' (' + latestFramework() + ')' : '')"></span>
             } @else {
               <span>{{ 'about-nault.unknown' | transloco }}</span>
             }
@@ -51,6 +59,47 @@
         </div>
       </div>
       <p class="uk-text-meta">{{ 'about-nault.description' | transloco }}</p>
+    </div>
+  </div>
+  <div class="uk-card uk-card-default uk-margin">
+    <div class="uk-card-body">
+      <h3 class="uk-card-title">{{ 'diagnostic-report.title' | transloco }}</h3>
+      <div class="uk-margin-small-bottom"><app-wallet-guide /></div>
+      <p>{{ 'diagnostic-report.intro' | transloco }}</p>
+      @if (!report()) {
+        <button type="button" class="uk-button uk-button-default" (click)="openDiagnosticReport()">
+          {{ 'diagnostic-report.open' | transloco }}
+        </button>
+      } @else {
+        <p>{{ 'diagnostic-report.review' | transloco }}</p>
+        <label class="uk-form-label" for="diagnostic-preview">{{ 'diagnostic-report.preview' | transloco }}</label>
+        <textarea id="diagnostic-preview" class="uk-textarea uk-margin-small-bottom" rows="12"
+          readonly [value]="reportText()"></textarea>
+        @if (githubIssueUrl()) {
+          <p class="uk-text-meta">{{ 'diagnostic-report.github-prefill-notice' | transloco }}</p>
+        } @else {
+          <p class="uk-text-meta">{{ 'diagnostic-report.github-long-report' | transloco }}</p>
+        }
+        <div class="uk-flex uk-flex-wrap uk-flex-middle">
+          <button type="button" class="uk-button uk-button-default uk-margin-small-right uk-margin-small-bottom"
+            (click)="copyDiagnosticReport()">{{ 'diagnostic-report.copy' | transloco }}</button>
+          <button type="button" class="uk-button uk-button-default uk-margin-small-right uk-margin-small-bottom"
+            (click)="downloadDiagnosticReport('txt')">TXT</button>
+          <button type="button" class="uk-button uk-button-default uk-margin-small-right uk-margin-small-bottom"
+            (click)="downloadDiagnosticReport('json')">JSON</button>
+          <button type="button" class="uk-button uk-button-primary uk-margin-small-right uk-margin-small-bottom"
+            (click)="openDiagnosticIssue()">{{ 'diagnostic-report.github' | transloco }}</button>
+          <button type="button" class="uk-button uk-button-default uk-margin-small-right uk-margin-small-bottom"
+            (click)="closeDiagnosticReport()">{{ 'diagnostic-report.close' | transloco }}</button>
+          <button type="button" class="uk-button uk-button-danger uk-margin-small-bottom"
+            (click)="eraseDiagnostics()">{{ 'diagnostic-report.erase' | transloco }}</button>
+        </div>
+        <p aria-live="polite">
+          @if (diagnosticsErased()) { {{ 'diagnostic-report.erased' | transloco }} }
+          @if (copyResult() === 'copied') { {{ 'diagnostic-report.copied' | transloco }} }
+          @if (copyResult() === 'failed') { {{ 'diagnostic-report.copy-failed' | transloco }} }
+        </p>
+      }
     </div>
   </div>
 </div>

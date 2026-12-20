@@ -33,11 +33,11 @@ function mainHarness() {
     setTimeout(fn, delay) { timers.set(++next, { fn, delay }); return next; },
     clearTimeout(id) { timers.delete(id); }
   });
-  const cancel = configureWebBluetooth(window, candidate => candidate === 'file:///wallet/index.html');
+  const { cancelAll: cancel, takeUserCancellation } = configureWebBluetooth(window, candidate => candidate === 'file:///wallet/index.html');
   const results = [];
   const devices = [{ deviceId: 'ledger-a', deviceName: 'Nano X A' }, { deviceId: 'ledger-b', deviceName: 'Nano X B' }];
   const select = (list = devices) => contents.emit('select-bluetooth-device', { preventDefault() {} }, list, id => results.push(id));
-  return { contents, dialogs, timers, cancel, results, devices, select };
+  return { contents, dialogs, timers, cancel, results, devices, select, takeUserCancellation };
 }
 async function check(name, fn) { await fn(); console.log('PASS:', name); passed++; }
 async function main() {
@@ -48,11 +48,23 @@ async function main() {
   });
   await check('cancel selection', async () => {
     const h = mainHarness(); h.select(); h.dialogs[0].resolve({ response: 0 }); await flush();
-    assert.deepEqual(h.results, ['']); h.cancel();
+    assert.deepEqual(h.results, ['']);
+    assert.equal(typeof h.takeUserCancellation(), 'number');
+    assert.equal(h.takeUserCancellation(), null, 'user cancellation is one-shot');
+    h.cancel();
+  });
+  await check('no native chooser event or navigation does not imply user cancellation', async () => {
+    const h = mainHarness();
+    assert.equal(h.takeUserCancellation(), null);
+    h.select(); h.dialogs[0].resolve({ response: 0 }); await flush();
+    h.contents.emit('did-start-navigation', {}, 'file:///other', false, true);
+    assert.equal(h.takeUserCancellation(), null);
+    h.cancel();
   });
   await check('scan timeout rejects late dialog selection', async () => {
     const h = mainHarness(); h.select(); [...h.timers.values()].find(t => t.delay === 60000).fn();
-    h.dialogs[0].resolve({ response: 2 }); await flush(); assert.deepEqual(h.results, ['']); h.cancel();
+    h.dialogs[0].resolve({ response: 2 }); await flush(); assert.deepEqual(h.results, ['']);
+    assert.equal(h.takeUserCancellation(), null); h.cancel();
   });
   await check('untrusted page cannot select a device', async () => {
     const h = mainHarness(); h.contents.url = 'https://example.com'; h.select();
@@ -131,6 +143,19 @@ async function main() {
     assert.equal(identifyNativeLedgerUsbModel({ device: { getDeviceInfo: () => { throw Error('unavailable'); } } }), null);
   });
 
+  await check('macOS native USB IPC is not registered, even if a stale renderer tries to use it', async () => {
+    const handlers = {};
+    let incoming = 0;
+    const { initialize } = load(fs.readFileSync(path.join(root, 'desktop-app/dist/lib/ledger.js'), 'utf8'), {
+      './ledger-hid-worker-transport': {}, 'hw-app-nano': {}, rxjs: require('rxjs'),
+      electron: {ipcMain: {handle(channel, fn) {handlers[channel]=fn;},on(){++incoming;}}}
+    });
+    initialize(event => event.trusted === true, false);
+    assert.deepEqual(Object.keys(handlers), ['ledger-release-usb']);
+    assert.equal(incoming,0);
+    assert.equal(handlers['ledger-release-usb']({trusted:true}),true);
+    assert.throws(() => handlers['ledger-release-usb']({trusted:false}), /Untrusted/);
+  });
   await check('native BLE IPC is rejected without importing Noble', async () => {
     const { LedgerService } = load(fs.readFileSync(path.join(root, 'desktop-app/dist/lib/ledger.js'), 'utf8'), {
       './ledger-hid-worker-transport': {}, 'hw-app-nano': {}, rxjs: require('rxjs'), electron: {}
@@ -411,12 +436,23 @@ async function main() {
       await rejected;
     }
   });
+  // Use the real allowlisted diagnostic buffer in the isolated renderer tests.
+  const diagnosticCode = ts.transpileModule(
+    fs.readFileSync(path.join(root, 'src/app/services/diagnostic-report.ts'), 'utf8'),
+    { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 } }
+  ).outputText;
+  const diagnostics = load(diagnosticCode, {});
+  const notificationCode = ts.transpileModule(
+    fs.readFileSync(path.join(root, 'src/app/services/notification-message.ts'), 'utf8'),
+    { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 } }
+  ).outputText;
+  const notificationMessages = load(notificationCode, {});
   const sessionCode = ts.transpileModule(fs.readFileSync(path.join(root, 'src/app/services/ledger-web-ble.ts'), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017 }
   }).outputText;
   const SessionBLE = load(sessionCode, {
     '@ledgerhq/hw-transport-web-ble': require('@ledgerhq/hw-transport-web-ble'),
-    '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer')
+    '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer'), './diagnostic-report': diagnostics
   }).default;
   function gattHarness(shouldReplyToMtu = () => true) {
     const device = new EventEmitter();
@@ -461,7 +497,7 @@ async function main() {
     const pendingRelease = new Promise(resolve => { finishRelease = resolve; });
     const BridgeBLE = load(sessionCode, {
       '@ledgerhq/hw-transport-web-ble': require('@ledgerhq/hw-transport-web-ble'),
-      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer')
+      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer'), './diagnostic-report': diagnostics
     }, {
       window: { naultDesktop: { releaseLedgerUsb() {
         requests++;
@@ -487,7 +523,7 @@ async function main() {
   await check('failed USB release prevents GATT discovery', async () => {
     const BridgeBLE = load(sessionCode, {
       '@ledgerhq/hw-transport-web-ble': require('@ledgerhq/hw-transport-web-ble'),
-      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer')
+      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer'), './diagnostic-report': diagnostics
     }, { window: { naultDesktop: { releaseLedgerUsb: async () => false } } }).default;
     const h = gattHarness();
     await assert.rejects(BridgeBLE.open(h.device, 1000), /USB transport could not be released/);
@@ -498,7 +534,7 @@ async function main() {
     const messages = [];
     const DiagnosticBLE = load(sessionCode, {
       '@ledgerhq/hw-transport-web-ble': require('@ledgerhq/hw-transport-web-ble'),
-      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer')
+      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer'), './diagnostic-report': diagnostics
     }, { console: {
       info(message, detail) { messages.push({ level: 'info', message, detail }); },
       warn(message, detail) { messages.push({ level: 'warn', message, detail }); },
@@ -538,7 +574,7 @@ async function main() {
     const messages = [];
     const DiagnosticBLE = load(sessionCode, {
       '@ledgerhq/hw-transport-web-ble': require('@ledgerhq/hw-transport-web-ble'),
-      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer')
+      '@ledgerhq/devices': require('@ledgerhq/devices'), 'rxjs-ledger': require('rxjs-ledger'), buffer: require('buffer'), './diagnostic-report': diagnostics
     }, { console: {
       info(message, detail) { messages.push({ message, detail }); },
       warn(message, detail) { messages.push({ message, detail }); },
@@ -554,7 +590,68 @@ async function main() {
     assert.equal(disposed.detail.phase, 'GATT service discovery');
     assert.equal(disposed.detail.connected, false);
   });
+  await check('Nano app restart waits for notification teardown and delayed GATT loss before rediscovery', async () => {
+    const order = [];
+    let releaseStop;
+    const h = gattHarness(() => order.length === 1 || order.join(',') === 'start,stop,drop,start');
+    h.notifications.startNotifications = async () => { order.push('start'); };
+    h.notifications.stopNotifications = async () => {
+      assert(h.device.gatt.connected);
+      await new Promise(resolve => { releaseStop = resolve; });
+      order.push('stop');
+    };
+    const drop = h.device.gatt.disconnect.bind(h.device.gatt);
+    h.device.gatt.disconnect = () => setImmediate(() => { order.push('drop'); drop(); });
+    const old = await SessionBLE.open(h.device, 1000, 40);
+    const closing = old.close();
+    const next = SessionBLE.open(h.device, 1000, 40);
+    await flush();
+    assert.deepEqual(order, ['start']);
+    releaseStop();
+    await closing;
+    const fresh = await next;
+    assert.deepEqual(order, ['start', 'stop', 'drop', 'start']);
+    assert.equal(fresh.mtuSize, 153);
+    await old.close();
+    assert(h.device.gatt.connected);
+    assert.equal(h.notifications.listenerCount('characteristicvaluechanged'), 1);
+    h.device.gatt.disconnect = drop;
+    drop();
+    assert.equal(h.device.listenerCount('gattserverdisconnected'), 0);
+  });
+  await check('lost MTU reply recovers only after explicit notification unsubscribe', async () => {
+    const h = gattHarness(() => h.stops() === 1);
+    const transport = await SessionBLE.open(h.device, 1000, 30);
+    assert.equal(transport.mtuSize, 153);
+    assert.equal(h.stops(), 1);
+    await transport.close();
+    assert.equal(h.stops(), 2);
+  });
+  await check('stalled notification shutdown is bounded and does not strand GATT', async () => {
+    diagnostics.clearDiagnostics();
+    const h = gattHarness();
+    h.notifications.stopNotifications = () => new Promise(() => {});
+    const transport = await SessionBLE.open(h.device, 1000);
+    await transport.close();
+    assert.equal(h.device.gatt.connected, false);
+    assert.equal(h.device.listenerCount('gattserverdisconnected'), 0);
+    assert.equal(h.notifications.listenerCount('characteristicvaluechanged'), 0);
+    const report = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+    assert.equal(report.events.at(-1).code, 'ledger-ble-notify-stop-failed');
+  });
+  await check('non-MTU notifications are distinguished from silence without recording payloads', async () => {
+    diagnostics.clearDiagnostics();
+    const h = gattHarness(() => {
+      h.receive('05000000029000');
+      return false;
+    });
+    await assert.rejects(SessionBLE.open(h.device, 1000, 30, false), /MTU negotiation timed out/);
+    const report = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+    assert.deepEqual(Array.from(report.events, event => event.code),
+      ['ledger-ble-mtu-unexpected-notify', 'ledger-ble-mtu-timeout']);
+  });
   await check('MTU timeout recreates GATT once and then receives a new MTU reply', async () => {
+    diagnostics.clearDiagnostics();
     let attempts = 0;
     let connections = 0;
     const h = gattHarness(() => ++attempts > 1);
@@ -562,6 +659,8 @@ async function main() {
     h.device.gatt.connect = async () => { connections++; return originalConnect(); };
     const transport = await SessionBLE.open(h.device, 1000, 30);
     assert.equal(attempts, 2, 'one missing MTU response should cause exactly one new handshake');
+    const report = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+    assert.equal(Array.from(report.events, event => event.code).join(','), 'ledger-ble-mtu-no-notify,ledger-ble-mtu-timeout,ledger-ble-mtu-retry');
     assert.equal(connections, 2, 'fresh Bluetooth GATT connection is required for recovery');
     assert.equal(transport.mtuSize, 153);
     assert.equal(h.notifications.listenerCount('characteristicvaluechanged'), 1);
@@ -581,6 +680,19 @@ async function main() {
     assert.equal(h.device.gatt.connected, false);
     assert.equal(h.notifications.listenerCount('characteristicvaluechanged'), 0);
     assert.equal(h.device.listenerCount('gattserverdisconnected'), 0);
+  });
+  await check('MTU disconnection records only the phase-specific safe event', async () => {
+    diagnostics.clearDiagnostics();
+    const h = gattHarness(() => {
+      h.device.gatt.disconnect();
+      return false;
+    });
+    await assert.rejects(SessionBLE.open(h.device, 1000, 100), /disconnected during MTU negotiation/);
+    const report = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+    assert.equal(Array.from(report.events, event => event.code).join(','), 'ledger-ble-mtu-disconnected');
+    assert.equal(h.notifications.listenerCount('characteristicvaluechanged'), 0);
+    assert.equal(h.device.listenerCount('gattserverdisconnected'), 0);
+    diagnostics.clearDiagnostics();
   });
   await check('GATT loss rejects an in-flight exchange and reconnects on the same device without stale listeners', async () => {
     const h = gattHarness();
@@ -664,17 +776,19 @@ async function main() {
     async signBlock() { calls.push('sign'); }
   }
   const navigator = { userActivation: { isActive: true } };
+  const desktopBridge = {};
   const code = ts.transpileModule(fs.readFileSync(path.join(root, 'src/app/services/ledger.service.ts'), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, experimentalDecorators: true }
   }).outputText;
   const { LedgerService } = load(code, {
     './ledger-web-ble': { __esModule: true, default: BLE },
     './ledger-ble-control': control,
+    './diagnostic-report': diagnostics,
     '@angular/core': { Injectable: () => value => value }, 'hw-app-nano': { __esModule: true, default: Nano },
     '@ledgerhq/hw-transport-webusb': { __esModule: true, default: BLE },
     '@ledgerhq/hw-transport-webhid': { __esModule: true, default: BLE }, '@ledgerhq/hw-transport-web-ble': { __esModule: true, default: BLE },
     rxjs: require('rxjs'), '../../environments/environment': { environment: { desktop: true } }
-  }, { navigator });
+  }, { navigator, window: { naultDesktop: desktopBridge } });
   const sends = []; let listener;
   const preferences = {};
   const removedNotifications = [];
@@ -683,6 +797,52 @@ async function main() {
     { getAppSetting(key) { return preferences[key]; }, setAppSetting(key, value) { preferences[key] = value; } });
   service.pollLedgerStatus = () => {};
   await flush();
+  await check('macOS Desktop uses WebHID exclusively, with non-native account reads and signing', async () => {
+    const chosen = {vendorId:0x2c97, productId:0x5000};
+    const selected = [];
+    const ipc = [];
+    class FakeHid extends EventEmitter {
+      static isSupported() { return Promise.resolve(true); }
+      static async open(device) { selected.push(device); const t = new FakeHid(); t.device=device; return t; }
+      async close() {}
+    }
+    const nav = {userActivation:{isActive:true}, hid:{async requestDevice(options) {
+      assert.equal(options.filters[0].vendorId, 0x2c97); return [chosen];
+    }}};
+    const {LedgerService: MacLedger} = load(code, {
+      './ledger-web-ble': {__esModule:true,default:BLE}, './ledger-ble-control':control,
+      './diagnostic-report':diagnostics, '@angular/core':{Injectable:()=>v=>v},
+      'hw-app-nano':{__esModule:true,default:Nano},
+      '@ledgerhq/hw-transport-webusb':{__esModule:true,default:BLE},
+      '@ledgerhq/hw-transport-webhid':{__esModule:true,default:FakeHid},
+      rxjs:require('rxjs'),'../../environments/environment':{environment:{desktop:true}}
+    }, {navigator:nav,window:{naultDesktop:{ledgerUsbMode:'webhid'}}});
+    const mac = new MacLedger({}, {connect(){},on(){},send(_c,d){ipc.push(d);return true;}},
+      {sendWarning(){},removeNotification(){}},{getAppSetting(){},setAppSetting(){}});
+    mac.pollLedgerStatus=()=>{};
+    await flush();
+    assert.equal(mac.usesDesktopUsb,false);
+    assert.equal(mac.supportsUSB,true);
+    assert.equal(mac.supportsWebUSB,false);
+    mac.enableBluetoothMode(false);
+    assert.equal(mac.transportMode,'HID');
+    assert.equal(await mac.loadLedger(),true);
+    assert.equal(selected.length,1);
+    assert.equal(mac.connectedDeviceModel,'nanoSPlus');
+    await mac.getLedgerAccount(0,true);
+    await mac.signBlock(0,{});
+    assert.equal(ipc.length,0);
+    mac.ledger.transport.emit('disconnect');
+    assert.equal(mac.ledger.status,'not-connected');
+    nav.userActivation.isActive=false;
+    assert.equal(await mac.loadLedger(true),false);
+    assert.equal(selected.length,1);
+    nav.userActivation.isActive=true;
+    nav.hid.requestDevice=async()=>[];
+    assert.equal(await mac.loadLedger(true),false);
+    assert.equal(mac.lastUsbSelectionCancelled,true);
+    assert.equal(ipc.length,0);
+  });
   await check('browser USB selects only WebUSB or WebHID, never legacy U2F', async () => {
     const browser = Object.create(LedgerService.prototype);
     browser.supportsWebUSB = true;
@@ -854,6 +1014,43 @@ async function main() {
       sub.unsubscribe();
     }
   });
+  await check('Electron generic chooser cancellation without an explicit user cancel shows Bluetooth unavailable', async () => {
+    const cancelled = Error('User cancelled the requestDevice() chooser.');
+    cancelled.name = 'TransportOpenUserCancelled';
+    BLE.fail = cancelled;
+    let status;
+    const warnings = [];
+    const oldWarning = service.notifications.sendWarning;
+    service.notifications.sendWarning = message => warnings.push(message);
+    const sub = service.ledgerStatus$.subscribe(value => { status = value; });
+    try {
+      // Powered-off adapter: Electron returns cancellation before any chooser.
+      desktopBridge.takeBluetoothChooserCancellation = async () => null;
+      assert.equal(await service.loadLedger(), false);
+      assert.equal(service.lastBluetoothSelectionCancelled, false);
+      assert.match(status.statusText, /Bluetooth unavailable/);
+      assert.match(service.bluetoothErrorMessage, /Bluetooth unavailable/);
+      assert.equal(warnings.length, 1);
+      // A stale cancel from a previous connection cannot silence a new failure.
+      desktopBridge.takeBluetoothChooserCancellation = async () => Date.now() - 10000;
+      assert.equal(await service.loadLedger(true), false);
+      assert.equal(service.lastBluetoothSelectionCancelled, false);
+      assert.match(service.bluetoothErrorMessage, /Bluetooth unavailable/);
+      assert.equal(warnings.length, 1, 'hidden notifications still provide an inline hint');
+      // Deliberate cancellation remains silent and leaves the wallet untouched.
+      desktopBridge.takeBluetoothChooserCancellation = async () => Date.now();
+      assert.equal(await service.loadLedger(), false);
+      assert.equal(service.lastBluetoothSelectionCancelled, true);
+      assert.equal(status.statusText, '');
+      assert.equal(service.bluetoothErrorMessage, '');
+      assert.equal(warnings.length, 1);
+    } finally {
+      delete desktopBridge.takeBluetoothChooserCancellation;
+      service.notifications.sendWarning = oldWarning;
+      BLE.fail = false;
+      sub.unsubscribe();
+    }
+  });
   await check('Ledger WebUSB descriptors distinguish Nano S Plus from Nano X', async () => {
     const source = ts.transpileModule(
       fs.readFileSync(path.join(root, 'src/app/services/ledger.service.ts'), 'utf8'),
@@ -862,6 +1059,7 @@ async function main() {
     const { identifyLedgerUsbModel } = load(source, {
       './ledger-web-ble': { __esModule: true, default: BLE },
       './ledger-ble-control': control,
+      './diagnostic-report': diagnostics,
       '@angular/core': { Injectable: () => value => value },
       'hw-app-nano': { __esModule: true, default: Nano },
       '@ledgerhq/hw-transport-webusb': { __esModule: true, default: BLE },
@@ -912,6 +1110,9 @@ async function main() {
       'src/app/components/wallet-widget/wallet-widget.component.html'), 'utf8');
     const component = fs.readFileSync(path.join(root,
       'src/app/components/wallet-widget/wallet-widget.component.ts'), 'utf8');
+    // The diagnostic remains raw for decisions, but the sidebar shows the localized warning.
+    assert.match(template, /\{\{ localizedLedgerStatusText \}\}/);
+    assert.doesNotMatch(template, /\{\{ ledgerStatus\.statusText \}\}/);
     // A Nano X configured over USB must be reconnectable via Bluetooth on ChromeOS.
     assert.match(template, /@if \(canReconnectUsb\) \{\s*<a \(click\)="reconnectUsb\(\)"/);
     assert.match(template, /@if \(canReconnectBluetooth\) \{\s*<a \(click\)="reconnectBluetooth\(\)"/);
@@ -927,10 +1128,13 @@ async function main() {
       { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, experimentalDecorators: true } }
     ).outputText;
     const { WalletWidgetComponent } = load(widgetCode, {
+      '../legacy-password.component': { LegacyPassword: class {} },
       '@angular/core': { Component: () => value => value, ChangeDetectionStrategy: { Eager: 1 }, ViewChild: () => () => {}, inject: () => ({ translate: key => key }) },
       '../../services/wallet.service': {},
       '../../services/notification.service': {},
+      '../../services/notification-message': notificationMessages,
       '../../services/ledger.service': { LedgerStatus: { READY: 'ready', NOT_CONNECTED: 'not-connected' } },
+      '../../services/diagnostic-report': diagnostics,
       '../../services/app-settings.service': {},
       '../../services/pow.service': {},
        '../../services/device-unlock.service': {},
@@ -944,12 +1148,33 @@ async function main() {
         operations.push(['mode', enabled]);
         this.transportMode = enabled ? 'Bluetooth' : 'USB';
       },
-      async loadLedger(hide, forceBle) { operations.push(['load', hide, forceBle]); return true; }
+      async loadLedger(hide, forceBle) { operations.push(['load', hide, forceBle]); return true; },
+      async checkLedgerStatus() { operations.push(['check']); }
     };
     const notifications = {
       sendInfo() {}, removeNotification() {}, sendSuccess() {}
     };
+    diagnostics.clearDiagnostics();
     const widget = new WalletWidgetComponent({ wallet: {} }, notifications, ledger, {}, {});
+    const raw = 'Ledger Nano X Bluetooth authentication failed. Your device may not be paired correctly. Re-pair it in your computer Bluetooth settings (Linux: bluetoothctl), then click Reconnect.';
+    const fr = require(path.join(root, 'src/assets/i18n/fr.json'));
+    const en = require(path.join(root, 'src/assets/i18n/en.json'));
+    let locale = fr;
+    widget.translocoService.translate = key => locale['ui-notifications'][key.split('.').pop()] || key;
+    ledger.ledger.status = 'not-connected';
+    widget.lastReportedLedgerStatus = { status: 'not-connected', statusText: raw };
+    assert.equal(widget.localizedLedgerStatusText, fr['ui-notifications']['ledger-ble-pairing-help']);
+    assert.equal(widget.ledgerStatus.statusText, raw);
+    widget.lastReportedLedgerStatus.statusText = 'Bluetooth connection failed: Connection already in progress.';
+    assert.equal(widget.localizedLedgerStatusText, fr['ui-notifications']['ledger-ble-operation-in-progress']);
+    assert.equal(notificationMessages.localizeNotificationMessage(
+      'Bluetooth connection failed: Connection already in progress.', key => fr['ui-notifications'][key.split('.').pop()]),
+      fr['ui-notifications']['ledger-ble-operation-in-progress']);
+    widget.lastReportedLedgerStatus.statusText = raw;
+    locale = en;
+    assert.equal(widget.localizedLedgerStatusText, en['ui-notifications']['ledger-ble-pairing-help']);
+    ledger.ledger.status = 'ready';
+    assert.equal(widget.localizedLedgerStatusText, '', 'do not display an old pairing warning after reconnect');
     widget.lastReportedLedgerStatus = { status: 'ready', statusText: '' };
     await widget.reconnectUsb();
     assert.equal(ledger.transportMode, 'USB');
@@ -960,42 +1185,116 @@ async function main() {
     operations.length = 0;
     await widget.reconnectBluetooth();
     assert.deepEqual(operations, [['mode', true], ['load', false, true]]);
+    const beforeReadyCheck = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' }).events;
+    operations.length = 0;
+    await widget.checkReadyLedger();
+    assert.deepEqual(operations, [['check']], 'READY Bluetooth click must never reset transport or open the chooser');
+    operations.length = 0;
+    ledger.ledger.status = 'not-connected';
+    await widget.checkReadyLedger();
+    assert.deepEqual(operations, [], 'a stale READY click must not open the picker');
+    ledger.signingInProgress = true;
+    ledger.ledger.status = 'ready';
+    await widget.checkReadyLedger();
+    await widget.reconnectBluetooth();
+    await widget.reconnectUsb();
+    await widget.reloadLedger();
+    assert.deepEqual(operations, [], 'status and reconnect controls must not disturb signing');
+    assert.deepEqual(diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' }).events,
+      beforeReadyCheck, 'read-only and blocked actions are not reconnect attempts');
+    ledger.signingInProgress = false;
+    // A previous READY state must not turn a failed reconnect into a success.
+    ledger.loadLedger = async () => false;
+    await widget.reloadLedger();
+    const report = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+    assert.equal(Array.from(report.events, event => event.code).join(','),
+      'ledger-reconnect-requested,ledger-reconnect-succeeded,ledger-reconnect-requested,ledger-reconnect-succeeded,ledger-reconnect-requested,ledger-reconnect-succeeded,ledger-reconnect-requested,ledger-reconnect-failed');
+    diagnostics.clearDiagnostics();
+    ledger.lastUsbSelectionCancelled = true;
+    await widget.reloadLedger();
+    const cancelled = diagnostics.buildDiagnosticReport({ desktop: true, nault: null, angular: null, electron: null, commit: null, userAgent: '' });
+    assert.equal(Array.from(cancelled.events, event => event.code).join(','), 'ledger-reconnect-requested');
+    diagnostics.clearDiagnostics();
+  });
+  await check('native diagnostic handoff is bounded, validated, one-shot and in memory only', async () => {
+    const native = require(path.join(root, 'desktop-app/dist/lib/diagnostic-reload.js'));
+    assert.deepEqual(native.DIAGNOSTIC_CODES, Array.from(diagnostics.DIAGNOSTIC_CODES));
+    const handoff = new native.DiagnosticReloadHandoff();
+    const marker = { code: 'ledger-ble-session-reset-requested', elapsedSeconds: 91 };
+    assert.equal(handoff.save([{ code: 'private-address', elapsedSeconds: 0 }, marker]), false);
+    assert.equal(handoff.save(Array(2001).fill(marker)), false);
+    assert.equal(handoff.save([{ code: 'ledger-ble-mtu-timeout', elapsedSeconds: 90, httpStatus: 500 }, marker]), false);
+    assert.equal(handoff.save([{ code: 'pow-http-failed', elapsedSeconds: 1, httpStatus: 500, private: 'secret' }, marker]), true);
+    assert.deepEqual(handoff.take(), [{ code: 'pow-http-failed', elapsedSeconds: 1, httpStatus: 500 }, marker]);
+    assert.equal(handoff.take(), null);
+    assert.equal(handoff.save([marker]), true);
+    handoff.clear();
+    assert.equal(handoff.take(), null);
+    const expiring = new native.DiagnosticReloadHandoff(5);
+    assert.equal(expiring.save([marker]), true);
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(expiring.take(), null);
   });
   await check('Bluetooth session reset is explicit and limited to disconnected MTU failures', async () => {
     let reloads = 0;
+    let saved = null;
+    let allowSave = true;
+    let warnings = 0;
+    diagnostics.clearDiagnostics();
+    diagnostics.recordDiagnostic('ledger-ble-mtu-timeout');
     const widgetCode = ts.transpileModule(
       fs.readFileSync(path.join(root, 'src/app/components/wallet-widget/wallet-widget.component.ts'), 'utf8'),
       { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, experimentalDecorators: true } }
     ).outputText;
     const { WalletWidgetComponent } = load(widgetCode, {
+      '../legacy-password.component': { LegacyPassword: class {} },
       '@angular/core': { Component: () => value => value, ChangeDetectionStrategy: { Eager: 1 }, ViewChild: () => () => {}, inject: () => ({ translate: key => key }) },
       '../../services/wallet.service': {},
       '../../services/notification.service': {},
+      '../../services/notification-message': notificationMessages,
       '../../services/ledger.service': { LedgerStatus: { READY: 'ready', NOT_CONNECTED: 'not-connected' } },
+      '../../services/diagnostic-report': diagnostics,
       '../../services/app-settings.service': {},
       '../../services/pow.service': {},
        '../../services/device-unlock.service': {},
        '@jsverse/transloco': { TranslocoService: class {} }
-    }, { window: { location: { reload() { reloads++; } } } });
+    }, { window: { naultDesktop: { async saveDiagnosticReload(events) { saved = events; return allowSave; } }, location: { reload() { reloads++; } } } });
     const ledger = { ledger: {status: 'ready'}, isDesktop: true, transportMode: 'Bluetooth' };
-    const widget = new WalletWidgetComponent({ wallet: {} }, {}, ledger, {}, {});
+    const widget = new WalletWidgetComponent({ wallet: {} }, { sendWarning() { warnings++; } }, ledger, {}, {});
     widget.lastReportedLedgerStatus = { status: 'ready', statusText: 'MTU negotiation timed out' };
     assert.equal(widget.canResetBluetoothSession, false);
-    widget.resetBluetoothSession();
+    await widget.resetBluetoothSession();
     ledger.transportMode = 'USB';
     ledger.ledger.status = 'not-connected';
     widget.lastReportedLedgerStatus = { status: 'not-connected', statusText: 'MTU negotiation timed out' };
     assert.equal(widget.canResetBluetoothSession, false);
-    widget.resetBluetoothSession();
+    await widget.resetBluetoothSession();
     ledger.transportMode = 'Bluetooth';
     widget.lastReportedLedgerStatus.statusText = 'Ledger disconnected';
     assert.equal(widget.canResetBluetoothSession, false);
-    widget.resetBluetoothSession();
+    await widget.resetBluetoothSession();
     assert.equal(reloads, 0);
     widget.lastReportedLedgerStatus.statusText = 'Bluetooth connection failed: Ledger Bluetooth MTU negotiation timed out';
     assert.equal(widget.canResetBluetoothSession, true);
-    widget.resetBluetoothSession();
+    await widget.resetBluetoothSession();
     assert.equal(reloads, 1);
+    assert.equal(Array.from(saved, event => event.code).join(','), 'ledger-ble-mtu-timeout,ledger-ble-session-reset-requested');
+    allowSave = false;
+    await widget.resetBluetoothSession();
+    assert.equal(reloads, 1, 'a failed handoff must leave the current report available');
+    assert.equal(warnings, 1);
+    allowSave = true;
+    widget.lastReportedLedgerStatus.statusText = 'Bluetooth connection failed: Ledger Bluetooth disconnected during MTU negotiation. Click Reconnect.';
+    assert.equal(widget.canResetBluetoothSession, true);
+    ledger.signingInProgress = true;
+    assert.equal(widget.canResetBluetoothSession, false);
+    await widget.resetBluetoothSession();
+    assert.equal(reloads, 1);
+    ledger.signingInProgress = false;
+    await widget.resetBluetoothSession();
+    assert.equal(reloads, 2);
+    assert.equal(Array.from(saved, event => event.code).at(-1), 'ledger-ble-session-reset-requested');
+    diagnostics.clearDiagnostics();
   });
   await check('USB mode retains native IPC routing', async () => {
     service.enableBluetoothMode(false); assert.equal(service.usesDesktopUsb, true);

@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import {BehaviorSubject, Subject, Subscription} from 'rxjs';
 import {UtilService} from './util.service';
-import {ApiService, PublishedSend} from './api.service';
+import {ApiService, PublishedBalanceBlock} from './api.service';
 import {BigNumber} from 'bignumber.js';
 import {AddressBookService} from './address-book.service';
-import { decryptWalletSecret, encryptWalletSecret, isLegacyWalletCiphertext, isModernWalletCiphertext, requireEncryptedWalletCiphertext } from './wallet-encryption';
+import { isStrongWalletPassword, decryptWalletSecret, encryptWalletSecret, isLegacyWalletCiphertext, isModernWalletCiphertext, requireEncryptedWalletCiphertext } from './wallet-encryption';
 import {WorkPoolService} from './work-pool.service';
 import {WebsocketService, NanoConfirmation} from './websocket.service';
 import {NanoBlockService} from './nano-block.service';
@@ -14,6 +14,9 @@ import {PriceService} from './price.service';
 import {LedgerService, LedgerStatus, LedgerUsbModel} from './ledger.service';
 import { NoPaddingZerosPipe } from 'app/pipes/no-padding-zeros.pipe';
 import { DeviceUnlockService } from './device-unlock.service';
+import { encodeWalletQr, decryptWalletQr, MAX_WALLET_QR_ACCOUNTS } from './wallet-qr-transfer';
+
+class WalletMigrationError extends Error {}
 
 export type WalletType = 'seed' | 'ledger' | 'privateKey' | 'expandedKey';
 
@@ -100,6 +103,8 @@ export class WalletService {
   storeKey = `nanovault-wallet`;
   // Contains only ciphertext. Never serialize the unlocked software seed.
   private walletCiphertext: string | null = null;
+  private walletSecurityRevision = 0;
+  private passwordWriteInProgress = false;
 
   // Route guards wait until the app has restored any persisted wallet.
   readonly walletLoaded$ = new BehaviorSubject<boolean>(false);
@@ -175,6 +180,7 @@ export class WalletService {
   // Reflect account additions, removals and wallet replacement in Web Push enrollment.
   readonly accountsChanged$ = new Subject<void>();
   processingPending = false;
+  private reconcilingReceive = false;
   // A manual receive may be waiting for wallet unlock. Reserve its account
   // before showing the unlock dialog so unlockWallet() cannot concurrently
   // auto-receive from that account. Other accounts may still auto-receive.
@@ -199,7 +205,7 @@ export class WalletService {
   // Coalesce confirmations arriving while a previous balance RPC is still running.
   private balanceRefreshQueued = false;
   private balanceRefreshPromise: Promise<void> | null = null;
-  private readonly publishedSendReconciliations = new Map<WalletAccount, PublishedSend>();
+  private readonly balanceReconciliations = new Map<WalletAccount, PublishedBalanceBlock>();
 
   constructor(
     private util: UtilService,
@@ -236,11 +242,12 @@ export class WalletService {
     });
     // All local publication paths (including signed offline blocks) share
     // ApiService.process. Balance reconciliation must not depend on Ledger
-    // availability or on the WebSocket delivering the send confirmation.
-    this.api?.sendPublished$?.subscribe(send => {
-      const account = this.wallet.accounts.find(a => a.id === send.account);
+    // availability or on the WebSocket delivering the block confirmation.
+    this.api?.balanceBlockPublished$?.subscribe(block => {
+      const account = this.wallet.accounts.find(a => a.id === block.account);
       if (account) {
-        void this.reconcilePublishedSend(account, send);
+        if (block.receivedSource) this.rememberReceivedSource(block.receivedSource);
+        void this.reconcilePublishedBalanceBlock(account, block);
       }
     });
     this.websocket.newTransactions$.subscribe(async (transaction) => {
@@ -326,7 +333,7 @@ export class WalletService {
             // Incoming transaction
             if (this.addressBook.getTransactionTrackingById(addressLink)) {
               this.notifications.sendInfo(`Tracked address ${accountHrefLink} can now receive ${trackedAmount} Ӿ`, { length: 10000 });
-              console.log(`Tracked incoming block to: ${address} - Ӿ${trackedAmount}`);
+              console.log(`Tracked incoming block to: ${addressLink} - Ӿ${trackedAmount}`);
             }
             // Outgoing transaction
             if (this.addressBook.getTransactionTrackingById(address)) {
@@ -498,14 +505,26 @@ export class WalletService {
 
   // Using full list of indexes is the latest standard with back compatability with accountsIndex
   async loadImportedWallet(seed: string, password: string, accountsIndex: number, indexes: Array<number>, walletType: WalletType,
-    importedCiphertext?: string) {
+    importedCiphertext?: string, replacement?: string, stillActive = () => true) {
     if (walletType === 'ledger') return false;
-    // Preserve the original ciphertext on import. Old backups remain accessible
-    // with their existing password until the user explicitly re-encrypts them.
-    const encryptedSecret = importedCiphertext || await encryptWalletSecret(seed, password, walletType);
+    const revision = this.walletSecurityRevision;
+    const binding = this.walletCiphertext;
     if (importedCiphertext && await decryptWalletSecret(importedCiphertext, password, walletType) !== seed) {
       throw new Error('Imported wallet ciphertext does not match its secret');
     }
+    if (importedCiphertext && isLegacyWalletCiphertext(importedCiphertext)) {
+      if (!replacement || replacement === password || !isStrongWalletPassword(replacement)) return false;
+      // Bound the legacy count field before allocating an array from an untrusted export.
+      if (accountsIndex > 0 && (!Number.isSafeInteger(accountsIndex) || accountsIndex > 10000)) return false;
+      const ids = walletType !== 'seed' ? [0] : accountsIndex > 0
+        ? Array.from({ length: accountsIndex }, (_, i) => i) : indexes;
+      if (!Array.isArray(ids) || !ids.length || ids.some(i => !Number.isInteger(i) || i < 0 || i > 0xffffffff)) return false;
+      await this.installSoftwareWallet(seed, replacement, {kind: walletType, indexes: ids},
+        () => stillActive() && revision === this.walletSecurityRevision && binding === this.walletCiphertext);
+      return true;
+    }
+    const encryptedSecret = importedCiphertext || await encryptWalletSecret(seed, password, walletType);
+    if (!stillActive() || revision !== this.walletSecurityRevision || binding !== this.walletCiphertext) return false;
     this.resetWallet();
     this.walletCiphertext = encryptedSecret;
 
@@ -547,22 +566,115 @@ export class WalletService {
     if (this.wallet.type === 'ledger' || this.wallet.locked || !this.wallet.seed) {
       throw new Error('An unlocked software wallet is required');
     }
-    // Encrypt before updating either password or stored ciphertext. A failed KDF
-    // must leave the previous encrypted backup and password unchanged.
-    const encrypted = await encryptWalletSecret(this.wallet.seed, password, this.wallet.type);
+    if (this.passwordWriteInProgress) throw new Error('Wallet password write already in progress');
+
+    const revision = this.walletSecurityRevision;
+    const secret = this.wallet.seed;
+    const kind = this.wallet.type;
     const previousEncrypted = this.walletCiphertext;
     const previousPassword = this.wallet.password;
-    this.walletCiphertext = encrypted;
-    this.wallet.password = password;
+    this.passwordWriteInProgress = true;
     try {
-      this.saveWalletExport();
-    } catch (err) {
-      this.walletCiphertext = previousEncrypted;
-      this.wallet.password = previousPassword;
-      throw err;
+      // Do not touch the previous backup until authenticated encryption succeeds.
+      const encrypted = await encryptWalletSecret(secret, password, kind);
+      // A lock/reset (even followed by an unlock) invalidates the pending write.
+      if (revision !== this.walletSecurityRevision || this.wallet.locked ||
+          this.wallet.seed !== secret || this.wallet.type !== kind ||
+          this.walletCiphertext !== previousEncrypted || this.wallet.password !== previousPassword) {
+        throw new Error('Wallet changed during password encryption');
+      }
+      this.walletCiphertext = encrypted;
+      this.wallet.password = password;
+      try {
+        this.saveWalletExport();
+      } catch (err) {
+        this.walletCiphertext = previousEncrypted;
+        this.wallet.password = previousPassword;
+        throw err;
+      }
+      // Only a committed password rotation invalidates the old device wrapper.
+      DeviceUnlockService.removeStored('wallet');
+    } finally {
+      this.passwordWriteInProgress = false;
     }
-    // Password rotation or explicit migration invalidates the old device wrapper.
-    DeviceUnlockService.removeStored('wallet');
+  }
+
+  canExportPortableWalletQr(): boolean {
+    return this.wallet.type !== 'ledger' && !this.wallet.locked && !!this.wallet.seed &&
+      isModernWalletCiphertext(this.walletCiphertext || '') &&
+      isStrongWalletPassword(this.wallet.password) &&
+      this.wallet.accounts.length > 0 && this.wallet.accounts.length <= MAX_WALLET_QR_ACCOUNTS;
+  }
+
+  async generatePortableWalletQr(): Promise<string> {
+    const { seed, password, type } = this.wallet;
+    if (!seed || type === 'ledger' || !this.canExportPortableWalletQr() || this.passwordWriteInProgress) {
+      throw new Error('Unlocked modern wallet required');
+    }
+    const revision = this.walletSecurityRevision;
+    const binding = this.walletCiphertext;
+    const indexes = this.wallet.accounts.map(a => a.index);
+    const code = await encodeWalletQr(seed, password, type, indexes);
+    if (revision !== this.walletSecurityRevision || this.wallet.locked ||
+        this.wallet.seed !== seed || this.wallet.password !== password || this.wallet.type !== type ||
+        this.passwordWriteInProgress || binding !== this.walletCiphertext ||
+        JSON.stringify(indexes) !== JSON.stringify(this.wallet.accounts.map(a => a.index))) {
+      throw new Error('Wallet changed during QR export');
+    }
+    return code;
+  }
+
+  /** Stage all cryptography and account derivation before touching the destination. */
+  async importPortableWalletQr(code: string, password: string, replaceConfirmed: boolean,
+      stillActive: () => boolean): Promise<void> {
+    const canReplace = () => !this.isConfigured() || (replaceConfirmed && !this.isLocked());
+    if (!canReplace() || this.passwordWriteInProgress || !stillActive()) throw new Error('Wallet replacement not authorized');
+    const revision = this.walletSecurityRevision;
+    const binding = this.walletCiphertext;
+    const { transfer, secret } = await decryptWalletQr(code, password);
+    // Transfer AAD is domain-separated; the stored wallet uses normal v2 AAD.
+    await this.installSoftwareWallet(secret, password, transfer, () =>
+      stillActive() && canReplace() && revision === this.walletSecurityRevision && binding === this.walletCiphertext);
+  }
+
+  private commitSoftwareBackup(backup: { type: WalletType; accounts: { id: string; index: number }[];
+      selectedAccountId: string | null; ciphertext: string; locked: true }) {
+    if (this.appSettings.settings.walletStore === 'none') this.removeWalletData();
+    else localStorage.setItem(this.storeKey, JSON.stringify(backup));
+  }
+
+  private async installSoftwareWallet(secret: string, password: string,
+      transfer: { kind: Exclude<WalletType, 'ledger'>; indexes: number[] }, stillActive: () => boolean, refresh = true) {
+    const seedBytes = this.util.hex.toUint8(secret);
+    const accounts = transfer.indexes.map(index => {
+      const accountBytes = transfer.kind === 'seed'
+        ? this.util.account.generateAccountSecretKeyBytes(seedBytes, index) : seedBytes;
+      const keyPair = this.util.account.generateAccountKeyPair(accountBytes, transfer.kind === 'expandedKey');
+      return this.createKeyedAccount(index, accountBytes, keyPair);
+    });
+    const ciphertext = await encryptWalletSecret(secret, password, transfer.kind);
+    if (!stillActive() || this.passwordWriteInProgress) throw new Error('Wallet changed during setup');
+    // A storage error must happen before the current wallet is reset.
+    this.commitSoftwareBackup({
+      type: transfer.kind, accounts: accounts.map(a => ({ id: a.id, index: a.index })),
+      selectedAccountId: null, ciphertext, locked: true,
+    });
+    const previousIds = this.wallet.accounts.map(a => a.id);
+    this.resetWallet(false);
+    this.walletCiphertext = ciphertext;
+    this.wallet.type = transfer.kind;
+    this.wallet.seed = secret;
+    this.wallet.seedBytes = seedBytes;
+    this.wallet.password = password;
+    this.wallet.accounts = accounts;
+    // The previous device binding no longer matches even if removing it fails.
+    try { DeviceUnlockService.removeStored('wallet'); } catch { /* storage unavailable */ }
+    try {
+      if (previousIds.length) this.websocket.unsubscribeAccounts(previousIds);
+      this.websocket.subscribeAccounts(accounts.map(a => a.id));
+    } catch { /* transport failure cannot undo the committed local wallet */ }
+    this.accountsChanged$?.next();
+    if (refresh) void this.reloadBalances().catch(() => { /* offline import remains successful */ });
   }
 
   /** Binds device unlock to the actual encrypted wallet, never to a seed or a Ledger. */
@@ -616,6 +728,7 @@ export class WalletService {
 
   lockWallet() {
     if (!this.wallet.seed || !this.wallet.password || !this.walletCiphertext || this.wallet.locked) return false;
+    this.walletSecurityRevision = (this.walletSecurityRevision ?? 0) + 1;
     this.wallet.seed = this.walletCiphertext;
     this.wallet.seedBytes = null;
     this.wallet.accounts.forEach(a => { a.keyPair = null; a.secret = null; });
@@ -626,9 +739,12 @@ export class WalletService {
     return true;
   }
 
-  async unlockWallet(password: string): Promise<boolean> {
+  async unlockWallet(password: string, replacement?: string, stillActive = () => true): Promise<boolean> {
     if (this.wallet.seed === null || !this.wallet.locked || this.wallet.type === 'ledger') return false;
     try {
+      const revision = this.walletSecurityRevision;
+      const legacy = this.isLegacySoftwareWallet();
+      if (legacy && (!replacement || replacement === password || !isStrongWalletPassword(replacement))) return false;
       const ciphertext = this.wallet.seed;
       const secret = await decryptWalletSecret(ciphertext, password, this.wallet.type);
       const seedBytes = this.util.hex.toUint8(secret);
@@ -638,24 +754,38 @@ export class WalletService {
           : seedBytes;
         return { key, keyPair: this.util.account.generateAccountKeyPair(key, this.wallet.type === 'expandedKey') };
       });
-      // No wallet state is changed until AEAD verification and key derivation succeed.
-      // walletCiphertext was set when the saved/imported ciphertext was loaded.
-      // Never repopulate the persistent ciphertext cache from wallet.seed,
-      // which is also used for unlocked plaintext elsewhere in the lifecycle.
+      let next = ciphertext;
+      if (legacy) {
+        try { next = await encryptWalletSecret(secret, replacement!, this.wallet.type); }
+        catch { throw new WalletMigrationError(); }
+      }
+      if (!stillActive() || !this.wallet.locked || revision !== this.walletSecurityRevision ||
+          ciphertext !== this.walletCiphertext || ciphertext !== this.wallet.seed) return false;
+      if (legacy) {
+        // Commit while still locked. A failed write must never publish an unlocked session.
+        const backup = this.generateWalletExport();
+        backup.ciphertext = next;
+        try {
+          this.commitSoftwareBackup(backup);
+        } catch { throw new WalletMigrationError(); }
+        this.walletCiphertext = next;
+        try { DeviceUnlockService.removeStored('wallet'); } catch { /* old binding is invalid */ }
+      }
       this.wallet.seed = secret;
       this.wallet.seedBytes = seedBytes;
       this.wallet.accounts.forEach((account, i) => {
         account.secret = accountKeys[i].key;
         account.keyPair = accountKeys[i].keyPair;
       });
+      this.wallet.password = legacy ? replacement! : password;
       this.wallet.locked = false;
       this.wallet.locked$.next(false);
-      this.wallet.password = password;
       this.notifications.removeNotification('pending-locked');
       this.processPendingBlocks();
-      this.saveWalletExport();
+      if (!legacy) this.saveWalletExport();
       return true;
-    } catch {
+    } catch (error) {
+      if (error instanceof WalletMigrationError) throw error;
       return false;
     }
   }
@@ -740,15 +870,14 @@ export class WalletService {
     this.reloadBalances().catch(() => this.notifications.sendWarning('Unable to refresh balances. Check your connection.'));
   }
 
-  async createNewWallet(seed: string) {
-    this.resetWallet();
-
-    this.wallet.seedBytes = this.util.hex.toUint8(seed);
-    this.wallet.seed = seed;
-
-    await this.addWalletAccount();
-
-    return this.wallet.seed;
+  async createNewWallet(seed: string, password: string, stillActive = () => true): Promise<void> {
+    const revision = this.walletSecurityRevision;
+    const binding = this.walletCiphertext;
+    if (this.passwordWriteInProgress) throw new Error('Wallet is busy');
+    // Keep the live wallet and subscriptions intact until the first encrypted write succeeds.
+    // The setup screen handles the separate, non-blocking balance refresh after success.
+    await this.installSoftwareWallet(seed, password, { kind: 'seed', indexes: [0] }, () =>
+      stillActive() && this.walletSecurityRevision === revision && this.walletCiphertext === binding, false);
   }
 
   /**
@@ -913,8 +1042,9 @@ export class WalletService {
   /**
    * Reset wallet to a base state, without changing reference to the main object
    */
-  resetWallet() {
-    if (this.wallet.accounts.length) {
+  resetWallet(unsubscribe = true) {
+    this.walletSecurityRevision = (this.walletSecurityRevision ?? 0) + 1;
+    if (unsubscribe && this.wallet.accounts.length) {
       this.websocket.unsubscribeAccounts(this.wallet.accounts.map(a => a.id)); // Unsubscribe from old accounts
     }
     this.wallet.type = 'seed';
@@ -998,11 +1128,11 @@ export class WalletService {
     this.wallet.hasPending = false;
   }
 
-  private async reconcilePublishedSend(account: WalletAccount, send: PublishedSend): Promise<void> {
-    // A newer local send supersedes earlier retries for this account.
+  private async reconcilePublishedBalanceBlock(account: WalletAccount, block: PublishedBalanceBlock): Promise<void> {
+    // A newer local block supersedes earlier retries for this account.
     // Object identity also prevents retrying against a removed/replaced wallet.
-    this.publishedSendReconciliations.set(account, send);
-    const isCurrent = () => this.publishedSendReconciliations.get(account) === send &&
+    this.balanceReconciliations.set(account, block);
+    const isCurrent = () => this.balanceReconciliations.get(account) === block &&
       this.wallet.accounts.includes(account);
     let lastRefreshSucceeded = false;
     try {
@@ -1019,22 +1149,22 @@ export class WalletService {
           lastRefreshSucceeded = false;
         }
         if (!isCurrent()) return;
-        if (lastRefreshSucceeded && account.frontier?.toUpperCase() === send.hash &&
-            account.balance.eq(send.balance)) return;
+        if (lastRefreshSucceeded && account.frontier?.toUpperCase() === block.hash &&
+            account.balance.eq(block.balance)) return;
       }
 
       // A different frontier can be a subsequent valid transaction (e.g. an
       // automatic receive). Keep the RPC snapshot instead of forcing the
-      // expected send balance. Warn if reads failed or the snapshot is still
-      // demonstrably the previous block or inconsistent with the send block.
+      // expected block balance. Warn if reads failed or the snapshot is still
+      // demonstrably the previous block or inconsistent with the published block.
       const frontier = account.frontier?.toUpperCase();
-      if (!lastRefreshSucceeded || !frontier || frontier === send.previous ||
-          (frontier === send.hash && !account.balance.eq(send.balance))) {
+      if (!lastRefreshSucceeded || !frontier || frontier === block.previous ||
+          (frontier === block.hash && !account.balance.eq(block.balance))) {
         this.notifications.sendWarning('Unable to refresh balances. Check your connection.');
       }
     } finally {
-      if (this.publishedSendReconciliations.get(account) === send) {
-        this.publishedSendReconciliations.delete(account);
+      if (this.balanceReconciliations.get(account) === block) {
+        this.balanceReconciliations.delete(account);
       }
     }
   }
@@ -1244,7 +1374,8 @@ export class WalletService {
 
     this.wallet.balanceInitialized = true;
 
-    if (this.wallet.pendingBlocks.length) {
+    // A verification refresh must not schedule another attempt at the same source.
+    if (this.wallet.pendingBlocks.length && !this.reconcilingReceive) {
       // Receiving a block calls reloadBalances(): do not await it from inside
       // the current balance-refresh promise (that would deadlock).
       setTimeout(() => {
@@ -1350,6 +1481,13 @@ export class WalletService {
     console.log('Stopped tracking transactions on ' + address);
   }
 
+  // A stale receivable snapshot must not trigger another receive.
+  private rememberReceivedSource(source: string): void {
+    if (this.successfulBlocks.includes(source)) return;
+    if (this.successfulBlocks.length >= 15) this.successfulBlocks.shift();
+    this.successfulBlocks.push(source);
+  }
+
   addPendingBlock(accountID: string, blockHash: string, amount: string | BigNumber, source: string): boolean {
     if (this.successfulBlocks.indexOf(blockHash) !== -1) return false; // Already successful with this block
 
@@ -1425,10 +1563,7 @@ export class WalletService {
         }
         result.received++;
         if (this.getWalletAccount(account.id) !== account) break;
-        if (!this.successfulBlocks.includes(source)) {
-          if (this.successfulBlocks.length >= 15) this.successfulBlocks.shift();
-          this.successfulBlocks.push(source);
-        }
+        this.rememberReceivedSource(source);
         await this.removePendingBlock(source);
         this.wallet.pendingBlocksUpdate$.next({
           account: account.id, sourceHash: source, destinationHash: hash, hasBeenReceived: true
@@ -1453,6 +1588,27 @@ export class WalletService {
     return result;
   }
 
+  private async confirmedReceive(account: string, source: string): Promise<string | null> {
+    this.reconcilingReceive = true;
+    try {
+      await this.reloadBalances().catch(() => this.notifications.sendWarning('Unable to refresh balances. Check your connection.'));
+      // A stale or incomplete receivable list alone cannot prove receipt.
+      const { history } = await this.api.accountHistory(account, 25, true);
+      if (!Array.isArray(history)) return null;
+      const match = history.find(block =>
+        block?.type === 'state' && (block.subtype === 'receive' || block.subtype === 'open') &&
+        (block.confirmed === true || block.confirmed === 'true') &&
+        typeof block.link === 'string' && block.link.toUpperCase() === source.toUpperCase() &&
+        typeof block.hash === 'string' && /^[a-f0-9]{64}$/i.test(block.hash)
+      );
+      return match?.hash ?? null;
+    } catch {
+      return null;
+    } finally {
+      this.reconcilingReceive = false;
+    }
+  }
+
   async processPendingBlocks() {
     if (this.processingPending || this.wallet.locked || !this.wallet.pendingBlocks.length || this.appSettings.settings.pendingOption === 'manual') return;
     if (this.isLedgerWallet() && this.ledgerService.ledger.status !== LedgerStatus.READY) {
@@ -1470,25 +1626,37 @@ export class WalletService {
     // on the Ledger again by any automatic trigger. Other pending sources may
     // still be processed; explicit manual receive bypasses this queue.
     const nextBlock = this.wallet.pendingBlocks.find(
-      block => !this.rejectedAutoReceiveHashes.has(block.hash) &&
+      block => !this.successfulBlocks.includes(block.hash) &&
+        !this.rejectedAutoReceiveHashes.has(block.hash) &&
         !this.manualReceiveAccounts?.has(block.account)
     );
     if (!nextBlock) return;
 
-    this.processingPending = true;
-    if (this.successfulBlocks.includes(nextBlock.hash)) {
-      return setTimeout(() => this.processPendingBlocks(), 1500); // Block has already been processed
-    }
     const walletAccount = this.getWalletAccount(nextBlock.account);
-    if (!walletAccount) {
-      this.processingPending = false;
-      return; // Dispose of the block, no matching account
-    }
+    if (!walletAccount) return;
 
-    const newHash = await this.nanoBlock.generateReceive(walletAccount, nextBlock.hash, this.isLedgerWallet());
-    if (newHash) {
-      if (this.successfulBlocks.length >= 15) this.successfulBlocks.shift();
-      this.successfulBlocks.push(nextBlock.hash);
+    this.processingPending = true;
+    try {
+      const ledger = this.isLedgerWallet();
+      let newHash: string | null;
+      try {
+        newHash = await this.nanoBlock.generateReceive(walletAccount, nextBlock.hash, ledger);
+      } catch (error) {
+        if (ledger) throw error;
+        newHash = null;
+      }
+
+      const needsVerification = !newHash;
+      if (needsVerification) {
+        if (ledger) return null; // Preserve Ledger cancellation.
+        newHash = await this.confirmedReceive(nextBlock.account, nextBlock.hash);
+        if (this.getWalletAccount(nextBlock.account) !== walletAccount) return;
+        if (!newHash) {
+          return this.notifications.sendError(`There was a problem receiving the transaction, try manually!`, {length: 10000});
+        }
+      }
+
+      this.rememberReceivedSource(nextBlock.hash);
 
       const receiveAmount = this.util.nano.rawToMnano(nextBlock.amount);
       this.notifications.removeNotification('success-receive');
@@ -1497,7 +1665,7 @@ export class WalletService {
       // remove after processing
       // list also updated with reloadBalances but not if called too fast
       this.removePendingBlock(nextBlock.hash);
-      await this.reloadBalances();
+      if (!needsVerification) await this.reloadBalances();
       this.wallet.pendingBlocksUpdate$.next({
         account: nextBlock.account,
         sourceHash: nextBlock.hash,
@@ -1505,16 +1673,9 @@ export class WalletService {
         hasBeenReceived: true,
       });
       this.wallet.pendingBlocksUpdate$.next(null);
-    } else {
-      if (this.isLedgerWallet()) {
-        this.processingPending = false;
-        return null; // Denied to receive, stop processing
-      }
+    } finally {
       this.processingPending = false;
-      return this.notifications.sendError(`There was a problem receiving the transaction, try manually!`, {length: 10000});
     }
-
-    this.processingPending = false;
 
     setTimeout(() => this.processPendingBlocks(), 1500);
   }
