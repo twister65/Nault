@@ -40,10 +40,11 @@ test('Ledger Nano X Windows troubleshooting is available offline and never handl
   await context.setOffline(true);
   await page.getByRole('button', { name: 'Wallet assistant' }).click();
   const panel = page.getByRole('dialog', { name: 'Wallet assistant' });
-  const openLedgerGuide = () => panel.getByRole('button', { name: 'Ledger Nano X Bluetooth® on Windows' }).click();
+  const openLedgerGuide = () => panel.getByRole('button', { name: 'Ledger Nano X Bluetooth® on Windows (Desktop)', exact: true }).click();
   const restart = () => panel.getByRole('button', { name: 'Another question' }).click();
 
   await openLedgerGuide();
+  await expect(panel).toContainText('Nault Desktop (Electron)');
   await expect(panel).toContainText('Nano S Plus uses USB');
   await panel.getByRole('button', { name: 'Already paired, but connection fails' }).click();
   await expect(panel).toContainText('remove the old Nano X pairing');
@@ -103,7 +104,7 @@ test.describe('French mobile guide', () => {
     await page.goto('/about-nault');
     await page.getByRole('button', { name: 'Assistant portefeuille' }).click();
     const panel = page.getByRole('dialog', { name: 'Assistant portefeuille' });
-    await panel.getByRole('button', { name: 'Ledger Nano X en Bluetooth® sous Windows' }).click();
+    await panel.getByRole('button', { name: 'Ledger Nano X en Bluetooth® sous Windows (Desktop)', exact: true }).click();
     await panel.getByRole('button', { name: 'Déjà appairée, mais la connexion échoue' }).click();
     await expect(panel).toContainText('supprimez l’ancien appairage de la Nano X');
     expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
