@@ -1056,6 +1056,12 @@ async function main() {
     widget.lastReportedLedgerStatus = { status: 'not-connected', statusText: raw };
     assert.equal(widget.localizedLedgerStatusText, fr['ui-notifications']['ledger-ble-pairing-help']);
     assert.equal(widget.ledgerStatus.statusText, raw);
+    widget.lastReportedLedgerStatus.statusText = 'Bluetooth connection failed: Connection already in progress.';
+    assert.equal(widget.localizedLedgerStatusText, fr['ui-notifications']['ledger-ble-operation-in-progress']);
+    assert.equal(notificationMessages.localizeNotificationMessage(
+      'Bluetooth connection failed: Connection already in progress.', key => fr['ui-notifications'][key.split('.').pop()]),
+      fr['ui-notifications']['ledger-ble-operation-in-progress']);
+    widget.lastReportedLedgerStatus.statusText = raw;
     locale = en;
     assert.equal(widget.localizedLedgerStatusText, en['ui-notifications']['ledger-ble-pairing-help']);
     ledger.ledger.status = 'ready';

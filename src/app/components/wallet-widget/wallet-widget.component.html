@@ -10,6 +10,8 @@
           @if (ledgerService.transportMode === 'Bluetooth' && ledgerStatus.statusText &&
                (ledgerStatus.statusText.includes('pairing') ||
                 ledgerStatus.statusText.includes('authentication') ||
+                ledgerStatus.statusText.includes('Connection already in progress.') ||
+                ledgerStatus.statusText.includes('GATT operation already in progress.') ||
                 ledgerStatus.statusText.includes('Nano app is not open'))) {
             <div class="label secondary uk-text-warning">{{ localizedLedgerStatusText }}</div>
           }
