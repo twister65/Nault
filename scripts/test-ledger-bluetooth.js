@@ -33,11 +33,11 @@ function mainHarness() {
     setTimeout(fn, delay) { timers.set(++next, { fn, delay }); return next; },
     clearTimeout(id) { timers.delete(id); }
   });
-  const cancel = configureWebBluetooth(window, candidate => candidate === 'file:///wallet/index.html');
+  const { cancelAll: cancel, takeUserCancellation } = configureWebBluetooth(window, candidate => candidate === 'file:///wallet/index.html');
   const results = [];
   const devices = [{ deviceId: 'ledger-a', deviceName: 'Nano X A' }, { deviceId: 'ledger-b', deviceName: 'Nano X B' }];
   const select = (list = devices) => contents.emit('select-bluetooth-device', { preventDefault() {} }, list, id => results.push(id));
-  return { contents, dialogs, timers, cancel, results, devices, select };
+  return { contents, dialogs, timers, cancel, results, devices, select, takeUserCancellation };
 }
 async function check(name, fn) { await fn(); console.log('PASS:', name); passed++; }
 async function main() {
@@ -48,11 +48,23 @@ async function main() {
   });
   await check('cancel selection', async () => {
     const h = mainHarness(); h.select(); h.dialogs[0].resolve({ response: 0 }); await flush();
-    assert.deepEqual(h.results, ['']); h.cancel();
+    assert.deepEqual(h.results, ['']);
+    assert.equal(typeof h.takeUserCancellation(), 'number');
+    assert.equal(h.takeUserCancellation(), null, 'user cancellation is one-shot');
+    h.cancel();
+  });
+  await check('no native chooser event or navigation does not imply user cancellation', async () => {
+    const h = mainHarness();
+    assert.equal(h.takeUserCancellation(), null);
+    h.select(); h.dialogs[0].resolve({ response: 0 }); await flush();
+    h.contents.emit('did-start-navigation', {}, 'file:///other', false, true);
+    assert.equal(h.takeUserCancellation(), null);
+    h.cancel();
   });
   await check('scan timeout rejects late dialog selection', async () => {
     const h = mainHarness(); h.select(); [...h.timers.values()].find(t => t.delay === 60000).fn();
-    h.dialogs[0].resolve({ response: 2 }); await flush(); assert.deepEqual(h.results, ['']); h.cancel();
+    h.dialogs[0].resolve({ response: 2 }); await flush(); assert.deepEqual(h.results, ['']);
+    assert.equal(h.takeUserCancellation(), null); h.cancel();
   });
   await check('untrusted page cannot select a device', async () => {
     const h = mainHarness(); h.contents.url = 'https://example.com'; h.select();
@@ -131,6 +143,19 @@ async function main() {
     assert.equal(identifyNativeLedgerUsbModel({ device: { getDeviceInfo: () => { throw Error('unavailable'); } } }), null);
   });
 
+  await check('macOS native USB IPC is not registered, even if a stale renderer tries to use it', async () => {
+    const handlers = {};
+    let incoming = 0;
+    const { initialize } = load(fs.readFileSync(path.join(root, 'desktop-app/dist/lib/ledger.js'), 'utf8'), {
+      './ledger-hid-worker-transport': {}, 'hw-app-nano': {}, rxjs: require('rxjs'),
+      electron: {ipcMain: {handle(channel, fn) {handlers[channel]=fn;},on(){++incoming;}}}
+    });
+    initialize(event => event.trusted === true, false);
+    assert.deepEqual(Object.keys(handlers), ['ledger-release-usb']);
+    assert.equal(incoming,0);
+    assert.equal(handlers['ledger-release-usb']({trusted:true}),true);
+    assert.throws(() => handlers['ledger-release-usb']({trusted:false}), /Untrusted/);
+  });
   await check('native BLE IPC is rejected without importing Noble', async () => {
     const { LedgerService } = load(fs.readFileSync(path.join(root, 'desktop-app/dist/lib/ledger.js'), 'utf8'), {
       './ledger-hid-worker-transport': {}, 'hw-app-nano': {}, rxjs: require('rxjs'), electron: {}
@@ -751,6 +776,7 @@ async function main() {
     async signBlock() { calls.push('sign'); }
   }
   const navigator = { userActivation: { isActive: true } };
+  const desktopBridge = {};
   const code = ts.transpileModule(fs.readFileSync(path.join(root, 'src/app/services/ledger.service.ts'), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, experimentalDecorators: true }
   }).outputText;
@@ -762,7 +788,7 @@ async function main() {
     '@ledgerhq/hw-transport-webusb': { __esModule: true, default: BLE },
     '@ledgerhq/hw-transport-webhid': { __esModule: true, default: BLE }, '@ledgerhq/hw-transport-web-ble': { __esModule: true, default: BLE },
     rxjs: require('rxjs'), '../../environments/environment': { environment: { desktop: true } }
-  }, { navigator });
+  }, { navigator, window: { naultDesktop: desktopBridge } });
   const sends = []; let listener;
   const preferences = {};
   const removedNotifications = [];
@@ -771,6 +797,52 @@ async function main() {
     { getAppSetting(key) { return preferences[key]; }, setAppSetting(key, value) { preferences[key] = value; } });
   service.pollLedgerStatus = () => {};
   await flush();
+  await check('macOS Desktop uses WebHID exclusively, with non-native account reads and signing', async () => {
+    const chosen = {vendorId:0x2c97, productId:0x5000};
+    const selected = [];
+    const ipc = [];
+    class FakeHid extends EventEmitter {
+      static isSupported() { return Promise.resolve(true); }
+      static async open(device) { selected.push(device); const t = new FakeHid(); t.device=device; return t; }
+      async close() {}
+    }
+    const nav = {userActivation:{isActive:true}, hid:{async requestDevice(options) {
+      assert.equal(options.filters[0].vendorId, 0x2c97); return [chosen];
+    }}};
+    const {LedgerService: MacLedger} = load(code, {
+      './ledger-web-ble': {__esModule:true,default:BLE}, './ledger-ble-control':control,
+      './diagnostic-report':diagnostics, '@angular/core':{Injectable:()=>v=>v},
+      'hw-app-nano':{__esModule:true,default:Nano},
+      '@ledgerhq/hw-transport-webusb':{__esModule:true,default:BLE},
+      '@ledgerhq/hw-transport-webhid':{__esModule:true,default:FakeHid},
+      rxjs:require('rxjs'),'../../environments/environment':{environment:{desktop:true}}
+    }, {navigator:nav,window:{naultDesktop:{ledgerUsbMode:'webhid'}}});
+    const mac = new MacLedger({}, {connect(){},on(){},send(_c,d){ipc.push(d);return true;}},
+      {sendWarning(){},removeNotification(){}},{getAppSetting(){},setAppSetting(){}});
+    mac.pollLedgerStatus=()=>{};
+    await flush();
+    assert.equal(mac.usesDesktopUsb,false);
+    assert.equal(mac.supportsUSB,true);
+    assert.equal(mac.supportsWebUSB,false);
+    mac.enableBluetoothMode(false);
+    assert.equal(mac.transportMode,'HID');
+    assert.equal(await mac.loadLedger(),true);
+    assert.equal(selected.length,1);
+    assert.equal(mac.connectedDeviceModel,'nanoSPlus');
+    await mac.getLedgerAccount(0,true);
+    await mac.signBlock(0,{});
+    assert.equal(ipc.length,0);
+    mac.ledger.transport.emit('disconnect');
+    assert.equal(mac.ledger.status,'not-connected');
+    nav.userActivation.isActive=false;
+    assert.equal(await mac.loadLedger(true),false);
+    assert.equal(selected.length,1);
+    nav.userActivation.isActive=true;
+    nav.hid.requestDevice=async()=>[];
+    assert.equal(await mac.loadLedger(true),false);
+    assert.equal(mac.lastUsbSelectionCancelled,true);
+    assert.equal(ipc.length,0);
+  });
   await check('browser USB selects only WebUSB or WebHID, never legacy U2F', async () => {
     const browser = Object.create(LedgerService.prototype);
     browser.supportsWebUSB = true;
@@ -939,6 +1011,43 @@ async function main() {
     } finally {
       BLE.fail = false;
       service.notifications.sendWarning = oldWarning;
+      sub.unsubscribe();
+    }
+  });
+  await check('Electron generic chooser cancellation without an explicit user cancel shows Bluetooth unavailable', async () => {
+    const cancelled = Error('User cancelled the requestDevice() chooser.');
+    cancelled.name = 'TransportOpenUserCancelled';
+    BLE.fail = cancelled;
+    let status;
+    const warnings = [];
+    const oldWarning = service.notifications.sendWarning;
+    service.notifications.sendWarning = message => warnings.push(message);
+    const sub = service.ledgerStatus$.subscribe(value => { status = value; });
+    try {
+      // Powered-off adapter: Electron returns cancellation before any chooser.
+      desktopBridge.takeBluetoothChooserCancellation = async () => null;
+      assert.equal(await service.loadLedger(), false);
+      assert.equal(service.lastBluetoothSelectionCancelled, false);
+      assert.match(status.statusText, /Bluetooth unavailable/);
+      assert.match(service.bluetoothErrorMessage, /Bluetooth unavailable/);
+      assert.equal(warnings.length, 1);
+      // A stale cancel from a previous connection cannot silence a new failure.
+      desktopBridge.takeBluetoothChooserCancellation = async () => Date.now() - 10000;
+      assert.equal(await service.loadLedger(true), false);
+      assert.equal(service.lastBluetoothSelectionCancelled, false);
+      assert.match(service.bluetoothErrorMessage, /Bluetooth unavailable/);
+      assert.equal(warnings.length, 1, 'hidden notifications still provide an inline hint');
+      // Deliberate cancellation remains silent and leaves the wallet untouched.
+      desktopBridge.takeBluetoothChooserCancellation = async () => Date.now();
+      assert.equal(await service.loadLedger(), false);
+      assert.equal(service.lastBluetoothSelectionCancelled, true);
+      assert.equal(status.statusText, '');
+      assert.equal(service.bluetoothErrorMessage, '');
+      assert.equal(warnings.length, 1);
+    } finally {
+      delete desktopBridge.takeBluetoothChooserCancellation;
+      service.notifications.sendWarning = oldWarning;
+      BLE.fail = false;
       sub.unsubscribe();
     }
   });

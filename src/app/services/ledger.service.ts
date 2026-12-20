@@ -177,7 +177,7 @@ export class LedgerService {
   get connectedDeviceModel(): LedgerUsbModel | null {
     if (this.transportMode === 'Bluetooth') return 'nanoX';
     // Electron's native HID handle lives in a worker, not in ledger.transport.
-    if (this.isDesktop) return this.desktopUsbModel;
+    if (this.usesDesktopUsb) return this.desktopUsbModel;
     return identifyLedgerUsbModel(this.ledger?.transport);
   }
 
@@ -274,8 +274,16 @@ export class LedgerService {
     if (this.ledger.status !== LedgerStatus.READY) throw new LedgerNotReadyError();
   }
 
+  get usesMacWebHid(): boolean {
+    return this.isDesktop && typeof window !== 'undefined' && window.naultDesktop?.ledgerUsbMode === 'webhid';
+  }
+
   get usesDesktopUsb() {
-    return this.isDesktop && this.transportMode !== 'Bluetooth';
+    return this.isDesktop && !this.usesMacWebHid && this.transportMode !== 'Bluetooth';
+  }
+
+  private get usesBrowserUsb(): boolean {
+    return !this.usesDesktopUsb && this.transportMode !== 'Bluetooth';
   }
 
   supportsWebHID = false;
@@ -315,7 +323,7 @@ export class LedgerService {
     this.bluetoothGeneration++;
     this.usbGeneration = (this.usbGeneration || 0) + 1;
     if (transport) {
-      if (!this.isDesktop && this.transportMode !== 'Bluetooth') {
+      if (this.usesBrowserUsb || this.usesMacWebHid) {
         // Keep close operations ordered. The next USB open waits for the
         // previous browser interface release instead of racing with it.
         const previousClose = this.usbClosePending || Promise.resolve();
@@ -372,7 +380,17 @@ export class LedgerService {
           break;
       }
     });
-    this.supportsUSB = true;
+    if (this.usesMacWebHid) {
+      // Only WebHID is permitted on macOS Desktop; never fall back to WebUSB/native.
+      this.transportMode = 'HID';
+      this.DynamicTransport = TransportHID;
+      TransportHID.isSupported().then(supported => {
+        this.supportsWebHID = supported;
+        this.supportsUSB = supported;
+      });
+    } else {
+      this.supportsUSB = true;
+    }
     TransportBLE.isSupported().then(supported => {
       this.supportsBluetooth = supported;
       if (supported && this.appSettings.getAppSetting('ledgerReconnect') === 'bluetooth') {
@@ -397,7 +415,10 @@ export class LedgerService {
    * Detect the optimal USB transport protocol for the current browser and OS
    */
   detectUsbTransport() {
-    if (this.supportsWebUSB) {
+    if (this.usesMacWebHid) {
+      this.transportMode = 'HID';
+      this.DynamicTransport = TransportHID;
+    } else if (this.supportsWebUSB) {
       // Prefer WebUSB
       this.transportMode = 'USB';
       this.DynamicTransport = TransportUSB;
@@ -426,7 +447,7 @@ export class LedgerService {
     if ((this.transportMode === 'Bluetooth') !== enabled) {
       this.resetLedger();
       this.ledger.status = LedgerStatus.NOT_CONNECTED;
-      if (this.isDesktop) this.desktop.send('ledger', { event: 'disconnect' });
+      if (this.isDesktop && !this.usesMacWebHid) this.desktop.send('ledger', { event: 'disconnect' });
     }
     if (this.supportsBluetooth && enabled) {
       this.transportMode = 'Bluetooth';
@@ -564,15 +585,32 @@ export class LedgerService {
   }
 
   async loadTransport() {
-    const browserUsb = !this.isDesktop && this.transportMode !== 'Bluetooth';
+    const browserUsb = this.usesBrowserUsb;
     const generation = this.usbGeneration || 0;
+    // A macOS request must start during the user's click; opening the selected
+    // device still waits for the previous USB interface to close.
+    let selected: Parameters<typeof TransportHID.open>[0] | undefined;
+    if (this.usesMacWebHid && browserUsb) {
+      const hid = (navigator as Navigator & {
+        hid?: { requestDevice(options: { filters: { vendorId: number; usagePage: number }[] }): Promise<Parameters<typeof TransportHID.open>[0][]> };
+      }).hid;
+      if (!hid) throw new Error('WebHID is unavailable');
+      const devices = await hid.requestDevice({ filters: [{ vendorId: 0x2c97, usagePage: 0xffa0 }] });
+      if (devices.length !== 1) {
+        const error = new Error('Ledger selection cancelled');
+        error.name = 'TransportOpenUserCancelled';
+        throw error;
+      }
+      selected = devices[0];
+      if (selected.vendorId !== 0x2c97) throw new Error('Unrecognized Ledger device');
+    }
     if (browserUsb) {
       await (this.usbClosePending || Promise.resolve());
       if (generation !== (this.usbGeneration || 0) || this.transportMode === 'Bluetooth') {
         throw new Error('USB connection cancelled');
       }
     }
-    const trans = await this.DynamicTransport.create(3000, this.waitTimeout);
+    const trans = selected ? await TransportHID.open(selected) : await this.DynamicTransport.create(3000, this.waitTimeout);
     if (browserUsb && (generation !== (this.usbGeneration || 0) || this.transportMode === 'Bluetooth')) {
       // A reset or transport switch happened while Chromium was opening the
       // interface. Never publish a stale transport as the active wallet.
@@ -583,6 +621,14 @@ export class LedgerService {
     }
     this.ledger.transport = trans;
     this.ledger.nano = new Nano(trans);
+    if (this.usesMacWebHid && browserUsb) {
+      trans.on('disconnect', () => {
+        if (this.ledger.transport !== trans) return;
+        this.resetLedger();
+        this.ledger.status = LedgerStatus.NOT_CONNECTED;
+        this.ledgerStatus$.next({ status: this.ledger.status, statusText: '' });
+      });
+    }
     return trans;
   }
 
@@ -597,7 +643,7 @@ export class LedgerService {
     if (forceBluetoothReconnect && this.signingSessionActive) return false;
     // Share one browser USB connection attempt between manual import,
     // reconnect and readiness checks. BLE and native Electron are unaffected.
-    if (!this.isDesktop && !this.isAndroidWeb && this.transportMode !== 'Bluetooth') {
+    if (this.usesBrowserUsb && !this.isAndroidWeb) {
       if (this.usbConnectionInFlight) return this.usbConnectionInFlight;
       const attempt = this.loadLedgerSession(hideNotifications, forceBluetoothReconnect);
       this.usbConnectionInFlight = attempt;
@@ -622,10 +668,18 @@ export class LedgerService {
       return false;
     }
     if (this.transportMode === 'Bluetooth') return this.loadWebBluetooth(hideNotifications, forceBluetoothReconnect);
+    // Mac USB is deliberately selected by a user action, never on a background
+    // readiness check. Release a stale session before choosing a new one.
+    if (this.usesMacWebHid && (!this.ledger.transport || this.ledger.status !== LedgerStatus.READY)) {
+      const activation = navigator.userActivation;
+      if (!activation?.isActive) return false;
+      if (this.signingSessionActive) return false;
+      if (this.ledger.transport) this.resetLedger();
+    }
     return new Promise(async (resolve, reject) => {
 
-      // Desktop uses native HID, not the browser transports.
-      if (!this.isDesktop && !this.supportsWebUSB && !this.supportsWebHID) {
+      // Only Windows/Linux Desktop use the native HID transport.
+      if (this.usesBrowserUsb && !this.supportsWebUSB && !this.supportsWebHID) {
         this.ledger.status = LedgerStatus.NOT_CONNECTED;
         const message = 'USB Ledger connection requires WebUSB or WebHID. Use a supported browser or connect via Bluetooth.';
         this.ledgerStatus$.next({ status: this.ledger.status, statusText: message });
@@ -634,7 +688,7 @@ export class LedgerService {
       }
 
       // Desktop is handled completely differently.  Send a message for status instead of setting anything up
-      if (this.isDesktop) {
+      if (this.usesDesktopUsb) {
         if (!this.desktop.send('ledger', { event: 'get-ledger-status', data: { bluetooth: this.transportMode === 'Bluetooth' } })) {
           reject(new Error(`Electron\'s IPC was not loaded`));
         }
@@ -664,9 +718,11 @@ export class LedgerService {
           this.appSettings.setAppSetting('ledgerReconnect', 'bluetooth');
         }
 
+        const openingGeneration = this.usbGeneration;
         try {
           await this.loadTransport();
         } catch (err) {
+          if (this.usesMacWebHid && openingGeneration !== this.usbGeneration) return resolve(false);
           const detail = ledgerErrorFields(err);
           // Ledger WebUSB/WebHID wraps a dismissed browser picker in this error.
           this.lastUsbSelectionCancelled = detail.name === 'TransportOpenUserCancelled';
@@ -689,11 +745,14 @@ export class LedgerService {
         return resolve(false);
       }
 
+      const usbGeneration = this.usbGeneration;
+      const isCurrent = () => !this.usesMacWebHid || usbGeneration === this.usbGeneration;
       let resolved = false;
 
       // Set up a timeout when things are not ready
       setTimeout(() => {
-        if (resolved) return;
+        if (resolved || !isCurrent()) return;
+        if (this.usesMacWebHid) this.resetLedger();
         recordDiagnostic('ledger-timeout');
         console.log(`Timeout expired, sending not connected`);
         this.ledger.status = LedgerStatus.NOT_CONNECTED;
@@ -708,10 +767,12 @@ export class LedgerService {
       // Try to load the app config
       try {
         const ledgerConfig = await this.ledger.nano.getAppConfiguration();
+        if (!isCurrent()) return resolve(false);
         resolved = true;
 
         if (!ledgerConfig) return resolve(false);
       } catch (err) {
+        if (!isCurrent()) return resolve(false);
         const detail = ledgerErrorFields(err);
         recordLedgerConnectionCause(err);
         recordDiagnostic('ledger-app-config-failed');
@@ -731,7 +792,9 @@ export class LedgerService {
       // Attempt to load account 0 - which confirms the app is unlocked and ready
       try {
         const accountDetails = await this.getLedgerAccount(0);
+        if (!isCurrent()) return resolve(false);
         await this.verifyConnectedWallet();
+        if (!isCurrent()) return resolve(false);
         this.ledger.status = LedgerStatus.READY;
         this.ledgerStatus$.next({ status: this.ledger.status, statusText: `Nano Ledger application connected` });
 
@@ -740,6 +803,7 @@ export class LedgerService {
           this.pollLedgerStatus();
         }
       } catch (err) {
+        if (!isCurrent()) return resolve(false);
         if ((err as Error)?.message === 'Ledger does not match the configured wallet.') {
           this.reportWalletMismatch();
           return resolve(false);
@@ -780,7 +844,7 @@ export class LedgerService {
   }
 
   private async loadWebBluetooth(hideNotifications: boolean, forceReconnect = false) {
-    if (this.bluetoothConnecting) return false;
+    if (this.bluetoothConnecting || (this.usesMacWebHid && this.usbConnectionInFlight)) return false;
     this.bluetoothErrorMessage = '';
     // Explicit user reconnect always discards the old session, even if Chromium
     // still reports GATT connected after a dropped radio link.
@@ -821,9 +885,14 @@ export class LedgerService {
     recordDiagnostic('ledger-ble-reconnect-start');
     console.info('[Ledger BLE] reconnect started', { forceReconnect, hadTransport: !!previous });
     const generation = this.bluetoothGeneration;
+    const attemptStartedAt = Date.now();
     let timeout;
     let active = true;
     const connect = async () => {
+      if (this.usesMacWebHid) {
+        await this.usbClosePending;
+        if (!active || generation !== this.bluetoothGeneration) throw new Error('Bluetooth connection cancelled');
+      }
       if (!this.ledger.transport) {
         console.info('[Ledger BLE] requesting device and opening GATT');
         const transport = await TransportBLE.create(90000, 60000) as TransportBLE;
@@ -877,15 +946,31 @@ export class LedgerService {
         this.reportWalletMismatch();
         return false;
       }
+      const detail = String(failure.message || error || '');
+      const cancelled = failure.name === 'TransportOpenUserCancelled';
+      let adapterUnavailable = cancelled &&
+        /bluetooth adapter not available|adapter not available|bluetooth unavailable|bluetooth is disabled/i.test(detail);
+      // Electron can return the very same cancellation error when its native
+      // scan never starts (e.g. the Mac's Bluetooth radio is powered off).
+      // Ask the trusted main process whether the user actually chose Cancel.
+      // Do this only after requestDevice fails: no awaits before user activation.
+      if (cancelled && this.isDesktop && typeof window !== 'undefined' &&
+          window.naultDesktop?.takeBluetoothChooserCancellation) {
+        try {
+          const cancelledAt = await window.naultDesktop.takeBluetoothChooserCancellation();
+          // Ignore a stale cancellation from an earlier connection attempt.
+          if (typeof cancelledAt !== 'number' || !Number.isFinite(cancelledAt) ||
+              cancelledAt < attemptStartedAt || cancelledAt > Date.now()) adapterUnavailable = true;
+        } catch {
+          // Older/failed IPC must not change the original browser classification.
+        }
+      }
+      if (generation !== this.bluetoothGeneration) return false;
       this.resetLedger();
       const readinessIssue = getLedgerReadinessIssue(error);
       this.ledger.status = readinessIssue === 'locked' ? LedgerStatus.LOCKED : LedgerStatus.NOT_CONNECTED;
-      const detail = String(failure.message || error || '');
-      const adapterUnavailable = failure.name === 'TransportOpenUserCancelled' &&
-        /bluetooth adapter not available|adapter not available|bluetooth unavailable|bluetooth is disabled/i.test(detail);
-      // Closing the browser's Bluetooth chooser is not a connection failure.
-      // Do not show a warning, and do not confuse it with a disabled adapter.
-      const chooserCancelled = failure.name === 'TransportOpenUserCancelled' && !adapterUnavailable;
+      // The PWA has no native chooser report; retain its existing behavior.
+      const chooserCancelled = cancelled && !adapterUnavailable;
       if (chooserCancelled) {
         this.lastBluetoothSelectionCancelled = true;
         this.ledgerStatus$.next({ status: this.ledger.status, statusText: '' });
@@ -908,9 +993,10 @@ export class LedgerService {
         // the established no-pairing-advice behavior for a generic disconnect.
         this.bluetoothErrorMessage = `Bluetooth connection failed: ${detail}`;
       }
-      const message = adapterUnavailable
-        ? 'Bluetooth unavailable. Check Bluetooth on your computer and Ledger, or choose Reconnect via USB.'
-        : this.bluetoothErrorMessage || `Bluetooth connection failed: ${detail}`;
+      if (adapterUnavailable) {
+        this.bluetoothErrorMessage = 'Bluetooth unavailable. Check Bluetooth on your computer and Ledger, or choose Reconnect via USB.';
+      }
+      const message = this.bluetoothErrorMessage || `Bluetooth connection failed: ${detail}`;
       this.ledgerStatus$.next({ status: this.ledger.status, statusText: message });
       if (!hideNotifications) {
         this.notifications.sendWarning(message, readinessIssue
@@ -1025,6 +1111,9 @@ export class LedgerService {
       }
       return await this.getLedgerAccountDesktop(accountIndex, false);
     } else {
+      if (this.usesMacWebHid && this.transportMode !== 'Bluetooth' && showOnScreen) {
+        return await this.withSigningSession(() => this.getLedgerAccountWeb(accountIndex, true));
+      }
       return await this.getLedgerAccountWeb(accountIndex, showOnScreen);
     }
   }

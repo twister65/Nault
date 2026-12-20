@@ -7,6 +7,7 @@ import * as path from 'path';
 import { accessSync, constants } from 'fs';
 import { initialize } from './lib/ledger';
 import { configureWebBluetooth } from './lib/web-bluetooth';
+import { configureWebHid } from './lib/web-hid';
 import { configureWalletPermissions } from './lib/wallet-permissions';
 import { desktopLabels } from './lib/desktop-locale';
 import { DiagnosticReloadHandoff } from './lib/diagnostic-reload';
@@ -31,6 +32,7 @@ let manualUpdateCheck = false;
 let updatePromptOpen = false;
 let saveTimeout: ReturnType<typeof setTimeout> | null = null;
 let isDownloading = false;
+let takeBluetoothChooserCancellation: () => number | null = () => null;
 const nano_schemes = ['nano', 'nanorep', 'nanoseed', 'nanokey', 'nanosign', 'nanoprocess'];
 
 /**
@@ -268,7 +270,7 @@ function isTrustedLedgerSender(event: IpcMainEvent | IpcMainInvokeEvent): boolea
 // Validate the sender before handling any Ledger IPC, including account reads
 // and signing requests. This does not replace transaction confirmation on
 // the physical Ledger display.
-initialize(isTrustedLedgerSender);
+initialize(isTrustedLedgerSender, process.platform !== 'darwin');
 
 // Read-only desktop locale bridge. Enforce the same main-frame/file origin
 // restrictions as Ledger IPC; never expose Electron or general IPC to Angular.
@@ -291,6 +293,13 @@ ipcMain.handle('app-menu-language', (event, language: unknown) => {
 ipcMain.handle('app-network-online', event => {
   if (!isTrustedLedgerSender(event)) throw new Error('Untrusted network status request');
   return net.isOnline();
+});
+
+// One-shot timestamp of explicit native chooser cancellation; only the trusted
+// local wallet can read it. No Bluetooth identifiers or additional access.
+ipcMain.handle('ledger-bluetooth-chooser-cancellation', event => {
+  if (!isTrustedLedgerSender(event)) throw new Error('Untrusted Bluetooth chooser request');
+  return takeBluetoothChooserCancellation();
 });
 
 // The only cross-document diagnostic transfer: the trusted local main frame
@@ -348,20 +357,15 @@ function createWindow () {
     }
   });
 
-  // WebHID is deliberately NOT enabled in this PR. The existing Ledger
-  // connection uses a native HID worker; Chromium has no reason to receive
-  // permission to open a hardware device. Future WebHID support must
-  // explicitly authorize trusted main-frame requests and Ledger vendor IDs.
-  const walletSession = currentWindow.webContents.session;
-  configureWalletPermissions(walletSession, currentWindow.webContents, isTrustedWalletURL);
-  walletSession.setDevicePermissionHandler(() => false);
-  walletSession.on('select-hid-device', (event, _details, callback) => {
-    event.preventDefault();
-    callback();
-  });
-
-  configureWebBluetooth(currentWindow, isTrustedWalletURL,
+  // macOS uses the Chromium WebHID path to avoid the native node-hid crash.
+  // Windows/Linux keep the native transport and deny all browser HID access.
+  const webHidEnabled = process.platform === 'darwin';
+  configureWalletPermissions(currentWindow.webContents.session, currentWindow.webContents, isTrustedWalletURL, webHidEnabled);
+  configureWebHid(currentWindow, webHidEnabled, isTrustedWalletURL,
     () => applicationMenuLocale ?? app.getLocale());
+
+  takeBluetoothChooserCancellation = configureWebBluetooth(currentWindow, isTrustedWalletURL,
+    () => applicationMenuLocale ?? app.getLocale()).takeUserCancellation;
 
   // Track window state
   mainWindowStateKeeper.track(currentWindow);
@@ -372,6 +376,7 @@ function createWindow () {
   // Emitted when the window is closed.
   currentWindow.on('closed', function () {
     diagnosticReload.clear();
+    takeBluetoothChooserCancellation = () => null;
     mainWindow = null;
   });
 

@@ -85,6 +85,15 @@ assert.ok(
 );
 console.log('Bluetooth SIG word marks and attribution validated in all 14 languages');
 
+// The replacement dialog shares its introduction between software and Ledger
+// wallets. It must not describe a software wallet as a hardware wallet.
+for (const language of ['en', ...languages]) {
+  const wallet = read(language)['ui-wallet-setup'];
+  assert.doesNotMatch(wallet['overwrite-ledger-before'], /ledger/i,
+    language + ': the shared wallet replacement introduction must be wallet-neutral');
+}
+console.log('Wallet replacement introduction validated in all 14 languages');
+
 // Known Ledger BLE errors are translated for every supported locale, without
 // changing Bluetooth transport behavior or hiding unknown diagnostics.
 for (const language of ['en', ...languages]) {

@@ -887,7 +887,7 @@
     "tip-password": "パスワードを忘れた場合は、保存したリカバリシードまたはフレーズを使用してウォレットを復元できます。",
     "tip-ledger": "左側の Ledger ステータス領域をクリックして、接続または切断した後にステータスを更新します。",
     "confirm-overwrite": "交換の確認",
-    "overwrite-ledger-before": "Ledger ウォレットは Nault にすでに構成されています。これにより、",
+    "overwrite-ledger-before": "ウォレットは Nault にすでに構成されています。これにより、",
     "overwrite-ledger-strong": "保存されているアカウントを、接続されている Ledger のアカウントに置き換えます",
     "overwrite-ledger-after": "資金と Ledger デバイスは変更されません。現在のウォレットを保持するにはキャンセルしてください。",
     "overwrite-software-strong": "現在設定されているウォレットを置き換えます",
