@@ -1,10 +1,10 @@
 # Nault PWA — Local text and voice assistant
 
-**Status** — Technical proposal for the PWA. This documentation change leaves application behavior unchanged. The performance targets below require validation on physical devices. PR #173 covers the initial scenario-based guide.
+**Status** — Technical proposal for the PWA. This documentation change leaves application behavior unchanged. The performance targets below require validation on physical devices. PR #173 implemented the initial scenario-based guide with 14 interface languages. The scenario catalog also covers Windows Ledger Nano X Bluetooth troubleshooting; the guide remains available without inference or voice.
 
 ## User journeys
 
-A help button opens the predefined scenarios immediately, including offline after PWA installation. Start with French and English. Offer Automatic, Scenarios only and Disabled in Settings. In Automatic mode, eligible devices can interpret free-form questions locally. Never use remote APIs for conversation, transcription or speech synthesis.
+A help button opens the predefined scenarios immediately, including offline after PWA installation. Keep predefined scenarios translated in all supported interface languages (14 at present). Offer Automatic, Scenarios only and Disabled in Settings. In Automatic mode, eligible devices can interpret free-form questions locally. Never use remote APIs for conversation, transcription or speech synthesis.
 
 | User request | Guide response |
 | --- | --- |
@@ -12,8 +12,20 @@ A help button opens the predefined scenarios immediately, including offline afte
 | “I want to export my wallet” | Explain why the file and QR code must stay private. Point to wallet management and suspend help before unlocking or displaying sensitive information. |
 | “I want to restore a backup” | Offer buttons for the backup type. Warn that restoring may replace the current wallet. Close help before the user enters data or scans a QR code in Nault. |
 | “I want to recover my Nano” | Offer Receive and Restore without guessing which operation the user intends. |
+| “Windows says my Ledger Nano X is paired, but Nault cannot connect” | Offer the Windows Nano X Bluetooth scenario. Distinguish authentication, an outstanding connection, and the closed Nano app. Do not automatically retry or modify device settings. |
 
 Keep this warning visible throughout the session. **Never type or dictate a recovery phrase, password or private key here.** The assistant must have no file upload, screen capture, clipboard read or camera access. The user performs every operation in Nault. The guide must never claim that a backup is valid.
+
+### Ledger Nano X — Windows Bluetooth troubleshooting
+
+Use the [Windows Bluetooth troubleshooting guide](ledger-bluetooth-windows.md) as the technical reference. A stored Windows pairing and successful GATT service discovery do not guarantee that subscribing to notifications will succeed. During manual testing on 20 December 2026, `Authentication failed` and `Connection already in progress` occurred; removing the old Windows pairing and pairing again restored the connection. This is a demonstrated recovery procedure, not proof that every authentication or connection error has the same cause.
+
+- **Already paired, but connection fails:** read the steps before closing Nault. Close Nault and other Ledger applications, unplug USB, unlock the Nano X, enable Bluetooth, remove only the old Nano X pairing in Windows Settings > Bluetooth & devices, and pair again from the Ledger home screen. Confirm only when the codes match on both displays. Open the Nano application, relaunch Nault and manually choose the Bluetooth reconnect action.
+- **Connection already in progress:** close Nault completely and other Ledger apps. Disable Windows Bluetooth for about 10 seconds, power off the Nano X, then enable Bluetooth and power the Ledger on again. Unlock it, open Nano, relaunch Nault and attempt reconnecting once; if unsuccessful, offer the pairing steps.
+- **Nano app closed:** unlock the Ledger, open the Nano app, close the guide and use manual Bluetooth reconnect. Offer pairing steps only if authentication fails.
+- **Last resort:** `Reset pairings` in the Nano X Control Center > Security forgets all Bluetooth pairings, including other computers and phones, without erasing the wallet. Warn against `Reset device` and entering a recovery phrase on the computer. If Bluetooth still fails, offer USB. The Nano S Plus uses USB and must not be directed to Bluetooth pairing.
+
+Keep these choices and replies localized, available offline, and independent from the wallet transport. Do not request pairing codes, PINs, recovery phrases, wallet data, or diagnostic uploads. The user performs each step themselves, checks transaction history before repeating an interrupted send, and explicitly confirms any new transaction. Never replay a payment. Treat an unknown error as a reason to clarify rather than claim that the device needs resetting.
 
 ## Angular integration and permission boundaries
 
@@ -83,6 +95,7 @@ Establish a production baseline without the assistant. Repeat on the same device
 | Permission denial or revocation, dismissal, locking, QR display and import | No active tracks, playback stopped, stale messages ignored and no automatic restart. |
 | Corrupt model, exhausted quota, GPU loss or missing API | Return to scenarios without blocking the wallet or deleting its backup. |
 | Unknown intent, forged message or HTML string | Clarify or reject. No code execution or automatic navigation. |
+| Windows Nano X pairing, busy connection, closed Nano app and reset-pairings paths | The localized static guide works offline, has no input or transport actions, distinguishes pairing reset from device reset, and remains dismissible on narrow screens. Validate actual hardware reconnect separately. |
 | Ten text and voice cycles followed by sending and receiving in a test environment | No sustained growth in retained memory. Existing wallet behavior is unchanged. |
 
 Cover Safari on iOS and macOS, Chromium on Android and Windows, and Firefox on Linux, using both older and recent hardware. Record versions, measurements and enabled modes. Roll out Angular optimizations, scenarios, classification and voice in stages. Require the relevant security and performance checks before each stage.
