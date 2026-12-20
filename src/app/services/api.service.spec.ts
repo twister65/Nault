@@ -33,27 +33,31 @@ describe('ApiService.process', () => {
         }
         expect(request).toHaveBeenCalledTimes(4);
     });
-    it('emits public metadata only after an accepted send, including a zero balance', async () => {
+    it('emits public metadata only after an accepted balance change, including a zero balance', async () => {
         const service = new ApiService(null as any, null as any, null as any);
         const hash = 'A'.repeat(64);
         const previous = 'B'.repeat(64);
         const request = vi.spyOn(service as any, 'request').mockResolvedValue({ hash });
         const emitted = vi.fn().mockName('published');
-        service.sendPublished$.subscribe(emitted);
+        service.balanceBlockPublished$.subscribe(emitted);
         const block = { account: 'nano_test', previous, balance: '0', signature: 'secret-not-emitted' };
 
-        for (const subtype of [TxType.receive, TxType.open, TxType.change]) {
-            await service.process(block, subtype);
-        }
+        await service.process(block, TxType.change);
         expect(emitted).not.toHaveBeenCalled();
         await service.process(block, TxType.send);
         expect(emitted).toHaveBeenCalledTimes(1);
         expect(emitted).toHaveBeenCalledWith({ account: 'nano_test', previous, hash, balance: '0' });
+        for (const subtype of [TxType.open, TxType.receive]) {
+            await service.process({ ...block, link: previous }, subtype);
+            expect(emitted).toHaveBeenLastCalledWith({
+                account: 'nano_test', previous, hash, balance: '0', receivedSource: previous
+            });
+        }
         request.mockResolvedValue({ error: 'Old block' });
-        await service.process(block, TxType.send);
+        await service.process(block, TxType.receive);
         request.mockRejectedValue(new Error('RPC offline'));
         await expect(service.process(block, TxType.send)).rejects.toThrow();
-        expect(emitted).toHaveBeenCalledTimes(1);
+        expect(emitted).toHaveBeenCalledTimes(3);
         expect(request).toHaveBeenCalledTimes(6);
     });
 });

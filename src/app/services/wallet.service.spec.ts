@@ -5,7 +5,8 @@ import { LedgerStatus } from './ledger.service';
 import { WalletService } from './wallet.service';
 import { decryptWalletSecret } from './wallet-encryption';
 import { decryptWalletQr } from './wallet-qr-transfer';
-import { PublishedSend } from './api.service';
+import { TxType } from './util.service';
+import { ApiService } from './api.service';
 import { fakeAsync, tick, flushMicrotasks } from '@angular/core/testing';
 
 describe('WalletService rejected Ledger auto-receive (0x6985)', () => {
@@ -841,12 +842,13 @@ describe('WalletService receivable balance reconciliation', () => {
 });
 
 
-describe('WalletService reconciliation after a published send', () => {
+describe('WalletService reconciliation after a published balance change', () => {
     const previous = 'A'.repeat(64);
     const hash = 'B'.repeat(64);
 
     function setup() {
-        const published$ = new Subject<PublishedSend>();
+        const api = new ApiService(null as any, null as any, null as any);
+        const published$ = api.balanceBlockPublished$;
         const transactions$ = new Subject<any>();
         const notifications = { sendWarning: vi.fn().mockName('sendWarning'), sendInfo: vi.fn().mockName('sendInfo') };
         const addressBook = {
@@ -854,7 +856,7 @@ describe('WalletService reconciliation after a published send', () => {
             getTransactionTrackingById: (id: string) => id === 'nano_destination',
             getAccountName: (id: string) => id
         };
-        const service = new WalletService({ nano: { rawToMnano: (amount: string) => new BigNumber(amount) } } as any, { sendPublished$: published$ } as any, { settings: {} } as any, addressBook as any, null as any, null as any, { newTransactions$: transactions$, connected$: new Subject<void>() } as any, null as any, { ledgerStatus$: new Subject() } as any, null as any, notifications as any);
+        const service = new WalletService({ nano: { rawToMnano: (amount: string) => new BigNumber(amount) } } as any, api, { settings: {} } as any, addressBook as any, null as any, null as any, { newTransactions$: transactions$, connected$: new Subject<void>() } as any, null as any, { ledgerStatus$: new Subject() } as any, null as any, notifications as any);
         const account = { id: 'nano_test', frontier: previous, balance: new BigNumber('12') };
         service.wallet.type = 'ledger';
         service.wallet.accounts = [account] as any;
@@ -865,7 +867,32 @@ describe('WalletService reconciliation after a published send', () => {
             service.wallet.balance = account.balance;
         };
         const refresh = vi.spyOn(service, 'reloadBalances').mockImplementation(async () => snapshot());
-        return { service, account, published$, transactions$, notifications, publish, snapshot, refresh };
+        return { service, api, account, published$, transactions$, notifications, publish, snapshot, refresh };
+    }
+
+    for (const subtype of [TxType.receive, TxType.open]) {
+        it(`refreshes 1 XNO after ${TxType[subtype]} despite a stale first read and no WebSocket`, fakeAsync(() => {
+            const { service, api, account, refresh, snapshot } = setup();
+            const one = new BigNumber(10).pow(30);
+            const initial = subtype === TxType.open ? new BigNumber(0) : one;
+            const balance = initial.plus(one).toFixed();
+            account.balance = service.wallet.balance = initial;
+            const request = vi.spyOn(api as any, 'request').mockResolvedValue({ hash });
+            refresh.mockImplementationOnce(async () => { account.frontier = hash; })
+                .mockImplementation(async () => snapshot(balance));
+            void api.process({
+                account: account.id, previous: subtype === TxType.open ? '0'.repeat(64) : previous,
+                balance, link: 'C'.repeat(64)
+            }, subtype);
+            flushMicrotasks();
+            expect(service.wallet.balance.eq(initial)).toBe(true);
+            tick(750);
+            expect(service.addPendingBlock(account.id, 'C'.repeat(64), one, 'nano_source')).toBe(false);
+            expect(account.balance.toFixed()).toBe(balance);
+            expect(service.wallet.balance.toFixed()).toBe(balance);
+            expect(refresh).toHaveBeenCalledTimes(2);
+            expect(request).toHaveBeenCalledTimes(1);
+        }));
     }
 
     it('refreshes an entire balance to zero without a WebSocket or Ledger connection', fakeAsync(() => {

@@ -9,7 +9,8 @@ import {AppSettingsService} from './app-settings.service';
 import { TxType } from './util.service';
 import { DesktopService } from './desktop.service';
 
-export interface PublishedSend {
+export interface PublishedBalanceBlock {
+  receivedSource?: string;
   account: string;
   previous: string;
   hash: string;
@@ -20,7 +21,7 @@ export interface PublishedSend {
 export class ApiService {
   // A successful process response is independent of WebSocket confirmation.
   // Emit only public block metadata; never emit signatures, keys or PoW.
-  readonly sendPublished$ = new Subject<PublishedSend>();
+  readonly balanceBlockPublished$ = new Subject<PublishedBalanceBlock>();
   storeKey = `nanovault-active-difficulty`;
   // A failed WS handshake and a manual server save may ask for the same
   // health check concurrently. Share one request per selected endpoint.
@@ -680,17 +681,20 @@ export class ApiService {
   }
   async process(block: unknown, subtype: TxType): Promise<{ hash: string, error?: string }> {
     const response = await this.request('process', { json_block: 'true', block, subtype: TxType[subtype] }, false);
-    const state = block as { account?: unknown; previous?: unknown; balance?: unknown } | null;
-    if (subtype === TxType.send && response && !response.error &&
+    const state = block as { account?: unknown; previous?: unknown; link?: unknown; balance?: unknown } | null;
+    const receiving = subtype === TxType.receive || subtype === TxType.open;
+    if ((subtype === TxType.send || receiving) && response && !response.error &&
         typeof response.hash === 'string' && /^[a-f0-9]{64}$/i.test(response.hash) &&
         typeof state?.account === 'string' &&
         typeof state.previous === 'string' && /^[a-f0-9]{64}$/i.test(state.previous) &&
         typeof state.balance === 'string' && /^\d+$/.test(state.balance)) {
-      this.sendPublished$.next({
+      this.balanceBlockPublished$.next({
         account: state.account.replace(/^xrb_/, 'nano_'),
         previous: state.previous.toUpperCase(),
         hash: response.hash.toUpperCase(),
-        balance: state.balance
+        balance: state.balance,
+        ...(receiving && typeof state.link === 'string' && /^[a-f0-9]{64}$/i.test(state.link)
+          ? { receivedSource: state.link.toUpperCase() } : {})
       });
     }
     return response;

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import {BehaviorSubject, Subject, Subscription} from 'rxjs';
 import {UtilService} from './util.service';
-import {ApiService, PublishedSend} from './api.service';
+import {ApiService, PublishedBalanceBlock} from './api.service';
 import {BigNumber} from 'bignumber.js';
 import {AddressBookService} from './address-book.service';
 import { isStrongWalletPassword, decryptWalletSecret, encryptWalletSecret, isLegacyWalletCiphertext, isModernWalletCiphertext, requireEncryptedWalletCiphertext } from './wallet-encryption';
@@ -205,7 +205,7 @@ export class WalletService {
   // Coalesce confirmations arriving while a previous balance RPC is still running.
   private balanceRefreshQueued = false;
   private balanceRefreshPromise: Promise<void> | null = null;
-  private readonly publishedSendReconciliations = new Map<WalletAccount, PublishedSend>();
+  private readonly balanceReconciliations = new Map<WalletAccount, PublishedBalanceBlock>();
 
   constructor(
     private util: UtilService,
@@ -242,11 +242,12 @@ export class WalletService {
     });
     // All local publication paths (including signed offline blocks) share
     // ApiService.process. Balance reconciliation must not depend on Ledger
-    // availability or on the WebSocket delivering the send confirmation.
-    this.api?.sendPublished$?.subscribe(send => {
-      const account = this.wallet.accounts.find(a => a.id === send.account);
+    // availability or on the WebSocket delivering the block confirmation.
+    this.api?.balanceBlockPublished$?.subscribe(block => {
+      const account = this.wallet.accounts.find(a => a.id === block.account);
       if (account) {
-        void this.reconcilePublishedSend(account, send);
+        if (block.receivedSource) this.rememberReceivedSource(block.receivedSource);
+        void this.reconcilePublishedBalanceBlock(account, block);
       }
     });
     this.websocket.newTransactions$.subscribe(async (transaction) => {
@@ -1127,11 +1128,11 @@ export class WalletService {
     this.wallet.hasPending = false;
   }
 
-  private async reconcilePublishedSend(account: WalletAccount, send: PublishedSend): Promise<void> {
-    // A newer local send supersedes earlier retries for this account.
+  private async reconcilePublishedBalanceBlock(account: WalletAccount, block: PublishedBalanceBlock): Promise<void> {
+    // A newer local block supersedes earlier retries for this account.
     // Object identity also prevents retrying against a removed/replaced wallet.
-    this.publishedSendReconciliations.set(account, send);
-    const isCurrent = () => this.publishedSendReconciliations.get(account) === send &&
+    this.balanceReconciliations.set(account, block);
+    const isCurrent = () => this.balanceReconciliations.get(account) === block &&
       this.wallet.accounts.includes(account);
     let lastRefreshSucceeded = false;
     try {
@@ -1148,22 +1149,22 @@ export class WalletService {
           lastRefreshSucceeded = false;
         }
         if (!isCurrent()) return;
-        if (lastRefreshSucceeded && account.frontier?.toUpperCase() === send.hash &&
-            account.balance.eq(send.balance)) return;
+        if (lastRefreshSucceeded && account.frontier?.toUpperCase() === block.hash &&
+            account.balance.eq(block.balance)) return;
       }
 
       // A different frontier can be a subsequent valid transaction (e.g. an
       // automatic receive). Keep the RPC snapshot instead of forcing the
-      // expected send balance. Warn if reads failed or the snapshot is still
-      // demonstrably the previous block or inconsistent with the send block.
+      // expected block balance. Warn if reads failed or the snapshot is still
+      // demonstrably the previous block or inconsistent with the published block.
       const frontier = account.frontier?.toUpperCase();
-      if (!lastRefreshSucceeded || !frontier || frontier === send.previous ||
-          (frontier === send.hash && !account.balance.eq(send.balance))) {
+      if (!lastRefreshSucceeded || !frontier || frontier === block.previous ||
+          (frontier === block.hash && !account.balance.eq(block.balance))) {
         this.notifications.sendWarning('Unable to refresh balances. Check your connection.');
       }
     } finally {
-      if (this.publishedSendReconciliations.get(account) === send) {
-        this.publishedSendReconciliations.delete(account);
+      if (this.balanceReconciliations.get(account) === block) {
+        this.balanceReconciliations.delete(account);
       }
     }
   }
@@ -1480,6 +1481,13 @@ export class WalletService {
     console.log('Stopped tracking transactions on ' + address);
   }
 
+  // A stale receivable snapshot must not trigger another receive.
+  private rememberReceivedSource(source: string): void {
+    if (this.successfulBlocks.includes(source)) return;
+    if (this.successfulBlocks.length >= 15) this.successfulBlocks.shift();
+    this.successfulBlocks.push(source);
+  }
+
   addPendingBlock(accountID: string, blockHash: string, amount: string | BigNumber, source: string): boolean {
     if (this.successfulBlocks.indexOf(blockHash) !== -1) return false; // Already successful with this block
 
@@ -1555,10 +1563,7 @@ export class WalletService {
         }
         result.received++;
         if (this.getWalletAccount(account.id) !== account) break;
-        if (!this.successfulBlocks.includes(source)) {
-          if (this.successfulBlocks.length >= 15) this.successfulBlocks.shift();
-          this.successfulBlocks.push(source);
-        }
+        this.rememberReceivedSource(source);
         await this.removePendingBlock(source);
         this.wallet.pendingBlocksUpdate$.next({
           account: account.id, sourceHash: source, destinationHash: hash, hasBeenReceived: true
@@ -1651,8 +1656,7 @@ export class WalletService {
         }
       }
 
-      if (this.successfulBlocks.length >= 15) this.successfulBlocks.shift();
-      this.successfulBlocks.push(nextBlock.hash);
+      this.rememberReceivedSource(nextBlock.hash);
 
       const receiveAmount = this.util.nano.rawToMnano(nextBlock.amount);
       this.notifications.removeNotification('success-receive');
