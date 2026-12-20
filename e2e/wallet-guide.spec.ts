@@ -35,6 +35,47 @@ test('local wallet guide branches offline and resets on dismissal', async ({ pag
   await expect(guide).toHaveCount(0);
 });
 
+test('Ledger Nano X Windows troubleshooting is available offline and never handles secrets', async ({ page, context }) => {
+  await page.goto('/');
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Wallet assistant' }).click();
+  const panel = page.getByRole('dialog', { name: 'Wallet assistant' });
+  const openLedgerGuide = () => panel.getByRole('button', { name: 'Ledger Nano X Bluetooth® on Windows (Desktop)', exact: true }).click();
+  const restart = () => panel.getByRole('button', { name: 'Another question' }).click();
+
+  await openLedgerGuide();
+  await expect(panel).toContainText('Nault Desktop (Electron)');
+  await expect(panel).toContainText('Nano S Plus uses USB');
+  await panel.getByRole('button', { name: 'Already paired, but connection fails' }).click();
+  await expect(panel).toContainText('remove the old Nano X pairing');
+  await expect(panel).toContainText('codes on both displays match');
+  await expect(panel).toContainText('check its history before sending again');
+  await panel.getByRole('button', { name: 'Pairing still fails' }).click();
+  await expect(panel).toContainText('As a last resort');
+  await expect(panel).toContainText('ALL Bluetooth pairings');
+  await expect(panel).toContainText('without erasing the wallet');
+  await expect(panel).toContainText('Do not select Reset device');
+  await expect(panel).toContainText('use USB');
+  await restart();
+  await openLedgerGuide();
+  await panel.getByRole('button', { name: 'A connection is already in progress' }).click();
+  await expect(panel).toContainText('close Nault completely');
+  await expect(panel).toContainText('try reconnecting once');
+  await panel.getByRole('button', { name: 'Already paired, but connection fails' }).click();
+  await expect(panel).toContainText('remove the old Nano X pairing');
+  await restart();
+  await openLedgerGuide();
+  await panel.getByRole('button', { name: 'The Nano app is closed' }).click();
+  await expect(panel).toContainText('open the Nano app');
+  await expect(panel).toContainText('check its history before sending again');
+  await expect(panel.locator('input,textarea,[contenteditable],a')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(panel).toBeHidden();
+  await page.getByRole('button', { name: 'Wallet assistant' }).click();
+  await expect(panel).toContainText('What would you like');
+  await context.setOffline(false);
+});
+
 test.describe('French mobile guide', () => {
   test.use({ locale: 'fr-FR', viewport: { width: 320, height: 568 } });
 
@@ -56,6 +97,23 @@ test.describe('French mobile guide', () => {
     await expect(panel).toContainText('à l’abri des regards');
     expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await panel.getByText('Fermer').click();
+    await expect(panel).toBeHidden();
+  });
+
+  test('Ledger pairing instructions fit a narrow French screen', async ({ page }) => {
+    await page.goto('/about-nault');
+    await page.getByRole('button', { name: 'Assistant portefeuille' }).click();
+    const panel = page.getByRole('dialog', { name: 'Assistant portefeuille' });
+    await panel.getByRole('button', { name: 'Ledger Nano X en Bluetooth® sous Windows (Desktop)', exact: true }).click();
+    await panel.getByRole('button', { name: 'Déjà appairée, mais la connexion échoue' }).click();
+    await expect(panel).toContainText('supprimez l’ancien appairage de la Nano X');
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await panel.getByRole('button', { name: 'L’appairage échoue toujours' }).click();
+    await expect(panel).toContainText('Ne choisissez pas « Reset device »');
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await panel.getByRole('button', { name: 'Autre question' }).click();
+    await expect(panel).toContainText('Que souhaitez-vous faire ?');
+    await panel.getByRole('button', { name: 'Fermer' }).click();
     await expect(panel).toBeHidden();
   });
 
