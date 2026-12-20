@@ -1,6 +1,6 @@
 name: macOS ARM64 camera test build
 
-# Test-only artifact for the Desktop camera PR. No tag or release trigger.
+# Test-only Apple Silicon Desktop artifact. No tag or release trigger.
 on:
   workflow_dispatch:
   pull_request:
@@ -8,10 +8,11 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - '.github/workflows/macos-arm64-camera-test.yml'
-      - 'desktop-app/macos-arm64-camera-test.json'
-      - 'desktop-app/src/**'
-      - 'src/app/**'
-      - 'scripts/test-desktop-camera-permission.test.cjs'
+      - 'desktop-app/**'
+      - 'src/**'
+      - 'scripts/**'
+      - 'angular.json'
+      - 'tsconfig.json'
       - 'package.json'
       - 'package-lock.json'
 
@@ -24,23 +25,24 @@ concurrency:
 
 jobs:
   arm64-test:
-    # During this experiment, automatically build only the camera PR from this
-    # repository. Once on master, an explicit manual dispatch remains possible.
-    if: github.repository == 'twister65/Nault' && (github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && github.head_ref == 'feat/desktop-qr-camera' && github.event.pull_request.head.repo.full_name == github.repository))
+    # Automatically validate relevant non-draft PRs from our own repository.
+    # Manual dispatch can also build master, without queuing a duplicate job
+    # after each merge. Never build fork PRs or Intel macOS here.
+    if: github.repository == 'twister65/Nault' && (github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: macos-15
     name: Apple Silicon test package (not notarized)
     timeout-minutes: 60
     env:
       CI: 'true'
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      CXXFLAGS: '-std=c++17'
+      CXXFLAGS: '-std=c++20'
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
       - uses: actions/setup-python@v6
         id: python
@@ -56,16 +58,16 @@ jobs:
           node --version
       - name: Install locked dependencies and native modules
         env:
-          npm_config_python: ${{ steps.python.outputs.python-path }}
+          NODE_GYP_FORCE_PYTHON: ${{ steps.python.outputs.python-path }}
         run: npm ci --legacy-peer-deps --include=optional --no-audit --no-fund
       - name: Compile Desktop renderer and Electron main process
         run: npm run desktop:build
-      - name: Verify native camera permissions and Ledger regressions
+      - name: Verify camera permissions, WebHID and Ledger regressions
         run: |
-          node --test scripts/test-desktop-camera-permission.test.cjs
+          node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop-webhid.test.cjs scripts/test-electron45-compat.test.cjs
           node scripts/test-ledger-bluetooth.js
       - name: Build test-only ARM64 app with ad-hoc signature
-        # The job accepts only this repository's camera PR or a manual dispatch.
+        # The job accepts only this repository's eligible PRs or a manual dispatch.
         # Allow the explicit "-" identity on PRs; no signing credentials are used.
         env:
           CSC_FOR_PULL_REQUEST: 'true'
@@ -95,7 +97,7 @@ jobs:
           ELECTRON_RUN_AS_NODE=1 "$binary" -e '
             const fs = require("fs"), p = require("path"), app = process.env.NAULT_SMOKE_APP;
             if (process.arch !== "arm64") throw Error("Expected arm64 Electron");
-            for (const f of ["dist/index.html", "desktop-app/dist/desktop-app.js", "desktop-app/dist/preload.js", "desktop-app/dist/lib/wallet-permissions.js"]) {
+            for (const f of ["dist/index.html", "desktop-app/dist/desktop-app.js", "desktop-app/dist/preload.js", "desktop-app/dist/lib/wallet-permissions.js", "desktop-app/dist/lib/web-hid.js"]) {
               if (!fs.existsSync(p.join(app, f))) throw Error("Missing " + f);
             }
             const manifest = JSON.parse(fs.readFileSync(p.join(app, "package.json"), "utf8"));
@@ -110,7 +112,7 @@ jobs:
           test -s "$zip"
           cd "$out"
           shasum -a 256 Nault-Camera-Test-macOS-arm64.zip > SHA256SUMS.txt
-          printf 'Source: %s\nBuilt commit: %s\nPR head: %s\nArchitecture: arm64\nAd-hoc signed, not notarized. Test-only package with separate app identity; no update feed. Camera and Ledger physical-device tests remain pending.\n' \
+          printf 'Source: %s\nBuilt commit: %s\nPR head: %s\nArchitecture: arm64\nAd-hoc signed, not notarized. Test-only package with separate app identity; no update feed. Physical-device testing is not performed by this CI.\n' \
             "$GITHUB_REPOSITORY" "$GITHUB_SHA" "${PR_HEAD_SHA:-$GITHUB_SHA}" > BUILD.txt
         env:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}

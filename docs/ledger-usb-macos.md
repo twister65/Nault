@@ -6,6 +6,10 @@ On macOS Desktop only, the renderer uses the same Ledger WebHID SDK and account 
 
 The permission check requires the trusted local main frame and the chooser requires explicit user selection of a connected Ledger APDU HID interface (vendor 0x2c97, usage page 0xffa0). The permission descriptor in Electron 45.8.2 omits the physical chooser deviceId: devices with a USB serial number use vendor/product/serial identity, otherwise Electron uses the interface GUID. The custom consent is held only in main-process memory and cleared on document navigation, renderer termination or revocation; indistinguishable physical devices are not selectable. Electron handles serial-less ephemeral grants internally. No serial numbers, HID IDs or APDUs are logged by Nault's chooser. The Chromium HID blocklist remains enabled. Microphone, WebUSB, serial, screen capture, and unrelated HID devices remain denied. A USB selection requires a new user gesture on macOS; background reconnects do not open a chooser. No transaction or signature is retried automatically.
 
+## Apple Silicon CI
+
+The [macOS ARM64 camera test workflow](../.github/workflows/macos-arm64-camera-test.yml) builds test-only packages for relevant non-draft pull requests from this repository and on manual dispatch. The runner is macOS 15 ARM64 with Node.js 24, Python 3.11 and C++20, matching the validated local Apple Silicon build toolchain. The workflow verifies the camera and WebHID permission policies, Ledger regressions, app architecture and ad-hoc signature. It does not publish releases or enable the Intel macOS build.
+
 ## Local Apple Silicon test build
 
 Use Node.js 24 ARM64, Python 3.11 and Xcode or its Command Line Tools. From the PR branch checkout:

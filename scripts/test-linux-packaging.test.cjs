@@ -118,7 +118,23 @@ test('macOS ARM64 camera experiment stays isolated from production releases', ()
   assert.match(testWorkflow, /codesign --verify --deep --strict/);
   assert.match(testWorkflow, /github\.event\.pull_request\.head\.repo\.full_name == github\.repository/);
   assert.match(testWorkflow, /CSC_IDENTITY_AUTO_DISCOVERY: 'false'/);
-  const macBuildStep = require('js-yaml').load(testWorkflow).jobs['arm64-test'].steps.find(
+  const workflow = require('js-yaml').load(testWorkflow);
+  const macJob = workflow.jobs['arm64-test'];
+  assert.equal(macJob['runs-on'], 'macos-15');
+  assert.match(macJob.if, /github\.event_name == 'workflow_dispatch'/);
+  assert.match(macJob.if, /!github\.event\.pull_request\.draft/);
+  assert.doesNotMatch(macJob.if, /github\.head_ref|feat\/desktop-qr-camera/);
+  assert.ok(workflow.on.pull_request.paths.includes('src/**'));
+  assert.ok(workflow.on.pull_request.paths.includes('desktop-app/**'));
+  assert.ok(workflow.on.pull_request.paths.includes('scripts/**'));
+  assert.equal(workflow.permissions.contents, 'read');
+  assert.equal(macJob.env.CXXFLAGS, '-std=c++20');
+  assert.equal(macJob.steps.find(step => step.uses?.startsWith('actions/setup-node@')).with['node-version'], '24');
+  assert.equal(macJob.steps.find(step => step.uses?.startsWith('actions/setup-python@')).with['python-version'], '3.11');
+  assert.match(macJob.steps.find(step => step.name === 'Install locked dependencies and native modules').env.NODE_GYP_FORCE_PYTHON, /steps\.python\.outputs\.python-path/);
+  assert.match(testWorkflow, /scripts\/test-desktop-webhid\.test\.cjs/);
+  assert.doesNotMatch(testWorkflow, /macos-[^\s]+-intel|--x64|x86_64/);
+  const macBuildStep = macJob.steps.find(
     step => step.name === 'Build test-only ARM64 app with ad-hoc signature'
   );
   assert.equal(macBuildStep.env.CSC_FOR_PULL_REQUEST, 'true');
