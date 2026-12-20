@@ -97,6 +97,15 @@ describe('Release notes', () => {
         expect(pendingReleaseNotes('1.20.4', settings, store)).toBeNull();
     });
 
+    it('shows the QR and balance update once after upgrading from 1.20.4', () => {
+        store.setItem(marker, '1.20.4');
+        expect(pendingReleaseNotes('1.20.5', settings, store)).toBe('1.20.5');
+        expect(localizedReleaseNotes('1.20.5', 'en').summary).toContain('balance card');
+        expect(localizedReleaseNotes('1.20.5', 'fr').summary).toContain('caméra');
+        rememberReleaseNotes('1.20.5', store);
+        expect(pendingReleaseNotes('1.20.5', settings, store)).toBeNull();
+    });
+
     it('never blocks startup or acknowledgment if storage throws', () => {
         vi.spyOn(store, 'getItem').mockImplementation(() => {
             throw new Error('Storage unavailable');

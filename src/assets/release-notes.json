@@ -185,6 +185,22 @@
       "ja": "ローカルアシスタントがウォレットのバックアップと復元を案内します。スマートフォンのアカウントカードからもQRコードを読み取れます。日付はアプリの言語で表示されます。Nault は警告の前に自動受取の状況を確認し、Ledger で承認する受取額を表示します。",
       "ko": "로컬 도우미가 지갑 백업과 복원을 안내합니다. 모바일 계정 카드에서도 QR 스캐너를 사용할 수 있습니다. 날짜는 앱 언어에 맞게 표시됩니다. Nault는 경고 전에 자동 수신 여부를 확인하고 Ledger에서 승인할 수신 금액을 표시합니다.",
       "zh-CN": "本地助手指导您备份和恢复钱包。手机账户卡片上仍可使用二维码扫描功能。交易日期按应用语言显示。Nault 会在发出警告前核实自动收款状态，并显示需要在 Ledger 上确认的收款金额。"
+    },
+    "1.20.5": {
+      "en": "Scan a wallet QR code from the balance card before setup. Send and Address Book show the scanner button only when a camera is detected. Your balance refreshes more reliably after receiving Nano.",
+      "fr": "Avant la configuration, scannez le code QR du portefeuille depuis la carte du solde. Dans Envoyer et le carnet d’adresses, le bouton du lecteur apparaît uniquement si une caméra est détectée. Le solde s’actualise plus fiablement après réception de Nano.",
+      "es": "Antes de configurar la cartera, escanea su código QR desde la tarjeta de saldo. En Enviar y en la libreta de direcciones, el botón del lector solo aparece si se detecta una cámara. El saldo se actualiza con mayor fiabilidad al recibir Nano.",
+      "de": "Scanne den Wallet-QR-Code vor der Einrichtung über die Guthabenanzeige. Unter Senden und im Adressbuch erscheint die Scan-Taste nur, wenn eine Kamera erkannt wird. Nach dem Empfang von Nano wird das Guthaben zuverlässiger aktualisiert.",
+      "zh-HK": "設定前即可從餘額卡掃描錢包二維碼。傳送頁面和通訊錄只會在偵測到相機時顯示掃描按鈕。收到 Nano 後，餘額更新更可靠。",
+      "nb": "Skann lommebokens QR-kode fra saldokortet før oppsett. I Send og adresseboken vises skanneknappen bare når et kamera oppdages. Saldoen oppdateres mer pålitelig etter mottak av Nano.",
+      "da": "Scan tegnebogens QR-kode fra saldokortet før opsætning. I Send og adressebogen vises scanningsknappen kun, når der registreres et kamera. Saldoen opdateres mere pålideligt efter modtagelse af Nano.",
+      "nl": "Scan vóór het instellen de QR-code van de wallet via de saldokaart. Bij Verzenden en in het adresboek verschijnt de scanknop alleen als er een camera wordt gedetecteerd. Het saldo wordt na ontvangst van Nano betrouwbaarder bijgewerkt.",
+      "fi": "Skannaa lompakon QR-koodi saldokortista ennen käyttöönottoa. Lähetysnäkymässä ja osoitekirjassa skannauspainike näkyy vain, jos kamera havaitaan. Saldo päivittyy luotettavammin, kun vastaanotat Nanoa.",
+      "pt-BR": "Antes da configuração, leia o código QR da carteira pelo cartão de saldo. Em Enviar e no catálogo de endereços, o botão de leitura só aparece quando uma câmera é detectada. O saldo é atualizado com mais precisão após o recebimento de Nano.",
+      "it": "Prima della configurazione, scansiona il codice QR del portafoglio dalla scheda del saldo. In Invia e nella rubrica, il pulsante di scansione appare solo se viene rilevata una fotocamera. Il saldo si aggiorna in modo più affidabile dopo la ricezione di Nano.",
+      "ja": "初期設定前に残高カードからウォレットのQRコードを読み取れます。送信画面とアドレス帳では、カメラが検出された場合のみスキャンボタンが表示されます。Nano 受取後の残高更新の信頼性が向上しました。",
+      "ko": "설정 전에 잔액 카드에서 지갑 QR 코드를 스캔할 수 있습니다. 보내기 화면과 주소록에서는 카메라가 감지될 때만 스캔 버튼이 표시됩니다. Nano를 받은 후 잔액이 더 안정적으로 갱신됩니다.",
+      "zh-CN": "设置前即可从余额卡片扫描钱包二维码。发送页面和地址簿仅在检测到摄像头时显示扫描按钮。收到 Nano 后，余额更新更可靠。"
     }
   }
 }
