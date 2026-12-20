@@ -1,6 +1,7 @@
 'use strict';
 
 const { execFileSync, spawnSync } = require('node:child_process');
+const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
@@ -52,9 +53,30 @@ function main() {
   console.log('Nault embedded build commit:', sha ? sha.slice(0, 7) : 'unavailable');
   console.log('Nault embedded release version:', releaseVersion);
   const angularCli = require.resolve('@angular/cli/bin/ng.js');
-  const child = spawnSync(process.execPath, angularBuildArgs(config, sha, angularCli), {
-    cwd: root, stdio: 'inherit', env: process.env
-  });
+  const args = angularBuildArgs(config, sha, angularCli);
+  let directory;
+  let child;
+  try {
+    if (config === 'production') {
+      // Generate before Angular hashes the offline shell. Only HTTP headers
+      // can enforce frame-ancestors, so omit that directive from the meta tag.
+      const apache = fs.readFileSync(path.join(root, 'deploy/apache/nault-csp.conf'), 'utf8');
+      const match = apache.match(/^Header always set Content-Security-Policy "([^"<>\n]+); frame-ancestors 'none'"$/m);
+      const html = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8');
+      const charset = '<meta charset="utf-8">';
+      if (!match || !html.includes(charset)) throw new Error('Cannot embed PWA security policy');
+      directory = fs.mkdtempSync(path.join(root, '.pwa-'));
+      const index = path.join(directory, 'index.html');
+      fs.writeFileSync(index, html.replace(charset, () =>
+        charset + `\n  <meta http-equiv="Content-Security-Policy" content="${match[1]}">`));
+      args.push('--index', path.relative(root, index));
+    }
+    child = spawnSync(process.execPath, args, {
+      cwd: root, stdio: 'inherit', env: process.env
+    });
+  } finally {
+    if (directory) fs.rmSync(directory, { recursive: true, force: true });
+  }
   if (child.error) throw child.error;
   if (child.signal) {
     console.error('Angular build interrupted by', child.signal);

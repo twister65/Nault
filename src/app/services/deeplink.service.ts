@@ -4,6 +4,7 @@ import { UtilService } from './util.service';
 import { NotificationService } from './notification.service';
 import { WalletService } from './wallet.service';
 import { RemoteSignService } from './remote-sign.service';
+import { WALLET_QR_PREFIX, parseWalletQr } from './wallet-qr-transfer';
 
 @Injectable()
 export class DeeplinkService {
@@ -17,6 +18,11 @@ export class DeeplinkService {
   ) { }
 
   navigate(deeplink: string): boolean {
+    if (deeplink.startsWith(WALLET_QR_PREFIX)) {
+      try { parseWalletQr(deeplink); } catch { return false; }
+      void this.router.navigate(['import-wallet'], { info: { walletQr: deeplink } });
+      return true;
+    }
     const nano_scheme = /^(nano|nanorep|nanoseed|nanokey|nanosign|nanoprocess|https):.+$/g;
 
     if (this.util.account.isValidAccount(deeplink)) {

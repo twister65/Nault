@@ -16,6 +16,9 @@ export interface RpcServerOption {
   api: string | null;
   ws: string | null;
   auth: string | null;
+  // Credential required even when its value is no longer available after reload.
+  // Never treat this RPC as a public failover candidate.
+  authRequired?: boolean;
   shouldRandom: boolean;
   allowFailover?: boolean;
   failoverTarget?: boolean;
@@ -40,6 +43,9 @@ export interface AppSettings {
   pendingOption: string;
   decentralizedAliasesOption: string;
   serverName: string;
+  // Only private/custom/offline selections are pinned. A public node selected
+  // manually stays preferred while healthy, but can fail over if RPC fails.
+  serverPinned: boolean;
   serverAPI: string | null;
   serverWS: string | null;
   serverAuth: string | null;
@@ -73,6 +79,7 @@ export class AppSettingsService {
     pendingOption: 'amount',
     decentralizedAliasesOption: 'disabled',
     serverName: 'twister32-rsnano',
+    serverPinned: false,
     serverAPI: null,
     serverWS: null,
     serverAuth: null,
@@ -97,6 +104,8 @@ export class AppSettingsService {
     });
   private readonly localNodeStoreKey = 'nanovault-rpc-local-nodes';
   private localNodes: RpcServerOption[] = [];
+  // RPC credentials are session-memory-only. They never enter localStorage.
+  private readonly localAuth = new Map<string, { endpoint: string; token: string }>();
   private rankedEndpoints: string[] | null = null;
   // Session-local capability quarantine: metadata success cannot clear a
   // required wallet RPC failure. Explicit manual selection remains possible.
@@ -126,6 +135,18 @@ export class AppSettingsService {
     ];
   }
 
+  private persistLocalNodes(): void {
+    // Whitelist persisted fields. In-memory auth tokens must not be copied
+    // into browser storage, even if an imported legacy object contains one.
+    const entries = this.localNodes.map(node => ({
+      name: node.name, value: node.value, api: node.api, ws: node.ws,
+      isLocal: true, shouldRandom: false,
+      authRequired: node.authRequired === true,
+      allowFailover: node.allowFailover === true
+    }));
+    localStorage.setItem(this.localNodeStoreKey, JSON.stringify(entries));
+  }
+
   private loadLocalNodes(): void {
     try {
       const parsed: unknown = JSON.parse(localStorage.getItem(this.localNodeStoreKey) || '[]');
@@ -140,38 +161,57 @@ export class AppSettingsService {
           if (node.ws) secureEndpoint(node.ws, 'ws');
           return true;
         } catch (_) { return false; }
-      }).map(node => ({
-        name: node.name, value: node.value, api: node.api, ws: node.ws || null,
-        auth: typeof node.auth === 'string' && node.auth.trim() ? node.auth : null,
-        shouldRandom: false, isLocal: true,
-        // Treat a configured local public-compatible node like an official
-        // candidate, but NEVER probe or fail over to an authenticated RPC.
-        allowFailover: !!node.ws && !node.auth
-      }));
+      }).map(node => {
+        const remembered = this.localAuth.get(node.value);
+        const token = remembered?.endpoint === node.api ? remembered.token : null;
+        const authRequired = node.authRequired === true || !!token ||
+          (typeof node.auth === 'string' && !!node.auth.trim());
+        return {
+          name: node.name, value: node.value, api: node.api, ws: node.ws || null,
+          // Discard legacy storage credentials and never reuse a live token
+          // if the stored endpoint hostname has changed.
+          auth: token, authRequired, shouldRandom: false, isLocal: true,
+          allowFailover: !!node.ws && !authRequired
+        };
+      });
     } catch (_) { this.localNodes = []; }
+    // One-time cleanup of previously persisted plaintext node credentials.
+    this.persistLocalNodes();
     this.serverOptions = this.buildServerOptions();
   }
 
-  saveLocalNode(name: string, api: string, ws: string | null, auth: string | null, existingId?: string): string {
+  saveLocalNode(name: string, api: string, ws: string | null, auth: string | null,
+    existingId?: string, legacyAuthRequired = false): string {
     const rpc = secureEndpoint(api, 'rpc');
     const websocket = ws && ws.trim() ? secureEndpoint(ws, 'ws') : null;
     const id = existingId && this.localNodes.some(node => node.value === existingId)
       ? existingId : 'local-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    const previous = this.localNodes.find(node => node.value === id);
+    const remembered = this.localAuth.get(id);
+    // Never inherit a token if editing a local node changes its RPC URL.
+    // The operator must explicitly re-enter the credential for the new host.
+    if (remembered && remembered.endpoint !== rpc) this.localAuth.delete(id);
+    if (auth && auth.trim()) this.localAuth.set(id, { endpoint: rpc, token: auth });
+    const token = this.localAuth.get(id)?.token || null;
+    const authRequired = legacyAuthRequired || !!token ||
+      previous?.authRequired === true;
     const entry: RpcServerOption = {
       name: name.trim() || new URL(rpc).hostname,
-      value: id, api: rpc, ws: websocket, auth: auth || null,
+      value: id, api: rpc, ws: websocket,
+      auth: token, authRequired,
       shouldRandom: false, isLocal: true,
-      allowFailover: !!websocket && !auth
+      allowFailover: !!websocket && !authRequired
     };
     this.localNodes = [...this.localNodes.filter(node => node.value !== id), entry];
-    localStorage.setItem(this.localNodeStoreKey, JSON.stringify(this.localNodes));
+    this.persistLocalNodes();
     this.serverOptions = this.buildServerOptions();
     return id;
   }
 
   removeLocalNode(id: string): void {
+    this.localAuth.delete(id);
     this.localNodes = this.localNodes.filter(node => node.value !== id);
-    localStorage.setItem(this.localNodeStoreKey, JSON.stringify(this.localNodes));
+    this.persistLocalNodes();
     this.serverOptions = this.buildServerOptions();
   }
 
@@ -216,13 +256,23 @@ export class AppSettingsService {
   loadAppSettings(systemLocale?: string | null) {
     let settings: AppSettings = this.settings;
     const settingsStore = localStorage.getItem(this.storeKey);
+    let legacyCustomAuthRequired = false;
     if (settingsStore) {
-      settings = JSON.parse(settingsStore);
-      // Preserve explicit The best node selections independently of the
-      // (unrelated) PoW "best" setting. The initial default is RsNano already,
-      // so the old random+best legacy migration would now erase a real choice.
+      const stored = JSON.parse(settingsStore) as AppSettings;
+      legacyCustomAuthRequired = typeof stored.serverAuth === 'string' &&
+        !!stored.serverAuth.trim();
+      // Never restore a persisted RPC credential. Preserve only the current
+      // tab's in-memory credential until loadServerSettings selects its node.
+      const { serverAuth: _discardedCredential, ...safeSettings } = stored;
+      settings = { ...this.settings, ...safeSettings };
     }
     this.settings = Object.assign(this.settings, settings);
+    // Migrate old cleartext preferences only AFTER applying their saved
+    // non-secret fields. Never overwrite the user's selected RPC with defaults.
+    if (legacyCustomAuthRequired) this.saveAppSettings();
+    // Older saved settings predate explicit node pinning. Never treat a legacy
+    // missing field as an instruction to pin or to override a user preference.
+    this.settings.serverPinned = this.settings.serverPinned === true;
     // One-time migration of the old null default. Later explicit blank/custom
     // selections remain under user control.
     if (localStorage.getItem(this.defaultRepresentativeMigrationKey) !== '1') {
@@ -237,7 +287,8 @@ export class AppSettingsService {
     // individually selectable local entries. No private node is published to GitHub.
     if (this.settings.serverName === 'custom' && this.settings.serverAPI) {
       try {
-        const id = this.saveLocalNode('', this.settings.serverAPI, this.settings.serverWS, this.settings.serverAuth);
+        const id = this.saveLocalNode('', this.settings.serverAPI, this.settings.serverWS,
+          null, undefined, legacyCustomAuthRequired);
         this.settings.serverName = id;
         this.saveAppSettings();
       } catch (_) { /* Keep malformed legacy settings for manual correction. */ }
@@ -287,9 +338,8 @@ export class AppSettingsService {
     // Persist normalization only for an existing saved preference, without
     // changing the user's server, PoW or wallet settings.
     if (settingsStore && settings.language !== this.settings.language) {
-      localStorage.setItem(this.storeKey, JSON.stringify({
-        ...settings, language: this.settings.language
-      }));
+      // Also use the credential-scrubbing writer for locale migrations.
+      this.saveAppSettings();
     }
 
     this.loadServerSettings();
@@ -299,11 +349,22 @@ export class AppSettingsService {
 
   loadServerSettings() {
     const matching = this.serverOptions.find(node => node.value === this.settings.serverName);
+    // Migrate explicit public-node pins written by the earlier PR #147 Preview:
+    // these prevented failover even after both WS and RPC were unreachable.
+    // The preference remains selected until a real RPC failure occurs.
+    if (this.settings.serverName === 'random' ||
+        (matching?.allowFailover && matching.ws && !matching.auth)) {
+      this.settings.serverPinned = false;
+    }
     if (this.settings.serverName === 'random') {
       this.pendingBestStartupSelection = !this.rankedEndpoints?.length;
       const availableRank = this.getRankedFallbackEndpoints('');
       const best = this.serverOptions.find(node =>
         node.api === availableRank?.[0] && node.allowFailover && !!node.ws && !node.auth) ||
+        // After a successful failover, keep the last valid The best endpoint
+        // across reloads while the background ranking is still pending.
+        this.serverOptions.find(node => node.api === this.settings.serverAPI &&
+          node.allowFailover && !!node.ws && !node.auth) ||
         this.officialNodes.find(node => node.value === 'twister32-rsnano');
       this.settings.serverAPI = best?.api || null;
       this.settings.serverWS = best?.ws || null;
@@ -332,9 +393,11 @@ export class AppSettingsService {
 
   // A successful RPC failover updates persisted settings and announces its
   // WebSocket endpoint. A stale in-flight request cannot undo another switch.
-  // Never rotate a user-configured private RPC or Offline Mode.
+  // Explicit public nodes may fail over on confirmed RPC failure; authenticated
+  // private/custom RPCs and Offline Mode never rotate to public alternatives.
   activateFailover(expectedName: string, expectedApi: string, nextApi: string): boolean {
-    if (expectedName === 'custom' || expectedName === 'offline') return false;
+    if (expectedName === 'custom' || expectedName === 'offline' ||
+        this.settings.serverPinned === true) return false;
     const previous = this.serverOptions.find(server => server.api === expectedApi &&
       server.allowFailover && (expectedName === 'random' || server.value === expectedName));
     const next = this.serverOptions.find(server => server.api === nextApi &&
@@ -344,7 +407,12 @@ export class AppSettingsService {
         this.settings.serverName !== expectedName || this.settings.serverAPI !== expectedApi ||
         this.settings.serverAuth) return false;
 
-    this.setAppSettings({ serverName: next.value, serverAPI: next.api, serverWS: next.ws, serverAuth: null });
+    // Keep an explicit The best mode as The best, even after it selects a
+    // healthy fallback. Otherwise each recovery silently becomes manual mode.
+    this.setAppSettings({
+      serverName: expectedName === 'random' ? 'random' : next.value,
+      serverAPI: next.api, serverWS: next.ws, serverAuth: null
+    });
     this.serverFailover$.next({ previousName: previous.name, nextName: next.name });
     return true;
   }
@@ -365,7 +433,9 @@ export class AppSettingsService {
   }
 
   saveAppSettings() {
-    localStorage.setItem(this.storeKey, JSON.stringify(this.settings));
+    // Never persist RPC Authorization credentials, including legacy imports.
+    const { serverAuth: _credential, ...safeSettings } = this.settings;
+    localStorage.setItem(this.storeKey, JSON.stringify(safeSettings));
   }
 
   getAppSetting<K extends keyof AppSettings>(key: K): AppSettings[K] | null {
@@ -396,6 +466,7 @@ export class AppSettingsService {
     localStorage.removeItem(this.storeKey);
     localStorage.removeItem(this.localNodeStoreKey);
     this.localNodes = [];
+    this.localAuth.clear();
     this.serverOptions = this.buildServerOptions();
     this.rankedEndpoints = null;
     this.pendingBestStartupSelection = false;
@@ -415,6 +486,7 @@ export class AppSettingsService {
       pendingOption: 'amount',
       decentralizedAliasesOption: 'disabled',
       serverName: 'twister32-rsnano',
+      serverPinned: false,
       serverAPI: null,
       serverWS: null,
       serverAuth: null,

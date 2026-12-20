@@ -14,9 +14,9 @@ If secure WebCrypto is unavailable, parameters are unknown, the password is too 
 
 ## Compatibility and migration
 
-1. Legacy CryptoJS/OpenSSL backups remain readable with their original password. Unlocking a legacy wallet does **not** migrate it automatically.
+1. Legacy CryptoJS/OpenSSL backups remain readable with their original password. Unlock requires a different password (minimum 12 characters) and backup confirmation before a v2 session can open.
 2. New software wallets are encrypted as v2 **before** a success notification is displayed. Backups triggered while accounts are being discovered must not write secrets in plaintext.
-3. Explicitly importing a legacy backup preserves its ciphertext; changing its password afterward allows migration to the new format.
+3. Import requires the same migration. The original backup file remains unchanged.
 4. Rotating the password of a legacy wallet requires confirmation that a **verified recovery backup** exists and replaces only local storage. Earlier exports retain their old password.
 5. A key-derivation, encryption, or storage-write error must not replace the previous copy. Derived accounts and addresses remain unchanged.
 6. Never use a real seed in tests, logs, screenshots, HAR files, comments, or examples.
@@ -26,7 +26,7 @@ Backup confirmation is a user declaration, **not** cryptographic verification. P
 ## Mandatory validation plan
 
 - Karma/Jasmine tests: distinct salts/nonces, dummy-secret round trip, incorrect password, tampered ciphertext, incorrect type, unknown version, legacy compatibility, no plaintext writes, and rollback after failure.
-- Dummy migration: legacy backup → unlock → unchanged export → explicitly confirmed password rotation → v2 storage → restart → same accounts/addresses → restoration of the v1 backup using its original password.
+- Dummy migration: legacy backup → confirm backup and new password → unlock → v2 storage → restart → same accounts/addresses → restoration of the v1 backup using its original password.
 - Formats: `seed`, `privateKey`, `expandedKey`, multiple account indices, URL/QR. Check QR code size.
 - Platforms: ChromeOS, offline PWA, Android, Electron on Linux and Windows, macOS x64/arm64 builds. Verify `crypto.subtle` availability.
 - Gates: Angular 22 build, lint, Karma/Jasmine, CodeQL Advanced v4, restoration tests, security review, and green CI. No deployment or merge without validation and approval.

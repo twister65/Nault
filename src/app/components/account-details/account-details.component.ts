@@ -1,6 +1,6 @@
 import {Component, OnDestroy, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute, ChildActivationEnd, Router, NavigationEnd} from '@angular/router';
-import {formatDate} from '@angular/common';
+import { transactionDates } from '../../transaction-dates';
 import {AddressBookService, AddressBookEntry} from '../../services/address-book.service';
 import {ApiService} from '../../services/api.service';
 import {NotificationService} from '../../services/notification.service';
@@ -95,8 +95,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
   instantAutoRefreshAllowed = true;
   shouldQueueAutoRefresh = false;
   autoRefreshReasonBlockUpdate: ReceivableBlockUpdate | null = null;
-  dateStringToday = '';
-  dateStringYesterday = '';
+  dates = transactionDates(this.translocoService.getActiveLang());
 
   // Remote signing
   addressBookResults$ = new BehaviorSubject<AddressBookEntry[]>([]);
@@ -535,12 +534,12 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
             local_timestamp: transaction.local_timestamp,
             local_date_string: (
                 transaction.local_timestamp
-              ? formatDate(transaction.local_timestamp * 1000, 'MMM d, y', 'en-US')
+              ? this.dates.date(transaction.local_timestamp * 1000)
               : 'N/A'
             ),
             local_time_string: (
                 transaction.local_timestamp
-              ? formatDate(transaction.local_timestamp * 1000, 'HH:mm:ss', 'en-US')
+              ? this.dates.time(transaction.local_timestamp * 1000)
               : ''
             ),
             addressBookName: (
@@ -623,13 +622,6 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
     this.qrCodeImage = qrCode;
   }
 
-  updateTodayYesterdayDateStrings() {
-    const unixTimeNow = Date.now();
-
-    this.dateStringToday = formatDate( unixTimeNow, 'MMM d, y', 'en-US' );
-    this.dateStringYesterday = formatDate( unixTimeNow - 86400000, 'MMM d, y', 'en-US' );
-  }
-
   async getAccountHistory(accountID: string, resetPage = true) {
     if (resetPage) {
       this.accountHistory = [];
@@ -638,7 +630,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
 
     this.loadingTxList = true;
     try {
-    this.updateTodayYesterdayDateStrings();
+    this.dates = transactionDates(this.translocoService.getActiveLang());
 
     const history = await this.api.accountHistory(accountID, this.pageSize, true);
 
@@ -659,13 +651,13 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
       this.accountHistory = history.history.map(h => {
         h.local_date_string = (
             h.local_timestamp
-          ? formatDate(h.local_timestamp * 1000, 'MMM d, y', 'en-US')
+          ? this.dates.date(h.local_timestamp * 1000)
           : 'N/A'
         );
 
         h.local_time_string = (
             h.local_timestamp
-          ? formatDate(h.local_timestamp * 1000, 'HH:mm:ss', 'en-US')
+          ? this.dates.time(h.local_timestamp * 1000)
           : ''
         );
 
@@ -1273,7 +1265,10 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
   }
 
   // open qr reader modal
+  cameraAvailable(): boolean { return this.qrModalService.cameraAvailable(); }
+
   openQR(reference: string, type: QRType) {
+    if (!this.cameraAvailable()) return;
     const qrResult = this.qrModalService.openQR(reference, type);
     qrResult.then((data) => {
       switch (data.reference) {

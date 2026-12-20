@@ -10,8 +10,10 @@
           @if (ledgerService.transportMode === 'Bluetooth' && ledgerStatus.statusText &&
                (ledgerStatus.statusText.includes('pairing') ||
                 ledgerStatus.statusText.includes('authentication') ||
+                ledgerStatus.statusText.includes('Connection already in progress.') ||
+                ledgerStatus.statusText.includes('GATT operation already in progress.') ||
                 ledgerStatus.statusText.includes('Nano app is not open'))) {
-            <div class="label secondary uk-text-warning">{{ ledgerStatus.statusText }}</div>
+            <div class="label secondary uk-text-warning">{{ localizedLedgerStatusText }}</div>
           }
           <div class="label secondary">
             @if (canReconnectUsb) {
@@ -60,7 +62,7 @@
       </div>
     }
     @if (( ledgerStatus.status === 'ready' )) {
-      <div class="nav-status-row interactable" (click)="reloadLedger()">
+      <div class="nav-status-row interactable" (click)="checkReadyLedger()">
         <div class="status-icon">
           <span class="uk-text-success" uk-icon="icon: bolt; ratio: 1.2;"></span>
         </div>
@@ -127,11 +129,14 @@
     <div class="uk-modal-body">
       <input #passwordInput autofocus type="password" [(ngModel)]="unlockPassword" (keyup.enter)="unlockWallet()"
         [class]="{ 'uk-input': true, 'password-input': true, 'uk-form-danger': !mayAttemptUnlock }"
-        [placeholder]="( mayAttemptUnlock ? 'Enter wallet password' : 'Incorrect password' )"
+        [placeholder]="(mayAttemptUnlock ? 'ui-ledger.enter-wallet-password' : 'ui-notifications.password-invalid') | transloco" autocomplete="current-password"
         [disabled]="!mayAttemptUnlock"
         >
+      @if (walletService.isLegacySoftwareWallet()) {
+        <app-legacy-password [form]="migration"></app-legacy-password>
+      }
     </div>
-    @if (deviceUnlockSupported && deviceUnlock.has('wallet') && walletService.getDeviceUnlockBinding()) {
+    @if (!walletService.isLegacySoftwareWallet() && deviceUnlockSupported && deviceUnlock.has('wallet') && walletService.getDeviceUnlockBinding()) {
       <div class="uk-modal-body uk-padding-small">
         <button type="button" class="uk-button uk-button-default uk-width-1-1"
           [disabled]="deviceUnlockBusy || !mayAttemptUnlock"
@@ -140,7 +145,7 @@
     }
     <div class="uk-modal-footer uk-text-right nlt-button-group">
       <button class="uk-button uk-button-default uk-modal-close" type="button">{{ 'general.cancel' | transloco }}</button>
-      <button class="uk-button uk-button-primary" type="button" (click)="unlockWallet()" [disabled]="!mayAttemptUnlock">{{ 'ui-ledger.unlock' | transloco }}</button>
+      <button class="uk-button uk-button-primary" type="button" (click)="unlockWallet()" [disabled]="!mayAttemptUnlock || (walletService.isLegacySoftwareWallet() && !migration.valid(unlockPassword))">{{ (walletService.isLegacySoftwareWallet() ? 'ui-manage-wallet.password-update' : 'ui-ledger.unlock') | transloco }}</button>
     </div>
   </div>
 </div>

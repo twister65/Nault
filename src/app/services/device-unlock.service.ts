@@ -184,18 +184,43 @@ export class DeviceUnlockService {
     const id = base64url(new Uint8Array(created.rawId));
     const output = prfValue(created) || await this.evaluate(id, salt);
     const iv = randomBytes(12);
-    const encrypted = await secureCrypto().subtle.encrypt(
-      { name: 'AES-GCM', iv, additionalData: additionalData(purpose, digest) },
-      await wrappingKey(output), new TextEncoder().encode(password)
-    );
-    const record: WrappedPassword = {
-      v: 1, id, salt: base64url(salt), iv: base64url(iv),
-      binding: digest, data: base64url(new Uint8Array(encrypted))
-    };
-    if (JSON.stringify(record).length > MAX_STORAGE_LENGTH) throw new Error('Invalid unlock record');
-    // Enrollment must only be triggered after a verified password unlock.
-    // Existing enrollment is never overwritten unless all steps succeed.
-    localStorage.setItem(keyName(purpose), JSON.stringify(record));
+    const plaintext = new TextEncoder().encode(password);
+    try {
+      const encrypted = await secureCrypto().subtle.encrypt(
+        { name: 'AES-GCM', iv, additionalData: additionalData(purpose, digest) },
+        await wrappingKey(output), plaintext
+      );
+
+      // A successful WebAuthn create() does not guarantee that the same device
+      // can later perform get() with PRF (notably some Windows Hello versions).
+      // Require a fresh assertion to decrypt the actual enrollment ciphertext
+      // before persisting anything. Never compare or log raw PRF secrets.
+      const verifiedOutput = await this.evaluate(id, salt);
+      let verifiedPlaintext: Uint8Array;
+      try {
+        verifiedPlaintext = new Uint8Array(await secureCrypto().subtle.decrypt(
+          { name: 'AES-GCM', iv, additionalData: additionalData(purpose, digest) },
+          await wrappingKey(verifiedOutput), encrypted
+        ));
+      } catch {
+        throw new Error('Device cannot reproduce secure PRF unlock');
+      }
+      if (verifiedPlaintext.length !== plaintext.length ||
+          verifiedPlaintext.some((byte, index) => byte !== plaintext[index])) {
+        throw new Error('Device cannot reproduce secure PRF unlock');
+      }
+
+      const record: WrappedPassword = {
+        v: 1, id, salt: base64url(salt), iv: base64url(iv),
+        binding: digest, data: base64url(new Uint8Array(encrypted))
+      };
+      if (JSON.stringify(record).length > MAX_STORAGE_LENGTH) throw new Error('Invalid unlock record');
+      // Keep any existing enrollment unchanged unless both WebAuthn ceremonies
+      // and the authenticated decryption succeed. Password unlock is unaffected.
+      localStorage.setItem(keyName(purpose), JSON.stringify(record));
+    } finally {
+      plaintext.fill(0);
+    }
   }
 
   async unlock(purpose: DeviceUnlockPurpose, binding: string): Promise<string> {

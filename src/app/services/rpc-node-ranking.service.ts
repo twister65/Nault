@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, TimeoutError } from 'rxjs';
+import { recordDiagnostic } from './diagnostic-report';
 import { timeout } from 'rxjs/operators';
 import { AppSettingsService, RpcServerOption } from './app-settings.service';
 import { RpcTransportService } from './rpc-transport.service';
@@ -86,6 +87,7 @@ export class RpcNodeRankingService {
         health = 'unavailable';
       }
     } catch (error) {
+      if (error instanceof TimeoutError) recordDiagnostic('pow-probe-timeout');
       const status = (error && typeof error === 'object' && 'status' in error)
         ? (error as { status?: number }).status : null;
       // A network interruption or timeout is not proof of missing PoW support.

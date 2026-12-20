@@ -6,7 +6,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential python3 pkg-config libudev-dev libusb-1.0-0-dev \
     && rm -rf /var/lib/apt/lists/*
 COPY package.json package-lock.json ./
-COPY scripts/prepare-glob-compat.cjs scripts/glob-legacy-compat.cjs ./scripts/
+COPY scripts/prepare-glob-compat.cjs scripts/glob-legacy-compat.cjs \
+     scripts/prepare-nanocurrency-web-compat.cjs ./scripts/
 RUN npm ci --legacy-peer-deps --no-audit --no-fund
 COPY . .
 # Angular 13/webpack requires this only during compilation, not in the web server.
