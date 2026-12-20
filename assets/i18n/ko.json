@@ -887,10 +887,10 @@
     "tip-password": "비밀번호를 잊어버린 경우, 저장된 복구 시드나 문구를 이용해 지갑을 복원할 수 있습니다.",
     "tip-ledger": "연결 또는 연결 해제 후 상태를 새로 고치려면 왼쪽의 Ledger 상태 영역을 클릭하세요.",
     "confirm-overwrite": "교체 확인",
-    "overwrite-ledger-before": "Ledger 지갑은 이미 Nault에 구성되어 있습니다. 이것은",
-    "overwrite-ledger-strong": "저장된 계정을 연결된 Ledger의 계정으로 교체합니다.",
+    "overwrite-ledger-before": "Nault에 이미 지갑이 구성되어 있습니다. 이 작업은",
+    "overwrite-ledger-strong": "저장된 계정을 연결된 Ledger의 계정으로 교체합니다",
     "overwrite-ledger-after": "귀하의 자금과 Ledger 장치는 변경되지 않습니다. 현재 지갑을 유지하려면 취소하세요.",
-    "overwrite-software-strong": "현재 구성된 지갑을 교체하세요",
+    "overwrite-software-strong": "현재 구성된 지갑을 교체합니다",
     "import-wallet": "지갑 가져오기"
   },
   "ui-receive-extra": {

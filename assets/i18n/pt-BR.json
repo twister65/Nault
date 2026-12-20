@@ -887,10 +887,10 @@
     "tip-password": "Se você esquecer sua senha, poderá restaurar sua carteira usando sua semente ou frase de recuperação salva.",
     "tip-ledger": "Clique na área de status do Ledger à esquerda para atualizar seu status após conectá-lo ou desconectá-lo.",
     "confirm-overwrite": "Confirme a substituição",
-    "overwrite-ledger-before": "Uma carteira Ledger já está configurada em Nault. Isto irá",
-    "overwrite-ledger-strong": "substitua suas contas salvas pelas do Ledger conectado",
+    "overwrite-ledger-before": "Uma carteira já está configurada em Nault. Esta operação irá",
+    "overwrite-ledger-strong": "substituir suas contas salvas pelas do Ledger conectado",
     "overwrite-ledger-after": "Seus fundos e dispositivos Ledger não serão alterados. Cancele para manter a carteira atual.",
-    "overwrite-software-strong": "substitua sua carteira atualmente configurada",
+    "overwrite-software-strong": "substituir a carteira atualmente configurada",
     "import-wallet": "Importar carteira"
   },
   "ui-receive-extra": {

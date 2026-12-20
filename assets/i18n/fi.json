@@ -887,10 +887,10 @@
     "tip-password": "Jos unohdat salasanasi, voit palauttaa lompakkosi käyttämällä tallennettua palautussiementä tai lauseketta.",
     "tip-ledger": "Napsauta vasemmalla olevaa Ledger-tila-aluetta päivittääksesi sen tilan yhdistämisen tai yhteyden katkaisun jälkeen.",
     "confirm-overwrite": "Vahvista vaihto",
-    "overwrite-ledger-before": "Ledger-lompakko on jo määritetty Nault:ssä. Tämä tulee",
-    "overwrite-ledger-strong": "korvaa tallennetut tilit yhdistetyn Ledger tilillä",
+    "overwrite-ledger-before": "Naultissa on jo määritetty lompakko. Tämä toiminto",
+    "overwrite-ledger-strong": "korvaa sen tallennetut tilit yhdistetyn Ledger-laitteen tileillä",
     "overwrite-ledger-after": "Varojasi ja Ledger-laitteitasi ei muuteta. Peruuta säilyttääksesi nykyinen lompakko.",
-    "overwrite-software-strong": "vaihda tällä hetkellä määritetty lompakkosi",
+    "overwrite-software-strong": "korvaa nykyisen lompakkosi",
     "import-wallet": "Tuo lompakko"
   },
   "ui-receive-extra": {

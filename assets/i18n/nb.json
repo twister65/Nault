@@ -887,10 +887,10 @@
     "tip-password": "Hvis du glemmer passordet ditt, kan du gjenopprette lommeboken din ved å bruke ditt lagrede gjenopprettingsfrø eller frase.",
     "tip-ledger": "Klikk på Ledger-statusområdet til venstre for å oppdatere statusen etter tilkobling eller frakobling.",
     "confirm-overwrite": "Bekreft utskifting",
-    "overwrite-ledger-before": "En Ledger-lommebok er allerede konfigurert i Nault. Dette vil",
-    "overwrite-ledger-strong": "erstatt dens lagrede kontoer med kontoene til den tilkoblede Ledger",
+    "overwrite-ledger-before": "En lommebok er allerede konfigurert i Nault. Dette vil",
+    "overwrite-ledger-strong": "erstatte dens lagrede kontoer med kontoene til den tilkoblede Ledger",
     "overwrite-ledger-after": "Dine midler og Ledger-enheter vil ikke bli endret. Avbryt for å beholde gjeldende lommebok.",
-    "overwrite-software-strong": "erstatt din nåværende konfigurerte lommebok",
+    "overwrite-software-strong": "erstatte din nåværende konfigurerte lommebok",
     "import-wallet": "Importer lommebok"
   },
   "ui-receive-extra": {

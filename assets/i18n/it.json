@@ -887,10 +887,10 @@
     "tip-password": "Se dimentichi la password, puoi ripristinare il tuo portafoglio utilizzando il seme o la frase di ripristino salvata.",
     "tip-ledger": "Fare clic sull'area di stato Ledger a sinistra per aggiornarne lo stato dopo averlo connesso o disconnesso.",
     "confirm-overwrite": "Conferma sostituzione",
-    "overwrite-ledger-before": "Un portafoglio Ledger è già configurato in Nault. Questo lo farà",
+    "overwrite-ledger-before": "Un portafoglio è già configurato in Nault. Questa operazione andrà a",
     "overwrite-ledger-strong": "sostituire i suoi account salvati con quelli del Ledger connesso",
     "overwrite-ledger-after": "I tuoi fondi e i dispositivi Ledger non verranno modificati. Annulla per mantenere il portafoglio corrente.",
-    "overwrite-software-strong": "sostituisci il tuo portafoglio attualmente configurato",
+    "overwrite-software-strong": "sostituire il portafoglio attualmente configurato",
     "import-wallet": "Importa portafoglio"
   },
   "ui-receive-extra": {
