@@ -11,7 +11,12 @@
       "save": "Wie bewahre ich die Datei auf?",
       "file": "Nault-Datei",
       "words": "Wiederherstellungsphrase oder Seed",
-      "qr": "QR-Code"
+      "qr": "QR-Code",
+      "ledger-windows": "Ledger Nano X per Bluetooth® unter Windows (Desktop)",
+      "ledger-pairing": "Bereits gekoppelt, aber Verbindung schlägt fehl",
+      "ledger-busy": "Eine Verbindung wird bereits hergestellt",
+      "ledger-app-closed": "Die Nano-App ist geschlossen",
+      "ledger-reset-pairings": "Kopplung schlägt weiterhin fehl"
     },
     "reply": {
       "start": "Was möchtest du tun?",
@@ -21,7 +26,12 @@
       "save": "Bewahre die verschlüsselte Datei offline und das Passwort separat auf. Behalte das alte Gerät, bis du die wiederhergestellten Adressen geprüft hast.",
       "file": "Schließe die Hilfe. Importiere die Datei in der Wallet-Einrichtung. Gib das Passwort nur in Nault ein. Prüfe die Adressen.",
       "words": "Schließe die Hilfe. Wähle in der Wallet-Einrichtung das passende Format. Gib die geheimen Daten unbeobachtet und nur in Nault ein. Prüfe die Adressen.",
-      "qr": "Schließe die Hilfe. Importiere in der Wallet-Einrichtung eine verschlüsselte Wallet per QR-Code. Scanne den Exportcode und gib das Passwort nur in Nault ein."
+      "qr": "Schließe die Hilfe. Importiere in der Wallet-Einrichtung eine verschlüsselte Wallet per QR-Code. Scanne den Exportcode und gib das Passwort nur in Nault ein.",
+      "ledger-windows": "Nault Desktop (Electron) — Diese Hilfe gilt für den Ledger Nano X unter Windows. Der Nano S Plus verwendet USB, nicht Bluetooth. Welches Problem liegt vor?",
+      "ledger-pairing": "Wenn Windows den Nano X als gekoppelt anzeigt, Nault ihn aber nicht authentifizieren kann, lesen Sie zuerst diese Schritte. Schließen Sie Nault und andere Ledger-Apps. Trennen Sie das USB-Kabel, entsperren Sie den Nano X und aktivieren Sie Bluetooth. Entfernen Sie unter Windows-Einstellungen > Bluetooth und Geräte die alte Kopplung des Nano X und koppeln Sie ihn erneut vom Startbildschirm des Ledger aus. Bestätigen Sie nur bei übereinstimmenden Codes auf beiden Anzeigen. Öffnen Sie die Nano-App, starten Sie Nault erneut und wählen Sie die Bluetooth-Wiederverbindung. Prüfen Sie nach einer unterbrochenen Überweisung den Verlauf, bevor Sie erneut senden.",
+      "ledger-busy": "Wenn bereits eine Verbindung hergestellt wird, schließen Sie Nault vollständig sowie andere Ledger-Apps. Deaktivieren Sie Bluetooth in Windows etwa 10 Sekunden lang, schalten Sie den Nano X aus und danach Bluetooth und den Ledger wieder ein. Entsperren Sie ihn, öffnen Sie die Nano-App, starten Sie Nault erneut und versuchen Sie einmal, die Verbindung wiederherzustellen. Falls dies fehlschlägt, folgen Sie den Kopplungsschritten.",
+      "ledger-app-closed": "Entsperren Sie den Ledger und öffnen Sie darauf die Nano-App. Schließen Sie diese Hilfe und wählen Sie in Nault die Bluetooth-Wiederverbindung. Prüfen Sie nach einer unterbrochenen Überweisung den Verlauf, bevor Sie erneut senden. Wenn die Authentifizierung fehlschlägt, folgen Sie den Kopplungsschritten.",
+      "ledger-reset-pairings": "Wählen Sie als letzten Ausweg „Reset pairings“ (Kopplungen zurücksetzen) im Kontrollzentrum des Nano X > Sicherheit. Dadurch werden ALLE Bluetooth-Kopplungen, auch mit anderen Computern und Telefonen, vergessen, ohne die Wallet zu löschen. Wählen Sie nicht „Reset device“ (Gerät zurücksetzen) und geben Sie Ihre Wiederherstellungsphrase nicht am Computer ein. Koppeln Sie erneut mit übereinstimmenden Codes. Falls Bluetooth weiterhin fehlschlägt, verwenden Sie USB."
     }
   },
   "diagnostic-report": {
@@ -388,6 +398,7 @@
     "ledger-ble-mtu-timeout": "Zeitüberschreitung bei der MTU-Aushandlung der Bluetooth®-Verbindung mit Ledger. Verbinden Sie das Gerät erneut.",
     "ledger-ble-connection-timeout": "Zeitüberschreitung bei der Bluetooth®-Verbindung mit Ledger. Versuchen Sie es erneut.",
     "ledger-ble-disconnected": "Die Bluetooth®-Verbindung mit Ledger wurde unterbrochen. Klicken Sie auf „Erneut verbinden“.",
+    "ledger-ble-operation-in-progress": "Ein Bluetooth®-Vorgang läuft bereits. Schließe Nault vollständig und starte es erneut, bevor du dein Ledger-Gerät wieder verbindest.",
     "ledger-ble-pairing-help": "Die Bluetooth®-Kopplung oder Authentifizierung des Ledger ist möglicherweise ungültig. Prüfen Sie die Kopplung in den Bluetooth®-Einstellungen Ihres Computers und verbinden Sie das Gerät erneut.",
     "ledger-nano-app-not-open": "Die Nano-App ist auf Ihrer Ledger nicht geöffnet. Öffnen Sie sie und klicken Sie auf „Erneut verbinden“.",
     "ledger-locked-reconnect": "Ledger gesperrt. Entsperren Sie Ihre Ledger, öffnen Sie die Nano-App und klicken Sie auf „Erneut verbinden“.",

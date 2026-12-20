@@ -11,7 +11,12 @@
       "save": "如何保存文件？",
       "file": "Nault 文件",
       "words": "助记词或种子",
-      "qr": "二维码"
+      "qr": "二维码",
+      "ledger-windows": "Windows 上的 Ledger Nano X 蓝牙连接 (Desktop)",
+      "ledger-pairing": "已配对，但连接失败",
+      "ledger-busy": "已有连接操作正在进行",
+      "ledger-app-closed": "Nano 应用未打开",
+      "ledger-reset-pairings": "重新配对仍然失败"
     },
     "reply": {
       "start": "您想做什么？",
@@ -21,7 +26,12 @@
       "save": "请离线保存加密文件，并单独保管密码。核对恢复的地址之前，请保留旧设备上的数据。",
       "file": "关闭指南，在钱包配置中导入文件。仅在 Nault 中输入密码，然后核对地址。",
       "words": "关闭指南，在钱包配置中选择相应格式。请避开他人视线，仅在 Nault 中输入机密信息，然后核对地址。",
-      "qr": "关闭指南，在钱包配置中选择导入加密钱包，再选择从二维码导入。扫描导出钱包的二维码，仅在 Nault 中输入密码。"
+      "qr": "关闭指南，在钱包配置中选择导入加密钱包，再选择从二维码导入。扫描导出钱包的二维码，仅在 Nault 中输入密码。",
+      "ledger-windows": "Nault Desktop (Electron) — 本指南适用于 Windows 上的 Ledger Nano X。Nano S Plus 使用 USB 而非蓝牙。您遇到了什么问题？",
+      "ledger-pairing": "如果 Windows 显示 Nano X 已配对，但 Nault 无法通过身份验证，请先阅读以下步骤。关闭 Nault 和其他 Ledger 应用。拔掉 USB 数据线，解锁 Nano X 并启用蓝牙。在 Windows 设置 > 蓝牙和设备中删除旧的 Nano X 配对记录，然后从 Ledger 主屏幕重新配对。仅当两个屏幕上的代码一致时才确认。打开 Nano 应用，重启 Nault 并选择通过蓝牙重新连接。如果转账中断，请先查看历史记录再重新发送。",
+      "ledger-busy": "如果已有连接操作正在进行，请完全关闭 Nault 及其他 Ledger 应用。关闭 Windows 蓝牙约 10 秒，关闭 Nano X 电源，然后重新开启蓝牙和 Ledger。解锁设备、打开 Nano 应用、重启 Nault，并仅尝试一次重新连接。如果仍失败，请按照配对步骤操作。",
+      "ledger-app-closed": "解锁 Ledger 并在设备上打开 Nano 应用。关闭本指南，在 Nault 中选择通过蓝牙重新连接。如果转账中断，请先查看历史记录再重新发送。如果身份验证失败，请按照配对步骤操作。",
+      "ledger-reset-pairings": "最后可尝试 Nano X 控制中心 > 安全中的“Reset pairings”（重置配对）。此操作会忘记所有蓝牙配对，包括其他电脑和手机，但不会清除钱包。切勿选择“Reset device”（重置设备），也不要在电脑上输入恢复短语。核对代码后重新配对。如果蓝牙仍无法连接，请使用 USB。"
     }
   },
   "diagnostic-report": {
@@ -1097,6 +1107,7 @@
     "ledger-ble-mtu-timeout": "Ledger 蓝牙连接的 MTU 协商超时。请重新连接设备。",
     "ledger-ble-connection-timeout": "Ledger 蓝牙连接超时，请重试。",
     "ledger-ble-disconnected": "Ledger 蓝牙连接已断开。请选择“重新连接”。",
+    "ledger-ble-operation-in-progress": "蓝牙操作已在进行中。请完全关闭 Nault 并重新启动，然后再连接 Ledger。",
     "ledger-ble-pairing-help": "Ledger 蓝牙配对或身份验证可能无效。请检查电脑蓝牙设置中的配对状态，然后重新连接。",
     "ledger-nano-app-not-open": "Nano 应用程序未在您的 Ledger 上打开。打开 Nano 应用程序，然后单击“重新连接”。",
     "ledger-locked-reconnect": "Ledger 已锁定。解锁您的 Ledger，打开 Nano 应用程序，然后单击重新连接。",

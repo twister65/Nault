@@ -25,6 +25,7 @@ describe('localizeNotificationMessage', () => {
         'ui-notifications.ledger-ble-mtu-timeout': "La négociation MTU de la connexion Bluetooth® avec la Ledger a expiré. Reconnectez l’appareil.",
         'ui-notifications.ledger-ble-connection-timeout': "La connexion Bluetooth® avec la Ledger a expiré. Réessayez de vous connecter.",
         'ui-notifications.ledger-ble-disconnected': "La connexion Bluetooth® avec la Ledger a été interrompue. Cliquez sur « Reconnecter ».",
+        'ui-notifications.ledger-ble-operation-in-progress': "Une opération Bluetooth® est déjà en cours. Fermez complètement Nault, puis relancez-le avant de reconnecter la Ledger.",
         'ui-notifications.ledger-ble-pairing-help': "L’appairage ou l’authentification Bluetooth® de la Ledger peut être invalide. Vérifiez l’appairage dans les paramètres Bluetooth® de l’ordinateur, puis reconnectez la Ledger.",
         'ui-notifications.ledger-hid-read-timeout': 'délai de lecture HID de la Ledger dépassé',
         'ui-notifications.ledger-signing-error': 'Erreur lors de la signature du bloc : {{error}}',
@@ -121,6 +122,14 @@ describe('localizeNotificationMessage', () => {
         expect(localizeNotificationMessage('Bluetooth connection failed: ' + detail, translate))
             .toBe(localized);
         expect(localizeNotificationMessage(detail, translate)).toBe(localized);
+    });
+
+    it('distinguishes a pending Bluetooth operation from an authentication failure', () => {
+        for (const raw of ['Connection already in progress.', 'GATT operation already in progress.']) {
+            const localized = 'Une opération Bluetooth® est déjà en cours. Fermez complètement Nault, puis relancez-le avant de reconnecter la Ledger.';
+            expect(localizeNotificationMessage(raw, translate)).toBe(localized);
+            expect(localizeNotificationMessage('Bluetooth connection failed: ' + raw, translate)).toBe(localized);
+        }
     });
 
     it('localizes known BLE disconnect and pairing failures but keeps unknown errors intact', () => {
