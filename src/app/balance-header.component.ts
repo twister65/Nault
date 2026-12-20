@@ -24,8 +24,8 @@ import { WalletService } from './services/wallet.service';
     <button *ngIf="showQrScanShortcut" type="button" class="balance-qr-button"
       [disabled]="!canScanQr"
       (click)="openQrScanner()"
-      [attr.aria-label]="'general.scan-qr-code' | transloco"
-      [title]="'general.scan-qr-code' | transloco">
+      [attr.aria-label]="qrLabel | transloco"
+      [title]="qrLabel | transloco">
       <span uk-icon="icon: camera; ratio: 0.9;" aria-hidden="true"></span>
     </button>
     <ng-content />
@@ -43,11 +43,15 @@ export class BalanceHeaderComponent {
   }
 
   get canScanQr(): boolean {
-    return this.showQrScanShortcut && !!this.walletService.isConfigured() && this.qrCamera.available();
+    return this.showQrScanShortcut && this.qrCamera.available();
+  }
+
+  get qrLabel(): string {
+    return this.walletService.isConfigured() ? 'general.scan-qr-code' : 'wallet-qr.import';
   }
 
   openQrScanner(): void {
     if (!this.canScanQr) return;
-    void this.router.navigate(['/qr-scan']);
+    void this.router.navigate([this.walletService.isConfigured() ? '/qr-scan' : '/qr-scan/wallet']);
   }
 }
