@@ -887,7 +887,7 @@
     "tip-password": "Hvis du glemmer din adgangskode, kan du gendanne din tegnebog ved hjælp af din gemte gendannelsesseed eller -sætning.",
     "tip-ledger": "Klik på Ledger-statusområdet til venstre for at opdatere dets status efter tilslutning eller afbrydelse af forbindelsen.",
     "confirm-overwrite": "Bekræft udskiftning",
-    "overwrite-ledger-before": "En Ledger tegnebog er allerede konfigureret i Nault. Dette vil",
+    "overwrite-ledger-before": "En tegnebog er allerede konfigureret i Nault. Dette vil",
     "overwrite-ledger-strong": "erstatte dens gemte konti med dem for den tilsluttede Ledger",
     "overwrite-ledger-after": "Dine midler og Ledger-enheder vil ikke blive ændret. Annuller for at beholde den aktuelle tegnebog.",
     "overwrite-software-strong": "erstatte din aktuelt konfigurerede tegnebog",

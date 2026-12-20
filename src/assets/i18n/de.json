@@ -991,8 +991,8 @@
     "tip-password": "Wenn Sie Ihr Passwort vergessen, können Sie Ihr Wallet mit Ihrem gesicherten Seed oder Ihrer Wiederherstellungsphrase wiederherstellen.",
     "tip-ledger": "Klicken Sie links auf den Ledger-Status, um ihn nach dem Verbinden oder Trennen zu aktualisieren.",
     "confirm-overwrite": "Ersetzung bestätigen",
-    "overwrite-ledger-before": "In Nault ist bereits ein Ledger-Wallet eingerichtet. Dadurch werden",
-    "overwrite-ledger-strong": "dessen gespeicherte Konten durch die der verbundenen Ledger ersetzt.",
+    "overwrite-ledger-before": "In Nault ist bereits ein Wallet eingerichtet. Dieser Vorgang wird",
+    "overwrite-ledger-strong": "dessen gespeicherte Konten durch die der verbundenen Ledger ersetzen",
     "overwrite-ledger-after": "Ihr Guthaben und Ihre Ledger-Geräte bleiben unverändert. Mit „Abbrechen“ behalten Sie das aktuelle Wallet.",
     "overwrite-software-strong": "Ihr aktuell eingerichtetes Wallet ersetzen",
     "import-wallet": "Wallet importieren"

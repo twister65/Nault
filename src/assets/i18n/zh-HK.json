@@ -887,7 +887,7 @@
     "tip-password": "如忘記密碼，可以使用已備份的復原種子或助記詞恢復錢包。",
     "tip-ledger": "連接或中斷 Ledger 後，可按左側的 Ledger 狀態區域重新整理。",
     "confirm-overwrite": "確認取代",
-    "overwrite-ledger-before": "Nault 已設定 Ledger 錢包。此操作會",
+    "overwrite-ledger-before": "Nault 已設定錢包。此操作會",
     "overwrite-ledger-strong": "將已儲存帳戶取代為目前連接的 Ledger 帳戶",
     "overwrite-ledger-after": "。你的資金和 Ledger 裝置不會被更改。如要保留目前錢包，請取消。",
     "overwrite-software-strong": "取代目前設定的錢包",

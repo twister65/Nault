@@ -887,7 +887,7 @@
     "tip-password": "如果您忘记了密码，您可以使用保存的恢复种子或短语来恢复您的钱包。",
     "tip-ledger": "连接或断开连接后，点击左侧Ledger 状态区可刷新其状态。",
     "confirm-overwrite": "确认更换",
-    "overwrite-ledger-before": "Nault 中已配置 Ledger 钱包。这将",
+    "overwrite-ledger-before": "Nault 中已配置钱包。这将",
     "overwrite-ledger-strong": "将其保存的帐户替换为连接的 Ledger 的帐户",
     "overwrite-ledger-after": "您的资金和 Ledger 设备不会改变。取消以保留当前钱包。",
     "overwrite-software-strong": "替换您当前配置的钱包",

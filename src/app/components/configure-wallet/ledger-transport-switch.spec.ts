@@ -241,7 +241,7 @@ describe('Use Ledger explicitly configures the attached device', () => {
             isConfigured: () => true,
             walletService: { isLedgerWallet: () => true },
             translocoService: { translate: (key: string) => ({
-                    'ui-wallet-setup.overwrite-ledger-before': 'A Ledger wallet is already configured in Nault. This will',
+                    'ui-wallet-setup.overwrite-ledger-before': 'A wallet is already configured in Nault. This will',
                     'ui-wallet-setup.overwrite-ledger-strong': 'replace its saved accounts with those of the connected Ledger',
                     'ui-wallet-setup.overwrite-ledger-after': 'Your funds and Ledger devices will not be changed.',
                     'ui-wallet-setup.confirm-overwrite': 'Confirmer le remplacement',
@@ -253,6 +253,8 @@ describe('Use Ledger explicitly configures the attached device', () => {
             expect(await ConfigureWalletComponent.prototype.confirmWalletOverwrite.call(component)).toBe(true);
             expect(modalConfirm).toHaveBeenCalledTimes(1);
             const message: string = vi.mocked(modalConfirm).mock.lastCall![0];
+            expect(message).toContain('A wallet is already configured in Nault.');
+            expect(message).not.toContain('A Ledger wallet is already configured');
             expect(message).toContain('replace its saved accounts');
             expect(message).toContain('Your funds and Ledger devices will not be changed');
             expect(vi.mocked(modalConfirm).mock.lastCall![1]).toEqual({
