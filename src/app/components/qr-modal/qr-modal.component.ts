@@ -9,13 +9,14 @@ import { UtilService } from '../../services/util.service';
 import * as bip39 from 'bip39';
 import { parseWalletQr } from '../../services/wallet-qr-transfer';
 import { ZXingScannerComponent } from '@zxing/ngx-scanner';
+import { environment } from 'environments/environment';
 import { stopQrCamera } from '../../services/qr-camera-stop';
 
 export type QRType = 'account' | 'hash' | 'mnemonic' | 'generic' | 'walletTransfer';
 
 @Component({
     selector: 'app-qr-modal',
-    templateUrl: './qr-modal.component.html',
+    templateUrl: '../qr-scan/qr-scan.component.html',
     styleUrls: ['./qr-modal.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
@@ -26,7 +27,11 @@ export class QrModalComponent implements OnInit, OnDestroy {
   private stopped = false;
 
 
-  @Input() title = 'QR Scanner';
+  readonly scannerAllowed = !environment.desktop;
+
+  get walletTransferOnly(): boolean {
+    return this.type === 'walletTransfer';
+  }
   @Input() reference!: string;
   @Input() type!: QRType;
   availableDevices: MediaDeviceInfo[] = [];
@@ -137,7 +142,7 @@ export class QrModalComponent implements OnInit, OnDestroy {
     stopQrCamera(this.scanner);
   }
 
-  dismiss(): void {
+  cancelScan(): void {
     this.stopCamera();
     this.activeModal.dismiss('QR scanner dismissed');
   }

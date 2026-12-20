@@ -99,7 +99,7 @@ test('Wallet setup offers five direct cards and preserves advanced recovery path
   await expect(keyInput).toHaveAttribute('type', 'password');
 });
 
-test('Web QR shortcut is visible but disabled without a configured wallet, even with a camera', async ({ page }) => {
+test('Web QR shortcut enables wallet import on first launch with a camera', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'mediaDevices', {
       configurable: true,
@@ -115,7 +115,7 @@ test('Web QR shortcut is visible but disabled without a configured wallet, even 
   const camera = page.locator('.nano-card.is-wallet .balance-qr-button');
   await expect(camera).toBeVisible();
   await expect(camera).toHaveAttribute('aria-label', /.+/);
-  await expect(camera).toBeDisabled();
+  await expect(camera).toBeEnabled();
   await expect(page).toHaveURL(/\/configure-wallet(?:[?#]|$)/);
   const setup = page.locator('app-configure-wallet');
   const cards = setup.locator('button.wallet-option');
@@ -150,6 +150,7 @@ test('Import camera stays disabled when there is no video input', async ({ page 
   });
   await page.goto('/configure-wallet');
   await page.locator('app-configure-wallet button.wallet-option').nth(4).click();
+  await expect(page.locator('.nano-card.is-wallet .balance-qr-button')).toBeDisabled();
   await expect(page.locator('app-configure-wallet .wallet-transfer-qr-button')).toBeDisabled();
 });
 
