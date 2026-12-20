@@ -153,7 +153,7 @@ describe('AppComponent', () => {
         }
     });
 
-    it('requires both a configured wallet and a detected video input before opening QR scan', async () => {
+    it('opens wallet import on first launch and the general scanner after setup when a camera is detected', async () => {
         const app = TestBed.createComponent(BalanceHeaderComponent).componentInstance;
         const configured = vi.spyOn(TestBed.inject(WalletService), 'isConfigured').mockReturnValue(false);
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -163,11 +163,14 @@ describe('AppComponent', () => {
         const media = { enumerateDevices } as unknown as MediaDevices;
         expect(app.canScanQr).toBe(false);
         await TestBed.inject(QrCameraAvailabilityService).refresh(media);
-        expect(app.canScanQr).toBe(false);
+        expect(app.canScanQr).toBe(true);
+        expect(app.qrLabel).toBe('wallet-qr.import');
         app.openQrScanner();
-        expect(navigate).not.toHaveBeenCalled();
+        expect(navigate).toHaveBeenCalledWith(['/qr-scan/wallet']);
+        navigate.mockClear();
 
         configured.mockReturnValue(true);
+        expect(app.qrLabel).toBe('general.scan-qr-code');
         expect(app.canScanQr).toBe(true);
         app.openQrScanner();
         expect(navigate).toHaveBeenCalledWith(['/qr-scan']);

@@ -12,10 +12,8 @@ test.use({
 test('Wallet scanner opens as a page and Cancel returns to file import, releasing video', async ({ page }) => {
   await page.goto('/configure-wallet');
   const setup = page.locator('app-configure-wallet');
-  await setup.locator('button.wallet-option').nth(4).click();
+  await page.locator('.nano-card.is-wallet .balance-qr-button').click();
   const open = setup.locator('.wallet-transfer-qr-button');
-  await expect(open).toBeEnabled();
-  await open.click();
   await expect(page).toHaveURL(/\/qr-scan\/wallet(?:[?#]|$)/);
   const scanner = page.locator('app-qr-scan');
   await expect(scanner).toBeVisible();
