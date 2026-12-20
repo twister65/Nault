@@ -80,3 +80,26 @@ for (const width of [360, 1280]) {
     await expect.poll(() => track.evaluate(t => t.readyState)).toBe('ended');
   });
 }
+
+test('Address fields stay editable without a video input', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.mediaDevices, 'enumerateDevices', {
+      value: async () => [{ kind: 'audioinput' }],
+    });
+  });
+  await createOfflineWallet(page);
+  await page.goto('/send');
+  const send = page.locator('.form-input-destination');
+  await expect(send.locator('button.uk-form-icon')).toBeDisabled();
+  await send.locator('input').fill('nano_');
+  await expect(send.locator('input')).toHaveValue('nano_');
+
+  await page.goto('/address-book');
+  await page.locator('#address-book-sortable button.uk-button-secondary.uk-align-right').first().click();
+  const address = page.locator('#new-address-account');
+  await expect(address.locator('..').locator('button.uk-form-icon')).toBeDisabled();
+  await address.fill('nano_');
+  await expect(address).toHaveValue('nano_');
+  await expect(page.locator('app-qr-modal')).toHaveCount(0);
+});
