@@ -567,7 +567,7 @@
           <label class="uk-form-label" for="form-horizontal-text2">To Account</label>
           <div class="uk-form-controls">
             <div class="form-input-destination uk-inline uk-width-1-1">
-              <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('account1','account')" uk-tooltip title="Scan from QR code"></a>
+              <button type="button" class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" [disabled]="!cameraAvailable()" [style.opacity]="cameraAvailable() ? null : 0.4" (click)="openQR('account1','account')" [attr.aria-label]="'general.scan-qr-code' | transloco" uk-tooltip [title]="'general.scan-qr-code' | transloco"></button>
               <input (blur)="validateDestination()" (input)="searchAddressBook()" (focus)="searchAddressBook()" [(ngModel)]="toAccountID" [ngClass]="{ 'uk-form-success': toAccountStatus === 2, 'uk-form-danger': toAccountStatus === 0 }" class="uk-input" id="form-horizontal-text2" type="text" placeholder="Account to send to" autocomplete="off">
 
               <div *ngIf="(addressBookResults$ | async).length" [hidden]="!showAddressBook" class="uk-animation-slide-down-small uk-width-1-1 uk-card uk-card-default uk-card-body uk-position-absolute" style="z-index: 15000">
@@ -620,7 +620,7 @@
           <label class="uk-form-label" for="form-horizontal-text3">Representative</label>
           <div class="uk-form-controls">
             <div class="form-input-destination uk-inline uk-width-1-1">
-              <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('rep1','account')" uk-tooltip title="Scan from QR code"></a>
+              <button type="button" class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" [disabled]="!cameraAvailable()" [style.opacity]="cameraAvailable() ? null : 0.4" (click)="openQR('rep1','account')" [attr.aria-label]="'general.scan-qr-code' | transloco" uk-tooltip [title]="'general.scan-qr-code' | transloco"></button>
               <input (blur)="validateRepresentative()" (input)="searchRepresentatives()" (focus)="searchRepresentatives()" (keyup.enter)="generateChange()" [(ngModel)]="representativeModel" class="uk-input" [ngClass]="{ 'uk-form-success': repStatus === 2, 'uk-form-danger': repStatus === 0 }" id="form-horizontal-text3" type="text" placeholder="nano_abc...123" #repInput>
               
               <div *ngIf="(representativeResults$ | async).length" [hidden]="!showRepresentatives" class="nlt-dropdown uk-animation-slide-down-small uk-width-1-1 uk-card uk-card-default uk-card-body uk-position-absolute" style="z-index: 15000">

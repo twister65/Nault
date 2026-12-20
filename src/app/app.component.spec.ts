@@ -134,22 +134,26 @@ describe('AppComponent', () => {
         expect(notify).toHaveBeenCalledTimes(1);
     });
 
-    it('offers the QR shortcut on both web/PWA balance cards', () => {
+    it('detects video for both Desktop and PWA without starting capture', async () => {
         const app = TestBed.createComponent(BalanceHeaderComponent).componentInstance;
         const desktop = environment.desktop;
-        const selectedAccount = app.wallet.selectedAccount;
+        const camera = TestBed.inject(QrCameraAvailabilityService);
+        const getUserMedia = vi.fn();
+        const enumerateDevices = vi.fn<MediaDevices['enumerateDevices']>().mockResolvedValue([{ kind: 'videoinput' } as MediaDeviceInfo]);
+        const media = { enumerateDevices, getUserMedia } as unknown as MediaDevices;
         try {
-            environment.desktop = false;
-            app.wallet.selectedAccount = null;
-            expect(app.showQrScanShortcut).toBe(true);
-            app.wallet.selectedAccount = {} as NonNullable<typeof selectedAccount>;
-            expect(app.showQrScanShortcut).toBe(true);
-            app.wallet.selectedAccount = null;
-            environment.desktop = true;
-            expect(app.showQrScanShortcut).toBe(false);
+            for (const isDesktop of [false, true]) {
+                environment.desktop = isDesktop;
+                await camera.refresh(media);
+                expect(app.canScanQr).toBe(true);
+                enumerateDevices.mockResolvedValueOnce([{ kind: 'audioinput' } as MediaDeviceInfo]);
+                await camera.refresh(media);
+                expect(app.canScanQr).toBe(false);
+            }
+            expect(getUserMedia).not.toHaveBeenCalled();
         } finally {
             environment.desktop = desktop;
-            app.wallet.selectedAccount = selectedAccount;
+            camera.stop();
         }
     });
 

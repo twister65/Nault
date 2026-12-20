@@ -1,0 +1,64 @@
+'use strict';
+// Actual Electron renderer + main-process permission policy, with virtual hardware
+// and fresh test profile only. Run after desktop:build, under Xvfb on Linux.
+const { _electron } = require('playwright');
+const { expect } = require('@playwright/test');
+const assert = require('node:assert/strict');
+const os = require('node:os');
+const fs = require('node:fs');
+const path = require('node:path');
+
+(async () => {
+  const root = path.resolve(__dirname, '..');
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'nault-camera-'));
+  let electron;
+  try {
+    electron = await _electron.launch({
+      cwd: root,
+      args: [root, `--user-data-dir=${profile}`, '--use-fake-device-for-media-stream', '--no-sandbox'],
+      // Do not use --use-fake-ui-for-media-stream: it could bypass the permission policy.
+      env: { ...process.env, XDG_CONFIG_HOME: profile },
+      timeout: 60000,
+    });
+    const page = await electron.firstWindow();
+    await page.waitForLoadState('domcontentloaded');
+    const balanceCamera = page.locator('.nano-card.is-wallet .balance-qr-button');
+    await expect(balanceCamera).toBeEnabled({ timeout: 30000 });
+    await expect(page.locator('zxing-scanner')).toHaveCount(0);
+    await balanceCamera.click();
+    await expect(page).toHaveURL(/#\/qr-scan\/wallet/);
+    const scanner = page.locator('app-qr-scan');
+    const video = scanner.locator('video');
+    await expect.poll(() => video.evaluate(v =>
+      v.srcObject?.getVideoTracks()[0]?.readyState), { timeout: 30000 }).toBe('live');
+    const track = await video.evaluateHandle(v => v.srcObject.getVideoTracks()[0]);
+    await scanner.locator('.qr-scanner-cancel').click();
+    await expect(page).toHaveURL(/#\/configure-wallet/);
+    const importCamera = page.locator('.wallet-transfer-qr-button');
+    await expect(importCamera).toBeEnabled();
+    await expect.poll(() => track.evaluate(t => t.readyState)).toBe('ended');
+    await expect(page.locator('zxing-scanner')).toHaveCount(0);
+    // Camera entitlement must not implicitly grant the microphone or mixed capture.
+    for (const constraints of [{ audio: true }, { audio: true, video: true }]) {
+      const denied = await page.evaluate(async constraints => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          stream.getTracks().forEach(track => track.stop());
+          return false;
+        } catch (error) { return error.name === 'NotAllowedError'; }
+      }, constraints);
+      assert.equal(denied, true, 'Unexpected audio permission');
+    }
+    await page.evaluate(() => {
+      Object.defineProperty(navigator.mediaDevices, 'enumerateDevices', { value: async () => [{ kind: 'audioinput' }] });
+      navigator.mediaDevices.dispatchEvent(new Event('devicechange'));
+    });
+    await expect(importCamera).toBeDisabled();
+    await expect(balanceCamera).toBeDisabled();
+    await expect(page.locator('zxing-scanner')).toHaveCount(0);
+    console.log('Electron virtual camera: video works, cancel ends track, audio denied, no-camera controls disabled');
+  } finally {
+    await electron?.close();
+    fs.rmSync(profile, { recursive: true, force: true });
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

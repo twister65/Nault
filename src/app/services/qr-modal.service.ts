@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { QrCameraAvailabilityService } from './qr-camera-availability.service';
 import {NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { QrModalComponent, QRType } from '../components/qr-modal/qr-modal.component';
 
@@ -11,6 +12,7 @@ export interface QRScanResult {
   providedIn: 'root'
 })
 export class QrModalService {
+  readonly cameraAvailable = inject(QrCameraAvailabilityService).available;
 
   constructor(
     private modalService: NgbModal) { }
@@ -22,6 +24,7 @@ export class QrModalService {
    */
   openQR(reference: string, type: QRType, signal?: AbortSignal): Promise<QRScanResult> {
     if (signal?.aborted) return Promise.reject(new Error('QR scanner cancelled'));
+    if (!this.cameraAvailable()) return Promise.reject(new Error('QR camera unavailable'));
     const response = this.getDeferredPromise();
     let component: QrModalComponent | undefined;
     const modalRef = this.modalService.open(QrModalComponent, {

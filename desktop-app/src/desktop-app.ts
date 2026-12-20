@@ -7,6 +7,7 @@ import * as path from 'path';
 import { accessSync, constants } from 'fs';
 import { initialize } from './lib/ledger';
 import { configureWebBluetooth } from './lib/web-bluetooth';
+import { configureWalletPermissions } from './lib/wallet-permissions';
 import { desktopLabels } from './lib/desktop-locale';
 import { DiagnosticReloadHandoff } from './lib/diagnostic-reload';
 import * as settings from 'electron-settings';
@@ -352,17 +353,7 @@ function createWindow () {
   // permission to open a hardware device. Future WebHID support must
   // explicitly authorize trusted main-frame requests and Ledger vendor IDs.
   const walletSession = currentWindow.webContents.session;
-  const permittedWebFeatures = new Set(['media', 'clipboard-read', 'clipboard-sanitized-write']);
-  const isTrustedWebContents = (contents: Electron.WebContents | null): boolean =>
-    !!contents && contents === currentWindow.webContents &&
-    isTrustedWalletURL(contents.getURL());
-
-  walletSession.setPermissionRequestHandler((contents, permission, callback) => {
-    callback(isTrustedWebContents(contents) && permittedWebFeatures.has(permission));
-  });
-  walletSession.setPermissionCheckHandler((contents, permission) =>
-    isTrustedWebContents(contents) && permittedWebFeatures.has(permission)
-  );
+  configureWalletPermissions(walletSession, currentWindow.webContents, isTrustedWalletURL);
   walletSession.setDevicePermissionHandler(() => false);
   walletSession.on('select-hid-device', (event, _details, callback) => {
     event.preventDefault();
