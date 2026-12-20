@@ -56,6 +56,48 @@ npm run wallet:dev-ssl
 
 Trust a development certificate only in your controlled test environment. Do not disable browser security checks or reuse production wallet seeds for development. VS Code's JavaScript debugger can be used with the browser or Electron.
 
+## npm 12 compatibility
+
+npm 12.2.3 is supported for validation with Node.js 24.22.1 (the Debian-salon
+deployment toolchain). npm 11 remains usable; existing CI and release workflows
+are not switched to npm 12 by this compatibility change.
+
+npm 12 requires Node.js `^22.22.2 || ^24.15.0 || >=26.0.0` and blocks
+dependency install scripts by default. Nault declares `allowScripts` in
+`package.json`: native USB/HID modules, Angular/esbuild and optional native
+build dependencies are approved only for their locked versions. The
+`core-js` postinstall funding message is deliberately denied.
+
+To validate npm 12 without replacing the system npm, from a clean checkout
+on a Linux lab machine with the native prerequisites installed:
+
+```bash
+node -v
+npm12_dir="$(mktemp -d)"
+npm install --prefix "$npm12_dir" --ignore-scripts --no-audit --no-fund npm@12.2.3
+export PATH="$npm12_dir/node_modules/.bin:$PATH"
+npm -v  # must print 12.2.3
+node --test scripts/test-npm-install-policy.test.cjs
+npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
+npm run wallet:build
+npm run desktop:build
+node scripts/test-ledger-bluetooth.js
+git diff --exit-code -- package.json package-lock.json
+```
+
+Exit the lab shell and remove the temporary npm directory when finished. Do not
+change the production npm installation until the staged PWA and hardware tests
+pass. Use separate test wallets/profiles; verify Nano S Plus USB and Nano X USB
+and Bluetooth, including disconnect/reconnect, before promotion.
+
+When a dependency with an install script changes, review the script and its
+locked registry identity/integrity before updating its exact approval. Use
+`npm install-scripts ls` to investigate unreviewed scripts under npm 12, and
+`npm install-scripts approve <package>` only after review. Do not use blanket
+approvals, `--dangerously-allow-all-scripts` or `--ignore-scripts` to bypass a
+failed Nault installation. The dedicated npm 12 workflow validates Linux and
+Windows builds without publishing releases.
+
 ## Production web and PWA build
 
 ```bash

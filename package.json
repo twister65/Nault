@@ -43,6 +43,16 @@
     "pretest:dev-tool-security": "npm run prepare:glob-compat"
   },
   "private": true,
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true,
+    "core-js": false,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true,
+    "lmdb@3.5.9": true,
+    "msgpackr-extract@3.0.7": true,
+    "node-hid@2.1.1 || 2.2.0": true,
+    "usb@1.9.2 || 2.0.3": true
+  },
   "dependencies": {
     "@angular-devkit/core": "^22.3.2",
     "@angular/common": "^22.3.4",
