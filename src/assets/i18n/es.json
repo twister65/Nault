@@ -11,7 +11,12 @@
       "save": "¿Cómo guardo el archivo?",
       "file": "Archivo de Nault",
       "words": "Frase de recuperación o semilla",
-      "qr": "Código QR"
+      "qr": "Código QR",
+      "ledger-windows": "Ledger Nano X por Bluetooth® en Windows",
+      "ledger-pairing": "Ya emparejado, pero falla la conexión",
+      "ledger-busy": "Ya hay una conexión en curso",
+      "ledger-app-closed": "La aplicación Nano está cerrada",
+      "ledger-reset-pairings": "Sigue fallando el emparejamiento"
     },
     "reply": {
       "start": "¿Qué quieres hacer?",
@@ -21,7 +26,12 @@
       "save": "Guarda el archivo cifrado sin conexión y la contraseña por separado. Conserva el dispositivo anterior hasta verificar las direcciones restauradas.",
       "file": "Cierra la guía. En Configurar cartera, importa el archivo e introduce su contraseña solo en Nault. Verifica las direcciones.",
       "words": "Cierra la guía. En Configurar cartera, elige el formato correcto. Introduce el secreto en privado y solo en Nault. Verifica las direcciones.",
-      "qr": "Cierra la guía. Al configurar la cartera, importa una cartera cifrada por QR. Escanea el código de exportación e introduce la contraseña solo en Nault."
+      "qr": "Cierra la guía. Al configurar la cartera, importa una cartera cifrada por QR. Escanea el código de exportación e introduce la contraseña solo en Nault.",
+      "ledger-windows": "Esta guía es para Ledger Nano X en Windows. Nano S Plus usa USB, no Bluetooth. ¿Qué problema tienes?",
+      "ledger-pairing": "Si Windows indica que Nano X está emparejado pero Nault no puede autenticarlo, lee primero estos pasos. Cierra Nault y las demás aplicaciones de Ledger. Desconecta el cable USB, desbloquea Nano X y activa Bluetooth. En Configuración de Windows > Bluetooth y dispositivos, elimina el emparejamiento anterior de Nano X y vuelve a emparejarlo desde la pantalla de inicio de Ledger. Confirma solo si coinciden los códigos de ambas pantallas. Abre la aplicación Nano, reinicia Nault y selecciona reconectar por Bluetooth. Si se interrumpió un envío, consulta el historial antes de repetirlo.",
+      "ledger-busy": "Si ya hay una conexión en curso, cierra Nault por completo y las demás aplicaciones de Ledger. Desactiva Bluetooth en Windows durante unos 10 segundos, apaga Nano X y vuelve a activar Bluetooth y encender Ledger. Desbloquéalo, abre la aplicación Nano, reinicia Nault e intenta reconectar una sola vez. Si falla, sigue los pasos de emparejamiento.",
+      "ledger-app-closed": "Desbloquea Ledger y abre la aplicación Nano en él. Cierra esta guía y selecciona reconectar por Bluetooth en Nault. Si se interrumpió un envío, consulta el historial antes de repetirlo. Si falla la autenticación, sigue los pasos de emparejamiento.",
+      "ledger-reset-pairings": "Como último recurso, usa «Reset pairings» (restablecer emparejamientos) en el centro de control de Nano X > Seguridad. Esto olvida TODOS los emparejamientos Bluetooth, incluidos otros ordenadores y teléfonos, sin borrar la cartera. No selecciones «Reset device» (restablecer dispositivo) ni introduzcas tu frase de recuperación en el ordenador. Vuelve a emparejar verificando los códigos. Si Bluetooth sigue fallando, usa USB."
     }
   },
   "diagnostic-report": {

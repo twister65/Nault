@@ -11,7 +11,12 @@
       "save": "Hvordan oppbevarer jeg filen?",
       "file": "Nault-fil",
       "words": "Gjenopprettingsfrase eller seed",
-      "qr": "QR-kode"
+      "qr": "QR-kode",
+      "ledger-windows": "Ledger Nano X via Bluetooth® i Windows",
+      "ledger-pairing": "Allerede paret, men tilkoblingen mislykkes",
+      "ledger-busy": "En tilkobling pågår allerede",
+      "ledger-app-closed": "Nano-appen er lukket",
+      "ledger-reset-pairings": "Paringen mislykkes fortsatt"
     },
     "reply": {
       "start": "Hva vil du gjøre?",
@@ -21,7 +26,12 @@
       "save": "Oppbevar den krypterte filen frakoblet og passordet separat. Behold den gamle enheten til du har sjekket de gjenopprettede adressene.",
       "file": "Lukk veiledningen. Importer filen under oppsett av lommeboken. Skriv passordet bare i Nault. Sjekk adressene.",
       "words": "Lukk veiledningen. Velg riktig format under oppsett av lommeboken. Skriv hemmelige opplysninger bare i Nault uten innsyn. Sjekk adressene.",
-      "qr": "Lukk veiledningen. Importer en kryptert lommebok via QR-kode under oppsettet. Skann eksportkoden og skriv passordet bare i Nault."
+      "qr": "Lukk veiledningen. Importer en kryptert lommebok via QR-kode under oppsettet. Skann eksportkoden og skriv passordet bare i Nault.",
+      "ledger-windows": "Denne veiledningen gjelder Ledger Nano X i Windows. Nano S Plus bruker USB, ikke Bluetooth. Hvilket problem har du?",
+      "ledger-pairing": "Hvis Windows viser at Nano X er paret, men Nault ikke kan autentisere den, les først disse trinnene. Lukk Nault og andre Ledger-apper. Koble fra USB-kabelen, lås opp Nano X og aktiver Bluetooth. I Windows-innstillinger > Bluetooth og enheter fjerner du den gamle Nano X-paringen og parer på nytt fra startskjermen på Ledger. Bekreft bare hvis kodene på begge skjermene samsvarer. Åpne Nano-appen, start Nault på nytt og velg å koble til igjen via Bluetooth. Hvis en overføring ble avbrutt, sjekk historikken før du sender på nytt.",
+      "ledger-busy": "Hvis en tilkobling allerede pågår, lukk Nault helt og lukk andre Ledger-apper. Slå av Bluetooth i Windows i omtrent 10 sekunder, slå av Nano X og slå deretter på Bluetooth og Ledger igjen. Lås opp Ledger, åpne Nano-appen, start Nault på nytt og prøv å koble til én gang. Hvis det mislykkes, følg paringstrinnene.",
+      "ledger-app-closed": "Lås opp Ledger og åpne Nano-appen på den. Lukk veiledningen og velg å koble til igjen via Bluetooth i Nault. Hvis en overføring ble avbrutt, sjekk historikken før du sender på nytt. Hvis autentiseringen mislykkes, følg paringstrinnene.",
+      "ledger-reset-pairings": "Som siste utvei kan du bruke «Reset pairings» (tilbakestill paringer) i kontrollsenteret på Nano X > Sikkerhet. Dette fjerner ALLE Bluetooth-paringer, også med andre datamaskiner og telefoner, uten å slette lommeboken. Ikke velg «Reset device» (tilbakestill enhet) eller skriv inn gjenopprettingsfrasen på datamaskinen. Par på nytt med samsvarende koder. Bruk USB hvis Bluetooth fortsatt ikke virker."
     }
   },
   "diagnostic-report": {
