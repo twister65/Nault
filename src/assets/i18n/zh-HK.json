@@ -1097,6 +1097,7 @@
     "ledger-ble-mtu-timeout": "Ledger 藍牙連線的 MTU 協商逾時。請重新連接裝置。",
     "ledger-ble-connection-timeout": "Ledger 藍牙連線逾時，請重試。",
     "ledger-ble-disconnected": "Ledger 藍牙連線已中斷，請按「重新連線」。",
+    "ledger-ble-operation-in-progress": "藍牙操作已在進行中。請完全關閉 Nault 並重新啟動，然後再連接 Ledger。",
     "ledger-ble-pairing-help": "Ledger 藍牙配對或驗證可能有問題。請檢查電腦的藍牙配對設定，然後重新連線。",
     "ledger-nano-app-not-open": "你的 Ledger 尚未開啟 Nano 應用程式。請開啟後按「重新連線」。",
     "ledger-locked-reconnect": "Ledger 已鎖定。請解鎖 Ledger、開啟 Nano 應用程式，然後按「重新連線」。",

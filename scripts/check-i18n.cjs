@@ -90,7 +90,7 @@ console.log('Bluetooth SIG word marks and attribution validated in all 14 langua
 for (const language of ['en', ...languages]) {
   const labels = read(language)['ui-notifications'];
   for (const key of ['ledger-ble-mtu-timeout', 'ledger-ble-connection-timeout',
-                     'ledger-ble-disconnected', 'ledger-ble-pairing-help']) {
+                     'ledger-ble-disconnected', 'ledger-ble-pairing-help', 'ledger-ble-operation-in-progress']) {
     assert.ok(labels[key]?.trim(), language + ': missing Ledger BLE diagnostic: ' + key);
   }
   assert.ok(labels['ledger-ble-mtu-timeout'].includes('MTU'),
