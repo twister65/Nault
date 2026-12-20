@@ -1,0 +1,26 @@
+{
+  "appId": "cc.nault.camera-test",
+  "productName": "Nault Camera Test",
+  "extraMetadata": {
+    "name": "nault-camera-test",
+    "productName": "Nault Camera Test"
+  },
+  "directories": {
+    "output": "desktop-app/build-macos-camera-test",
+    "buildResources": "desktop-app/assets"
+  },
+  "files": ["dist/**/*", "desktop-app/dist/**/*", "package.json"],
+  "npmRebuild": false,
+  "publish": null,
+  "protocols": [],
+  "mac": {
+    "target": ["dir"],
+    "category": "public.app-category.finance",
+    "identity": "-",
+    "hardenedRuntime": false,
+    "notarize": false,
+    "extendInfo": {
+      "NSCameraUsageDescription": "Scan QR codes in Nault when you open the QR scanner."
+    }
+  }
+}

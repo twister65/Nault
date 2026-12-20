@@ -105,6 +105,8 @@ jobs:
       - name: Typecheck and compile Electron main/preload
         run: npm run desktop:compile
 
+      - name: Verify Desktop QR camera permission isolation
+        run: node --test scripts/test-desktop-camera-permission.test.cjs
       - name: Electron 45 compatibility and sandbox contract checks
         run: node --test scripts/test-electron45-compat.test.cjs
 

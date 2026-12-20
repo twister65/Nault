@@ -31,7 +31,7 @@ describe('ConfigureWalletComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('opens the dedicated encrypted QR route only from the file panel on web with video hardware', async () => {
+    it('opens the dedicated encrypted QR route only from the file panel on both Desktop and web with video hardware', async () => {
         const original = environment.desktop;
         const camera = TestBed.inject(QrCameraAvailabilityService);
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -49,7 +49,11 @@ describe('ConfigureWalletComponent', () => {
             await component.openWalletQr();
             expect(navigate).toHaveBeenCalledWith(['qr-scan', 'wallet']);
             environment.desktop = true;
-            expect(component.showImportCamera).toBe(false);
+            expect(component.canScanImportQr).toBe(true);
+            navigate.mockClear();
+            await component.openWalletQr();
+            expect(navigate).toHaveBeenCalledWith(['qr-scan', 'wallet']);
+            await camera.refresh({ enumerateDevices: async () => [] } as unknown as MediaDevices);
             expect(component.canScanImportQr).toBe(false);
         } finally {
             environment.desktop = original;

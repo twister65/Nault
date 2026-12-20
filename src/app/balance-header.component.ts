@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { environment } from 'environments/environment';
 import { QrCameraAvailabilityService } from './services/qr-camera-availability.service';
 import { WalletOverviewRefreshService } from './services/wallet-overview-refresh.service';
 import { WalletService } from './services/wallet.service';
@@ -21,7 +20,7 @@ import { WalletService } from './services/wallet.service';
       <span *ngIf="overviewRefresh.refreshing || wallet.updatingBalance" uk-spinner="ratio: 0.5;"></span>
       <span *ngIf="!overviewRefresh.refreshing && !wallet.updatingBalance" uk-icon="icon: refresh; ratio: 0.9;"></span>
     </button>
-    <button *ngIf="showQrScanShortcut" type="button" class="balance-qr-button"
+    <button type="button" class="balance-qr-button"
       [disabled]="!canScanQr"
       (click)="openQrScanner()"
       [attr.aria-label]="qrLabel | transloco"
@@ -38,12 +37,8 @@ export class BalanceHeaderComponent {
   readonly wallet = this.walletService.wallet;
   readonly overviewRefresh = inject(WalletOverviewRefreshService);
 
-  get showQrScanShortcut(): boolean {
-    return !environment.desktop;
-  }
-
   get canScanQr(): boolean {
-    return this.showQrScanShortcut && this.qrCamera.available();
+    return this.qrCamera.available();
   }
 
   get qrLabel(): string {

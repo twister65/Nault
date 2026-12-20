@@ -100,6 +100,36 @@ test('native distro packages declare cross-distribution Electron runtime depende
   assert.match(script, /ldd "\$launcher"/);
 });
 
+test('macOS ARM64 camera experiment stays isolated from production releases', () => {
+  const config = JSON.parse(fs.readFileSync('desktop-app/macos-arm64-camera-test.json', 'utf8'));
+  const testWorkflow = fs.readFileSync('.github/workflows/macos-arm64-camera-test.yml', 'utf8');
+  const release = fs.readFileSync('.github/workflows/electron_hash.yml', 'utf8');
+  assert.equal(config.appId, 'cc.nault.camera-test');
+  assert.equal(config.extraMetadata.name, 'nault-camera-test');
+  assert.equal(config.extraMetadata.productName, 'Nault Camera Test');
+  assert.equal(config.publish, null);
+  assert.deepEqual(config.protocols, []);
+  assert.deepEqual(config.mac.target, ['dir']);
+  assert.equal(config.mac.identity, '-');
+  assert.equal(config.mac.notarize, false);
+  assert.ok(config.mac.extendInfo.NSCameraUsageDescription);
+  assert.match(testWorkflow, /runs-on: macos-15/);
+  assert.match(testWorkflow, /--mac dir --arm64 --publish never/);
+  assert.match(testWorkflow, /codesign --verify --deep --strict/);
+  assert.match(testWorkflow, /github\.event\.pull_request\.head\.repo\.full_name == github\.repository/);
+  assert.match(testWorkflow, /CSC_IDENTITY_AUTO_DISCOVERY: 'false'/);
+  const macBuildStep = require('js-yaml').load(testWorkflow).jobs['arm64-test'].steps.find(
+    step => step.name === 'Build test-only ARM64 app with ad-hoc signature'
+  );
+  assert.equal(macBuildStep.env.CSC_FOR_PULL_REQUEST, 'true');
+  assert.equal((testWorkflow.match(/CSC_FOR_PULL_REQUEST:/g) || []).length, 1);
+  assert.match(testWorkflow, /Signature=adhoc/);
+  assert.match(testWorkflow, /test ! -e "\$app_path\/Contents\/Resources\/app-update.yml"/);
+  assert.match(testWorkflow, /actions\/upload-artifact@/);
+  assert.doesNotMatch(testWorkflow, /(?:contents: write|id-token: write|gh release|^\s*push:)/m);
+  assert.doesNotMatch(release, /macos-arm64-camera-test|macos-15/);
+});
+
 test('release notes recommend macOS PWA and retain Windows and Linux downloads', () => {
   const p = JSON.parse(fs.readFileSync('package.json','utf8'));
   assert.equal(p.build.nsis.artifactName, 'Nault-Windows-Setup-${version}.${ext}');

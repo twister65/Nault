@@ -1,5 +1,4 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, signal } from '@angular/core';
-import { environment } from 'environments/environment';
 import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
 import { MIN_WALLET_PASSWORD_LENGTH, isStrongWalletPassword } from '../../services/wallet-encryption';
 import {WalletService, NotificationService, RepresentativeService} from '../../services';
@@ -115,12 +114,8 @@ export class ConfigureWalletComponent implements OnInit, OnDestroy {
   private readonly qrCamera = inject(QrCameraAvailabilityService);
   walletQrBusy = false;
 
-  get showImportCamera(): boolean {
-    return !environment.desktop;
-  }
-
   get canScanImportQr(): boolean {
-    return this.showImportCamera && this.qrCamera.available();
+    return this.qrCamera.available();
   }
 
   setMnemonicMask(masked: boolean): void {

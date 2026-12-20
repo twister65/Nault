@@ -1,0 +1,126 @@
+name: macOS ARM64 camera test build
+
+# Test-only artifact for the Desktop camera PR. No tag or release trigger.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '.github/workflows/macos-arm64-camera-test.yml'
+      - 'desktop-app/macos-arm64-camera-test.json'
+      - 'desktop-app/src/**'
+      - 'src/app/**'
+      - 'scripts/test-desktop-camera-permission.test.cjs'
+      - 'package.json'
+      - 'package-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-arm64-camera-test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arm64-test:
+    # During this experiment, automatically build only the camera PR from this
+    # repository. Once on master, an explicit manual dispatch remains possible.
+    if: github.repository == 'twister65/Nault' && (github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && github.head_ref == 'feat/desktop-qr-camera' && github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: macos-15
+    name: Apple Silicon test package (not notarized)
+    timeout-minutes: 60
+    env:
+      CI: 'true'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      CXXFLAGS: '-std=c++17'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v6
+        id: python
+        with:
+          python-version: '3.11'
+      - name: Confirm native ARM64 runner and Node.js
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          node -e "if (process.arch !== 'arm64') throw Error('Expected native ARM64 Node.js')"
+          sw_vers
+          node --version
+      - name: Install locked dependencies and native modules
+        env:
+          npm_config_python: ${{ steps.python.outputs.python-path }}
+        run: npm ci --legacy-peer-deps --include=optional --no-audit --no-fund
+      - name: Compile Desktop renderer and Electron main process
+        run: npm run desktop:build
+      - name: Verify native camera permissions and Ledger regressions
+        run: |
+          node --test scripts/test-desktop-camera-permission.test.cjs
+          node scripts/test-ledger-bluetooth.js
+      - name: Build test-only ARM64 app with ad-hoc signature
+        # The job accepts only this repository's camera PR or a manual dispatch.
+        # Allow the explicit "-" identity on PRs; no signing credentials are used.
+        env:
+          CSC_FOR_PULL_REQUEST: 'true'
+        run: npx --no-install electron-builder --config desktop-app/macos-arm64-camera-test.json --mac dir --arm64 --publish never
+      - name: Verify app identity, ARM64 architecture, camera purpose, signing and native modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$PWD/desktop-app/build-macos-camera-test"
+          app_path="$(find "$out" -type d -name 'Nault Camera Test.app' -print -quit)"
+          test -n "$app_path"
+          plist="$app_path/Contents/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = cc.nault.camera-test
+          exe="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")"
+          binary="$app_path/Contents/MacOS/$exe"
+          test "$(lipo -archs "$binary")" = arm64
+          /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$plist"
+          if /usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes' "$plist" >/dev/null 2>&1; then
+            echo 'Unexpected production URL scheme registration'; exit 1
+          fi
+          test ! -e "$app_path/Contents/Resources/app-update.yml"
+          codesign --verify --deep --strict --verbose=2 "$app_path"
+          sig_info="$(codesign -d --verbose=4 "$app_path" 2>&1)"
+          printf '%s\n' "$sig_info"
+          grep -Fxq 'Signature=adhoc' <<<"$sig_info"
+          export NAULT_SMOKE_APP="$app_path/Contents/Resources/app.asar"
+          ELECTRON_RUN_AS_NODE=1 "$binary" -e '
+            const fs = require("fs"), p = require("path"), app = process.env.NAULT_SMOKE_APP;
+            if (process.arch !== "arm64") throw Error("Expected arm64 Electron");
+            for (const f of ["dist/index.html", "desktop-app/dist/desktop-app.js", "desktop-app/dist/preload.js", "desktop-app/dist/lib/wallet-permissions.js"]) {
+              if (!fs.existsSync(p.join(app, f))) throw Error("Missing " + f);
+            }
+            const manifest = JSON.parse(fs.readFileSync(p.join(app, "package.json"), "utf8"));
+            if (manifest.name !== "nault-camera-test" || manifest.productName !== "Nault Camera Test") throw Error("Test profile identity not isolated");
+            const req = require("module").createRequire(p.join(app, "package.json"));
+            req("node-hid"); req("usb"); req("@ledgerhq/hw-transport-node-hid-noevents");
+            console.log("ARM64 Electron", process.versions.electron, "native modules OK");
+          '
+          # ditto preserves the signed bundle's framework links and metadata.
+          zip="$out/Nault-Camera-Test-macOS-arm64.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$app_path" "$zip"
+          test -s "$zip"
+          cd "$out"
+          shasum -a 256 Nault-Camera-Test-macOS-arm64.zip > SHA256SUMS.txt
+          printf 'Source: %s\nBuilt commit: %s\nPR head: %s\nArchitecture: arm64\nAd-hoc signed, not notarized. Test-only package with separate app identity; no update feed. Camera and Ledger physical-device tests remain pending.\n' \
+            "$GITHUB_REPOSITORY" "$GITHUB_SHA" "${PR_HEAD_SHA:-$GITHUB_SHA}" > BUILD.txt
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      - name: Upload macOS ARM64 camera test artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: Nault-Camera-Test-macOS-arm64
+          path: |
+            desktop-app/build-macos-camera-test/Nault-Camera-Test-macOS-arm64.zip
+            desktop-app/build-macos-camera-test/SHA256SUMS.txt
+            desktop-app/build-macos-camera-test/BUILD.txt
+          retention-days: 14
+          if-no-files-found: error

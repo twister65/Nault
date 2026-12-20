@@ -1,7 +1,6 @@
 import { Injectable, signal } from '@angular/core';
-import { environment } from 'environments/environment';
 
-/** Shared, permission-free video-input detection for PWA QR shortcuts. */
+/** Shared, permission-free video-input detection for QR shortcuts on Desktop and web/PWA. */
 @Injectable({ providedIn: 'root' })
 export class QrCameraAvailabilityService {
   private readonly detected = signal(false);
@@ -17,7 +16,7 @@ export class QrCameraAvailabilityService {
     const checkId = ++this.checkId;
     let available = false;
     try {
-      if (!environment.desktop && devices?.enumerateDevices) {
+      if (devices?.enumerateDevices) {
         available = (await devices.enumerateDevices()).some(device => device.kind === 'videoinput');
       }
     } catch {
@@ -27,7 +26,6 @@ export class QrCameraAvailabilityService {
   }
 
   start(): void {
-    if (environment.desktop) return;
     this.devices = navigator.mediaDevices;
     this.devices?.addEventListener?.('devicechange', this.onDevicesChanged);
     void this.refresh(this.devices);

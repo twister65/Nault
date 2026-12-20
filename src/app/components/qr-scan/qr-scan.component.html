@@ -29,11 +29,9 @@
 
         <div class="uk-card uk-card-default uk-card-small">
           <div class="uk-card-body uk-center">
-            @if (scannerAllowed) {
             <zxing-scanner [torch]="torchEnabled" [(device)]="currentDevice" (scanSuccess)="onCodeResult($event)"
               [formats]="formatsEnabled" [tryHarder]="tryHarder" (permissionResponse)="onHasPermission($event)"
             (camerasFound)="onCamerasFound($event)" (torchCompatible)="onTorchCompatible($event)"></zxing-scanner>
-            }
           </div>
         </div>
 
