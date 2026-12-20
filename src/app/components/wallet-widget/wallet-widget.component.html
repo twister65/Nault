@@ -11,7 +11,7 @@
                (ledgerStatus.statusText.includes('pairing') ||
                 ledgerStatus.statusText.includes('authentication') ||
                 ledgerStatus.statusText.includes('Nano app is not open'))) {
-            <div class="label secondary uk-text-warning">{{ ledgerStatus.statusText }}</div>
+            <div class="label secondary uk-text-warning">{{ localizedLedgerStatusText }}</div>
           }
           <div class="label secondary">
             @if (canReconnectUsb) {

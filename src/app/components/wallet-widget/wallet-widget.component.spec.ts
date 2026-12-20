@@ -66,6 +66,30 @@ describe('WalletWidgetComponent', () => {
         }
     });
 
+    it('localizes a Bluetooth pairing warning in the sidebar without changing the raw status', () => {
+        const ledger = component.ledgerService.ledger;
+        const initialStatus = ledger.status;
+        const raw = 'Ledger Nano X Bluetooth authentication failed. Your device may not be paired correctly. Re-pair it in your computer Bluetooth settings (Linux: bluetoothctl), then click Reconnect.';
+        const localized = 'L’appairage ou l’authentification Bluetooth® de la Ledger peut être invalide.';
+        const translate = vi.spyOn(component['translocoService'], 'translate').mockReturnValue(localized);
+        try {
+            ledger.status = 'not-connected';
+            (component as any).lastReportedLedgerStatus = { status: 'not-connected', statusText: raw };
+            expect(component.localizedLedgerStatusText).toBe(localized);
+            expect(translate).toHaveBeenCalledWith('ui-notifications.ledger-ble-pairing-help', undefined);
+            expect(component.ledgerStatus.statusText).toBe(raw);
+
+            (component as any).lastReportedLedgerStatus.statusText = 'Unknown authentication diagnostic';
+            expect(component.localizedLedgerStatusText).toBe('Unknown authentication diagnostic');
+
+            ledger.status = 'ready';
+            expect(component.localizedLedgerStatusText).toBe('');
+        }
+        finally {
+            ledger.status = initialStatus;
+        }
+    });
+
     it('uses the authoritative ready status even when the previous event was disconnected', () => {
         const ledger = component.ledgerService.ledger;
         const initialStatus = ledger.status;
