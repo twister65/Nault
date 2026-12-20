@@ -30,15 +30,18 @@ function setup(enabled = true) {
   const window = {webContents: contents, isDestroyed: () => false};
   configureWalletPermissions(session, contents, u => u === url, enabled);
   exports.configureWebHid(window, enabled, u => u === url, () => 'fr');
-  const ledger = {deviceId:'a', guid:'g-a', name:'Ledger', vendorId:0x2c97, productId:0x5000,
+  const ledger = {deviceId:'a', serialNumber:'test-serial-a', name:'Ledger', vendorId:0x2c97, productId:0x5000,
     collections:[{usagePage:0xffa0}]};
-  const other = {...ledger, deviceId:'b', guid:'g-b', vendorId:0x1234};
+  const other = {...ledger, deviceId:'b', serialNumber:'test-serial-b', vendorId:0x1234};
   const results = [];
   const select = (list = [ledger, other], frame = contents.mainFrame) =>
     session.emit('select-hid-device', {preventDefault(){}}, {deviceList:list, frame}, id => results.push(id));
-  const allow = (device = ledger, origin = 'file://', deviceType = 'hid') =>
+  // Electron's permission descriptor deliberately omits the physical deviceId.
+  // Devices with a USB serial number do not expose a guid in this descriptor.
+  const permissionDevice = ({deviceId, ...descriptor}) => descriptor;
+  const allow = (device = permissionDevice(ledger), origin = 'file://', deviceType = 'hid') =>
     session.permission({deviceType, origin, device});
-  return {contents, session, ledger, other, results, select, allow, get dialog(){return dialog;},
+  return {contents, session, ledger, other, results, select, allow, permissionDevice, get dialog(){return dialog;},
     choose: async response => {resolve({response}); await new Promise(r=>setImmediate(r));},
     check: (permission, details = {}, w = contents) => session.check(w, permission, 'file://',
       {requestingUrl:url, isMainFrame:true, mediaType:'video', ...details})};
@@ -62,7 +65,9 @@ test('macOS main frame only; no grant before explicit consent', async () => {
   assert.equal(h.allow(), true);
   assert.equal(h.allow(h.other), false);
   assert.equal(h.allow({...h.ledger, collections:[{usagePage:1}]}), false);
-  assert.equal(h.allow({...h.ledger, deviceId:'b', guid:'g-b'}), false);
+  assert.equal(h.allow({...h.permissionDevice(h.ledger), serialNumber:'test-serial-b'}), false);
+  assert.equal(h.allow({...h.permissionDevice(h.ledger), serialNumber:undefined, deviceId:'a'}), false);
+  assert.equal(h.allow({...h.permissionDevice(h.ledger), productId:0x4000}), false);
   assert.equal(h.allow(h.ledger, 'https://example.invalid'), false);
   assert.equal(h.allow(h.ledger, 'file://', 'usb'), false);
   h.contents.emit('did-start-navigation', {}, 'file:///other', false, true);
@@ -96,5 +101,45 @@ test('cancel, removal and navigation during chooser never grant a device', async
   h.contents.emit('did-start-navigation', {}, 'file:///other', false, true);
   await h.choose(1);
   assert.deepEqual(h.results, [undefined,undefined,undefined]);
+  assert.equal(h.allow(), false);
+});
+
+test('Electron 45 persistent-capable Ledger permission excludes deviceId and guid', async () => {
+  const h = setup();
+  h.select();
+  await h.choose(1);
+  const descriptor = h.permissionDevice(h.ledger);
+  assert.equal('deviceId' in descriptor, false);
+  assert.equal('guid' in descriptor, false);
+  assert.equal(h.allow(descriptor), true);
+  h.session.emit('hid-device-revoked', {}, {device:descriptor, origin:'file://'});
+  assert.equal(h.allow(descriptor), false);
+});
+
+test('serial-less device uses its interface guid, not the physical chooser ID', async () => {
+  const h = setup();
+  const ephemeral = {...h.ledger, serialNumber:undefined, guid:'test-interface-a'};
+  h.select([ephemeral]);
+  await h.choose(1);
+  assert.equal(h.allow(h.permissionDevice(ephemeral)), true);
+  assert.equal(h.allow({...h.permissionDevice(ephemeral), guid:'test-interface-b'}), false);
+  assert.equal(h.allow({...h.permissionDevice(ephemeral), guid:undefined, deviceId:'a'}), false);
+});
+
+test('indistinguishable physical devices and missing identity are not offered', () => {
+  const h = setup();
+  h.select([h.ledger, {...h.ledger, deviceId:'b'}]);
+  h.select([{...h.ledger, serialNumber:undefined, guid:undefined}]);
+  assert.deepEqual(h.results, [undefined, undefined]);
+  assert.equal(h.dialog, undefined);
+  assert.equal(h.allow(), false);
+});
+
+test('a same-identity device plugged in during consent invalidates that choice', async () => {
+  const h = setup();
+  h.select();
+  h.session.emit('hid-device-added', {}, {device:{...h.ledger, deviceId:'b'}, frame:h.contents.mainFrame});
+  await h.choose(1);
+  assert.deepEqual(h.results, [undefined]);
   assert.equal(h.allow(), false);
 });
