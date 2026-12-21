@@ -37,19 +37,41 @@ git rev-parse --short HEAD
 NODE_GYP_FORCE_PYTHON="$(command -v python3.11)" \
 CXXFLAGS="-std=c++20" \
 npm ci --legacy-peer-deps --include=optional
+```
+
+### One-command local build and launch
+
+Quit any running Nault Desktop instance and back up your wallet before launching a replacement. From the repository root, after installing dependencies, run:
+
+```sh
+npm run desktop:macos:arm64
+```
+
+The command compiles Angular and the Electron main process, runs camera/WebHID/Ledger regression tests, compiles the bundled Swift helper during the packaging hook, creates ARM64 DMG and ZIP archives, verifies their contents, architectures and ad-hoc signatures, checks the native helper's Secure Enclave and biometric availability, then opens the verified Nault app. It stops before launch on any build or verification failure. A valid unavailable response is a warning: password unlock remains available. The probe does not enroll a key or authenticate the user; follow the [Apple device unlock hardware checks](security/macos-device-unlock.md) to test Touch ID itself.
+
+For packaging without opening the app (also used in CI):
+
+```sh
+npm run desktop:macos:arm64 -- --no-launch
+```
+
+Move any DMG or ZIP artifacts from older versions out of `desktop-app/build-macos-arm64/` before running the command again. The script does not delete old archives. It never publishes artifacts.
+
+### Manual equivalent
+
+Alternatively, run the individual build and verification steps:
+
+```sh
+npm run prepare:glob-compat
 npm run desktop:build
 node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop-webhid.test.cjs scripts/test-electron45-compat.test.cjs
 node scripts/test-ledger-bluetooth.js
-```
-
-Then build the same experimental Desktop package as release CI:
-
-```sh
 CSC_IDENTITY_AUTO_DISCOVERY=false npx --no-install electron-builder \
   --config desktop-app/macos-arm64-release.cjs --mac dmg zip --arm64 --publish never
 bash scripts/verify-macos-arm64-release.sh
 APP="desktop-app/build-macos-arm64/mac-arm64/Nault.app"
 codesign --verify --deep --strict --verbose=2 "$APP"
+printf '%s' '{"action":"available"}' | "$APP/Contents/Helpers/Nault Unlock.app/Contents/MacOS/Nault"
 open "$APP"
 ```
 
