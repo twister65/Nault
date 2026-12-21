@@ -6,6 +6,27 @@ const { build } = require('../package.json');
 module.exports = {
   ...build,
   directories: { ...build.directories, output: 'desktop-app/build-macos-arm64' },
+  // Package a background app so macOS can identify the Touch ID caller.
+  afterPack: async ({ appOutDir }) => {
+    const fs = require('node:fs');
+    const { join, basename } = require('node:path');
+    const { execFileSync } = require('node:child_process');
+    const parent = join(appOutDir, 'Nault.app', 'Contents');
+    const app = join(parent, 'Helpers', 'Nault Unlock.app');
+    const contents = join(app, 'Contents');
+    fs.mkdirSync(join(contents, 'MacOS'), { recursive: true });
+    fs.mkdirSync(join(contents, 'Resources'), { recursive: true });
+    const icon = basename(execFileSync('/usr/libexec/PlistBuddy',
+      ['-c', 'Print :CFBundleIconFile', join(parent, 'Info.plist')], { encoding: 'utf8' }).trim());
+    fs.copyFileSync(join(parent, 'Resources', icon.endsWith('.icns') ? icon : icon + '.icns'),
+      join(contents, 'Resources', 'Nault.icns'));
+    fs.copyFileSync(join(__dirname, 'native', 'DeviceUnlock.plist'), join(contents, 'Info.plist'));
+    execFileSync('xcrun', [
+      'swiftc', '-O', '-target', 'arm64-apple-macosx13.0',
+      join(__dirname, 'native', 'DeviceUnlock.swift'), '-o', join(contents, 'MacOS', 'Nault')
+    ]);
+    execFileSync('/usr/bin/codesign', ['--force', '--sign', '-', app]);
+  },
   npmRebuild: false,
   publish: null,
   mac: {
