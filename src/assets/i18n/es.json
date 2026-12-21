@@ -1008,6 +1008,8 @@
     "history-downloaded": "¡Historial de transacciones descargado!",
     "wallet-password-required": "Establece una contraseña antes de bloquear la cartera.",
     "wallet-locked": "Cartera bloqueada.",
+    "wallet-auto-locked-minute": "Tu cartera se ha bloqueado automáticamente tras {{minutes}} minuto de inactividad.",
+    "wallet-auto-locked-minutes": "Tu cartera se ha bloqueado automáticamente tras {{minutes}} minutos de inactividad.",
     "wallet-lock-failed": "No se pudo bloquear la cartera.",
     "wallet-unlocked": "Cartera desbloqueada.",
     "wallet-password-weak": "Tu contraseña es demasiado débil. Cámbiala en Ajustes → Gestionar cartera.",

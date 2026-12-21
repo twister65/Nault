@@ -4,6 +4,8 @@ import { expect, vi } from "vitest";
 import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { Renderer2 } from '@angular/core';
 import { Router } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
 import { ApiService } from './services/api.service';
 import { WebsocketService } from './services/websocket.service';
 import { DesktopService } from './services/desktop.service';
@@ -569,6 +571,71 @@ describe('AppComponent', () => {
         ws.socket.connected = true;
         await (app as any).recoverAfterNetworkReturn();
         expect(probe).not.toHaveBeenCalled();
+    });
+
+    it('localizes automatic wallet locking with the configured singular/plural duration', async () => {
+        const app = TestBed.inject(AppComponent);
+        const translate = TestBed.inject(TranslocoService);
+        const notify = vi.spyOn(TestBed.inject(NotificationService), 'sendSuccess').mockReturnValue(undefined);
+        const lock = vi.spyOn(TestBed.inject(WalletService), 'lockWallet').mockImplementation(() => {
+            app.wallet.locked = true;
+            return true;
+        });
+        await firstValueFrom(translate.load('fr'));
+        await firstValueFrom(translate.load('en'));
+        const originalLang = translate.getActiveLang();
+        try {
+            for (const [language, minutes, expected] of [
+                ['fr', 1, 'Votre portefeuille a été automatiquement verrouillé après 1 minute d’inactivité.'],
+                ['fr', 30, 'Votre portefeuille a été automatiquement verrouillé après 30 minutes d’inactivité.'],
+                ['en', 1, 'Wallet automatically locked after 1 minute of inactivity.'],
+                ['en', 15, 'Wallet automatically locked after 15 minutes of inactivity.']
+            ] as const) {
+                translate.setActiveLang(language);
+                app.settings.settings.lockInactivityMinutes = minutes;
+                app.wallet.password = 'test-password';
+                app.wallet.locked = false;
+                app.inactiveSeconds = minutes * 60 - 2;
+                lock.mockClear();
+                notify.mockClear();
+
+                (app as any).checkWalletInactivity();
+                expect(lock).not.toHaveBeenCalled();
+                expect(notify).not.toHaveBeenCalled();
+                (app as any).checkWalletInactivity();
+                expect(lock).toHaveBeenCalledTimes(1);
+                expect(notify).toHaveBeenCalledWith(expected);
+                (app as any).checkWalletInactivity();
+                expect(notify).toHaveBeenCalledTimes(1);
+            }
+        } finally {
+            translate.setActiveLang(originalLang);
+        }
+    });
+
+    it('does not announce an automatic lock when disabled, unprotected, already locked or unsuccessful', () => {
+        const app = TestBed.inject(AppComponent);
+        const lock = vi.spyOn(TestBed.inject(WalletService), 'lockWallet').mockReturnValue(false);
+        const notify = vi.spyOn(TestBed.inject(NotificationService), 'sendSuccess').mockReturnValue(undefined);
+        app.inactiveSeconds = 1800;
+        app.wallet.password = 'test-password';
+        app.wallet.locked = false;
+        app.settings.settings.lockInactivityMinutes = 0;
+        (app as any).checkWalletInactivity();
+        expect(lock).not.toHaveBeenCalled();
+
+        app.settings.settings.lockInactivityMinutes = 30;
+        app.wallet.password = '';
+        (app as any).checkWalletInactivity();
+        app.wallet.password = 'test-password';
+        app.wallet.locked = true;
+        (app as any).checkWalletInactivity();
+        expect(lock).not.toHaveBeenCalled();
+
+        app.wallet.locked = false;
+        (app as any).checkWalletInactivity();
+        expect(lock).toHaveBeenCalledTimes(1);
+        expect(notify).not.toHaveBeenCalled();
     });
 
     it('resets the inactivity counter when the user interacts', () => {

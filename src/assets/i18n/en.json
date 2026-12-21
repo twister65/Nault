@@ -1008,6 +1008,8 @@
     "history-downloaded": "Transaction history downloaded!",
     "wallet-password-required": "Set a wallet password before locking it.",
     "wallet-locked": "Wallet locked.",
+    "wallet-auto-locked-minute": "Wallet automatically locked after {{minutes}} minute of inactivity.",
+    "wallet-auto-locked-minutes": "Wallet automatically locked after {{minutes}} minutes of inactivity.",
     "wallet-lock-failed": "Unable to lock the wallet.",
     "wallet-unlocked": "Wallet unlocked.",
     "wallet-password-weak": "Your password is too weak. Change it under Settings → Manage Wallet.",
