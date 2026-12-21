@@ -125,6 +125,13 @@ wallet settings, the unlock modal, PoW settings, or the startup vault prompt.
 Check a pre-enrolled profile, and verify password fallback; repeat supported
 device-unlock workflows on Android and ChromeOS.
 
+## Reported iPhone test
+
+A tester successfully unlocked a Nault software wallet with Face ID in the
+PWA installed via Google Chrome on an iPhone. The exact model (possibly
+iPhone X) and iOS version were not confirmed for this test. The iOS 16.7
+result in the README concerns Web Push.
+
 ## Validation evidence (PR #89)
 
 The staging build at `https://nault-tablet-css-test.vercel.app/` was
