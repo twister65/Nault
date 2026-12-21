@@ -1062,6 +1062,8 @@
     "history-downloaded": "交易记录已下载！",
     "wallet-password-required": "锁定钱包前请先设置钱包密码。",
     "wallet-locked": "钱包被锁。",
+    "wallet-auto-locked-minute": "您的钱包因 {{minutes}} 分钟未操作而自动锁定。",
+    "wallet-auto-locked-minutes": "您的钱包因 {{minutes}} 分钟未操作而自动锁定。",
     "wallet-lock-failed": "无法锁定钱包。",
     "wallet-unlocked": "钱包解锁。",
     "wallet-password-weak": "您的密码太弱。在“设置”→“管理钱包”下更改它。",
