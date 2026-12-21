@@ -302,7 +302,7 @@
                         }
                         @if (deviceUnlockSupported && deviceUnlock.has('pow')) {
                           <p class="uk-text-meta uk-margin-small-bottom">@if (deviceUnlock.usesSecureEnclave) {
-                            {{ 'device-unlock.macos-help' | transloco }}
+                            {{ 'device-unlock.macos-vault-help' | transloco }}
                           } @else {
                             {{ 'device-unlock.help' | transloco }}
                           }</p>

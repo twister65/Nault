@@ -64,6 +64,7 @@
   },
   "device-unlock": {
     "macos-help": "Nault tallentaa salatun kopion salasanastasi tähän Maciin. Secure Enclave suojaa salauksen purkuun tarvittavaa yksityistä avainta. Touch ID antaa luvan käyttää sitä. Säilytä salasana ja palautuslause turvassa.",
+    "macos-vault-help": "Nault tallentaa salatun kopion holvin salasanasta tähän Maciin. Touch ID sallii Secure Enclaven yksityisen avaimen käytön salauksen purkamiseen. Säilytä holvin salasana ja API-avaimet turvassa.",
     "macos-vault-warning": "Oletuksena varaston salasanaa ei tallenneta. Jos laitteen lukituksen avaus on käytössä, vain Secure Enclave-salattu paikallinen kopio tallennetaan. Avaa lukitus jokaisen uudelleenkäynnistyksen jälkeen salasanalla tai laitteella. Salaus ei suojaa haitallisilta komentosarjoilta tai selainlaajennuksilta varaston ollessa auki.",
     "title": "Avaa lukitus laitteen suojauksella",
     "help": "Valinnainen pikalukituksen avaaminen käyttämällä laitteesi biometristä tai näytön lukituksen vahvistusta. Nault salaa paikallisen kopion olemassa olevasta salasanasta WebAuthn PRF-avaimella. Tämä asetus koskee tämän sovelluksen alkuperää ja laitteen kirjautumistietoja. Säilytä salasanasi ja palautussiemenesi: laitteen lukituksen avaaminen ei ole varmuuskopio, ja jotkin laitteet sallivat järjestelmän PIN-koodin biometristen tietojen sijaan.",

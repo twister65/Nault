@@ -29,7 +29,7 @@ export async function runDeviceUnlock(action: unknown, reason: string, id?: unkn
   try {
     const raw = await new Promise<string>((resolve, reject) => {
       const fail = () => reject(new Error('Device authentication unavailable or cancelled'));
-      const child = execFile(join(process.resourcesPath, 'nault-unlock'), [],
+      const child = execFile(join(process.resourcesPath, '..', 'Helpers', 'Nault Unlock.app', 'Contents', 'MacOS', 'Nault'), [],
         { timeout: 60000, maxBuffer: 4096, encoding: 'utf8', env: {} },
         (error, stdout) => error ? fail() : resolve(stdout));
       if (!child.stdin) return fail();

@@ -64,6 +64,7 @@
   },
   "device-unlock": {
     "macos-help": "Nault gemmer en krypteret kopi af din adgangskode på denne Mac. Secure Enclave beskytter den private nøgle, som Touch ID giver adgang til. Gem din adgangskode og din gendannelsesfrase sikkert.",
+    "macos-vault-help": "Nault gemmer en krypteret kopi af boksens adgangskode på denne Mac. Touch ID giver adgang til den private nøgle i Secure Enclave til dekryptering. Opbevar boksens adgangskode og dine API-nøgler sikkert.",
     "macos-vault-warning": "Som standard gemmes adgangskoden til boksen ikke. Hvis enhedsoplåsning er aktiveret, gemmes kun en Secure Enclave-krypteret lokal kopi. Lås op efter hver genstart ved hjælp af adgangskoden eller enheden. Kryptering beskytter ikke mod ondsindede scripts eller browserudvidelser, mens boksen er åben.",
     "title": "Lås op med enhedssikkerhed",
     "help": "Valgfri hurtig oplåsning ved hjælp af din enheds biometriske eller skærmlåsebekræftelse. Nault krypterer en lokal kopi af den eksisterende adgangskode ved hjælp af en WebAuthn PRF-nøgle. Denne indstilling er specifik for denne app-oprindelse og enhedslegitimationsoplysninger. Behold din adgangskode og gendannelsesseed: Enhedsoplåsning er ikke en sikkerhedskopi, og nogle enheder tillader en system-PIN i stedet for biometri.",
