@@ -250,6 +250,8 @@
       "status.enabled": "Aktiveret for denne browser.",
       "status.busy": "Opdaterer registrering…",
       "retry": "Prøv igen",
+      "activating": "Aktiverer notifikationer…",
+      "updating": "Opdaterer indstillinger…",
       "browser-timeout": "Browserens notifikationstjeneste svarer ikke.",
       "status.error": "Registreringen kræver handling. Prøv igen eller deaktivér.",
       "outgoing-title": "Afsendelsesnotifikation",

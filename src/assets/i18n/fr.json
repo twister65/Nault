@@ -251,6 +251,8 @@
       "status.enabled": "Activé pour ce navigateur.",
       "status.busy": "Mise à jour de l'abonnement…",
       "retry": "Réessayer",
+      "activating": "Activation des notifications en cours…",
+      "updating": "Mise à jour des paramètres…",
       "browser-timeout": "Le service de notifications du navigateur ne répond pas.",
       "status.error": "L'abonnement nécessite une intervention. Réessayez ou désactivez-le.",
       "outgoing-title": "Notification d’envoi",

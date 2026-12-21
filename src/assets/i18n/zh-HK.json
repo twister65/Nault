@@ -250,6 +250,8 @@
       "status.enabled": "已為此瀏覽器啟用。",
       "status.busy": "正在更新登記…",
       "retry": "重試",
+      "activating": "正在啟用通知…",
+      "updating": "正在更新設定…",
       "browser-timeout": "瀏覽器通知服務沒有回應。",
       "status.error": "登記需要處理。請重試或停用。",
       "outgoing-title": "傳送通知",
