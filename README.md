@@ -98,6 +98,10 @@ Incoming, outgoing and PWA update alerts have been functionally tested on Androi
 
 On Windows 11, Firefox delivery was intermittent when the PWA was closed; opening the PWA allowed notifications to arrive. Tapping a Firefox notification may open a browser tab instead of the standalone PWA window (also observed on Android). Edge opened the installed PWA. Update notifications were observed to lead to successful PWA updates after tapping them. Browser and OS background policies can delay or suppress delivery: Web Push is best-effort, not a guaranteed security alarm.
 
+**Recommended iPhone setup for Nault Web Push:** Open Nault in **Google Chrome**, choose **Share → Add to Home Screen**, and enable **Open as Web App** if offered. Launch Nault from its Home Screen icon, select the alerts you want in the app settings, and allow notifications when prompted. Update alerts work without a configured wallet.
+
+In our iOS 27.3 simulator test, a Safari-installed PWA timed out while checking the push subscription despite notification permission being granted. **Retry** restored access to the settings. This test did not establish whether Safari-installed Nault works on a physical iPhone.
+
 Apple supports standard Web Push for Home Screen web apps from iOS/iPadOS 16.4. Nault's frontend and test backend include Apple Web Push support with provider-specific VAPID audience signing. Incoming, outgoing, and PWA update notifications have been functionally tested on a real iPhone 8 running iOS 16.7 (installed via Google Chrome). Real-device Web Push delivery on iPadOS and macOS remains untested.
 
 See [Web Push on iOS and iPadOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) and the [Web Push backend design](docs/pwa-receivable-web-push-backend.md).
