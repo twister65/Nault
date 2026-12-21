@@ -16,11 +16,12 @@ function decode(value: unknown, min: number, max: number): Buffer {
   return bytes;
 }
 
-export async function runDeviceUnlock(action: unknown, id?: unknown, salt?: unknown) {
+export async function runDeviceUnlock(action: unknown, reason: string, id?: unknown, salt?: unknown) {
   if (action !== 'available' && action !== 'create' && action !== 'open') throw new Error('Invalid action');
   if (busy) throw new Error('Device unlock in progress');
   const input = {
     action,
+    reason,
     id: action === 'open' ? decode(id, 66, 1050).toString('base64') : undefined,
     salt: action !== 'available' ? decode(salt, 32, 32).toString('base64') : undefined,
   };

@@ -268,3 +268,13 @@ test('Windows release NSIS installer uses a hyphenated filename', () => {
   const pkg = require('../package.json');
   assert.equal(pkg.build.nsis.artifactName, 'Nault-Windows-Setup-${version}.${ext}');
 });
+
+test('Touch ID uses the native wallet locale for all 14 languages', () => {
+  const locales = ['en', 'fr', 'es', 'de', 'zh-HK', 'nb', 'da', 'nl', 'fi',
+    'pt-BR', 'it', 'ja', 'ko', 'zh-CN'];
+  const reasons = locales.map(locale => desktopLabels(locale).deviceUnlockReason);
+  for (const reason of reasons) assert.match(reason, /Nault/);
+  assert.equal(new Set(reasons).size, locales.length);
+  assert.equal(desktopLabels('fr-FR').deviceUnlockReason, 'déverrouiller les données protégées de Nault');
+  assert.equal(desktopLabels('xx').deviceUnlockReason, reasons[0]);
+});

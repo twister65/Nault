@@ -6,6 +6,7 @@ import Security
 // One process and one fresh context per operation. Only pipes carry key material.
 struct Request: Decodable {
     let action: String
+    let reason: String?
     let id: String?
     let salt: String?
 }
@@ -15,12 +16,14 @@ typealias DeviceKey = SecureEnclave.P256.KeyAgreement.PrivateKey
 func run(_ request: Request) throws -> [String: String] {
     let context = LAContext()
     context.localizedFallbackTitle = ""
-    context.localizedReason = "Unlock protected data in Nault"
     let available = SecureEnclave.isAvailable &&
         context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
     if request.action == "available" { return ["available": available ? "yes" : "no"] }
     guard available, let raw = request.salt, let salt = Data(base64Encoded: raw),
           salt.count == 32 else { throw Failure.invalid }
+
+    guard let reason = request.reason, !reason.isEmpty else { throw Failure.invalid }
+    context.localizedReason = reason
 
     let shared: SharedSecret
     let handle: Data

@@ -278,7 +278,9 @@ initialize(isTrustedLedgerSender, process.platform !== 'darwin');
 ipcMain.handle('app-device-unlock', async (event, action, id, salt) => {
   if (!isTrustedLedgerSender(event) || !app.isPackaged || process.platform !== 'darwin' ||
       process.arch !== 'arm64') throw new Error('Device unlock unavailable');
-  const result = await runDeviceUnlock(action, id, salt);
+  // Only the main process selects the biometric prompt. Never accept renderer text.
+  const reason = desktopLabels(applicationMenuLocale ?? app.getLocale()).deviceUnlockReason;
+  const result = await runDeviceUnlock(action, reason, id, salt);
   if (!isTrustedLedgerSender(event)) throw new Error('Wallet changed');
   return result;
 });
