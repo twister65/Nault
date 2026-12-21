@@ -1,3 +1,4 @@
+import { runDeviceUnlock } from './device-unlock';
 import 'core-js/stable';
 
 import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent } from 'electron';
@@ -274,6 +275,16 @@ initialize(isTrustedLedgerSender, process.platform !== 'darwin');
 
 // Read-only desktop locale bridge. Enforce the same main-frame/file origin
 // restrictions as Ledger IPC; never expose Electron or general IPC to Angular.
+ipcMain.handle('app-device-unlock', async (event, action, id, salt) => {
+  if (!isTrustedLedgerSender(event) || !app.isPackaged || process.platform !== 'darwin' ||
+      process.arch !== 'arm64') throw new Error('Device unlock unavailable');
+  // Only the main process selects the biometric prompt. Never accept renderer text.
+  const reason = desktopLabels(applicationMenuLocale ?? app.getLocale()).deviceUnlockReason;
+  const result = await runDeviceUnlock(action, reason, id, salt);
+  if (!isTrustedLedgerSender(event)) throw new Error('Wallet changed');
+  return result;
+});
+
 ipcMain.handle('app-system-locale', event => {
   if (!isTrustedLedgerSender(event)) throw new Error('Untrusted locale request');
   return app.getLocale();

@@ -63,6 +63,9 @@
     "ledger-replace": "Import av en programvarelommebok erstatter Ledger-konfigurasjonen. Du kan koble til Ledger igjen senere."
   },
   "device-unlock": {
+    "macos-help": "Nault lagrer en kryptert kopi av passordet ditt på denne Macen. Secure Enclave beskytter den private nøkkelen som trengs for dekryptering. Touch ID godkjenner bruken av den. Oppbevar passordet og gjenopprettingsfrasen trygt.",
+    "macos-vault-help": "Nault lagrer en kryptert kopi av passordet til hvelvet på denne Macen. Touch ID godkjenner bruk av den private nøkkelen i Secure Enclave for å dekryptere kopien. Oppbevar passordet til hvelvet og API-nøklene trygt.",
+    "macos-vault-warning": "Som standard lagres ikke hvelvpassordet. Hvis enhetsopplåsing er aktivert, lagres bare en Secure Enclave-kryptert lokal kopi. Lås opp etter hver omstart ved å bruke passordet eller enheten. Kryptering beskytter ikke mot ondsinnede skript eller nettleserutvidelser mens hvelvet er åpent.",
     "title": "Lås opp med enhetssikkerhet",
     "help": "Valgfri hurtiglåsing ved hjelp av enhetens biometriske verifisering eller skjermlås. Nault krypterer en lokal kopi av det eksisterende passordet ved hjelp av en WebAuthn PRF-nøkkel. Denne innstillingen er spesifikk for denne appens opprinnelse og enhetslegitimasjon. Behold passordet og gjenopprettingsseedet: enhetsopplåsing er ikke en sikkerhetskopi, og noen enheter tillater en system-PIN i stedet for biometri.",
     "enable": "Aktiver enhetsopplåsing",

@@ -25,6 +25,15 @@ test -s "$out/$base.zip"
 test -z "$(find "$out" -maxdepth 1 -name 'latest-mac*.yml' -print)"
 verify_bundle() {
   local bundle="$1" plist binary sig_info
+  local nested="$bundle/Contents/Helpers/Nault Unlock.app"
+  local helper="$nested/Contents/MacOS/Nault"
+  test -s "$nested/Contents/Resources/Nault.icns"
+  test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$nested/Contents/Info.plist")" = Nault
+  codesign --verify --strict "$nested"
+  test -x "$helper"
+  test "$(lipo -archs "$helper")" = arm64
+  codesign --verify --strict "$helper"
+  printf '%s' '{"action":"available"}' | "$helper" | grep -Eq '"available":"(yes|no)"'
   plist="$bundle/Contents/Info.plist"
   test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = cc.nault
   test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" = "$version"

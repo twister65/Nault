@@ -301,7 +301,11 @@
                           </label>
                         }
                         @if (deviceUnlockSupported && deviceUnlock.has('pow')) {
-                          <p class="uk-text-meta uk-margin-small-bottom">{{ 'device-unlock.help' | transloco }}</p>
+                          <p class="uk-text-meta uk-margin-small-bottom">@if (deviceUnlock.usesSecureEnclave) {
+                            {{ 'device-unlock.macos-vault-help' | transloco }}
+                          } @else {
+                            {{ 'device-unlock.help' | transloco }}
+                          }</p>
                         }
                         <div class="pow-vault-actions">
                           <button id="pow-api-key-unlock" class="uk-button uk-button-primary" type="button"
@@ -385,7 +389,11 @@
                             (click)="savePowApiKey()">{{ 'configure-app.pow-api-vault.save' | transloco }}</button>
                         </div>
                       </div>
-                      <p class="uk-text-meta pow-vault-warning">{{ 'configure-app.pow-api-vault.warning' | transloco }}</p>
+                      <p class="uk-text-meta pow-vault-warning">@if (deviceUnlock.usesSecureEnclave) {
+                        {{ 'device-unlock.macos-vault-warning' | transloco }}
+                      } @else {
+                        {{ 'configure-app.pow-api-vault.warning' | transloco }}
+                      }</p>
                     </div>
                   </div>
                 </div>
