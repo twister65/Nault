@@ -63,6 +63,9 @@
     "ledger-replace": "导入软件钱包会替换当前 Ledger 配置。之后可以重新连接 Ledger。"
   },
   "device-unlock": {
+    "macos-help": "Nault 在这台 Mac 上保存密码的加密副本。Secure Enclave 保护解密所需的私钥，Touch ID 用于授权使用该私钥。请妥善保管密码和恢复短语。",
+    "macos-vault-help": "Nault 在这台 Mac 上保存保险库密码的加密副本。Touch ID 授权使用 Secure Enclave 中的私钥进行解密。请妥善保管保险库密码和 API 密钥。",
+    "macos-vault-warning": "默认情况下，不存储保管库密码。如果启用设备解锁，则仅保存 Secure Enclave 加密的本地副本。每次重新启动后使用密码或设备解锁。当保管库打开时，加密不能防止恶意脚本或浏览器扩展。",
     "title": "使用设备安全解锁",
     "help": "可选使用设备的生物识别或屏幕锁定验证进行快速解锁。 Nault 使用 WebAuthn PRF 密钥加密现有密码的本地副本。此设置特定于该应用程序来源和设备凭据。保留密码和恢复种子：设备解锁不是备份，某些设备允许使用系统 PIN 码而不是生物识别技术。",
     "enable": "启用设备解锁",

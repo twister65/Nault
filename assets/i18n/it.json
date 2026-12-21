@@ -63,6 +63,9 @@
     "ledger-replace": "L’importazione di un portafoglio software sostituisce la configurazione Ledger. Potrai ricollegare Ledger in seguito."
   },
   "device-unlock": {
+    "macos-help": "Nault salva una copia cifrata della password su questo Mac. Secure Enclave protegge la chiave privata necessaria per decifrarla. Touch ID ne autorizza l’uso. Conserva la password e la frase di recupero in un luogo sicuro.",
+    "macos-vault-help": "Nault salva su questo Mac una copia cifrata della password della cassaforte. Touch ID autorizza l’uso della chiave privata del Secure Enclave per decifrarla. Conserva la password della cassaforte e le chiavi API in un luogo sicuro.",
+    "macos-vault-warning": "Per impostazione predefinita, la password del vault non viene memorizzata. Se lo sblocco del dispositivo è abilitato, viene salvata solo una copia locale crittografata con Secure Enclave. Sblocca dopo ogni riavvio utilizzando la password o il dispositivo. La crittografia non protegge da script dannosi o estensioni del browser mentre il deposito è aperto.",
     "title": "Sblocca con la sicurezza del dispositivo",
     "help": "Sblocco rapido opzionale utilizzando la verifica biometrica o del blocco schermo del dispositivo. Nault crittografa una copia locale della password esistente utilizzando una chiave PRF WebAuthn. Questa impostazione è specifica per l'origine dell'app e le credenziali del dispositivo. Conserva la password e il seed di ripristino: lo sblocco del dispositivo non è un backup e alcuni dispositivi consentono un PIN di sistema anziché i dati biometrici.",
     "enable": "Abilita lo sblocco del dispositivo",

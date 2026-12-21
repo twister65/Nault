@@ -64,6 +64,9 @@
   },
   
     "device-unlock": {
+      "macos-help": "Nault speichert eine verschlüsselte Kopie deines Passworts auf diesem Mac. Die Secure Enclave schützt den privaten Schlüssel. Touch ID erlaubt dessen Verwendung. Bewahre Passwort und Wiederherstellungsphrase sicher auf.",
+      "macos-vault-help": "Nault speichert eine verschlüsselte Kopie des Tresorpassworts auf diesem Mac. Touch ID erlaubt die Nutzung des privaten Schlüssels in der Secure Enclave zur Entschlüsselung. Bewahre das Tresorpasswort und deine API-Schlüssel sicher auf.",
+      "macos-vault-warning": "Standardmäßig wird das Tresor-Passwort nicht gespeichert. Bei Geräte-Entsperrung wird nur eine lokal mit Secure Enclave verschlüsselte Kopie gespeichert. Entsperren Sie nach jedem Neustart mit Passwort oder Gerät. Kein Schutz vor schädlichen Skripten bei geöffnetem Tresor.",
       "title": "Mit Geräteschutz entsperren",
       "help": "Optionales Entsperren mit Biometrie oder Gerätesperre. Nault verschlüsselt eine lokale Kopie des bestehenden Passworts mit WebAuthn PRF. Bewahren Sie Passwort und Wiederherstellungsphrase auf. Auf manchen Geräten ist auch die System-PIN zulässig.",
       "enable": "Geräte-Entsperrung aktivieren",
