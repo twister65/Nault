@@ -133,10 +133,17 @@
                       [title]="t('configure-app.receivable-push.update-description')"></span>
                   </div>
                 </div>
-                @if (receivablePush.permissionDenied || (receivablePush.hasSubscription && receivablePush.permissionInactive)) {
+                @if (pushProgress) {
+                  <div class="uk-text-small uk-margin-small-top" role="status">
+                    {{ ('configure-app.receivable-push.' + pushProgress) | transloco }}
+                    <progress class="uk-progress uk-margin-small-top" aria-hidden="true"></progress>
+                  </div>
+                } @else if (receivablePush.permissionDenied || (receivablePush.hasSubscription && receivablePush.permissionInactive)) {
                   <p class="uk-text-small uk-text-warning uk-margin-small-top">{{ 'configure-app.receivable-push.permission-help' | transloco }}</p>
                 } @else if (receivablePush.status === 'error' || receivablePush.status === 'unavailable') {
-                  <p class="uk-text-small uk-text-warning uk-margin-small-top" role="status">{{ ('configure-app.receivable-push.status.' + receivablePush.status) | transloco }}</p>
+                  <p class="uk-text-small uk-text-warning uk-margin-small-top" role="status">{{ ('configure-app.receivable-push.' + (receivablePush.status === 'error' ? receivablePush.failureKey : 'status.unavailable')) | transloco }}</p>
+                  <button type="button" class="uk-button uk-button-default" [disabled]="receivablePush.busy"
+                    (click)="retryPushAvailability()">{{ 'configure-app.receivable-push.retry' | transloco }}</button>
                 }
               </section>
             </div>
