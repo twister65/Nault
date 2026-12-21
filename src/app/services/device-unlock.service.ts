@@ -122,6 +122,10 @@ export class DeviceUnlockService {
     try { return readRecord(purpose) !== null; } catch { return false; }
   }
 
+  get usesSecureEnclave(): boolean {
+    return !!this.nativeBridge();
+  }
+
   protected nativeBridge(): NativeBridge | undefined {
     if (location.protocol !== 'file:') return undefined;
     return (window as unknown as { naultDesktop?: { deviceUnlock?: NativeBridge } }).naultDesktop?.deviceUnlock;

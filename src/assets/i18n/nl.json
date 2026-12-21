@@ -63,6 +63,8 @@
     "ledger-replace": "Importeren van een softwarewallet vervangt de huidige Ledger-configuratie. Je kunt Ledger later opnieuw verbinden."
   },
   "device-unlock": {
+    "macos-help": "Nault bewaart een versleutelde kopie van je wachtwoord op deze Mac. De Secure Enclave beschermt de privésleutel voor ontsleuteling. Met Touch ID geef je toestemming om die sleutel te gebruiken. Bewaar je wachtwoord en herstelzin op een veilige plek.",
+    "macos-vault-warning": "Het kluiswachtwoord wordt standaard niet opgeslagen. Als apparaatontgrendeling is ingeschakeld, wordt alleen een Secure Enclave-gecodeerde lokale kopie opgeslagen. Ontgrendel na elke herstart met het wachtwoord of het apparaat. Versleuteling biedt geen bescherming tegen kwaadaardige scripts of browserextensies terwijl de kluis open is.",
     "title": "Ontgrendel met apparaatbeveiliging",
     "help": "Optionele snelle ontgrendeling met behulp van de biometrische of schermvergrendelingsverificatie van uw apparaat. Nault codeert een lokale kopie van het bestaande wachtwoord met behulp van een WebAuthn PRF-sleutel. Deze instelling is specifiek voor deze app-oorsprong en apparaatreferentie. Bewaar uw wachtwoord en herstelgegevens: apparaatontgrendeling is geen back-up en sommige apparaten staan ​​een systeempincode toe in plaats van biometrie.",
     "enable": "Apparaatontgrendeling inschakelen",

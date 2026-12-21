@@ -64,6 +64,8 @@
   },
   
     "device-unlock": {
+      "macos-help": "Nault conserve une copie chiffrée de votre mot de passe sur ce Mac. Le Secure Enclave protège la clé privée nécessaire au déchiffrement. Touch ID autorise son utilisation. Gardez votre mot de passe et votre phrase de récupération en lieu sûr.",
+      "macos-vault-warning": "Par défaut, le mot de passe du coffre n'est pas enregistré. Si le déverrouillage par l'appareil est activé, seule une copie locale chiffrée via Secure Enclave est conservée. Déverrouillez après chaque redémarrage par mot de passe ou avec l'appareil. Le chiffrement ne protège pas contre des scripts ou extensions malveillants lorsque le coffre est ouvert.",
       "title": "Déverrouillage avec l'appareil",
       "help": "Déverrouillage rapide facultatif avec la biométrie ou le verrouillage système. Nault chiffre localement une copie du mot de passe existant avec une clé WebAuthn PRF. Cette option est liée à cette origine et à l'identifiant de l'appareil. Conservez votre mot de passe et votre phrase de récupération : ce n'est pas une sauvegarde. Certains appareils acceptent le code système à la place de la biométrie.",
       "enable": "Activer le déverrouillage par l'appareil",

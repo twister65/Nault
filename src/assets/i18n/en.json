@@ -64,6 +64,8 @@
   },
   
     "device-unlock": {
+      "macos-help": "Nault stores an encrypted copy of your password on this Mac. The Secure Enclave protects the private key needed to decrypt it. Touch ID authorizes its use. Keep your password and recovery phrase safe.",
+      "macos-vault-warning": "By default, the vault password is not stored. If device unlock is enabled, only a Secure Enclave-encrypted local copy is saved. Unlock after every restart using the password or the device. Encryption does not protect against malicious scripts or browser extensions while the vault is open.",
       "title": "Unlock with device security",
       "help": "Optional quick unlock using your device's biometric or screen-lock verification. Nault encrypts a local copy of the existing password using a WebAuthn PRF key. This setting is specific to this app origin and device credential. Keep your password and recovery seed: device unlock is not a backup, and some devices allow a system PIN instead of biometrics.",
       "enable": "Enable device unlock",

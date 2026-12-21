@@ -64,6 +64,8 @@
   },
   
     "device-unlock": {
+      "macos-help": "Nault guarda una copia cifrada de tu contraseña en este Mac. Secure Enclave protege la clave privada necesaria para descifrarla. Touch ID autoriza su uso. Guarda tu contraseña y tu frase de recuperación en un lugar seguro.",
+      "macos-vault-warning": "De forma predeterminada, la contraseña del almacén no se guarda. Si se activa el desbloqueo con dispositivo, solo se almacena una copia local cifrada mediante Secure Enclave. Tras reiniciar, use la contraseña o el dispositivo. No protege frente a scripts maliciosos mientras está abierto.",
       "title": "Desbloqueo con seguridad del dispositivo",
       "help": "Desbloqueo opcional con biometría o bloqueo del sistema. Nault cifra una copia local de la contraseña existente mediante WebAuthn PRF. Conserve la contraseña y la frase de recuperación. Algunos dispositivos permiten usar el PIN del sistema.",
       "enable": "Activar desbloqueo con dispositivo",
