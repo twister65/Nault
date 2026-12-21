@@ -159,7 +159,15 @@ test('macOS ARM64 camera experiment stays isolated from production releases', ()
   assert.equal(job.env.CXXFLAGS, '-std=c++20');
   assert.equal(job.steps.find(step => step.uses?.startsWith('actions/setup-node@')).with['node-version'], '24');
   assert.equal(job.steps.find(step => step.uses?.startsWith('actions/setup-python@')).with['python-version'], '3.11');
-  assert.match(job.steps.find(step => step.name?.startsWith('Package experimental')).run, /--mac dmg zip --arm64 --publish never/);
+  assert.equal(job.steps.find(step => step.name === 'Compile, test, package and verify experimental ARM64 Desktop').run,
+    'npm run desktop:macos:arm64 -- --no-launch');
+  assert.equal(require('../package.json').scripts['desktop:macos:arm64'], 'bash scripts/desktop-macos-arm64.sh');
+  const localBuild = fs.readFileSync('scripts/desktop-macos-arm64.sh', 'utf8');
+  assert.match(localBuild, /set -euo pipefail/);
+  assert.match(localBuild, /--no-launch\) launch=0/);
+  assert.match(localBuild, /--config desktop-app\/macos-arm64-release\.cjs --mac dmg zip --arm64 --publish never/);
+  assert.match(localBuild, /CSC_IDENTITY_AUTO_DISCOVERY=false/);
+  assert.match(localBuild, /bash scripts\/verify-macos-arm64-release\.sh[\s\S]*if \[\[ "\$launch" = 1 \]\]; then[\s\S]*open "\$app"/);
   assert.match(job.steps.find(step => step.name?.startsWith('Attest macOS')).if, /refs\/tags\/v/);
   const preview = releaseJobs['release-preview'];
   assert.deepEqual(preview.needs, ['release', 'macos-arm64-release']);
