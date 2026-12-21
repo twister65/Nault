@@ -14,14 +14,15 @@ const API = '/api/push';
 const STORAGE_KEY = 'nault-receivable-push-v1';
 const GUIDE_KEY = 'nault-android-push-guide-v1';
 const REQUEST_TIMEOUT_MS = 10000;
-const BROWSER_TIMEOUT_MS = 30000;
+const BROWSER_TIMEOUT_MS = 15000;
+const PERMISSION_TIMEOUT_MS = 30000;
 
 // Only race the browser operation. A late result must never resume a POST or PUT.
-async function browserDeadline<T>(operation: Promise<T>): Promise<T> {
+async function browserDeadline<T>(operation: Promise<T>, delay = BROWSER_TIMEOUT_MS): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([operation, new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new TimeoutError()), BROWSER_TIMEOUT_MS);
+      timer = setTimeout(() => reject(new TimeoutError()), delay);
     })]);
   } finally {
     clearTimeout(timer);
@@ -361,9 +362,10 @@ export class ReceivablePushService {
       } else {
         // Must be called directly from a user click: no await before the
         // permission request, and never during application startup.
+        const delay = this.permissionInactive ? PERMISSION_TIMEOUT_MS : BROWSER_TIMEOUT_MS;
         subscription = await browserDeadline(this.swPush.requestSubscription({
           serverPublicKey: this.vapidPublicKey as string
-        }));
+        }), delay);
         const response: RegistrationResult = await (await this.request('/subscriptions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

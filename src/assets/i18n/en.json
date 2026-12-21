@@ -251,6 +251,8 @@
       "status.enabled": "Enabled for this browser.",
       "status.busy": "Updating registration...",
       "retry": "Retry",
+      "activating": "Enabling notifications…",
+      "updating": "Updating settings…",
       "browser-timeout": "The browser’s notification service is not responding.",
       "status.error": "Registration needs attention. Retry or disable it.",
       "outgoing-title": "Outgoing notification",

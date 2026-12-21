@@ -250,6 +250,8 @@
       "status.enabled": "Ativado para este navegador.",
       "status.busy": "Atualizando registro…",
       "retry": "Tentar novamente",
+      "activating": "Ativando notificações…",
+      "updating": "Atualizando configurações…",
       "browser-timeout": "O serviço de notificações do navegador não está respondendo.",
       "status.error": "O registro precisa de atenção. Tente novamente ou desative.",
       "outgoing-title": "Notificação de envio",

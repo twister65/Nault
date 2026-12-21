@@ -250,6 +250,8 @@
       "status.enabled": "Käytössä tässä selaimessa.",
       "status.busy": "Päivitetään rekisteröintiä…",
       "retry": "Yritä uudelleen",
+      "activating": "Otetaan ilmoituksia käyttöön…",
+      "updating": "Päivitetään asetuksia…",
       "browser-timeout": "Selaimen ilmoituspalvelu ei vastaa.",
       "status.error": "Rekisteröinti vaatii toimia. Yritä uudelleen tai poista käytöstä.",
       "outgoing-title": "Lähetysilmoitus",

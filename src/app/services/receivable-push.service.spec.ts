@@ -366,4 +366,26 @@ describe('ReceivablePushService', () => {
             vi.useRealTimers();
         }
     });
+
+    it('allows extra time only when permission is pending', async () => {
+        vi.useFakeTimers();
+        try {
+            await service.checkAvailability();
+            const permission = vi.spyOn(service, 'permissionInactive', 'get');
+            for (const prompt of [true, false]) {
+                permission.mockReturnValue(prompt);
+                requestSubscription.mockReturnValueOnce(new Promise(() => {}));
+                const pending = service.enableUpdates();
+                await vi.advanceTimersByTimeAsync(15001);
+                expect(service.busy).toBe(prompt);
+                if (prompt) await vi.advanceTimersByTimeAsync(15000);
+                expect(await pending).toBe(false);
+                expect(service.failureKey).toBe('browser-timeout');
+                expect(service.busy).toBe(false);
+                await service.retryAvailability();
+            }
+        } finally {
+            vi.useRealTimers();
+        }
+    });
 });

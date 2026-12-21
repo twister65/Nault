@@ -250,6 +250,8 @@
       "status.enabled": "このブラウザで有効です。",
       "status.busy": "登録を更新中…",
       "retry": "再試行",
+      "activating": "通知を有効にしています…",
+      "updating": "設定を更新しています…",
       "browser-timeout": "ブラウザの通知サービスが応答しません。",
       "status.error": "登録に対応が必要です。再試行するか無効にしてください。",
       "outgoing-title": "送金通知",

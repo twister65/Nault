@@ -250,6 +250,8 @@
       "status.enabled": "이 브라우저에서 활성화됨.",
       "status.busy": "등록 업데이트 중…",
       "retry": "다시 시도",
+      "activating": "알림을 활성화하는 중…",
+      "updating": "설정을 업데이트하는 중…",
       "browser-timeout": "브라우저 알림 서비스가 응답하지 않습니다.",
       "status.error": "등록을 확인해야 합니다. 다시 시도하거나 비활성화하세요.",
       "outgoing-title": "송금 알림",

@@ -250,6 +250,8 @@
       "status.enabled": "Ingeschakeld voor deze browser.",
       "status.busy": "Registratie bijwerken…",
       "retry": "Opnieuw proberen",
+      "activating": "Meldingen inschakelen…",
+      "updating": "Instellingen bijwerken…",
       "browser-timeout": "De meldingsservice van de browser reageert niet.",
       "status.error": "Registratie vereist aandacht. Probeer opnieuw of schakel uit.",
       "outgoing-title": "Verzendmelding",

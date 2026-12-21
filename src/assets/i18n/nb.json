@@ -250,6 +250,8 @@
       "status.enabled": "Aktivert for denne nettleseren.",
       "status.busy": "Oppdaterer registreringen…",
       "retry": "Prøv igjen",
+      "activating": "Aktiverer varsler…",
+      "updating": "Oppdaterer innstillinger…",
       "browser-timeout": "Nettleserens varslingstjeneste svarer ikke.",
       "status.error": "Registreringen krever handling. Prøv igjen eller deaktiver.",
       "outgoing-title": "Sendingsvarsel",
