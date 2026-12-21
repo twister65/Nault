@@ -249,6 +249,8 @@
       "status.ready": "Saatavilla (ei käytössä).",
       "status.enabled": "Käytössä tässä selaimessa.",
       "status.busy": "Päivitetään rekisteröintiä…",
+      "retry": "Yritä uudelleen",
+      "browser-timeout": "Selaimen ilmoituspalvelu ei vastaa.",
       "status.error": "Rekisteröinti vaatii toimia. Yritä uudelleen tai poista käytöstä.",
       "outgoing-title": "Lähetysilmoitus",
       "outgoing-description": "Ilmoitus julkiselta tililtä lähetetyn siirron vahvistuksesta myös toiselta laitteelta tai Naultin ollessa suljettu. Samat julkiset osoitteet ja push-päätepiste jaetaan, ei yksityisiä avaimia.",

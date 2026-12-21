@@ -250,6 +250,8 @@
       "status.ready": "Disponible (no activado).",
       "status.enabled": "Activado para este navegador.",
       "status.busy": "Actualizando registro…",
+      "retry": "Reintentar",
+      "browser-timeout": "El servicio de notificaciones del navegador no responde.",
       "status.error": "El registro requiere atención. Reintenta o desactívalo.",
       "outgoing-title": "Notificación de envío",
       "outgoing-description": "Aviso al confirmarse un envío desde una cuenta pública, incluso con Nault cerrado o desde otro dispositivo. Se comparten las mismas direcciones públicas y el endpoint push; no las claves privadas.",

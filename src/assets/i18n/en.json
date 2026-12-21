@@ -250,6 +250,8 @@
       "status.ready": "Available (not enabled).",
       "status.enabled": "Enabled for this browser.",
       "status.busy": "Updating registration...",
+      "retry": "Retry",
+      "browser-timeout": "The browser’s notification service is not responding.",
       "status.error": "Registration needs attention. Retry or disable it.",
       "outgoing-title": "Outgoing notification",
       "outgoing-description": "Alert when a send from one of your public accounts is confirmed, even if Nault is closed or the send was made on another device. The same public addresses and push endpoint are shared; no private keys are sent.",

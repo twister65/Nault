@@ -250,6 +250,8 @@
       "status.ready": "Disponible (non activé).",
       "status.enabled": "Activé pour ce navigateur.",
       "status.busy": "Mise à jour de l'abonnement…",
+      "retry": "Réessayer",
+      "browser-timeout": "Le service de notifications du navigateur ne répond pas.",
       "status.error": "L'abonnement nécessite une intervention. Réessayez ou désactivez-le.",
       "outgoing-title": "Notification d’envoi",
       "outgoing-description": "Alerte lorsqu'un envoi depuis l'un de vos comptes publics est confirmé, même si Nault est fermé ou si l'envoi a été effectué sur un autre appareil. Les mêmes adresses publiques et le point de terminaison Web Push sont transmis ; aucune clé privée n'est envoyée.",
