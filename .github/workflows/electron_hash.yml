@@ -171,18 +171,10 @@ jobs:
         env:
           NODE_GYP_FORCE_PYTHON: ${{ steps.python.outputs.python-path }}
         run: npm ci --legacy-peer-deps --include=optional --no-audit --no-fund
-      - name: Compile Desktop renderer and Electron main process
-        run: npm run desktop:build
-      - name: Verify camera permissions, WebHID and Ledger regressions
-        run: |
-          node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop-webhid.test.cjs scripts/test-electron45-compat.test.cjs
-          node scripts/test-ledger-bluetooth.js
-      - name: Package experimental ARM64 DMG and ZIP (ad hoc, not notarized)
+      - name: Compile, test, package and verify experimental ARM64 Desktop
         env:
           CSC_FOR_PULL_REQUEST: 'true'
-        run: npx --no-install electron-builder --config desktop-app/macos-arm64-release.cjs --mac dmg zip --arm64 --publish never
-      - name: Verify native app, installer contents and disabled update feed
-        run: bash scripts/verify-macos-arm64-release.sh
+        run: npm run desktop:macos:arm64 -- --no-launch
       - name: Attest macOS ARM64 package provenance (SLSA)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4

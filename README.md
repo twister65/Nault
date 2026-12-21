@@ -102,7 +102,7 @@ On Windows 11, Firefox delivery was intermittent when the PWA was closed; openin
 
 In our iOS 27.3 simulator test, a Safari-installed PWA timed out while checking the push subscription despite notification permission being granted. **Retry** restored access to the settings. This test did not establish whether Safari-installed Nault works on a physical iPhone.
 
-Apple supports standard Web Push for Home Screen web apps from iOS/iPadOS 16.4. Nault's frontend and test backend include Apple Web Push support with provider-specific VAPID audience signing. Incoming, outgoing, and PWA update notifications have been functionally tested on a real iPhone 8 running iOS 16.7 (installed via Google Chrome). Real-device Web Push delivery on iPadOS and macOS remains untested.
+Apple supports standard Web Push for Home Screen web apps from iOS/iPadOS 16.4. Nault's frontend and test backend include Apple Web Push support with provider-specific VAPID audience signing. Incoming, outgoing, and PWA update notifications have been functionally tested on a real iPhone running iOS 16.7 with the PWA installed via Google Chrome. The device may have been an iPhone X, but the exact model is unconfirmed. Real-device Web Push delivery on iPadOS and macOS remains untested.
 
 See [Web Push on iOS and iPadOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) and the [Web Push backend design](docs/pwa-receivable-web-push-backend.md).
 

@@ -20,6 +20,7 @@
     "wallet:build-desktop": "node scripts/build-with-revision.cjs desktop",
     "desktop:compile": "cd desktop-app && tsc && cd ..",
     "desktop:build": "npm run wallet:build-desktop && npm run desktop:compile",
+    "desktop:macos:arm64": "bash scripts/desktop-macos-arm64.sh",
     "desktop:build-local": "npm run desktop:build && npm run desktop:local",
     "desktop:dev": "npm run desktop:compile && electron desktop-app/dist/desktop-app.js",
     "desktop:local": "electron-builder -p never -c.npmRebuild=false",
