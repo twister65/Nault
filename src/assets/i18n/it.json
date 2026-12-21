@@ -11,7 +11,12 @@
       "save": "Come conservo il file?",
       "file": "File Nault",
       "words": "Frase di recupero o seed",
-      "qr": "Codice QR"
+      "qr": "Codice QR",
+      "ledger-windows": "Ledger Nano X via Bluetooth® su Windows (Desktop)",
+      "ledger-pairing": "Già associata, ma la connessione non riesce",
+      "ledger-busy": "Una connessione è già in corso",
+      "ledger-app-closed": "L’app Nano è chiusa",
+      "ledger-reset-pairings": "L’associazione non riesce ancora"
     },
     "reply": {
       "start": "Cosa vuoi fare?",
@@ -21,7 +26,12 @@
       "save": "Conserva il file cifrato offline e la password separatamente. Tieni il vecchio dispositivo finché non hai verificato gli indirizzi ripristinati.",
       "file": "Chiudi la guida. Nella configurazione del portafoglio importa il file e inserisci la password solo in Nault. Verifica gli indirizzi.",
       "words": "Chiudi la guida. Nella configurazione del portafoglio scegli il formato corretto. Inserisci i dati segreti in privato solo in Nault. Verifica gli indirizzi.",
-      "qr": "Chiudi la guida. Nella configurazione importa un portafoglio cifrato tramite QR. Scansiona il codice di esportazione e inserisci la password solo in Nault."
+      "qr": "Chiudi la guida. Nella configurazione importa un portafoglio cifrato tramite QR. Scansiona il codice di esportazione e inserisci la password solo in Nault.",
+      "ledger-windows": "Nault Desktop (Electron) — Questa guida riguarda Ledger Nano X su Windows. Nano S Plus usa USB, non Bluetooth. Quale problema riscontri?",
+      "ledger-pairing": "Se Windows indica che Nano X è associata ma Nault non riesce ad autenticarla, leggi prima questi passaggi. Chiudi Nault e le altre app Ledger. Scollega il cavo USB, sblocca Nano X e attiva Bluetooth. In Impostazioni di Windows > Bluetooth e dispositivi, rimuovi la vecchia associazione di Nano X, poi associala di nuovo dalla schermata iniziale di Ledger. Conferma solo se i codici sui due schermi coincidono. Apri l’app Nano, riavvia Nault e scegli la riconnessione via Bluetooth. Se un invio è stato interrotto, controlla la cronologia prima di ripeterlo.",
+      "ledger-busy": "Se una connessione è già in corso, chiudi completamente Nault e le altre app Ledger. Disattiva Bluetooth in Windows per circa 10 secondi, spegni Nano X, poi riattiva Bluetooth e riaccendi Ledger. Sbloccala, apri l’app Nano, riavvia Nault e prova a riconnetterti una sola volta. Se non riesci, segui i passaggi di associazione.",
+      "ledger-app-closed": "Sblocca Ledger e apri l’app Nano sul dispositivo. Chiudi questa guida e scegli la riconnessione via Bluetooth in Nault. Se un invio è stato interrotto, controlla la cronologia prima di ripeterlo. Se l’autenticazione non riesce, segui i passaggi di associazione.",
+      "ledger-reset-pairings": "Come ultima risorsa, usa «Reset pairings» (reimposta associazioni) nel centro di controllo di Nano X > Sicurezza. Vengono dimenticate TUTTE le associazioni Bluetooth, anche con altri computer e telefoni, senza cancellare il portafoglio. Non scegliere «Reset device» (reimposta dispositivo) e non inserire la frase di recupero sul computer. Ripeti l’associazione verificando i codici. Se Bluetooth non funziona ancora, usa USB."
     }
   },
   "diagnostic-report": {
@@ -53,6 +63,9 @@
     "ledger-replace": "L’importazione di un portafoglio software sostituisce la configurazione Ledger. Potrai ricollegare Ledger in seguito."
   },
   "device-unlock": {
+    "macos-help": "Nault salva una copia cifrata della password su questo Mac. Secure Enclave protegge la chiave privata necessaria per decifrarla. Touch ID ne autorizza l’uso. Conserva la password e la frase di recupero in un luogo sicuro.",
+    "macos-vault-help": "Nault salva su questo Mac una copia cifrata della password della cassaforte. Touch ID autorizza l’uso della chiave privata del Secure Enclave per decifrarla. Conserva la password della cassaforte e le chiavi API in un luogo sicuro.",
+    "macos-vault-warning": "Per impostazione predefinita, la password del vault non viene memorizzata. Se lo sblocco del dispositivo è abilitato, viene salvata solo una copia locale crittografata con Secure Enclave. Sblocca dopo ogni riavvio utilizzando la password o il dispositivo. La crittografia non protegge da script dannosi o estensioni del browser mentre il deposito è aperto.",
     "title": "Sblocca con la sicurezza del dispositivo",
     "help": "Sblocco rapido opzionale utilizzando la verifica biometrica o del blocco schermo del dispositivo. Nault crittografa una copia locale della password esistente utilizzando una chiave PRF WebAuthn. Questa impostazione è specifica per l'origine dell'app e le credenziali del dispositivo. Conserva la password e il seed di ripristino: lo sblocco del dispositivo non è un backup e alcuni dispositivi consentono un PIN di sistema anziché i dati biometrici.",
     "enable": "Abilita lo sblocco del dispositivo",
@@ -239,6 +252,10 @@
       "status.ready": "Disponibile (non attivato).",
       "status.enabled": "Attivato per questo browser.",
       "status.busy": "Aggiornamento registrazione…",
+      "retry": "Riprova",
+      "activating": "Attivazione delle notifiche…",
+      "updating": "Aggiornamento delle impostazioni…",
+      "browser-timeout": "Il servizio di notifiche del browser non risponde.",
       "status.error": "La registrazione richiede attenzione. Riprova o disattivala.",
       "outgoing-title": "Notifica di invio",
       "outgoing-description": "Avviso quando un invio da un conto pubblico è confermato, anche da un altro dispositivo o con Nault chiuso. Sono condivisi gli stessi indirizzi pubblici e l'endpoint push; nessuna chiave privata.",
@@ -877,10 +894,10 @@
     "tip-password": "Se dimentichi la password, puoi ripristinare il tuo portafoglio utilizzando il seme o la frase di ripristino salvata.",
     "tip-ledger": "Fare clic sull'area di stato Ledger a sinistra per aggiornarne lo stato dopo averlo connesso o disconnesso.",
     "confirm-overwrite": "Conferma sostituzione",
-    "overwrite-ledger-before": "Un portafoglio Ledger è già configurato in Nault. Questo lo farà",
+    "overwrite-ledger-before": "Un portafoglio è già configurato in Nault. Questa operazione andrà a",
     "overwrite-ledger-strong": "sostituire i suoi account salvati con quelli del Ledger connesso",
     "overwrite-ledger-after": "I tuoi fondi e i dispositivi Ledger non verranno modificati. Annulla per mantenere il portafoglio corrente.",
-    "overwrite-software-strong": "sostituisci il tuo portafoglio attualmente configurato",
+    "overwrite-software-strong": "sostituire il portafoglio attualmente configurato",
     "import-wallet": "Importa portafoglio"
   },
   "ui-receive-extra": {
@@ -1097,6 +1114,7 @@
     "ledger-ble-mtu-timeout": "La negoziazione MTU della connessione Bluetooth® con Ledger è scaduta. Riconnetti il dispositivo.",
     "ledger-ble-connection-timeout": "La connessione Bluetooth® con Ledger è scaduta. Prova a riconnetterti.",
     "ledger-ble-disconnected": "La connessione Bluetooth® con Ledger è stata interrotta. Seleziona Riconnetti.",
+    "ledger-ble-operation-in-progress": "È già in corso un’operazione Bluetooth®. Chiudi completamente Nault e riaprilo prima di riconnettere Ledger.",
     "ledger-ble-pairing-help": "L'associazione o l'autenticazione Bluetooth® di Ledger potrebbe non essere valida. Controlla l'associazione nelle impostazioni Bluetooth® del computer, poi riconnettiti.",
     "ledger-nano-app-not-open": "L'app Nano non è aperta sul tuo Ledger. Apri l'app Nano, quindi fai clic su Riconnetti.",
     "ledger-locked-reconnect": "Ledger bloccato. Sblocca Ledger, apri l'app Nano, quindi fai clic su Riconnetti.",

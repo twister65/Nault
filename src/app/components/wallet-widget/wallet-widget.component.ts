@@ -5,6 +5,7 @@ import { inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import {WalletService} from '../../services/wallet.service';
 import {NotificationService} from '../../services/notification.service';
+import {localizeNotificationMessage} from '../../services/notification-message';
 import {LedgerService, LedgerStatus} from '../../services/ledger.service';
 import {AppSettingsService} from '../../services/app-settings.service';
 import {PowService} from '../../services/pow.service';
@@ -43,6 +44,15 @@ export class WalletWidgetComponent implements OnInit {
         : '',
     };
   }
+  // Keep the raw status text for transport/reset decisions; localize only
+  // the warning rendered in the sidebar, just as for setup hints and toasts.
+  get localizedLedgerStatusText(): string {
+    return localizeNotificationMessage(
+      this.ledgerStatus.statusText,
+      (key, params) => this.translocoService.translate(key, params)
+    );
+  }
+
   powAlert = false;
 
   unlockPassword = '';
@@ -102,6 +112,10 @@ export class WalletWidgetComponent implements OnInit {
   }
 
   showModal() {
+    // A transient failure at startup must not hide an enrolled wallet forever.
+    if (!this.deviceUnlockSupported && this.deviceUnlock.has('wallet')) {
+      void this.deviceUnlock.isSupported().then(supported => this.deviceUnlockSupported = supported);
+    }
     this.unlockPassword = '';
     this.modal.show();
   }

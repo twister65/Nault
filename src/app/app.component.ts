@@ -83,7 +83,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   @HostListener('window:focus')
   onQrCameraFocus(): void {
-    if (!environment.desktop) void this.refreshQrCameraAvailability();
+    void this.refreshQrCameraAvailability();
   }
 
   node = this.nodeService.node;

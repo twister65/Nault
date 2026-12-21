@@ -6,8 +6,12 @@ const allowedIncoming = new Set(['ledger', 'deeplink']);
 const allowedOutgoing = new Set(['ledger', 'deeplink-ready']);
 
 contextBridge.exposeInMainWorld('naultDesktop', {
+  deviceUnlock: process.platform === 'darwin' && process.arch === 'arm64'
+    ? (action: string, id?: string, salt?: string) => ipcRenderer.invoke('app-device-unlock', action, id, salt)
+    : undefined,
   // Read-only runtime metadata; no new IPC channel or privileged action.
   electronVersion: process.versions.electron,
+  ledgerUsbMode: process.platform === 'darwin' ? 'webhid' : 'native',
   // Fixed, one-shot diagnostic handoff; no generic IPC or persistent storage.
   saveDiagnosticReload(events: unknown): Promise<boolean> {
     return ipcRenderer.invoke('app-diagnostic-reload-save', events);
@@ -43,6 +47,9 @@ contextBridge.exposeInMainWorld('naultDesktop', {
   },
   isNetworkOnline(): Promise<boolean> {
     return ipcRenderer.invoke('app-network-online');
+  },
+  takeBluetoothChooserCancellation(): Promise<number | null> {
+    return ipcRenderer.invoke('ledger-bluetooth-chooser-cancellation');
   },
   // A single privileged, allowlisted action. No generic invoke is exposed.
   releaseLedgerUsb(): Promise<boolean> {

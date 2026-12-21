@@ -9,7 +9,6 @@ import { UtilService } from '../../services/util.service';
 import * as bip39 from 'bip39';
 import { parseWalletQr } from '../../services/wallet-qr-transfer';
 import { ZXingScannerComponent } from '@zxing/ngx-scanner';
-import { environment } from 'environments/environment';
 import { stopQrCamera } from '../../services/qr-camera-stop';
 
 export type QRType = 'account' | 'hash' | 'mnemonic' | 'generic' | 'walletTransfer';
@@ -27,7 +26,6 @@ export class QrModalComponent implements OnInit, OnDestroy {
   private stopped = false;
 
 
-  readonly scannerAllowed = !environment.desktop;
 
   get walletTransferOnly(): boolean {
     return this.type === 'walletTransfer';

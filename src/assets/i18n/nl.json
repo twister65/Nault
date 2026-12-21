@@ -11,7 +11,12 @@
       "save": "Hoe bewaar ik het bestand?",
       "file": "Nault-bestand",
       "words": "Herstelzin of seed",
-      "qr": "QR-code"
+      "qr": "QR-code",
+      "ledger-windows": "Ledger Nano X via Bluetooth® op Windows (Desktop)",
+      "ledger-pairing": "Al gekoppeld, maar de verbinding mislukt",
+      "ledger-busy": "Er wordt al een verbinding gemaakt",
+      "ledger-app-closed": "De Nano-app is gesloten",
+      "ledger-reset-pairings": "Koppelen lukt nog steeds niet"
     },
     "reply": {
       "start": "Wat wil je doen?",
@@ -21,7 +26,12 @@
       "save": "Bewaar het versleutelde bestand offline en het wachtwoord apart. Bewaar je oude apparaat tot je de herstelde adressen hebt gecontroleerd.",
       "file": "Sluit de gids. Importeer het bestand bij het instellen van de portemonnee en voer het wachtwoord alleen in Nault in. Controleer de adressen.",
       "words": "Sluit de gids. Kies bij het instellen van de portemonnee het juiste formaat. Voer geheime gegevens alleen in Nault in zonder dat iemand meekijkt. Controleer de adressen.",
-      "qr": "Sluit de gids. Importeer bij het instellen een versleutelde portemonnee via QR-code. Scan de exportcode en voer het wachtwoord alleen in Nault in."
+      "qr": "Sluit de gids. Importeer bij het instellen een versleutelde portemonnee via QR-code. Scan de exportcode en voer het wachtwoord alleen in Nault in.",
+      "ledger-windows": "Nault Desktop (Electron) — Deze gids is voor de Ledger Nano X op Windows. De Nano S Plus gebruikt USB, geen Bluetooth. Welk probleem heb je?",
+      "ledger-pairing": "Als Windows de Nano X als gekoppeld toont maar Nault deze niet kan authenticeren, lees dan eerst deze stappen. Sluit Nault en andere Ledger-apps. Koppel de USB-kabel los, ontgrendel de Nano X en zet Bluetooth aan. Verwijder in Windows-instellingen > Bluetooth en apparaten de oude koppeling van de Nano X en koppel opnieuw vanaf het startscherm van de Ledger. Bevestig alleen als de codes op beide schermen overeenkomen. Open de Nano-app, start Nault opnieuw en kies opnieuw verbinden via Bluetooth. Controleer bij een onderbroken verzending de geschiedenis voordat je opnieuw verzendt.",
+      "ledger-busy": "Als er al een verbinding wordt gemaakt, sluit Nault dan volledig af en sluit andere Ledger-apps. Zet Bluetooth in Windows ongeveer 10 seconden uit, schakel de Nano X uit en zet daarna Bluetooth en de Ledger weer aan. Ontgrendel de Ledger, open de Nano-app, start Nault opnieuw en probeer één keer opnieuw te verbinden. Volg bij een fout de koppelstappen.",
+      "ledger-app-closed": "Ontgrendel de Ledger en open daarop de Nano-app. Sluit deze gids en kies in Nault opnieuw verbinden via Bluetooth. Controleer bij een onderbroken verzending de geschiedenis voordat je opnieuw verzendt. Volg bij een authenticatiefout de koppelstappen.",
+      "ledger-reset-pairings": "Gebruik als laatste redmiddel ‘Reset pairings’ (koppelingen resetten) in het bedieningscentrum van de Nano X > Beveiliging. Dit wist ALLE Bluetooth-koppelingen, ook met andere computers en telefoons, zonder de wallet te wissen. Kies niet ‘Reset device’ (apparaat resetten) en voer je herstelzin niet in op de computer. Koppel opnieuw met overeenkomende codes. Gebruik USB als Bluetooth nog steeds niet werkt."
     }
   },
   "diagnostic-report": {
@@ -53,6 +63,9 @@
     "ledger-replace": "Importeren van een softwarewallet vervangt de huidige Ledger-configuratie. Je kunt Ledger later opnieuw verbinden."
   },
   "device-unlock": {
+    "macos-help": "Nault bewaart een versleutelde kopie van je wachtwoord op deze Mac. De Secure Enclave beschermt de privésleutel voor ontsleuteling. Met Touch ID geef je toestemming om die sleutel te gebruiken. Bewaar je wachtwoord en herstelzin op een veilige plek.",
+    "macos-vault-help": "Nault bewaart een versleutelde kopie van je kluiswachtwoord op deze Mac. Met Touch ID geef je toestemming om de privésleutel in de Secure Enclave te gebruiken voor ontsleuteling. Bewaar je kluiswachtwoord en API-sleutels op een veilige plek.",
+    "macos-vault-warning": "Het kluiswachtwoord wordt standaard niet opgeslagen. Als apparaatontgrendeling is ingeschakeld, wordt alleen een Secure Enclave-gecodeerde lokale kopie opgeslagen. Ontgrendel na elke herstart met het wachtwoord of het apparaat. Versleuteling biedt geen bescherming tegen kwaadaardige scripts of browserextensies terwijl de kluis open is.",
     "title": "Ontgrendel met apparaatbeveiliging",
     "help": "Optionele snelle ontgrendeling met behulp van de biometrische of schermvergrendelingsverificatie van uw apparaat. Nault codeert een lokale kopie van het bestaande wachtwoord met behulp van een WebAuthn PRF-sleutel. Deze instelling is specifiek voor deze app-oorsprong en apparaatreferentie. Bewaar uw wachtwoord en herstelgegevens: apparaatontgrendeling is geen back-up en sommige apparaten staan ​​een systeempincode toe in plaats van biometrie.",
     "enable": "Apparaatontgrendeling inschakelen",
@@ -239,6 +252,10 @@
       "status.ready": "Beschikbaar (niet ingeschakeld).",
       "status.enabled": "Ingeschakeld voor deze browser.",
       "status.busy": "Registratie bijwerken…",
+      "retry": "Opnieuw proberen",
+      "activating": "Meldingen inschakelen…",
+      "updating": "Instellingen bijwerken…",
+      "browser-timeout": "De meldingsservice van de browser reageert niet.",
       "status.error": "Registratie vereist aandacht. Probeer opnieuw of schakel uit.",
       "outgoing-title": "Verzendmelding",
       "outgoing-description": "Melding bij bevestiging van een verzending vanaf een openbaar account, ook vanaf een ander apparaat of met Nault gesloten. Dezelfde openbare adressen en het push-eindpunt worden gedeeld; geen privésleutels.",
@@ -877,10 +894,10 @@
     "tip-password": "Als u uw wachtwoord vergeet, kunt u uw portemonnee herstellen met behulp van uw opgeslagen herstelzaad of -zin.",
     "tip-ledger": "Klik op het statusgebied Ledger aan de linkerkant om de status ervan te vernieuwen nadat u verbinding hebt gemaakt of de verbinding hebt verbroken.",
     "confirm-overwrite": "Vervanging bevestigen",
-    "overwrite-ledger-before": "Er is al een Ledger-portemonnee geconfigureerd in Nault. Dit zal",
-    "overwrite-ledger-strong": "vervang de opgeslagen accounts door die van de aangesloten Ledger",
+    "overwrite-ledger-before": "Er is al een portemonnee geconfigureerd in Nault. Deze bewerking zal",
+    "overwrite-ledger-strong": "de opgeslagen accounts vervangen door die van de aangesloten Ledger",
     "overwrite-ledger-after": "Uw geld en Ledger-apparaten worden niet gewijzigd. Annuleer om de huidige portemonnee te behouden.",
-    "overwrite-software-strong": "vervang uw momenteel geconfigureerde portemonnee",
+    "overwrite-software-strong": "uw momenteel geconfigureerde portemonnee vervangen",
     "import-wallet": "Portemonnee importeren"
   },
   "ui-receive-extra": {
@@ -1097,6 +1114,7 @@
     "ledger-ble-mtu-timeout": "De MTU-onderhandeling van de Bluetooth®-verbinding met Ledger is verlopen. Maak opnieuw verbinding.",
     "ledger-ble-connection-timeout": "De Bluetooth®-verbinding met Ledger heeft een time-out bereikt. Probeer opnieuw verbinding te maken.",
     "ledger-ble-disconnected": "De Bluetooth®-verbinding met Ledger is verbroken. Kies Opnieuw verbinden.",
+    "ledger-ble-operation-in-progress": "Er is al een Bluetooth®-bewerking bezig. Sluit Nault volledig af en open het opnieuw voordat je je Ledger opnieuw verbindt.",
     "ledger-ble-pairing-help": "De Bluetooth®-koppeling of verificatie van Ledger is mogelijk ongeldig. Controleer de koppeling in de Bluetooth®-instellingen van je computer en maak opnieuw verbinding.",
     "ledger-nano-app-not-open": "De Nano-app is niet geopend op uw Ledger. Open de Nano-app en klik vervolgens op Opnieuw verbinden.",
     "ledger-locked-reconnect": "Ledger vergrendeld. Ontgrendel uw Ledger, open de Nano-app en klik vervolgens op Opnieuw verbinden.",

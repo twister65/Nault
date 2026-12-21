@@ -11,7 +11,12 @@
       "save": "Comment conserver le fichier ?",
       "file": "Fichier Nault",
       "words": "Phrase de récupération ou seed",
-      "qr": "QR code"
+      "qr": "QR code",
+      "ledger-windows": "Ledger Nano X en Bluetooth® sous Windows (Desktop)",
+      "ledger-pairing": "Déjà appairée, mais la connexion échoue",
+      "ledger-busy": "Une connexion est déjà en cours",
+      "ledger-app-closed": "L’application Nano est fermée",
+      "ledger-reset-pairings": "L’appairage échoue toujours"
     },
     "reply": {
       "start": "Que souhaitez-vous faire ?",
@@ -21,7 +26,12 @@
       "save": "Conservez le fichier chiffré hors ligne et son mot de passe séparément. Gardez votre ancien appareil intact jusqu’à vérification des adresses restaurées.",
       "file": "Fermez ce guide. Dans Configurer le portefeuille, choisissez Importer un portefeuille chiffré, puis Importer depuis un fichier. Sélectionnez votre sauvegarde et saisissez son mot de passe uniquement dans Nault. Vérifiez ensuite vos adresses.",
       "words": "Fermez ce guide. Dans Configurer le portefeuille, sélectionnez le format correspondant à votre sauvegarde. Saisissez le secret uniquement dans Nault, à l’abri des regards. Vérifiez ensuite vos adresses.",
-      "qr": "Fermez ce guide. Dans Configurer le portefeuille, choisissez Importer un portefeuille chiffré, puis Importer depuis un QR code. Scannez le QR code d’exportation de votre portefeuille et saisissez le mot de passe uniquement dans Nault. Vérifiez ensuite vos adresses."
+      "qr": "Fermez ce guide. Dans Configurer le portefeuille, choisissez Importer un portefeuille chiffré, puis Importer depuis un QR code. Scannez le QR code d’exportation de votre portefeuille et saisissez le mot de passe uniquement dans Nault. Vérifiez ensuite vos adresses.",
+      "ledger-windows": "Nault Desktop (Electron) — Ce dépannage concerne la Ledger Nano X sous Windows. La Nano S Plus utilise l’USB, pas le Bluetooth. Quel problème rencontrez-vous ?",
+      "ledger-pairing": "Si Windows indique que la Nano X est appairée mais que Nault ne parvient pas à l’authentifier, lisez d’abord ces étapes. Fermez Nault et les autres applications Ledger. Débranchez le câble USB, déverrouillez la Nano X et activez le Bluetooth. Dans Paramètres Windows > Bluetooth et appareils, supprimez l’ancien appairage de la Nano X, puis appairez-la de nouveau depuis son écran d’accueil. Confirmez uniquement si les codes affichés sur les deux appareils correspondent. Ouvrez l’application Nano, relancez Nault et choisissez « Reconnecter en Bluetooth® ». Si un envoi a été interrompu, vérifiez l’historique avant de le recommencer.",
+      "ledger-busy": "Si une connexion est déjà en cours, fermez complètement Nault et les autres applications Ledger. Désactivez le Bluetooth de Windows pendant environ 10 secondes, éteignez la Nano X, puis réactivez le Bluetooth et rallumez la Ledger. Déverrouillez-la, ouvrez l’application Nano, relancez Nault et essayez de reconnecter une seule fois. Si cela échoue, suivez les étapes d’appairage.",
+      "ledger-app-closed": "Déverrouillez la Ledger et ouvrez-y l’application Nano. Fermez ce guide et choisissez « Reconnecter en Bluetooth® » dans Nault. Si un envoi a été interrompu, vérifiez l’historique avant de le recommencer. Si l’authentification échoue, suivez les étapes d’appairage.",
+      "ledger-reset-pairings": "En dernier recours, utilisez « Reset pairings » (réinitialiser les appairages) dans le centre de contrôle de la Nano X > Sécurité. Cela efface TOUS les appairages Bluetooth, y compris ceux des autres ordinateurs et téléphones, sans effacer le portefeuille. Ne choisissez pas « Reset device » (réinitialiser l’appareil) et ne saisissez pas votre phrase de récupération sur l’ordinateur. Refaites l’appairage en vérifiant les codes. Si le Bluetooth échoue toujours, utilisez l’USB."
     }
   },
   "diagnostic-report": {
@@ -54,6 +64,9 @@
   },
   
     "device-unlock": {
+      "macos-help": "Nault conserve une copie chiffrée de votre mot de passe sur ce Mac. Le Secure Enclave protège la clé privée nécessaire au déchiffrement. Touch ID autorise son utilisation. Gardez votre mot de passe et votre phrase de récupération en lieu sûr.",
+      "macos-vault-help": "Nault conserve une copie chiffrée du mot de passe de votre coffre sur ce Mac. Le Secure Enclave protège la clé privée nécessaire au déchiffrement. Touch ID autorise son utilisation. Conservez le mot de passe du coffre et vos clés API en lieu sûr.",
+      "macos-vault-warning": "Par défaut, le mot de passe du coffre n'est pas enregistré. Si le déverrouillage par l'appareil est activé, seule une copie locale chiffrée via Secure Enclave est conservée. Déverrouillez après chaque redémarrage par mot de passe ou avec l'appareil. Le chiffrement ne protège pas contre des scripts ou extensions malveillants lorsque le coffre est ouvert.",
       "title": "Déverrouillage avec l'appareil",
       "help": "Déverrouillage rapide facultatif avec la biométrie ou le verrouillage système. Nault chiffre localement une copie du mot de passe existant avec une clé WebAuthn PRF. Cette option est liée à cette origine et à l'identifiant de l'appareil. Conservez votre mot de passe et votre phrase de récupération : ce n'est pas une sauvegarde. Certains appareils acceptent le code système à la place de la biométrie.",
       "enable": "Activer le déverrouillage par l'appareil",
@@ -240,6 +253,10 @@
       "status.ready": "Disponible (non activé).",
       "status.enabled": "Activé pour ce navigateur.",
       "status.busy": "Mise à jour de l'abonnement…",
+      "retry": "Réessayer",
+      "activating": "Activation des notifications en cours…",
+      "updating": "Mise à jour des paramètres…",
+      "browser-timeout": "Le service de notifications du navigateur ne répond pas.",
       "status.error": "L'abonnement nécessite une intervention. Réessayez ou désactivez-le.",
       "outgoing-title": "Notification d’envoi",
       "outgoing-description": "Alerte lorsqu'un envoi depuis l'un de vos comptes publics est confirmé, même si Nault est fermé ou si l'envoi a été effectué sur un autre appareil. Les mêmes adresses publiques et le point de terminaison Web Push sont transmis ; aucune clé privée n'est envoyée.",
@@ -823,7 +840,7 @@
     "tip-password": "Si vous oubliez votre mot de passe, vous pouvez restaurer le portefeuille avec votre seed ou phrase de récupération sauvegardée.",
     "tip-ledger": "Cliquez sur l'état de la Ledger à gauche pour l'actualiser après une connexion ou une déconnexion.",
     "confirm-overwrite": "Confirmer le remplacement",
-    "overwrite-ledger-before": "Un portefeuille Ledger est déjà configuré dans Nault. Cette opération va",
+    "overwrite-ledger-before": "Un portefeuille est déjà configuré dans Nault. Cette opération va",
     "overwrite-ledger-strong": "remplacer ses comptes enregistrés par ceux de la Ledger connectée",
     "overwrite-ledger-after": "Vos fonds et vos appareils Ledger ne seront pas modifiés. Annulez pour conserver le portefeuille actuel.",
     "overwrite-software-strong": "remplacer votre portefeuille actuel",
@@ -1043,6 +1060,7 @@
     "ledger-ble-mtu-timeout": "La négociation MTU de la connexion Bluetooth® avec la Ledger a expiré. Reconnectez l’appareil.",
     "ledger-ble-connection-timeout": "La connexion Bluetooth® avec la Ledger a expiré. Réessayez de vous connecter.",
     "ledger-ble-disconnected": "La connexion Bluetooth® avec la Ledger a été interrompue. Cliquez sur « Reconnecter ».",
+    "ledger-ble-operation-in-progress": "Une opération Bluetooth® est déjà en cours. Fermez complètement Nault, puis relancez-le avant de reconnecter la Ledger.",
     "ledger-ble-pairing-help": "L’appairage ou l’authentification Bluetooth® de la Ledger peut être invalide. Vérifiez l’appairage dans les paramètres Bluetooth® de l’ordinateur, puis reconnectez la Ledger.",
     "ledger-nano-app-not-open": "L’application Nano n’est pas ouverte sur votre Ledger. Ouvrez-la, puis cliquez sur « Reconnecter ».",
     "ledger-locked-reconnect": "Ledger verrouillée. Déverrouillez-la, ouvrez l’application Nano, puis cliquez sur « Reconnecter ».",

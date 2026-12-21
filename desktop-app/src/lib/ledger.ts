@@ -373,7 +373,16 @@ export class LedgerService {
 let sendingWindow: WebContents | null = null;
 
 // Create a copy of the ledger service and register listeners with the browser window
-export function initialize(isTrustedSender: (event: IpcMainEvent | IpcMainInvokeEvent) => boolean) {
+export function initialize(isTrustedSender: (event: IpcMainEvent | IpcMainInvokeEvent) => boolean, nativeUsbEnabled = true) {
+  // On macOS do not even register native commands or create the HID worker.
+  // BLE can still ask for a USB release; there are no native handles to close.
+  if (!nativeUsbEnabled) {
+    ipcMain.handle('ledger-release-usb', event => {
+      if (!isTrustedSender(event)) throw new Error('Untrusted Ledger IPC sender');
+      return true;
+    });
+    return;
+  }
   console.log('Ledger service initializing');
   const Ledger = new LedgerService();
 

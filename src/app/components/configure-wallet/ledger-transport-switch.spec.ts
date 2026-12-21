@@ -241,7 +241,7 @@ describe('Use Ledger explicitly configures the attached device', () => {
             isConfigured: () => true,
             walletService: { isLedgerWallet: () => true },
             translocoService: { translate: (key: string) => ({
-                    'ui-wallet-setup.overwrite-ledger-before': 'A Ledger wallet is already configured in Nault. This will',
+                    'ui-wallet-setup.overwrite-ledger-before': 'A wallet is already configured in Nault. This will',
                     'ui-wallet-setup.overwrite-ledger-strong': 'replace its saved accounts with those of the connected Ledger',
                     'ui-wallet-setup.overwrite-ledger-after': 'Your funds and Ledger devices will not be changed.',
                     'ui-wallet-setup.confirm-overwrite': 'Confirmer le remplacement',
@@ -253,6 +253,8 @@ describe('Use Ledger explicitly configures the attached device', () => {
             expect(await ConfigureWalletComponent.prototype.confirmWalletOverwrite.call(component)).toBe(true);
             expect(modalConfirm).toHaveBeenCalledTimes(1);
             const message: string = vi.mocked(modalConfirm).mock.lastCall![0];
+            expect(message).toContain('A wallet is already configured in Nault.');
+            expect(message).not.toContain('A Ledger wallet is already configured');
             expect(message).toContain('replace its saved accounts');
             expect(message).toContain('Your funds and Ledger devices will not be changed');
             expect(vi.mocked(modalConfirm).mock.lastCall![1]).toEqual({
@@ -296,6 +298,22 @@ describe('Use Ledger explicitly configures the attached device', () => {
             expect(localStorage.getItem(c.walletService.storeKey)).toBe(saved);
         }
         finally {
+            c.cleanup();
+        }
+    });
+
+    it('shows the localized Bluetooth-unavailable hint rather than the generic setup error', async () => {
+        const c = setup({ ready: false });
+        c.ledgerService.transportMode = 'Bluetooth';
+        c.ledgerService.bluetoothErrorMessage = 'Bluetooth unavailable. Check Bluetooth on your computer and Ledger, or choose Reconnect via USB.';
+        const saved = localStorage.getItem(c.walletService.storeKey);
+        try {
+            await ConfigureWalletComponent.prototype.importLedgerWallet.call(c.component);
+            expect(c.notifications.sendWarning).toHaveBeenCalledWith('ui-notifications.bluetooth-unavailable');
+            expect(c.component.confirmWalletOverwrite).not.toHaveBeenCalled();
+            expect(c.walletService.activatePreparedLedgerWallet).not.toHaveBeenCalled();
+            expect(localStorage.getItem(c.walletService.storeKey)).toBe(saved);
+        } finally {
             c.cleanup();
         }
     });

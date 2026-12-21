@@ -9,7 +9,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { ZXingScannerComponent } from '@zxing/ngx-scanner';
 import { stopQrCamera } from '../../services/qr-camera-stop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { environment } from 'environments/environment';
 
 @Component({
     selector: 'app-qr-scan',
@@ -25,7 +24,6 @@ export class QrScanComponent implements OnInit, OnDestroy {
   private stopped = false;
   readonly walletTransferOnly = inject(ActivatedRoute).snapshot.data['walletTransferOnly'] === true;
   private readonly router = inject(Router);
-  readonly scannerAllowed = !environment.desktop;
 
   availableDevices: MediaDeviceInfo[] = [];
   currentDevice: MediaDeviceInfo | null = null;
@@ -63,7 +61,7 @@ export class QrScanComponent implements OnInit, OnDestroy {
   }
 
   onCodeResult(resultString: string) {
-    if (this.stopped || !this.scannerAllowed) return;
+    if (this.stopped) return;
     const transfer = resultString.startsWith(WALLET_QR_PREFIX);
     if (this.walletTransferOnly && !transfer) {
       this.notificationService.sendWarning(this.transloco.translate('ui-notifications.qr-unrecognized'), { length: 5000, identifier: 'qr-not-recognized' });

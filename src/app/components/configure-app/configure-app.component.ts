@@ -628,6 +628,8 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
 
   }
 
+  pushProgress: 'activating' | 'updating' | null = null;
+
   async onPushPreferenceChange(kind: 'receivable' | 'outgoing' | 'amounts' | 'updates', event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     const requested = input.checked;
@@ -642,66 +644,36 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     // The browser toggles the checkbox before the asynchronous server update.
     // Keep the last confirmed value until registration succeeds, including on failure.
     input.checked = confirmed();
+    this.pushProgress = requested && kind !== 'amounts' ? 'activating' : 'updating';
     try {
       switch (kind) {
         case 'receivable':
-          await (requested ? this.enableReceivablePush() : this.disableReceivablePush());
+          await (requested ? this.receivablePush.enableReceivable() : this.receivablePush.disableReceivable());
           break;
         case 'outgoing':
-          await (requested ? this.enableOutgoingPush() : this.disableOutgoingPush());
+          await (requested ? this.receivablePush.enableOutgoing() : this.receivablePush.disableOutgoing());
           break;
         case 'amounts':
-          await this.setPushAmounts(requested);
+          await this.receivablePush.setShowAmounts(requested);
           break;
         case 'updates':
-          await (requested ? this.enableUpdatePush() : this.disableUpdatePush());
+          await (requested ? this.receivablePush.enableUpdates() : this.receivablePush.disableUpdates());
           break;
       }
     } finally {
+      this.pushProgress = null;
       input.checked = confirmed();
       this.changeDetector.markForCheck();
     }
   }
 
-  async setPushAmounts(enabled: boolean): Promise<void> {
-    if (!(await this.receivablePush.setShowAmounts(enabled))) {
-      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
-    }
-  }
-
-  async enableReceivablePush(): Promise<void> {
-    if (!(await this.receivablePush.enableReceivable())) {
-      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
-    }
-  }
-
-  async disableReceivablePush(): Promise<void> {
-    if (!(await this.receivablePush.disableReceivable())) {
-      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
-    }
-  }
-
-  async enableOutgoingPush(): Promise<void> {
-    if (!(await this.receivablePush.enableOutgoing())) {
-      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
-    }
-  }
-
-  async disableOutgoingPush(): Promise<void> {
-    if (!(await this.receivablePush.disableOutgoing())) {
-      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
-    }
-  }
-
-  async enableUpdatePush(): Promise<void> {
-    if (!(await this.receivablePush.enableUpdates())) {
-      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
-    }
-  }
-
-  async disableUpdatePush(): Promise<void> {
-    if (!(await this.receivablePush.disableUpdates())) {
-      this.notifications.sendWarning(this.translocoService.translate('configure-app.receivable-push.failed'));
+  async retryPushAvailability(): Promise<void> {
+    this.pushProgress = 'updating';
+    try {
+      await this.receivablePush.retryAvailability();
+    } finally {
+      this.pushProgress = null;
+      this.changeDetector.markForCheck();
     }
   }
 
@@ -1172,7 +1144,10 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
   }
 
   // open qr reader modal
+  cameraAvailable(): boolean { return this.qrModalService.cameraAvailable(); }
+
   openQR(reference: string, type: QRType) {
+    if (!this.cameraAvailable()) return;
     const qrResult = this.qrModalService.openQR(reference, type);
     qrResult.then((data) => {
       switch (data.reference) {

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 const choices = {
-  start: ['transfer', 'backup', 'restore'],
+  start: ['transfer', 'backup', 'restore', 'ledger-windows'],
   transfer: ['backup', 'restore'],
   backup: ['save'],
   save: ['restore'],
@@ -10,6 +10,11 @@ const choices = {
   file: [],
   qr: [],
   words: [],
+  'ledger-windows': ['ledger-pairing', 'ledger-busy', 'ledger-app-closed'],
+  'ledger-pairing': ['ledger-reset-pairings'],
+  'ledger-busy': ['ledger-pairing'],
+  'ledger-app-closed': ['ledger-pairing'],
+  'ledger-reset-pairings': [],
 } as const;
 type Step = keyof typeof choices;
 

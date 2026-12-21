@@ -820,7 +820,10 @@ export class SignComponent implements OnInit {
   }
 
   // open qr reader modal
+  cameraAvailable(): boolean { return this.qrModalService.cameraAvailable(); }
+
   openQR(reference: string, type: QRType) {
+    if (!this.cameraAvailable()) return;
     const qrResult = this.qrModalService.openQR(reference, type);
     qrResult.then((data) => {
       switch (data.reference) {

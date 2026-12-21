@@ -1,0 +1,83 @@
+# Experimental Ledger USB over WebHID on macOS Desktop
+
+The native HID crash first seen on Intel macOS Sequoia was reproduced with a Nano S Plus on Apple Silicon macOS 27.3, Nault 1.20.5 / Electron 45.8.2. The crash stack includes `_os_unfair_lock_corruption_abort`, `pthread_mutex_destroy`, `HID.node free_hid_device` and `HID::closeHandle`. This is a native transport failure, not a QR camera failure. No private diagnostic data is included here.
+
+On macOS Desktop only, the renderer uses the same Ledger WebHID SDK and account verification/signing paths as the PWA. The main process does not register native USB Ledger commands on macOS, so there is no silent fallback to node-hid. Windows and Linux remain on their existing native USB transport; the PWA and Web Bluetooth retain their existing transport policies.
+
+The permission check requires the trusted local main frame and the chooser requires explicit user selection of a connected Ledger APDU HID interface (vendor 0x2c97, usage page 0xffa0). The permission descriptor in Electron 45.8.2 omits the physical chooser deviceId: devices with a USB serial number use vendor/product/serial identity, otherwise Electron uses the interface GUID. The custom consent is held only in main-process memory and cleared on document navigation, renderer termination or revocation; indistinguishable physical devices are not selectable. Electron handles serial-less ephemeral grants internally. No serial numbers, HID IDs or APDUs are logged by Nault's chooser. The Chromium HID blocklist remains enabled. Microphone, WebUSB, serial, screen capture, and unrelated HID devices remain denied. A USB selection requires a new user gesture on macOS; background reconnects do not open a chooser. No transaction or signature is retried automatically.
+
+## Apple Silicon CI
+
+The [Electron App Release workflow](../.github/workflows/electron_hash.yml) builds experimental Apple Silicon DMG and ZIP packages on macOS 15 ARM64 for eligible pull requests, manual dispatch and release tags. It uses native Node.js 24, Python 3.11 and C++20, checks the packaged signature, camera permissions, WebHID and Ledger regressions, and validates both archives. Only tag builds can publish after all release gates pass. The separate [macOS ARM64 Desktop isolated test workflow](../.github/workflows/macos-arm64-camera-test.yml) remains available on manual dispatch for hardware tests using a separate wallet profile. Intel macOS builds remain disabled.
+
+## Local Apple Silicon Desktop build
+
+These commands are intended for a native ARM64 Mac (Apple Silicon), such as the MacBook Neo used to validate the camera and both Ledger devices. Install Git, Node.js **24** (ARM64), Python **3.11**, and Xcode or Xcode Command Line Tools. If necessary, install the latter with `xcode-select --install`. Compiling Electron's native dependencies does not require the iPhone Simulator. Use a normal user account; do not run npm as root.
+
+Check the toolchain:
+
+```sh
+uname -m
+node -v
+npm -v
+node -p process.arch
+python3.11 --version
+git --version
+clang++ --version
+xcode-select -p
+```
+
+Both architecture commands must report `arm64`. Clone the repository if needed, or enter an existing clean checkout. Select the reviewed tag (or the PR branch being tested) before installing dependencies:
+
+```sh
+git clone https://github.com/twister65/Nault.git
+cd Nault
+# Optional: select the exact release tag or PR branch to test.
+git rev-parse --short HEAD
+NODE_GYP_FORCE_PYTHON="$(command -v python3.11)" \
+CXXFLAGS="-std=c++20" \
+npm ci --legacy-peer-deps --include=optional
+npm run desktop:build
+node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop-webhid.test.cjs scripts/test-electron45-compat.test.cjs
+node scripts/test-ledger-bluetooth.js
+```
+
+Then build the same experimental Desktop package as release CI:
+
+```sh
+CSC_IDENTITY_AUTO_DISCOVERY=false npx --no-install electron-builder \
+  --config desktop-app/macos-arm64-release.cjs --mac dmg zip --arm64 --publish never
+bash scripts/verify-macos-arm64-release.sh
+APP="desktop-app/build-macos-arm64/mac-arm64/Nault.app"
+codesign --verify --deep --strict --verbose=2 "$APP"
+open "$APP"
+```
+
+Output: `desktop-app/build-macos-arm64/` contains the local app bundle and `Nault-macOS-<version>-arm64-experimental.dmg` / `.zip`. The real Nault app identity is preserved, so an existing Desktop wallet profile may be reused. Back up the current wallet before testing any replacement; do not enter a Ledger recovery phrase into software.
+
+The package uses an **ad-hoc signature, no Developer ID certificate and no Apple notarization**. It is not automatically updated: the Help menu's update check opens GitHub releases for manual downloads. A locally compiled app may open normally even when a downloaded archive would be rejected by Gatekeeper. Do not disable macOS security protections. If blocked, prefer the [Chrome PWA](https://twister32.changeip.org/) or a local build from reviewed source. Release checksums and [GitHub provenance](security/release-build-provenance.md) do not replace notarization.
+
+### Isolated local hardware test (separate wallet profile)
+
+After compiling the renderer/main process above, use the existing isolated configuration when testing with a separate application identity:
+
+```sh
+CSC_IDENTITY_AUTO_DISCOVERY=false npx --no-install electron-builder \
+  --config desktop-app/macos-arm64-camera-test.json --mac dir --arm64 --publish never
+APP="desktop-app/build-macos-camera-test/mac-arm64/Nault Camera Test.app"
+codesign --verify --deep --strict --verbose=2 "$APP"
+open "$APP"
+```
+
+This package is test-only, with separate app identity and ad-hoc signing. It is not notarized and does not receive automatic updates.
+
+## Hardware validation before accepting the change
+
+- Nano S Plus and Nano X over USB: setup, chooser cancel, device unplugged, reconnect, locked device, Nano app closed/reopened, two devices present, wrong configured wallet/seed.
+- Compare on-device display and the expected account, verify address confirmation, approve/reject a small test transfer, receive and cache/sign paths. Do not retry failed signatures automatically.
+- Disconnect while a confirmation is pending and verify Nault stays open; reconnect only on explicit action. If an SDK operation fails to release, restart the test app without retrying a transfer.
+- Nano X USB to BLE and back with a user gesture, verification across transitions, no overlapping native handle. 
+- Keep Windows/Linux native USB, PWA WebHID/WebUSB and QR camera functionality intact.
+- Test on Apple Silicon before publishing the experimental Desktop packages; Intel Desktop packages are not built.
+
+The prior native HID crash is bypassed, not patched in node-hid. A physical-device test is still required; automated tests cannot establish actual macOS hardware behavior.

@@ -133,10 +133,17 @@
                       [title]="t('configure-app.receivable-push.update-description')"></span>
                   </div>
                 </div>
-                @if (receivablePush.permissionDenied || (receivablePush.hasSubscription && receivablePush.permissionInactive)) {
+                @if (pushProgress) {
+                  <div class="uk-text-small uk-margin-small-top" role="status">
+                    {{ ('configure-app.receivable-push.' + pushProgress) | transloco }}
+                    <progress class="uk-progress uk-margin-small-top" aria-hidden="true"></progress>
+                  </div>
+                } @else if (receivablePush.permissionDenied || (receivablePush.hasSubscription && receivablePush.permissionInactive)) {
                   <p class="uk-text-small uk-text-warning uk-margin-small-top">{{ 'configure-app.receivable-push.permission-help' | transloco }}</p>
                 } @else if (receivablePush.status === 'error' || receivablePush.status === 'unavailable') {
-                  <p class="uk-text-small uk-text-warning uk-margin-small-top" role="status">{{ ('configure-app.receivable-push.status.' + receivablePush.status) | transloco }}</p>
+                  <p class="uk-text-small uk-text-warning uk-margin-small-top" role="status">{{ ('configure-app.receivable-push.' + (receivablePush.status === 'error' ? receivablePush.failureKey : 'status.unavailable')) | transloco }}</p>
+                  <button type="button" class="uk-button uk-button-default" [disabled]="receivablePush.busy"
+                    (click)="retryPushAvailability()">{{ 'configure-app.receivable-push.retry' | transloco }}</button>
                 }
               </section>
             </div>
@@ -294,7 +301,11 @@
                           </label>
                         }
                         @if (deviceUnlockSupported && deviceUnlock.has('pow')) {
-                          <p class="uk-text-meta uk-margin-small-bottom">{{ 'device-unlock.help' | transloco }}</p>
+                          <p class="uk-text-meta uk-margin-small-bottom">@if (deviceUnlock.usesSecureEnclave) {
+                            {{ 'device-unlock.macos-vault-help' | transloco }}
+                          } @else {
+                            {{ 'device-unlock.help' | transloco }}
+                          }</p>
                         }
                         <div class="pow-vault-actions">
                           <button id="pow-api-key-unlock" class="uk-button uk-button-primary" type="button"
@@ -378,7 +389,11 @@
                             (click)="savePowApiKey()">{{ 'configure-app.pow-api-vault.save' | transloco }}</button>
                         </div>
                       </div>
-                      <p class="uk-text-meta pow-vault-warning">{{ 'configure-app.pow-api-vault.warning' | transloco }}</p>
+                      <p class="uk-text-meta pow-vault-warning">@if (deviceUnlock.usesSecureEnclave) {
+                        {{ 'device-unlock.macos-vault-warning' | transloco }}
+                      } @else {
+                        {{ 'configure-app.pow-api-vault.warning' | transloco }}
+                      }</p>
                     </div>
                   </div>
                 </div>
@@ -477,7 +492,7 @@
 
                 <div class="uk-form-controls">
                   <div class="uk-inline uk-width-1-1">
-                    <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" (click)="openQR('rep1','account')" uk-tooltip [title]="t('general.scan-qr-code')"></a>
+                    <button type="button" class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" [disabled]="!cameraAvailable()" [style.opacity]="cameraAvailable() ? null : 0.4" (click)="openQR('rep1','account')" [attr.aria-label]="'general.scan-qr-code' | transloco" uk-tooltip [title]="t('general.scan-qr-code')"></button>
                     <input (blur)="validateRepresentative()" (input)="searchRepresentatives()" (focus)="searchRepresentatives()"
                       [(ngModel)]="defaultRepresentative" class="uk-input"
                       [ngClass]="{ 'uk-form-success': repStatus === 2, 'uk-form-danger': repStatus === 0 }"

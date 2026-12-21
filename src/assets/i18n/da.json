@@ -11,7 +11,12 @@
       "save": "Hvordan gemmer jeg filen?",
       "file": "Nault-fil",
       "words": "Gendannelsesfrase eller seed",
-      "qr": "QR-kode"
+      "qr": "QR-kode",
+      "ledger-windows": "Ledger Nano X via Bluetooth® i Windows (Desktop)",
+      "ledger-pairing": "Allerede parret, men forbindelsen mislykkes",
+      "ledger-busy": "En forbindelse er allerede i gang",
+      "ledger-app-closed": "Nano-appen er lukket",
+      "ledger-reset-pairings": "Parringen mislykkes stadig"
     },
     "reply": {
       "start": "Hvad vil du gøre?",
@@ -21,7 +26,12 @@
       "save": "Gem den krypterede fil offline og adgangskoden separat. Behold den gamle enhed, indtil du har kontrolleret de gendannede adresser.",
       "file": "Luk guiden. Importér filen under opsætning af tegnebogen. Indtast kun adgangskoden i Nault. Kontrollér adresserne.",
       "words": "Luk guiden. Vælg det rigtige format under opsætning af tegnebogen. Indtast kun hemmelige oplysninger i Nault uden tilskuere. Kontrollér adresserne.",
-      "qr": "Luk guiden. Importér en krypteret tegnebog via QR-kode under opsætningen. Scan eksportkoden, og indtast kun adgangskoden i Nault."
+      "qr": "Luk guiden. Importér en krypteret tegnebog via QR-kode under opsætningen. Scan eksportkoden, og indtast kun adgangskoden i Nault.",
+      "ledger-windows": "Nault Desktop (Electron) — Denne guide gælder Ledger Nano X i Windows. Nano S Plus bruger USB, ikke Bluetooth. Hvilket problem har du?",
+      "ledger-pairing": "Hvis Windows viser, at Nano X er parret, men Nault ikke kan godkende den, så læs først disse trin. Luk Nault og andre Ledger-apps. Frakobl USB-kablet, lås Nano X op og aktiver Bluetooth. Fjern den gamle Nano X-parring i Windows-indstillinger > Bluetooth og enheder, og par den igen fra Ledgerens startskærm. Bekræft kun, hvis koderne på begge skærme stemmer overens. Åbn Nano-appen, genstart Nault og vælg at oprette forbindelse igen via Bluetooth. Hvis en overførsel blev afbrudt, så kontrollér historikken, før du sender igen.",
+      "ledger-busy": "Hvis en forbindelse allerede er i gang, så luk Nault helt og luk andre Ledger-apps. Slå Bluetooth fra i Windows i cirka 10 sekunder, sluk Nano X, og tænd derefter Bluetooth og Ledger igen. Lås Ledger op, åbn Nano-appen, genstart Nault og prøv at oprette forbindelse igen én gang. Hvis det mislykkes, følg parringstrinnene.",
+      "ledger-app-closed": "Lås Ledger op og åbn Nano-appen på den. Luk denne guide, og vælg at oprette forbindelse igen via Bluetooth i Nault. Kontrollér historikken før et nyt forsøg, hvis en overførsel blev afbrudt. Hvis godkendelsen mislykkes, følg parringstrinnene.",
+      "ledger-reset-pairings": "Som sidste udvej kan du bruge “Reset pairings” (nulstil parringer) i Nano X’ kontrolcenter > Sikkerhed. Det fjerner ALLE Bluetooth-parringer, også med andre computere og telefoner, uden at slette tegnebogen. Vælg ikke “Reset device” (nulstil enhed), og indtast ikke din gendannelsessætning på computeren. Par igen med matchende koder. Brug USB, hvis Bluetooth stadig ikke virker."
     }
   },
   "diagnostic-report": {
@@ -53,6 +63,9 @@
     "ledger-replace": "Import af en softwaretegnebog erstatter Ledger-konfigurationen. Du kan tilslutte Ledger igen senere."
   },
   "device-unlock": {
+    "macos-help": "Nault gemmer en krypteret kopi af din adgangskode på denne Mac. Secure Enclave beskytter den private nøgle, som Touch ID giver adgang til. Gem din adgangskode og din gendannelsesfrase sikkert.",
+    "macos-vault-help": "Nault gemmer en krypteret kopi af boksens adgangskode på denne Mac. Touch ID giver adgang til den private nøgle i Secure Enclave til dekryptering. Opbevar boksens adgangskode og dine API-nøgler sikkert.",
+    "macos-vault-warning": "Som standard gemmes adgangskoden til boksen ikke. Hvis enhedsoplåsning er aktiveret, gemmes kun en Secure Enclave-krypteret lokal kopi. Lås op efter hver genstart ved hjælp af adgangskoden eller enheden. Kryptering beskytter ikke mod ondsindede scripts eller browserudvidelser, mens boksen er åben.",
     "title": "Lås op med enhedssikkerhed",
     "help": "Valgfri hurtig oplåsning ved hjælp af din enheds biometriske eller skærmlåsebekræftelse. Nault krypterer en lokal kopi af den eksisterende adgangskode ved hjælp af en WebAuthn PRF-nøgle. Denne indstilling er specifik for denne app-oprindelse og enhedslegitimationsoplysninger. Behold din adgangskode og gendannelsesseed: Enhedsoplåsning er ikke en sikkerhedskopi, og nogle enheder tillader en system-PIN i stedet for biometri.",
     "enable": "Aktiver oplåsning af enhed",
@@ -239,6 +252,10 @@
       "status.ready": "Tilgængelig (ikke aktiveret).",
       "status.enabled": "Aktiveret for denne browser.",
       "status.busy": "Opdaterer registrering…",
+      "retry": "Prøv igen",
+      "activating": "Aktiverer notifikationer…",
+      "updating": "Opdaterer indstillinger…",
+      "browser-timeout": "Browserens notifikationstjeneste svarer ikke.",
       "status.error": "Registreringen kræver handling. Prøv igen eller deaktivér.",
       "outgoing-title": "Afsendelsesnotifikation",
       "outgoing-description": "Besked når en afsendelse fra en offentlig konto er bekræftet, også fra en anden enhed eller når Nault er lukket. Samme offentlige adresser og push-endepunkt deles, aldrig private nøgler.",
@@ -877,7 +894,7 @@
     "tip-password": "Hvis du glemmer din adgangskode, kan du gendanne din tegnebog ved hjælp af din gemte gendannelsesseed eller -sætning.",
     "tip-ledger": "Klik på Ledger-statusområdet til venstre for at opdatere dets status efter tilslutning eller afbrydelse af forbindelsen.",
     "confirm-overwrite": "Bekræft udskiftning",
-    "overwrite-ledger-before": "En Ledger tegnebog er allerede konfigureret i Nault. Dette vil",
+    "overwrite-ledger-before": "En tegnebog er allerede konfigureret i Nault. Dette vil",
     "overwrite-ledger-strong": "erstatte dens gemte konti med dem for den tilsluttede Ledger",
     "overwrite-ledger-after": "Dine midler og Ledger-enheder vil ikke blive ændret. Annuller for at beholde den aktuelle tegnebog.",
     "overwrite-software-strong": "erstatte din aktuelt konfigurerede tegnebog",
@@ -1097,6 +1114,7 @@
     "ledger-ble-mtu-timeout": "MTU-forhandlingen for Bluetooth®-forbindelsen til Ledger fik timeout. Opret forbindelse til enheden igen.",
     "ledger-ble-connection-timeout": "Bluetooth®-forbindelsen til Ledger fik timeout. Prøv at oprette forbindelse igen.",
     "ledger-ble-disconnected": "Bluetooth®-forbindelsen til Ledger blev afbrudt. Vælg Forbind igen.",
+    "ledger-ble-operation-in-progress": "En Bluetooth®-handling er allerede i gang. Luk Nault helt, og åbn det igen, før du tilslutter din Ledger igen.",
     "ledger-ble-pairing-help": "Bluetooth®-parringen eller godkendelsen af Ledger kan være ugyldig. Kontrollér parringen i computerens Bluetooth®-indstillinger, og opret forbindelse igen.",
     "ledger-nano-app-not-open": "Nano-appen er ikke åben på din Ledger. Åbn Nano-appen, og klik derefter på Genopret forbindelse.",
     "ledger-locked-reconnect": "Ledger låst. Lås din Ledger op, åbn Nano-appen, og klik derefter på Genopret forbindelse.",

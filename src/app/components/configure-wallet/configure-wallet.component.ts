@@ -1,5 +1,4 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, signal } from '@angular/core';
-import { environment } from 'environments/environment';
 import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
 import { MIN_WALLET_PASSWORD_LENGTH, isStrongWalletPassword } from '../../services/wallet-encryption';
 import {WalletService, NotificationService, RepresentativeService} from '../../services';
@@ -115,12 +114,8 @@ export class ConfigureWalletComponent implements OnInit, OnDestroy {
   private readonly qrCamera = inject(QrCameraAvailabilityService);
   walletQrBusy = false;
 
-  get showImportCamera(): boolean {
-    return !environment.desktop;
-  }
-
   get canScanImportQr(): boolean {
-    return this.showImportCamera && this.qrCamera.available();
+    return this.qrCamera.available();
   }
 
   setMnemonicMask(masked: boolean): void {
@@ -261,7 +256,7 @@ export class ConfigureWalletComponent implements OnInit, OnDestroy {
     // Switching modes already discards the previous transport. When already
     // using USB, explicitly release the old session to select a new Ledger.
     // Avoid two consecutive asynchronous closes when switching Bluetooth → USB.
-    if (!this.ledgerService.isDesktop) {
+    if (!this.ledgerService.isDesktop || this.ledgerService.usesMacWebHid) {
       if (!switchingFromBluetooth) this.ledgerService.resetLedger();
       this.ledger.status = LedgerStatus.NOT_CONNECTED;
       this.ledgerService.ledgerStatus$.next({ status: LedgerStatus.NOT_CONNECTED, statusText: '' });
@@ -306,7 +301,12 @@ export class ConfigureWalletComponent implements OnInit, OnDestroy {
       const connected = await this.ledgerService.loadLedger(true, this.ledgerService.transportMode === 'Bluetooth');
       if (!connected || this.ledger.status !== LedgerStatus.READY) {
         if (!this.ledgerService.lastUsbSelectionCancelled && !this.ledgerService.lastBluetoothSelectionCancelled) {
-          this.notifications.sendWarning(this.translocoService.translate(
+          // Prefer the actionable, translated Bluetooth hint over the generic
+          // USB/Nano-app warning when the wireless adapter cannot be used.
+          const hint = this.ledgerService.transportMode === 'Bluetooth' && this.ledgerService.bluetoothErrorMessage
+            ? localizeNotificationMessage(this.ledgerService.bluetoothErrorMessage, key => this.translocoService.translate(key))
+            : '';
+          this.notifications.sendWarning(hint || this.translocoService.translate(
             this.ledger.status === LedgerStatus.LOCKED
               ? 'ui-notifications.ledger-unlock' : 'ui-notifications.ledger-connect-failed'));
         }

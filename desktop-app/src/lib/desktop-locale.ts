@@ -7,6 +7,7 @@ export function desktopLabels(locale: string) {
     normalized.startsWith('zh-hant-') ||
     ['zh-hk', 'zh-mo', 'zh-tw'].includes(normalized);
   const en = {
+    deviceUnlockReason: 'unlock protected data in Nault',
     linuxUpdateAuthRequired: "Graphical administrator authentication is unavailable. Install your distribution's pkexec/PolicyKit package and ensure its authentication agent is running, or install the verified update using your package manager.",
     edit: 'Edit', view: 'View', window: 'Window', help: 'Help',
     // Explicit role labels are needed: Electron defaults submenu roles to English.
@@ -50,6 +51,7 @@ export function desktopLabels(locale: string) {
     pairAdvice: 'Confirm only if you are pairing your own Ledger. Also confirm on the device when asked.', confirm: 'Confirm',
   };
   const fr: typeof en = {
+    deviceUnlockReason: 'déverrouiller les données protégées de Nault',
     linuxUpdateAuthRequired: "L’authentification graphique administrateur est indisponible. Installez pkexec/PolicyKit et vérifiez que son agent est actif, ou installez la mise à jour vérifiée avec votre gestionnaire de paquets.",
     edit: 'Édition', view: 'Affichage', window: 'Fenêtre', help: 'Aide',
     // Explicit role labels are needed: Electron defaults submenu roles to English.
@@ -93,6 +95,7 @@ export function desktopLabels(locale: string) {
     pairAdvice: 'Confirmez uniquement l’appairage de votre propre Ledger. Confirmez aussi sur l’appareil si nécessaire.', confirm: 'Confirmer',
   };
   const es: typeof en = {
+    deviceUnlockReason: 'desbloquear los datos protegidos de Nault',
     linuxUpdateAuthRequired: "La autenticación gráfica de administrador no está disponible. Instala pkexec/PolicyKit y comprueba que su agente esté activo, o instala la actualización verificada con el gestor de paquetes.",
     edit: 'Editar', view: 'Ver', window: 'Ventana', help: 'Ayuda',
     // Explicit role labels are needed: Electron defaults submenu roles to English.
@@ -136,6 +139,7 @@ export function desktopLabels(locale: string) {
     pairAdvice: 'Confirma solo si estás emparejando tu propia Ledger. Confirma también en el dispositivo cuando se solicite.', confirm: 'Confirmar',
   };
   const de: typeof en = {
+    deviceUnlockReason: 'geschützte Daten in Nault entsperren',
     linuxUpdateAuthRequired: "Die grafische Administratorauthentifizierung ist nicht verfügbar. Installieren Sie pkexec/PolicyKit und starten Sie den Authentifizierungsagenten, oder installieren Sie das geprüfte Update mit der Paketverwaltung.",
     edit: 'Bearbeiten', view: 'Ansicht', window: 'Fenster', help: 'Hilfe',
     undo: 'Rückgängig', redo: 'Wiederholen', cut: 'Ausschneiden',
@@ -168,6 +172,7 @@ export function desktopLabels(locale: string) {
     confirm: 'Bestätigen',
   };
   const zhHK: typeof en = {
+    deviceUnlockReason: '解鎖 Nault 中受保護的資料',
     linuxUpdateAuthRequired: "圖形化管理員驗證無法使用。請安裝 pkexec/PolicyKit 並確認驗證代理正在執行，或使用套件管理員安裝已驗證的更新。",
     edit: '編輯', view: '檢視', window: '視窗', help: '說明',
     undo: '復原', redo: '重做', cut: '剪下', copy: '複製', paste: '貼上',
@@ -196,6 +201,7 @@ export function desktopLabels(locale: string) {
     confirm: '確認',
   };
   const nb: typeof en = {
+    deviceUnlockReason: 'låse opp beskyttede data i Nault',
     linuxUpdateAuthRequired: "Grafisk administratorautentisering er utilgjengelig. Installer pkexec/PolicyKit og sørg for at autentiseringsagenten kjører, eller installer den verifiserte oppdateringen med pakkebehandleren.",
     edit: "Rediger",
     view: "Vis",
@@ -258,6 +264,7 @@ export function desktopLabels(locale: string) {
     confirm: "Bekreft",
   };
   const da: typeof en = {
+    deviceUnlockReason: 'låse beskyttede data op i Nault',
     linuxUpdateAuthRequired: "Grafisk administratorgodkendelse er ikke tilgængelig. Installér pkexec/PolicyKit, og sørg for, at godkendelsesagenten kører, eller installér den verificerede opdatering med pakkehåndteringen.",
     edit: "Rediger",
     view: "Vis",
@@ -320,6 +327,7 @@ export function desktopLabels(locale: string) {
     confirm: "Bekræft",
   };
   const nl: typeof en = {
+    deviceUnlockReason: 'beveiligde gegevens in Nault ontgrendelen',
     linuxUpdateAuthRequired: "Grafische beheerdersauthenticatie is niet beschikbaar. Installeer pkexec/PolicyKit en zorg dat de authenticatieagent actief is, of installeer de geverifieerde update met de pakketbeheerder.",
     edit: "Bewerken",
     view: "Beeld",
@@ -382,6 +390,7 @@ export function desktopLabels(locale: string) {
     confirm: "Bevestigen",
   };
   const fi: typeof en = {
+    deviceUnlockReason: 'avata Naultin suojatut tiedot',
     linuxUpdateAuthRequired: "Graafinen ylläpitäjän tunnistautuminen ei ole käytettävissä. Asenna pkexec/PolicyKit ja varmista tunnistautumisagentin toiminta tai asenna tarkistettu päivitys paketinhallinnalla.",
     edit: "Muokkaa",
     view: "Näytä",
@@ -444,6 +453,7 @@ export function desktopLabels(locale: string) {
     confirm: "Vahvista",
   };
   const ptBR: typeof en = {
+    deviceUnlockReason: 'desbloquear os dados protegidos do Nault',
     linuxUpdateAuthRequired: "A autenticação gráfica de administrador não está disponível. Instale pkexec/PolicyKit e verifique se o agente está ativo, ou instale a atualização verificada pelo gerenciador de pacotes.",
     edit: "Editar",
     view: "Exibir",
@@ -506,6 +516,7 @@ export function desktopLabels(locale: string) {
     confirm: "Confirmar",
   };
   const it: typeof en = {
+    deviceUnlockReason: 'sbloccare i dati protetti di Nault',
     linuxUpdateAuthRequired: "L’autenticazione grafica dell’amministratore non è disponibile. Installa pkexec/PolicyKit e verifica che il relativo agente sia attivo, oppure installa l’aggiornamento verificato con il gestore dei pacchetti.",
     edit: "Modifica",
     view: "Visualizza",
@@ -568,6 +579,7 @@ export function desktopLabels(locale: string) {
     confirm: "Conferma",
   };
   const ja: typeof en = {
+    deviceUnlockReason: 'Nault の保護されたデータのロックを解除',
     linuxUpdateAuthRequired: "管理者のグラフィカル認証を利用できません。pkexec/PolicyKit をインストールして認証エージェントが動作していることを確認するか、パッケージマネージャーで検証済みの更新をインストールしてください。",
     edit: "編集",
     view: "表示",
@@ -630,6 +642,7 @@ export function desktopLabels(locale: string) {
     confirm: "確認",
   };
   const ko: typeof en = {
+    deviceUnlockReason: 'Nault에서 보호된 데이터 잠금 해제',
     linuxUpdateAuthRequired: "그래픽 관리자 인증을 사용할 수 없습니다. pkexec/PolicyKit을 설치하고 인증 에이전트가 실행 중인지 확인하거나 패키지 관리자로 검증된 업데이트를 설치하세요.",
     edit: "편집",
     view: "보기",
@@ -692,6 +705,7 @@ export function desktopLabels(locale: string) {
     confirm: "확인",
   };
   const zhCN: typeof en = {
+    deviceUnlockReason: '解锁 Nault 中受保护的数据',
     linuxUpdateAuthRequired: "图形化管理员认证不可用。请安装 pkexec/PolicyKit 并确认认证代理正在运行，或通过软件包管理器安装已验证的更新。",
     edit: "编辑",
     view: "查看",

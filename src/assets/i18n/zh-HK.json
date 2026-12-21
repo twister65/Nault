@@ -11,7 +11,12 @@
       "save": "如何儲存檔案？",
       "file": "Nault 檔案",
       "words": "助記詞或種子",
-      "qr": "二維碼"
+      "qr": "二維碼",
+      "ledger-windows": "Windows 上的 Ledger Nano X 藍牙連接 (Desktop)",
+      "ledger-pairing": "已配對，但連接失敗",
+      "ledger-busy": "已有連接程序正在進行",
+      "ledger-app-closed": "Nano 應用程式未開啟",
+      "ledger-reset-pairings": "重新配對仍然失敗"
     },
     "reply": {
       "start": "您想做甚麼？",
@@ -21,7 +26,12 @@
       "save": "請離線儲存加密檔案，並分開保管密碼。核對還原的地址前，請保留舊裝置上的資料。",
       "file": "關閉指南，在錢包設定中匯入檔案。只在 Nault 中輸入密碼，然後核對地址。",
       "words": "關閉指南，在錢包設定中選擇相應格式。請避開他人視線，只在 Nault 中輸入機密資料，然後核對地址。",
-      "qr": "關閉指南，在錢包設定中選擇匯入加密錢包，再選擇從二維碼匯入。掃描匯出錢包的二維碼，只在 Nault 中輸入密碼。"
+      "qr": "關閉指南，在錢包設定中選擇匯入加密錢包，再選擇從二維碼匯入。掃描匯出錢包的二維碼，只在 Nault 中輸入密碼。",
+      "ledger-windows": "Nault Desktop (Electron) — 本指南適用於 Windows 上的 Ledger Nano X。Nano S Plus 使用 USB 而非藍牙。你遇到甚麼問題？",
+      "ledger-pairing": "如果 Windows 顯示 Nano X 已配對，但 Nault 未能驗證身份，請先閱讀以下步驟。關閉 Nault 和其他 Ledger 應用程式。拔除 USB 線，解鎖 Nano X 並開啟藍牙。在 Windows 設定 > 藍牙與裝置中移除舊的 Nano X 配對，然後從 Ledger 主畫面重新配對。只在兩個畫面上的代碼相符時才確認。開啟 Nano 應用程式，重新啟動 Nault，並選擇透過藍牙重新連接。如果轉帳中斷，請先查閱紀錄再重新傳送。",
+      "ledger-busy": "如已有連接程序正在進行，請完全關閉 Nault 及其他 Ledger 應用程式。關閉 Windows 藍牙約 10 秒，關掉 Nano X 電源，然後重新開啟藍牙和 Ledger。解鎖裝置、開啟 Nano 應用程式、重新啟動 Nault，並只嘗試一次重新連接。如仍失敗，請按配對步驟操作。",
+      "ledger-app-closed": "解鎖 Ledger 並在裝置上開啟 Nano 應用程式。關閉本指南，在 Nault 選擇透過藍牙重新連接。如果轉帳中斷，請先查閱紀錄再重新傳送。如身份驗證失敗，請按配對步驟操作。",
+      "ledger-reset-pairings": "最後可嘗試 Nano X 控制中心 > 保安中的「Reset pairings」（重設配對）。這會忘記所有藍牙配對，包括其他電腦及手機，但不會清除錢包。切勿選擇「Reset device」（重設裝置），亦不要在電腦上輸入復原詞組。核對代碼後重新配對。如藍牙仍無法連接，請使用 USB。"
     }
   },
   "diagnostic-report": {
@@ -53,6 +63,9 @@
     "ledger-replace": "匯入軟體錢包會取代目前 Ledger 設定。之後可重新連接 Ledger。"
   },
   "device-unlock": {
+    "macos-help": "Nault 會在這部 Mac 上儲存密碼的加密副本。Secure Enclave 保護解密所需的私密金鑰，Touch ID 用於授權使用該金鑰。請妥善保管密碼和復原短語。",
+    "macos-vault-help": "Nault 會在這部 Mac 上儲存保險庫密碼的加密副本。Touch ID 授權使用 Secure Enclave 中的私密金鑰進行解密。請妥善保管保險庫密碼和 API 金鑰。",
+    "macos-vault-warning": "系統預設不會儲存保險庫密碼。如已啟用裝置解鎖，只會儲存以 Secure Enclave 加密的本機副本。每次重新啟動後都須使用密碼或裝置解鎖。保險庫開啟期間，加密無法防止惡意指令碼或瀏覽器擴充功能存取資料。",
     "title": "使用裝置安全功能解鎖",
     "help": "可選擇使用裝置的生物辨識或螢幕鎖定驗證快速解鎖。Nault 會使用 WebAuthn PRF 金鑰加密現有密碼的本機副本。此設定只適用於目前應用程式來源及裝置憑證。請妥善保管密碼及復原種子：裝置解鎖並非備份，部分裝置可能允許使用系統 PIN 碼代替生物辨識。",
     "enable": "啟用裝置解鎖",
@@ -239,6 +252,10 @@
       "status.ready": "可用（未啟用）。",
       "status.enabled": "已為此瀏覽器啟用。",
       "status.busy": "正在更新登記…",
+      "retry": "重試",
+      "activating": "正在啟用通知…",
+      "updating": "正在更新設定…",
+      "browser-timeout": "瀏覽器通知服務沒有回應。",
       "status.error": "登記需要處理。請重試或停用。",
       "outgoing-title": "傳送通知",
       "outgoing-description": "公開帳戶的發送交易確認後發出提示，即使透過其他裝置發送或 Nault 已關閉。共享相同的公開地址和推送端點，不會傳送私鑰。",
@@ -877,7 +894,7 @@
     "tip-password": "如忘記密碼，可以使用已備份的復原種子或助記詞恢復錢包。",
     "tip-ledger": "連接或中斷 Ledger 後，可按左側的 Ledger 狀態區域重新整理。",
     "confirm-overwrite": "確認取代",
-    "overwrite-ledger-before": "Nault 已設定 Ledger 錢包。此操作會",
+    "overwrite-ledger-before": "Nault 已設定錢包。此操作會",
     "overwrite-ledger-strong": "將已儲存帳戶取代為目前連接的 Ledger 帳戶",
     "overwrite-ledger-after": "。你的資金和 Ledger 裝置不會被更改。如要保留目前錢包，請取消。",
     "overwrite-software-strong": "取代目前設定的錢包",
@@ -1097,6 +1114,7 @@
     "ledger-ble-mtu-timeout": "Ledger 藍牙連線的 MTU 協商逾時。請重新連接裝置。",
     "ledger-ble-connection-timeout": "Ledger 藍牙連線逾時，請重試。",
     "ledger-ble-disconnected": "Ledger 藍牙連線已中斷，請按「重新連線」。",
+    "ledger-ble-operation-in-progress": "藍牙操作已在進行中。請完全關閉 Nault 並重新啟動，然後再連接 Ledger。",
     "ledger-ble-pairing-help": "Ledger 藍牙配對或驗證可能有問題。請檢查電腦的藍牙配對設定，然後重新連線。",
     "ledger-nano-app-not-open": "你的 Ledger 尚未開啟 Nano 應用程式。請開啟後按「重新連線」。",
     "ledger-locked-reconnect": "Ledger 已鎖定。請解鎖 Ledger、開啟 Nano 應用程式，然後按「重新連線」。",

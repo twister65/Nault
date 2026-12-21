@@ -10,6 +10,8 @@
 /out-tsc
 /desktop-app/dist
 /desktop-app/build
+/desktop-app/build-macos-arm64
+/desktop-app/build-macos-camera-test
 
 # dependencies
 /node_modules
