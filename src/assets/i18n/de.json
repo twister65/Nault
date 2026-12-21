@@ -353,6 +353,8 @@
     "history-downloaded": "Transaktionsverlauf heruntergeladen!",
     "wallet-password-required": "Legen Sie ein Wallet-Passwort fest, bevor Sie es sperren.",
     "wallet-locked": "Wallet gesperrt.",
+    "wallet-auto-locked-minute": "Ihre Wallet wurde nach {{minutes}} Minute Inaktivität automatisch gesperrt.",
+    "wallet-auto-locked-minutes": "Ihre Wallet wurde nach {{minutes}} Minuten Inaktivität automatisch gesperrt.",
     "wallet-lock-failed": "Wallet konnte nicht gesperrt werden.",
     "wallet-unlocked": "Wallet entsperrt.",
     "wallet-password-weak": "Ihr Passwort ist zu schwach. Ändern Sie es unter Einstellungen → Wallet verwalten.",

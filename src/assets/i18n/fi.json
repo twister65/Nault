@@ -1062,6 +1062,8 @@
     "history-downloaded": "Tapahtumahistoria ladattu!",
     "wallet-password-required": "Aseta lompakon salasana ennen sen lukitsemista.",
     "wallet-locked": "Lompakko lukittu.",
+    "wallet-auto-locked-minute": "Lompakkosi lukittiin automaattisesti {{minutes}} minuutin käyttämättömyyden jälkeen.",
+    "wallet-auto-locked-minutes": "Lompakkosi lukittiin automaattisesti {{minutes}} minuutin käyttämättömyyden jälkeen.",
     "wallet-lock-failed": "Lompakon lukitseminen ei onnistu.",
     "wallet-unlocked": "Lompakon lukitus avattu.",
     "wallet-password-weak": "Salasanasi on liian heikko. Muuta sitä kohdassa Asetukset → Hallitse lompakkoa.",

@@ -1008,6 +1008,8 @@
     "history-downloaded": "Historique des transactions téléchargé !",
     "wallet-password-required": "Définissez un mot de passe avant de verrouiller le portefeuille.",
     "wallet-locked": "Portefeuille verrouillé.",
+    "wallet-auto-locked-minute": "Votre portefeuille a été automatiquement verrouillé après {{minutes}} minute d’inactivité.",
+    "wallet-auto-locked-minutes": "Votre portefeuille a été automatiquement verrouillé après {{minutes}} minutes d’inactivité.",
     "wallet-lock-failed": "Impossible de verrouiller le portefeuille.",
     "wallet-unlocked": "Portefeuille déverrouillé.",
     "wallet-password-weak": "Votre mot de passe est trop faible. Modifiez-le dans Paramètres → Gérer le portefeuille.",
