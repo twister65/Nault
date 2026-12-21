@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 // Assemble a preview on pull requests; never creates a tag or GitHub release.
-// On tag runs, assemble Windows and Linux updater feeds and generate download notes.
+// On tag runs, assemble Windows/Linux updater feeds and experimental ARM64 macOS packages.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -19,9 +19,11 @@ const linuxArtifacts = {
   'desktop-linux-pacman': '.pkg.tar.zst',
   'desktop-linux-appimage': '.AppImage'
 };
+const macHost = 'desktop-macos-arm64';
+const macNames = ['dmg', 'zip'].map(ext => 'Nault-macOS-' + pkg.version + '-arm64-experimental.' + ext);
 const expected = ['desktop-windows-2022', ...Object.keys(linuxArtifacts)];
 const feeds = {'desktop-windows-2022': 'latest.yml'};
-const allowed = name => name.endsWith('.exe') || name.endsWith('.AppImage') ||
+const allowed = name => macNames.includes(name) || name.endsWith('.exe') || name.endsWith('.AppImage') ||
   name.endsWith('.deb') || name.endsWith('.rpm') || name.endsWith('.pkg.tar.zst') ||
   ['latest.yml', 'latest-linux.yml'].includes(name) ||
   (name.endsWith('.blockmap') && !name.startsWith('Nault-macOS-'));
@@ -65,10 +67,25 @@ function main() {
   assert.ok(fs.existsSync(input), 'Missing downloaded platform artifacts');
   fs.mkdirSync(output, {recursive: true});
   assert.equal(fs.readdirSync(output).length, 0, 'Release output must be empty');
-  assert.ok(!fs.readdirSync(input).some(name => name.startsWith('desktop-macos-')), 'Unexpected retired macOS artifacts');
+  const hosts = fs.readdirSync(input);
+  const hasMac = hosts.includes(macHost);
+  assert.ok(hasMac || (!tag && process.env.REQUIRE_MACOS_ARM64 !== '1'), 'Missing required macOS ARM64 packages');
+  assert.ok(!hosts.some(name => name.startsWith('desktop-macos-') && name !== macHost), 'Unexpected macOS architecture');
+  if (hasMac) {
+    const macDir = path.join(input, macHost);
+    assert.deepEqual(fs.readdirSync(macDir).sort(), [...macNames].sort(),
+      'Expected only the experimental ARM64 DMG and ZIP; updater metadata is forbidden');
+    for (const name of macNames) assert.ok(fs.statSync(path.join(macDir, name)).isFile() &&
+      fs.statSync(path.join(macDir, name)).size > 0, 'Missing or empty macOS package: ' + name);
+    expected.push(macHost);
+  }
   for (const host of expected) {
     const dir = path.join(input, host);
     assert.ok(fs.existsSync(dir), 'Missing CI platform ' + host);
+    if (host !== macHost) {
+      assert.ok(!fs.readdirSync(dir).some(name => /^latest-mac.*\.yml$|^Nault-macOS-|\.(?:dmg|zip)$/.test(name)),
+        'Unexpected macOS package or updater metadata in ' + host);
+    }
     if (feeds[host]) validateFeed(dir, feeds[host]);
     // Artifacts are intentionally per Linux package. Catch accidental
     // cross-format uploads before assembling the complete release.
@@ -117,7 +134,14 @@ function main() {
     link(win, 'Windows 64-bit (EXE)'),
     '',
     '### macOS',
-    'Use the [installable Nault PWA in Google Chrome](https://twister32.changeip.org/). Native macOS desktop packages are no longer published by this fork.',
+    'The [installable Nault PWA in Google Chrome](https://twister32.changeip.org/) remains the recommended option for all Macs.',
+    ...(hasMac ? [
+      '',
+      '**Experimental Apple Silicon (ARM64) Desktop only — ad-hoc signed, not notarized.** Gatekeeper may reject downloaded packages. Do not disable macOS security protections; use the PWA or [compile locally](https://github.com/twister65/Nault/blob/master/docs/ledger-usb-macos.md#local-apple-silicon-desktop-build).',
+      link(macNames[0], 'Apple Silicon (ARM64) DMG — manual installation'),
+      link(macNames[1], 'Apple Silicon (ARM64) ZIP — manual installation'),
+      'No Intel (x64) Desktop package and no automatic macOS updates. Check releases manually.'
+    ] : ['No macOS packages in this preview.']),
     '',
     '### Linux',
     link(linux[0], 'Debian / Ubuntu / Linux Mint (DEB)'),
@@ -132,7 +156,7 @@ function main() {
   const packages = fs.readdirSync(output).filter(allowed).sort();
   const sums = packages.map(name => hash(path.join(output, name), 'sha256') + '  ' + name);
   fs.writeFileSync(path.join(output, 'SHA256SUMS'), sums.join('\n') + '\n');
-  console.log('PASS: grouped release preview, Windows and 4 Linux formats');
+  console.log('PASS: grouped release preview, Windows and 4 Linux formats' + (hasMac ? ', 2 experimental macOS ARM64 packages' : ''));
   console.log(lines.join('\n'));
 }
 main();

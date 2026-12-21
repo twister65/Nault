@@ -491,6 +491,16 @@ async function checkForUpdates(manual = false) {
   // Source checkouts have no packaged updater configuration. Never contact the
   // release feed while testing a development branch.
   if (!app.isPackaged) return;
+  // Experimental macOS packages are ad-hoc signed, without an updater feed.
+  // Never send an old Intel installation to an ARM64-only auto-update.
+  if (process.platform === 'darwin') {
+    if (manual) {
+      await shell.openExternal('https://github.com/twister65/Nault/releases').catch(error => {
+        log.warn('Could not open manual macOS release downloads:', error);
+      });
+    }
+    return;
+  }
   if (manual) {
     manualUpdateCheck = true;
     showUpdateErrors = true;

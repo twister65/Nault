@@ -44,11 +44,19 @@ verify_format() {
 }
 
 verify_format .exe 1
-verify_format .dmg 0
-verify_format .zip 0
+version="${GITHUB_REF#refs/tags/v}"
+for extension in dmg zip; do
+  [[ -s "$assets/Nault-macOS-${version}-arm64-experimental.$extension" ]] || {
+    echo "Missing expected experimental ARM64 $extension package" >&2; exit 1;
+  }
+done
+mac_feeds=( "$assets"/latest-mac*.yml "$assets"/Nault-macOS-*.blockmap )
+[[ "${#mac_feeds[@]}" -eq 0 ]] || { echo 'Unexpected macOS updater metadata' >&2; exit 1; }
+verify_format .dmg 1
+verify_format .zip 1
 verify_format .AppImage 1
 verify_format .deb 1
 verify_format .rpm 1
 verify_format .pkg.tar.zst 1
-[[ "$verified" -eq 5 ]] || { echo "Unexpected number of release binaries: $verified" >&2; exit 1; }
-echo 'PASS: 5/5 desktop installers have verified SLSA provenance'
+[[ "$verified" -eq 7 ]] || { echo "Unexpected number of release binaries: $verified" >&2; exit 1; }
+echo 'PASS: 7/7 desktop installers have verified SLSA provenance'
