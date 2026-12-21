@@ -137,10 +137,21 @@ export class DeviceUnlockService {
     return { id: result.id, output };
   }
 
+  // Startup probes from the app, wallet widget and settings can overlap.
+  // Share only the pending capability check, never a biometric operation.
+  private pendingAvailability?: Promise<boolean>;
+
   async isSupported(): Promise<boolean> {
     const native = this.nativeBridge();
     if (native) {
-      try { return (await native('available')).available === true; } catch { return false; }
+      if (!this.pendingAvailability) {
+        this.pendingAvailability = Promise.resolve()
+          .then(() => native('available'))
+          .then(result => result.available === true)
+          .catch(() => false)
+          .finally(() => { this.pendingAvailability = undefined; });
+      }
+      return this.pendingAvailability;
     }
     // Temporarily disable both enrollment and unlock in Windows browsers/PWAs
     // until the platform WebAuthn PRF interoperability issue is resolved.

@@ -247,6 +247,14 @@ describe('Apple device unlock', () => {
         service.remove('pow');
     });
 
+    it('shares simultaneous startup probes and retries after a transient failure', async () => {
+        bridge.mockRejectedValueOnce(new Error('Device unlock in progress'));
+        const probe = () => Promise.all([service.isSupported(), service.isSupported()]);
+        expect(await probe()).toEqual([false, false]);
+        expect(await probe()).toEqual([true, true]);
+        expect(bridge.mock.calls.map(call => call[0])).toEqual(['available', 'available']);
+    });
+
     it('requires a protected read before saving and checks binding before reopening', async () => {
         await service.enroll('wallet', 'example', 'first');
         expect(bridge.mock.calls.map(call => call[0])).toEqual(['available', 'create', 'open']);

@@ -112,6 +112,10 @@ export class WalletWidgetComponent implements OnInit {
   }
 
   showModal() {
+    // A transient failure at startup must not hide an enrolled wallet forever.
+    if (!this.deviceUnlockSupported && this.deviceUnlock.has('wallet')) {
+      void this.deviceUnlock.isSupported().then(supported => this.deviceUnlockSupported = supported);
+    }
     this.unlockPassword = '';
     this.modal.show();
   }
