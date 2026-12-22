@@ -1062,6 +1062,8 @@
     "history-downloaded": "Cronologia delle transazioni scaricata!",
     "wallet-password-required": "Imposta una password per il portafoglio prima di bloccarlo.",
     "wallet-locked": "Portafoglio bloccato.",
+    "wallet-auto-locked-minute": "Il tuo portafoglio è stato bloccato automaticamente dopo {{minutes}} minuto di inattività.",
+    "wallet-auto-locked-minutes": "Il tuo portafoglio è stato bloccato automaticamente dopo {{minutes}} minuti di inattività.",
     "wallet-lock-failed": "Impossibile bloccare il portafoglio.",
     "wallet-unlocked": "Portafoglio sbloccato.",
     "wallet-password-weak": "La tua password è troppo debole. Modificalo in Impostazioni → Gestisci portafoglio.",

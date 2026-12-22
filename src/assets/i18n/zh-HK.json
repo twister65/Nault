@@ -1062,6 +1062,8 @@
     "history-downloaded": "已下載交易紀錄！",
     "wallet-password-required": "鎖定錢包前請先設定密碼。",
     "wallet-locked": "錢包已鎖定。",
+    "wallet-auto-locked-minute": "您的錢包已因閒置 {{minutes}} 分鐘而自動鎖定。",
+    "wallet-auto-locked-minutes": "您的錢包已因閒置 {{minutes}} 分鐘而自動鎖定。",
     "wallet-lock-failed": "無法鎖定錢包。",
     "wallet-unlocked": "錢包已解鎖。",
     "wallet-password-weak": "你的密碼強度不足，請到「設定」→「管理錢包」更改。",

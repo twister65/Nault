@@ -1062,6 +1062,8 @@
     "history-downloaded": "거래내역 다운로드 완료!",
     "wallet-password-required": "지갑을 잠그기 전에 지갑 비밀번호를 설정하세요.",
     "wallet-locked": "지갑이 잠겼습니다.",
+    "wallet-auto-locked-minute": "{{minutes}}분 동안 활동이 없어 지갑이 자동으로 잠겼습니다.",
+    "wallet-auto-locked-minutes": "{{minutes}}분 동안 활동이 없어 지갑이 자동으로 잠겼습니다.",
     "wallet-lock-failed": "지갑을 잠글 수 없습니다.",
     "wallet-unlocked": "지갑이 잠금 해제되었습니다.",
     "wallet-password-weak": "비밀번호가 너무 취약합니다. 설정 → 지갑 관리에서 변경하세요.",

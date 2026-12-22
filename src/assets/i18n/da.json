@@ -1062,6 +1062,8 @@
     "history-downloaded": "Transaktionshistorik downloadet!",
     "wallet-password-required": "Indstil en tegnebogsadgangskode, før du låser den.",
     "wallet-locked": "Tegnebog låst.",
+    "wallet-auto-locked-minute": "Din tegnebog blev automatisk låst efter {{minutes}} minuts inaktivitet.",
+    "wallet-auto-locked-minutes": "Din tegnebog blev automatisk låst efter {{minutes}} minutters inaktivitet.",
     "wallet-lock-failed": "Kan ikke låse tegnebogen.",
     "wallet-unlocked": "Tegnebog oplåst.",
     "wallet-password-weak": "Din adgangskode er for svag. Skift det under Indstillinger → Administrer tegnebog.",

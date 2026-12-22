@@ -1062,6 +1062,8 @@
     "history-downloaded": "Transactiegeschiedenis gedownload!",
     "wallet-password-required": "Stel een portemonneewachtwoord in voordat u deze vergrendelt.",
     "wallet-locked": "Portemonnee vergrendeld.",
+    "wallet-auto-locked-minute": "Uw portemonnee is automatisch vergrendeld na {{minutes}} minuut inactiviteit.",
+    "wallet-auto-locked-minutes": "Uw portemonnee is automatisch vergrendeld na {{minutes}} minuten inactiviteit.",
     "wallet-lock-failed": "Kan de portemonnee niet vergrendelen.",
     "wallet-unlocked": "Portemonnee ontgrendeld.",
     "wallet-password-weak": "Uw wachtwoord is te zwak. Wijzig dit onder Instellingen → Portemonnee beheren.",

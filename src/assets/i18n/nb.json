@@ -1062,6 +1062,8 @@
     "history-downloaded": "Transaksjonshistorikk lastet ned!",
     "wallet-password-required": "Angi et lommebokpassord før du låser det.",
     "wallet-locked": "Lommebok låst.",
+    "wallet-auto-locked-minute": "Lommeboken din ble automatisk låst etter {{minutes}} minutts inaktivitet.",
+    "wallet-auto-locked-minutes": "Lommeboken din ble automatisk låst etter {{minutes}} minutters inaktivitet.",
     "wallet-lock-failed": "Kan ikke låse lommeboken.",
     "wallet-unlocked": "Lommebok ulåst.",
     "wallet-password-weak": "Passordet ditt er for svakt. Endre den under Innstillinger → Administrer lommebok.",

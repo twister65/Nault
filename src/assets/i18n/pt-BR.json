@@ -1062,6 +1062,8 @@
     "history-downloaded": "Histórico de transações baixado!",
     "wallet-password-required": "Defina uma senha para a carteira antes de bloqueá-la.",
     "wallet-locked": "Carteira bloqueada.",
+    "wallet-auto-locked-minute": "Sua carteira foi bloqueada automaticamente após {{minutes}} minuto de inatividade.",
+    "wallet-auto-locked-minutes": "Sua carteira foi bloqueada automaticamente após {{minutes}} minutos de inatividade.",
     "wallet-lock-failed": "Não é possível bloquear a carteira.",
     "wallet-unlocked": "Carteira desbloqueada.",
     "wallet-password-weak": "Sua senha é muito fraca. Altere-o em Configurações → Gerenciar carteira.",

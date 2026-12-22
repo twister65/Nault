@@ -1062,6 +1062,8 @@
     "history-downloaded": "取引履歴をダウンロードしました！",
     "wallet-password-required": "ウォレットをロックする前に、ウォレットのパスワードを設定してください。",
     "wallet-locked": "ウォレットがロックされました。",
+    "wallet-auto-locked-minute": "{{minutes}}分間操作がなかったため、ウォレットが自動的にロックされました。",
+    "wallet-auto-locked-minutes": "{{minutes}}分間操作がなかったため、ウォレットが自動的にロックされました。",
     "wallet-lock-failed": "ウォレットをロックできません。",
     "wallet-unlocked": "ウォレットのロックが解除されました。",
     "wallet-password-weak": "パスワードが弱すぎます。 「設定」→「ウォレットの管理」で変更します。",
