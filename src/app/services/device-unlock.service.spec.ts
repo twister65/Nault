@@ -228,3 +228,56 @@ describe('WebAuthn PRF local device unlock', () => {
         expect(await service.unlock('wallet', 'seed:wallet-v2')).toBe('wallet passphrase');
     });
 });
+
+describe('Apple device unlock', () => {
+    const id = 'A'.repeat(100);
+    const output = 'A'.repeat(43);
+    const bridge = vi.fn(async (_action: string) => ({ available: true, id, output }));
+    class AppleUnlock extends DeviceUnlockService {
+        protected nativeBridge() { return bridge; }
+    }
+    const service = new AppleUnlock();
+    beforeEach(() => {
+        bridge.mockClear();
+        service.remove('wallet');
+        service.remove('pow');
+    });
+    afterEach(() => {
+        service.remove('wallet');
+        service.remove('pow');
+    });
+
+    it('shares simultaneous startup probes and retries after a transient failure', async () => {
+        bridge.mockRejectedValueOnce(new Error('Device unlock in progress'));
+        const probe = () => Promise.all([service.isSupported(), service.isSupported()]);
+        expect(await probe()).toEqual([false, false]);
+        expect(await probe()).toEqual([true, true]);
+        expect(bridge.mock.calls.map(call => call[0])).toEqual(['available', 'available']);
+    });
+
+    it('requires a protected read before saving and checks binding before reopening', async () => {
+        await service.enroll('wallet', 'example', 'first');
+        expect(bridge.mock.calls.map(call => call[0])).toEqual(['available', 'create', 'open']);
+        await expect(service.unlock('wallet', 'other')).rejects.toThrow();
+        expect(bridge).toHaveBeenCalledTimes(4);
+        expect(await service.unlock('wallet', 'first')).toBe('example');
+        expect(service.has('pow')).toBe(false);
+    });
+
+    it('refuses cancelled unlock and preserves the existing record', async () => {
+        await service.enroll('wallet', 'example', 'first');
+        bridge.mockResolvedValueOnce({ available: true, id, output })
+            .mockRejectedValueOnce(new Error('Cancelled'));
+        await expect(service.unlock('wallet', 'first')).rejects.toThrow();
+        expect(service.has('wallet')).toBe(true);
+        expect(await service.unlock('wallet', 'first')).toBe('example');
+    });
+
+    it('does not save after cancelled verification', async () => {
+        bridge.mockResolvedValueOnce({ available: true, id, output })
+            .mockResolvedValueOnce({ available: true, id, output })
+            .mockRejectedValueOnce(new Error('Cancelled'));
+        await expect(service.enroll('pow', 'example', 'vault')).rejects.toThrow();
+        expect(service.has('pow')).toBe(false);
+    });
+});

@@ -1,16 +1,20 @@
-# Build the Angular web app on the same Node major as the regression CI.
-FROM node:22-bookworm AS build
+# Build with the same exact Node.js/npm toolchain as CI and Debian-salon.
+FROM node:24.22.1-bookworm AS build
 WORKDIR /usr/src/app
 ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential python3 pkg-config libudev-dev libusb-1.0-0-dev \
     && rm -rf /var/lib/apt/lists/*
+RUN npm install --global --ignore-scripts --no-audit --no-fund npm@12.2.3 \
+    && test "$(node --version)" = "v24.22.1" \
+    && test "$(npm --version)" = "12.2.3"
 COPY package.json package-lock.json ./
 COPY scripts/prepare-glob-compat.cjs scripts/glob-legacy-compat.cjs \
-     scripts/prepare-nanocurrency-web-compat.cjs ./scripts/
-RUN npm ci --legacy-peer-deps --no-audit --no-fund
+     scripts/prepare-nanocurrency-web-compat.cjs scripts/test-npm-install-policy.test.cjs ./scripts/
+RUN node --test scripts/test-npm-install-policy.test.cjs \
+    && npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
 COPY . .
-# Angular 13/webpack requires this only during compilation, not in the web server.
+# Preserve the existing build-only OpenSSL setting; it is not in the runtime image.
 RUN NODE_OPTIONS=--openssl-legacy-provider npm run wallet:build
 
 # Only the compiled web assets are included in the runtime image.

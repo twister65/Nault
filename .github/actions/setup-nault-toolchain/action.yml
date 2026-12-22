@@ -1,0 +1,31 @@
+name: Set up Nault build toolchain
+description: Install and verify the same Node.js and npm versions as Debian-salon.
+inputs:
+  cache:
+    description: Enable setup-node npm download caching (use npm or an empty string).
+    required: false
+    default: npm
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '24.22.1'
+        cache: ${{ inputs.cache }}
+        package-manager-cache: false
+    - name: Install npm 12 in an isolated tool directory
+      shell: pwsh
+      run: |
+        $toolDir = Join-Path $env:RUNNER_TEMP 'nault-npm12'
+        npm install --prefix $toolDir --ignore-scripts --no-audit --no-fund npm@12.2.3
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $binDir = Join-Path $toolDir 'node_modules/.bin'
+        $binDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+    - name: Verify the selected toolchain
+      shell: bash
+      run: |
+        set -euo pipefail
+        node --version
+        npm --version
+        test "$(node --version)" = "v24.22.1"
+        test "$(npm --version)" = "12.2.3"

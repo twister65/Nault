@@ -1,8 +1,8 @@
 import { recordDiagnostic } from './diagnostic-report';
 import { Injectable } from '@angular/core';
 import { SwPush } from '@angular/service-worker';
-import { firstValueFrom } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { firstValueFrom, TimeoutError } from 'rxjs';
+import { take, timeout } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { AppSettingsService } from './app-settings.service';
 import { UtilService } from './util.service';
@@ -14,6 +14,21 @@ const API = '/api/push';
 const STORAGE_KEY = 'nault-receivable-push-v1';
 const GUIDE_KEY = 'nault-android-push-guide-v1';
 const REQUEST_TIMEOUT_MS = 10000;
+const BROWSER_TIMEOUT_MS = 15000;
+const PERMISSION_TIMEOUT_MS = 30000;
+
+// Only race the browser operation. A late result must never resume a POST or PUT.
+async function browserDeadline<T>(operation: Promise<T>, delay = BROWSER_TIMEOUT_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([operation, new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new TimeoutError()), delay);
+    })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const PRESENTATION_LANGUAGES = new Set(['en', 'fr', 'de', 'es', 'it', 'pt-BR', 'nl', 'da', 'nb', 'fi', 'ja', 'ko', 'zh-CN', 'zh-HK']);
 
 interface PushBinding {
@@ -58,6 +73,26 @@ export type ReceivablePushStatus =
 export class ReceivablePushService {
   status: ReceivablePushStatus = 'unavailable';
   busy = false;
+  failureKey = 'status.error';
+
+  private reportFailure(error: unknown, browser = false): void {
+    this.status = 'error';
+    this.failureKey = this.permissionDenied ? 'permission-help'
+      : error instanceof TimeoutError ? 'browser-timeout'
+      : browser ? 'status.error' : 'failed';
+  }
+
+  async retryAvailability(): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      await this.checkAvailability();
+    } finally {
+      this.busy = false;
+    }
+    if (this.hasSubscription && this.status === 'enabled') await this.sync();
+  }
+
   presentationSupported = false;
   private vapidPublicKey: string | null = null;
   private syncTimer: ReturnType<typeof setTimeout> | null = null;
@@ -327,9 +362,10 @@ export class ReceivablePushService {
       } else {
         // Must be called directly from a user click: no await before the
         // permission request, and never during application startup.
-        subscription = await this.swPush.requestSubscription({
+        const delay = this.permissionInactive ? PERMISSION_TIMEOUT_MS : BROWSER_TIMEOUT_MS;
+        subscription = await browserDeadline(this.swPush.requestSubscription({
           serverPublicKey: this.vapidPublicKey as string
-        });
+        }), delay);
         const response: RegistrationResult = await (await this.request('/subscriptions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -348,14 +384,14 @@ export class ReceivablePushService {
       }
       this.status = 'enabled';
       return true;
-    } catch {
+    } catch (error) {
       recordDiagnostic('push-registration-failed');
       if (subscription) {
-        try { await this.swPush.unsubscribe(); } catch { /* no registration confirmed */ }
+        try { await browserDeadline(this.swPush.unsubscribe()); } catch { /* no registration confirmed */ }
       }
       // Keep the previous preferences and management capability if the server
       // cannot apply an update. An opt-out must not falsely report success.
-      this.status = 'error';
+      this.reportFailure(error, !binding && !subscription);
       return false;
     } finally {
       this.busy = false;
@@ -380,12 +416,12 @@ export class ReceivablePushService {
         headers: { 'Authorization': 'Bearer ' + binding.managementToken },
       });
       localStorage.removeItem(STORAGE_KEY);
-      try { await this.swPush.unsubscribe(); } catch { /* server already revoked */ }
+      try { await browserDeadline(this.swPush.unsubscribe()); } catch { /* server already revoked */ }
       this.status = this.vapidPublicKey ? 'ready' : 'unavailable';
       return true;
-    } catch {
+    } catch (error) {
       recordDiagnostic('push-removal-failed');
-      this.status = 'error';
+      this.reportFailure(error);
       return false;
     } finally {
       this.busy = false;
@@ -418,11 +454,14 @@ export class ReceivablePushService {
     }
     // Serialize the network mutation against explicit opt-outs and deletion.
     this.busy = true;
+    let readingBrowser = true;
     try {
-      const subscription = await firstValueFrom(this.swPush.subscription.pipe(take(1)));
+      const subscription = await firstValueFrom(this.swPush.subscription.pipe(take(1), timeout(BROWSER_TIMEOUT_MS)));
+      readingBrowser = false;
       if (this.permissionInactive || !subscription || subscription.endpoint !== binding.endpoint) {
         // A rotated or revoked browser endpoint needs explicit re-enrollment.
         // Keep the server management capability available for revocation.
+        this.failureKey = 'status.error';
         this.status = 'error';
         return;
       }
@@ -447,9 +486,9 @@ export class ReceivablePushService {
       });
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...binding, snapshot: signature }));
       this.status = 'enabled';
-    } catch {
+    } catch (error) {
       recordDiagnostic('push-sync-failed');
-      this.status = 'error';
+      this.reportFailure(error, readingBrowser);
     } finally {
       this.busy = false;
     }

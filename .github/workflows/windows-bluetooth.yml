@@ -26,10 +26,7 @@ jobs:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
+      - uses: ./.github/actions/setup-nault-toolchain
       # node-hid 2.x falls back to node-gyp 8, which requires distutils.
       - uses: actions/setup-python@v5
         id: python
@@ -38,7 +35,10 @@ jobs:
       - name: Install locked dependencies and Windows native binaries
         env:
           npm_config_python: ${{ steps.python.outputs.python-path }}
-        run: npm ci --legacy-peer-deps --include=optional --no-audit --no-fund
+        shell: bash
+        run: |
+          node --test scripts/test-npm-install-policy.test.cjs
+          npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
       - name: Compile application
         env:
           NODE_OPTIONS: --openssl-legacy-provider

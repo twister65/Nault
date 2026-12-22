@@ -6,17 +6,86 @@ On macOS Desktop only, the renderer uses the same Ledger WebHID SDK and account 
 
 The permission check requires the trusted local main frame and the chooser requires explicit user selection of a connected Ledger APDU HID interface (vendor 0x2c97, usage page 0xffa0). The permission descriptor in Electron 45.8.2 omits the physical chooser deviceId: devices with a USB serial number use vendor/product/serial identity, otherwise Electron uses the interface GUID. The custom consent is held only in main-process memory and cleared on document navigation, renderer termination or revocation; indistinguishable physical devices are not selectable. Electron handles serial-less ephemeral grants internally. No serial numbers, HID IDs or APDUs are logged by Nault's chooser. The Chromium HID blocklist remains enabled. Microphone, WebUSB, serial, screen capture, and unrelated HID devices remain denied. A USB selection requires a new user gesture on macOS; background reconnects do not open a chooser. No transaction or signature is retried automatically.
 
-## Local Apple Silicon test build
+## Apple Silicon CI
 
-Use Node.js 24 ARM64, Python 3.11 and Xcode or its Command Line Tools. From the PR branch checkout:
+The [Electron App Release workflow](../.github/workflows/electron_hash.yml) builds experimental Apple Silicon DMG and ZIP packages on macOS 15 ARM64 for eligible pull requests, manual dispatch and release tags. It uses native Node.js 24.22.1, npm 12.2.3, Python 3.11 and C++20, checks the packaged signature, camera permissions, WebHID and Ledger regressions, and validates both archives. Only tag builds can publish after all release gates pass. The separate [macOS ARM64 Desktop isolated test workflow](../.github/workflows/macos-arm64-camera-test.yml) remains available on manual dispatch for hardware tests using a separate wallet profile. Intel macOS builds remain disabled.
+
+## Local Apple Silicon Desktop build
+
+These commands are intended for a native ARM64 Mac (Apple Silicon), such as the MacBook Neo used to validate the camera and both Ledger devices. Install Git, Node.js **24** (ARM64), Python **3.11**, and Xcode or Xcode Command Line Tools. If necessary, install the latter with `xcode-select --install`. Compiling Electron's native dependencies does not require the iPhone Simulator. Use a normal user account; do not run npm as root.
+
+Check the toolchain:
 
 ```sh
+uname -m
+node -v
+npm -v
+node -p process.arch
+python3.11 --version
+git --version
+clang++ --version
+xcode-select -p
+```
+
+Both architecture commands must report `arm64`. Clone the repository if needed, or enter an existing clean checkout. Select the reviewed tag (or the PR branch being tested) before installing dependencies:
+
+```sh
+git clone https://github.com/twister65/Nault.git
+cd Nault
+# Optional: select the exact release tag or PR branch to test.
+git rev-parse --short HEAD
 NODE_GYP_FORCE_PYTHON="$(command -v python3.11)" \
 CXXFLAGS="-std=c++20" \
-npm ci --legacy-peer-deps --include=optional
+# Reference toolchain: Node.js 24.22.1 / npm 12.2.3
+node --test scripts/test-npm-install-policy.test.cjs
+npm ci --legacy-peer-deps --strict-allow-scripts --include=optional
+```
+
+### One-command local build and launch
+
+Quit any running Nault Desktop instance and back up your wallet before launching a replacement. From the repository root, after installing dependencies, run:
+
+```sh
+npm run desktop:macos:arm64
+```
+
+The command compiles Angular and the Electron main process, runs camera/WebHID/Ledger regression tests, compiles the bundled Swift helper during the packaging hook, creates ARM64 DMG and ZIP archives, verifies their contents, architectures and ad-hoc signatures, checks the native helper's Secure Enclave and biometric availability, then opens the verified Nault app. It stops before launch on any build or verification failure. A valid unavailable response is a warning: password unlock remains available. The probe does not enroll a key or authenticate the user; follow the [Apple device unlock hardware checks](security/macos-device-unlock.md) to test Touch ID itself.
+
+For packaging without opening the app (also used in CI):
+
+```sh
+npm run desktop:macos:arm64 -- --no-launch
+```
+
+Move any DMG or ZIP artifacts from older versions out of `desktop-app/build-macos-arm64/` before running the command again. The script does not delete old archives. It never publishes artifacts.
+
+### Manual equivalent
+
+Alternatively, run the individual build and verification steps:
+
+```sh
+npm run prepare:glob-compat
 npm run desktop:build
-node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop-webhid.test.cjs
+node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop-webhid.test.cjs scripts/test-electron45-compat.test.cjs
 node scripts/test-ledger-bluetooth.js
+CSC_IDENTITY_AUTO_DISCOVERY=false npx --no-install electron-builder \
+  --config desktop-app/macos-arm64-release.cjs --mac dmg zip --arm64 --publish never
+bash scripts/verify-macos-arm64-release.sh
+APP="desktop-app/build-macos-arm64/mac-arm64/Nault.app"
+codesign --verify --deep --strict --verbose=2 "$APP"
+printf '%s' '{"action":"available"}' | "$APP/Contents/Helpers/Nault Unlock.app/Contents/MacOS/Nault"
+open "$APP"
+```
+
+Output: `desktop-app/build-macos-arm64/` contains the local app bundle and `Nault-macOS-<version>-arm64-experimental.dmg` / `.zip`. The real Nault app identity is preserved, so an existing Desktop wallet profile may be reused. Back up the current wallet before testing any replacement; do not enter a Ledger recovery phrase into software.
+
+The package uses an **ad-hoc signature, no Developer ID certificate and no Apple notarization**. It is not automatically updated: the Help menu's update check opens GitHub releases for manual downloads. A locally compiled app may open normally even when a downloaded archive would be rejected by Gatekeeper. Do not disable macOS security protections. If blocked, prefer the [Chrome PWA](https://twister32.changeip.org/) or a local build from reviewed source. Release checksums and [GitHub provenance](security/release-build-provenance.md) do not replace notarization.
+
+### Isolated local hardware test (separate wallet profile)
+
+After compiling the renderer/main process above, use the existing isolated configuration when testing with a separate application identity:
+
+```sh
 CSC_IDENTITY_AUTO_DISCOVERY=false npx --no-install electron-builder \
   --config desktop-app/macos-arm64-camera-test.json --mac dir --arm64 --publish never
 APP="desktop-app/build-macos-camera-test/mac-arm64/Nault Camera Test.app"
@@ -24,7 +93,7 @@ codesign --verify --deep --strict --verbose=2 "$APP"
 open "$APP"
 ```
 
-This reuses the isolated test app identity and ad-hoc signing; it is not notarized, not a release, and must not be used to replace the production macOS PWA recommendation.
+This package is test-only, with separate app identity and ad-hoc signing. It is not notarized and does not receive automatic updates.
 
 ## Hardware validation before accepting the change
 
@@ -33,6 +102,6 @@ This reuses the isolated test app identity and ad-hoc signing; it is not notariz
 - Disconnect while a confirmation is pending and verify Nault stays open; reconnect only on explicit action. If an SDK operation fails to release, restart the test app without retrying a transfer.
 - Nano X USB to BLE and back with a user gesture, verification across transitions, no overlapping native handle. 
 - Keep Windows/Linux native USB, PWA WebHID/WebUSB and QR camera functionality intact.
-- Test on Apple Silicon and, if available, Intel macOS before considering any production distribution.
+- Test on Apple Silicon before publishing the experimental Desktop packages; Intel Desktop packages are not built.
 
 The prior native HID crash is bypassed, not patched in node-hid. A physical-device test is still required; automated tests cannot establish actual macOS hardware behavior.

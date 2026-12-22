@@ -31,10 +31,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-          cache: npm
+        uses: ./.github/actions/setup-nault-toolchain
 
       - name: Install native module build dependencies
         run: |
@@ -43,7 +40,13 @@ jobs:
             build-essential python3 pkg-config libudev-dev libusb-1.0-0-dev
 
       - name: Install dependencies from lockfile
-        run: npm ci --legacy-peer-deps --no-audit --no-fund
+        shell: bash
+        run: |
+          node --test scripts/test-npm-install-policy.test.cjs
+          npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
+
+      - name: Verify the shared CI and Docker toolchain policy
+        run: node --test scripts/test-ci-toolchain.test.cjs
 
       - name: Install Chromium for Vitest
         run: npx --no-install playwright install --with-deps chromium
@@ -129,3 +132,24 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+  vercel-pwa:
+    name: Vercel script-free PWA build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      NG_CLI_ANALYTICS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-nault-toolchain
+      - name: Check Vercel build contract
+        run: node --test scripts/test-vercel-pwa.test.cjs
+      - name: Install using the Vercel command
+        run: bash scripts/vercel-pwa.sh install
+      - name: Build and verify the production PWA using the Vercel command
+        run: bash scripts/vercel-pwa.sh build
+      - name: Verify the dependency manifests were not rewritten
+        run: git diff --exit-code -- package.json package-lock.json

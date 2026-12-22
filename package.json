@@ -20,6 +20,7 @@
     "wallet:build-desktop": "node scripts/build-with-revision.cjs desktop",
     "desktop:compile": "cd desktop-app && tsc && cd ..",
     "desktop:build": "npm run wallet:build-desktop && npm run desktop:compile",
+    "desktop:macos:arm64": "bash scripts/desktop-macos-arm64.sh",
     "desktop:build-local": "npm run desktop:build && npm run desktop:local",
     "desktop:dev": "npm run desktop:compile && electron desktop-app/dist/desktop-app.js",
     "desktop:local": "electron-builder -p never -c.npmRebuild=false",
@@ -43,6 +44,19 @@
     "pretest:dev-tool-security": "npm run prepare:glob-compat"
   },
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true,
+    "core-js": false,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true,
+    "lmdb@3.5.9": true,
+    "msgpackr-extract@3.0.7": true,
+    "node-hid@2.1.1 || 2.2.0": true,
+    "usb@1.9.2 || 2.0.3": true
+  },
   "dependencies": {
     "@angular-devkit/core": "^22.3.2",
     "@angular/common": "^22.3.4",
@@ -318,7 +332,9 @@
     },
     "electron-updater": {
       "semver": "7.8.6"
-    }
+    },
+    "domutils": "4.1.0",
+    "probe-image-size": "7.5.0"
   },
   "browser": {
     "stream": "stream-browserify"

@@ -10,6 +10,9 @@ mkdir -p "$tmp/assets" "$tmp/bin"
 for suffix in exe AppImage deb rpm pkg.tar.zst; do
   printf 'fixture\n' > "$tmp/assets/pkg-1.$suffix"
 done
+for extension in dmg zip; do
+  printf 'fixture\n' > "$tmp/assets/Nault-macOS-9.9.9-arm64-experimental.$extension"
+done
 cat > "$tmp/bin/gh" <<'MOCK'
 #!/usr/bin/env bash
 [[ "$1" == attestation && "$2" == verify ]] || exit 1
@@ -28,14 +31,24 @@ export MOCK_LOG="$tmp/log"
 
 bash -n "$root/verify-release-provenance.sh"
 bash "$root/verify-release-provenance.sh" "$tmp/assets" >/dev/null
-[[ "$(wc -l < "$MOCK_LOG")" -eq 5 ]]
+[[ "$(wc -l < "$MOCK_LOG")" -eq 7 ]]
 
-printf 'fixture\n' > "$tmp/assets/retired.dmg"
+printf 'fixture\n' > "$tmp/assets/Nault-macOS-9.9.9-x64.dmg"
 if bash "$root/verify-release-provenance.sh" "$tmp/assets" >/dev/null 2>&1; then
-  echo 'FAIL: retired macOS installer was accepted' >&2
+  echo 'FAIL: unexpected Intel macOS installer was accepted' >&2
   exit 1
 fi
-rm "$tmp/assets/retired.dmg"
+rm "$tmp/assets/Nault-macOS-9.9.9-x64.dmg"
+mv "$tmp/assets/Nault-macOS-9.9.9-arm64-experimental.zip" "$tmp/missing.zip"
+if bash "$root/verify-release-provenance.sh" "$tmp/assets" >/dev/null 2>&1; then
+  echo 'FAIL: missing ARM64 ZIP accepted' >&2; exit 1
+fi
+mv "$tmp/missing.zip" "$tmp/assets/Nault-macOS-9.9.9-arm64-experimental.zip"
+touch "$tmp/assets/latest-mac.yml"
+if bash "$root/verify-release-provenance.sh" "$tmp/assets" >/dev/null 2>&1; then
+  echo 'FAIL: macOS update feed accepted' >&2; exit 1
+fi
+rm "$tmp/assets/latest-mac.yml"
 
 rm "$tmp/assets/pkg-1.exe"
 if bash "$root/verify-release-provenance.sh" "$tmp/assets" >/dev/null 2>&1; then
@@ -55,4 +68,4 @@ if bash "$root/verify-release-provenance.sh" "$tmp/assets" >/dev/null 2>&1; then
   exit 1
 fi
 
-echo 'PASS: provenance gate, 5 artifact checks, missing/invalid/non-tag rejection'
+echo 'PASS: provenance gate, 7 artifact checks, missing/invalid/non-tag rejection'

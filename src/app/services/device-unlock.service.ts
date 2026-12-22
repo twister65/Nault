@@ -105,6 +105,9 @@ function additionalData(purpose: DeviceUnlockPurpose, digest: string): Uint8Arra
   return new TextEncoder().encode('nault:device-unlock:v1:' + location.origin + ':' + purpose + ':' + digest);
 }
 
+type NativeBridge = (action: 'available' | 'create' | 'open', id?: string, salt?: string) =>
+  Promise<{ available?: boolean; id?: string; output?: string }>;
+
 @Injectable({ providedIn: 'root' })
 export class DeviceUnlockService {
   static removeStored(purpose: DeviceUnlockPurpose): void {
@@ -119,7 +122,41 @@ export class DeviceUnlockService {
     try { return readRecord(purpose) !== null; } catch { return false; }
   }
 
+  get usesSecureEnclave(): boolean {
+    return !!this.nativeBridge();
+  }
+
+  protected nativeBridge(): NativeBridge | undefined {
+    if (location.protocol !== 'file:') return undefined;
+    return (window as unknown as { naultDesktop?: { deviceUnlock?: NativeBridge } }).naultDesktop?.deviceUnlock;
+  }
+
+  private async nativeKey(bridge: NativeBridge, action: 'create' | 'open', id: string | undefined,
+                          salt: Uint8Array<ArrayBuffer>) {
+    const result = await bridge(action, id, base64url(salt));
+    if (!result.id || !result.output || unbase64url(result.id).length <= 65 ||
+        (id && result.id !== id)) throw new Error('Invalid device handle');
+    const output = unbase64url(result.output);
+    if (output.length !== 32) throw new Error('Invalid device key');
+    return { id: result.id, output };
+  }
+
+  // Startup probes from the app, wallet widget and settings can overlap.
+  // Share only the pending capability check, never a biometric operation.
+  private pendingAvailability?: Promise<boolean>;
+
   async isSupported(): Promise<boolean> {
+    const native = this.nativeBridge();
+    if (native) {
+      if (!this.pendingAvailability) {
+        this.pendingAvailability = Promise.resolve()
+          .then(() => native('available'))
+          .then(result => result.available === true)
+          .catch(() => false)
+          .finally(() => { this.pendingAvailability = undefined; });
+      }
+      return this.pendingAvailability;
+    }
     // Temporarily disable both enrollment and unlock in Windows browsers/PWAs
     // until the platform WebAuthn PRF interoperability issue is resolved.
     // Keep existing credentials and the password fallback untouched.
@@ -163,11 +200,7 @@ export class DeviceUnlockService {
     return output;
   }
 
-  async enroll(purpose: DeviceUnlockPurpose, password: string, binding: string): Promise<void> {
-    if (!await this.isSupported()) throw new Error('Secure device unlock is not available');
-    if (!password || !binding) throw new Error('Unlock with the password first');
-    const digest = await bindingDigest(purpose, binding);
-    const salt = randomBytes(32);
+  private async createWebKey(salt: Uint8Array<ArrayBuffer>) {
     const created = await this.createCredential({
       challenge: randomBytes(32),
       rp: { name: 'Nault' },
@@ -183,6 +216,19 @@ export class DeviceUnlockService {
     if (!created?.rawId) throw new Error('Device credential not created');
     const id = base64url(new Uint8Array(created.rawId));
     const output = prfValue(created) || await this.evaluate(id, salt);
+    return { id, output };
+  }
+
+  async enroll(purpose: DeviceUnlockPurpose, password: string, binding: string): Promise<void> {
+    if (!await this.isSupported()) throw new Error('Secure device unlock is not available');
+    if (!password || !binding) throw new Error('Unlock with the password first');
+    const digest = await bindingDigest(purpose, binding);
+    const salt = randomBytes(32);
+    const native = this.nativeBridge();
+    const snapshot = localStorage.getItem(keyName(purpose));
+    const { id, output } = native
+      ? await this.nativeKey(native, 'create', undefined, salt)
+      : await this.createWebKey(salt);
     const iv = randomBytes(12);
     const plaintext = new TextEncoder().encode(password);
     try {
@@ -195,7 +241,9 @@ export class DeviceUnlockService {
       // can later perform get() with PRF (notably some Windows Hello versions).
       // Require a fresh assertion to decrypt the actual enrollment ciphertext
       // before persisting anything. Never compare or log raw PRF secrets.
-      const verifiedOutput = await this.evaluate(id, salt);
+      const verifiedOutput = native
+        ? (await this.nativeKey(native, 'open', id, salt)).output
+        : await this.evaluate(id, salt);
       let verifiedPlaintext: Uint8Array;
       try {
         verifiedPlaintext = new Uint8Array(await secureCrypto().subtle.decrypt(
@@ -217,6 +265,7 @@ export class DeviceUnlockService {
       if (JSON.stringify(record).length > MAX_STORAGE_LENGTH) throw new Error('Invalid unlock record');
       // Keep any existing enrollment unchanged unless both WebAuthn ceremonies
       // and the authenticated decryption succeed. Password unlock is unaffected.
+      if (snapshot !== localStorage.getItem(keyName(purpose))) throw new Error('Device unlock configuration changed');
       localStorage.setItem(keyName(purpose), JSON.stringify(record));
     } finally {
       plaintext.fill(0);
@@ -230,7 +279,11 @@ export class DeviceUnlockService {
     const digest = await bindingDigest(purpose, binding);
     if (record.binding !== digest) throw new Error('Encrypted data changed; use the password');
     const snapshot = localStorage.getItem(keyName(purpose));
-    const output = await this.evaluate(record.id, unbase64url(record.salt));
+    const native = this.nativeBridge();
+    const salt = unbase64url(record.salt);
+    const output = native
+      ? (await this.nativeKey(native, 'open', record.id, salt)).output
+      : await this.evaluate(record.id, salt);
     if (localStorage.getItem(keyName(purpose)) !== snapshot) {
       throw new Error('Device unlock configuration changed');
     }

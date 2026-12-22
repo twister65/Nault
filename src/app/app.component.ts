@@ -594,20 +594,23 @@ export class AppComponent implements OnInit, OnDestroy {
       }
     });
 
-    // Check how long the wallet has been inactive, and lock it if it's been too long
-    setInterval(() => {
-      this.inactiveSeconds += 1;
-      if (!this.settings.settings.lockInactivityMinutes) return; // Do not lock on inactivity
-      if (this.wallet.locked || !this.wallet.password) return;
-
-      // Determine if we have been inactive for longer than our lock setting
-      if (this.inactiveSeconds >= this.settings.settings.lockInactivityMinutes * 60) {
-        this.walletService.lockWallet();
-        this.notifications.sendSuccess(`Wallet locked after ${this.settings.settings.lockInactivityMinutes} minutes of inactivity`);
-      }
-    }, 1000);
+    // Check how long the wallet has been inactive, and lock it if it's been too long.
+    setInterval(() => this.checkWalletInactivity(), 1000);
 
     await this.loadInitialFiatPrice();
+  }
+
+  private checkWalletInactivity(): void {
+    this.inactiveSeconds += 1;
+    const minutes = this.settings.settings.lockInactivityMinutes;
+    if (!minutes || this.wallet.locked || !this.wallet.password) return;
+
+    if (this.inactiveSeconds >= minutes * 60 && this.walletService.lockWallet()) {
+      const key = minutes === 1
+        ? 'ui-notifications.wallet-auto-locked-minute'
+        : 'ui-notifications.wallet-auto-locked-minutes';
+      this.notifications.sendSuccess(this.translate.translate(key, { minutes }));
+    }
   }
 
   // Price discovery may fail on first launch (e.g. CoinGecko rate limiting).

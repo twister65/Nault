@@ -1,0 +1,128 @@
+name: npm 12 compatibility
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/test-npm-install-policy.test.cjs'
+      - 'scripts/test-packaged-native.cjs'
+      - '.github/workflows/npm12-compatibility.yml'
+      - '.github/actions/setup-nault-toolchain/action.yml'
+      - 'scripts/test-ci-toolchain.test.cjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm12-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compatibility:
+    name: npm 12.2.3 / ${{ matrix.label }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            label: Linux-x64
+          - runner: windows-2022
+            label: Windows-x64
+    timeout-minutes: 75
+    env:
+      CI: 'true'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-nault-toolchain
+      - uses: actions/setup-python@v6
+        id: python
+        with:
+          python-version: '3.11'
+
+      - name: Install Linux native module prerequisites
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config libudev-dev libusb-1.0-0-dev
+
+      - name: Validate install-script approvals and install the locked tree
+        env:
+          npm_config_python: ${{ steps.python.outputs.python-path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test scripts/test-npm-install-policy.test.cjs
+          npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
+          git diff --exit-code -- package.json package-lock.json
+
+      - name: Build PWA and verify its service worker
+        shell: bash
+        run: |
+          npm run wallet:build
+          node --test scripts/test-service-worker-config.test.cjs
+
+      - name: Build Electron and test Ledger transports
+        shell: bash
+        run: |
+          npm run desktop:build
+          node --test scripts/test-electron45-compat.test.cjs
+          node scripts/test-ledger-bluetooth.js
+
+      # Test artifacts only: no deployment, signing or GitHub release.
+      - name: Build unsigned AppImage
+        if: runner.os == 'Linux'
+        run: npx --no-install electron-builder --linux AppImage --x64 --publish never -c.npmRebuild=false
+
+      - name: Build unsigned Windows ZIP
+        if: runner.os == 'Windows'
+        run: npx --no-install electron-builder --config desktop-app/windows-bluetooth.json --win --x64 --publish never
+
+      - name: Smoke test Electron and native HID / USB (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ELECTRON_RUN_AS_NODE=1
+          export NAULT_SMOKE_APP="$PWD/desktop-app/build/linux-unpacked/resources/app.asar"
+          desktop-app/build/linux-unpacked/nault scripts/test-packaged-native.cjs "$NAULT_SMOKE_APP"
+          sha256sum desktop-app/build/*.AppImage > desktop-app/build/SHA256SUMS.txt
+
+      - name: Smoke test Electron and native HID / USB (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          $env:NAULT_SMOKE_APP = (Resolve-Path 'desktop-app/build-windows/win-unpacked/resources/app.asar').Path
+          & 'desktop-app/build-windows/win-unpacked/Nault.exe' scripts/test-packaged-native.cjs $env:NAULT_SMOKE_APP
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $zip = 'desktop-app/build-windows/Nault-WebBluetooth-Windows-x64.zip'
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  Nault-WebBluetooth-Windows-x64.zip" | Set-Content 'desktop-app/build-windows/SHA256SUMS.txt'
+
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Linux'
+        with:
+          name: Nault-npm12-Linux-x64
+          path: |
+            desktop-app/build/*.AppImage
+            desktop-app/build/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Windows'
+        with:
+          name: Nault-npm12-Windows-x64
+          path: |
+            desktop-app/build-windows/Nault-WebBluetooth-Windows-x64.zip
+            desktop-app/build-windows/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14

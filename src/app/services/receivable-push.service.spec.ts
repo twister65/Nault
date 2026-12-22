@@ -1,3 +1,4 @@
+import { NEVER } from 'rxjs';
 import { expect, type Mock, vi } from "vitest";
 import { ReceivablePushService } from './receivable-push.service';
 
@@ -319,5 +320,72 @@ describe('ReceivablePushService', () => {
         expect(await service.disable()).toBe(false);
         expect(service.hasSubscription).toBe(true);
         expect(unsubscribe).not.toHaveBeenCalled();
+    });
+
+    it('releases the UI and ignores a late browser result after retry', async () => {
+        vi.useFakeTimers();
+        try {
+            await service.checkAvailability();
+            let finish!: (value: unknown) => void;
+            requestSubscription.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+            const pending = service.enableUpdates();
+            await vi.advanceTimersByTimeAsync(30001);
+            expect(await pending).toBe(false);
+            expect(service.busy).toBe(false);
+            expect(service.failureKey).toBe('browser-timeout');
+            await service.retryAvailability();
+            expect(service.status).toBe('ready');
+            expect(requestSubscription).toHaveBeenCalledTimes(1);
+            fetchSpy.mockResolvedValueOnce(configResponse({ id: 'new', managementToken: 'token' }, 201));
+            expect(await service.enableUpdates()).toBe(true);
+            finish({ endpoint: 'late', toJSON: () => ({}) });
+            await vi.advanceTimersByTimeAsync(1);
+            expect(fetchSpy.mock.calls.filter(call => call[1]?.method === 'POST')).toHaveLength(1);
+            expect(unsubscribe).not.toHaveBeenCalled();
+            expect(service.updatesEnabled).toBe(true);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('keeps the revocation capability when the browser lookup stalls', async () => {
+        await service.checkAvailability();
+        fetchSpy.mockResolvedValueOnce(configResponse({ id: 'existing', managementToken: 'token' }, 201));
+        expect(await service.enableUpdates()).toBe(true);
+        (service as any).swPush.subscription = NEVER;
+        vi.useFakeTimers();
+        try {
+            const syncing = service.sync();
+            await vi.advanceTimersByTimeAsync(30001);
+            await syncing;
+            expect(service.failureKey).toBe('browser-timeout');
+            expect(service.busy).toBe(false);
+            expect(service.hasSubscription).toBe(true);
+            expect(fetchSpy).toHaveBeenCalledTimes(2);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('allows extra time only when permission is pending', async () => {
+        vi.useFakeTimers();
+        try {
+            await service.checkAvailability();
+            const permission = vi.spyOn(service, 'permissionInactive', 'get');
+            for (const prompt of [true, false]) {
+                permission.mockReturnValue(prompt);
+                requestSubscription.mockReturnValueOnce(new Promise(() => {}));
+                const pending = service.enableUpdates();
+                await vi.advanceTimersByTimeAsync(15001);
+                expect(service.busy).toBe(prompt);
+                if (prompt) await vi.advanceTimersByTimeAsync(15000);
+                expect(await pending).toBe(false);
+                expect(service.failureKey).toBe('browser-timeout');
+                expect(service.busy).toBe(false);
+                await service.retryAvailability();
+            }
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

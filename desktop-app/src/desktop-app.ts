@@ -1,3 +1,4 @@
+import { runDeviceUnlock } from './device-unlock';
 import 'core-js/stable';
 
 import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent } from 'electron';
@@ -274,6 +275,16 @@ initialize(isTrustedLedgerSender, process.platform !== 'darwin');
 
 // Read-only desktop locale bridge. Enforce the same main-frame/file origin
 // restrictions as Ledger IPC; never expose Electron or general IPC to Angular.
+ipcMain.handle('app-device-unlock', async (event, action, id, salt) => {
+  if (!isTrustedLedgerSender(event) || !app.isPackaged || process.platform !== 'darwin' ||
+      process.arch !== 'arm64') throw new Error('Device unlock unavailable');
+  // Only the main process selects the biometric prompt. Never accept renderer text.
+  const reason = desktopLabels(applicationMenuLocale ?? app.getLocale()).deviceUnlockReason;
+  const result = await runDeviceUnlock(action, reason, id, salt);
+  if (!isTrustedLedgerSender(event)) throw new Error('Wallet changed');
+  return result;
+});
+
 ipcMain.handle('app-system-locale', event => {
   if (!isTrustedLedgerSender(event)) throw new Error('Untrusted locale request');
   return app.getLocale();
@@ -491,6 +502,16 @@ async function checkForUpdates(manual = false) {
   // Source checkouts have no packaged updater configuration. Never contact the
   // release feed while testing a development branch.
   if (!app.isPackaged) return;
+  // Experimental macOS packages are ad-hoc signed, without an updater feed.
+  // Never send an old Intel installation to an ARM64-only auto-update.
+  if (process.platform === 'darwin') {
+    if (manual) {
+      await shell.openExternal('https://github.com/twister65/Nault/releases').catch(error => {
+        log.warn('Could not open manual macOS release downloads:', error);
+      });
+    }
+    return;
+  }
   if (manual) {
     manualUpdateCheck = true;
     showUpdateErrors = true;
