@@ -108,8 +108,10 @@ migration-sandbox and Playwright-migration workflows retain their original
 baseline toolchains. They are not current production build paths and must not
 be used to install the master lockfile.
 The Vercel deployment workflow calls a remote build API and does not run Node/npm
-on the GitHub runner. Its managed build environment is separate from this toolchain;
-see [Vercel staging CI](docs/vercel-staging-ci.md).
+on the GitHub runner. Its web-only build selects managed Node.js 24.x (>=24.15.0)
+and explicitly installs npm 12.2.3. The exact Node patch is managed by Vercel;
+third-party install scripts remain disabled and only the reviewed repository
+compatibility patches run. See [Vercel staging CI](docs/vercel-staging-ci.md).
 
 ## Production web and PWA build
 

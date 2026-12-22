@@ -132,3 +132,24 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+  vercel-pwa:
+    name: Vercel script-free PWA build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      NG_CLI_ANALYTICS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-nault-toolchain
+      - name: Check Vercel build contract
+        run: node --test scripts/test-vercel-pwa.test.cjs
+      - name: Install using the Vercel command
+        run: bash scripts/vercel-pwa.sh install
+      - name: Build and verify the production PWA using the Vercel command
+        run: bash scripts/vercel-pwa.sh build
+      - name: Verify the dependency manifests were not rewritten
+        run: git diff --exit-code -- package.json package-lock.json
