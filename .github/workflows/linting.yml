@@ -17,11 +17,10 @@ jobs:
       - name: Check out Git repository
         uses: actions/checkout@v7
 
-      - name: Install Node.js, NPM and Yarn
-        uses: actions/setup-node@v7
+      - name: Set up Node.js and npm
+        uses: ./.github/actions/setup-nault-toolchain
         with:
-          node-version: '22'
-
+          cache: ''
       - name: Install APT dependencies
         run: |
           sudo apt-get update
@@ -30,6 +29,8 @@ jobs:
           sudo apt-get install libusb-1.0-0-dev -y
 
       - name: Install and Lint
+        shell: bash
         run: |
-          npm ci --legacy-peer-deps --no-audit --no-fund
+          node --test scripts/test-npm-install-policy.test.cjs
+          npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
           npm run lint

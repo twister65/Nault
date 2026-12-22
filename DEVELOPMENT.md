@@ -16,7 +16,7 @@ Wallet seeds and private keys remain client-side. Nano/RsNano nodes provide netw
 
 The checked-in [package.json](package.json) and [package-lock.json](package-lock.json) are the source of truth for dependency versions. At the time of this update, the branch uses Angular framework and CLI 22.3.x, TypeScript 6.0.x and Electron 45.5.0.
 
-- Use an up-to-date Node.js 22.x or 24.x release compatible with the locked dependencies, with its corresponding npm version. Regression and release CI use Node.js 22; Angular 22 migration validation also uses Node.js 24.
+- Use Node.js **24.22.1** and npm **12.2.3**, matching Debian-salon, current build/validation CI and the Docker build stage. These are build-host versions, not the Node.js version embedded in Electron.
 - Git and a Chrome/Chromium installation for browser tests.
 - Native C/C++ build tools for Ledger USB/HID dependencies and desktop packaging. On Debian/Ubuntu:
 
@@ -37,7 +37,10 @@ Clone the fork, then create or switch to the branch you intend to work on:
 git clone https://github.com/twister65/Nault.git
 cd Nault
 git switch master
-npm ci --legacy-peer-deps --no-audit --no-fund
+node --version # v24.22.1
+npm --version # 12.2.3
+node --test scripts/test-npm-install-policy.test.cjs
+npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
 ```
 
 For an existing feature branch, switch to that branch before running npm ci. Use the committed lockfile and the same installation flags as CI. Do not regenerate the lockfile or run automatic dependency upgrades as part of an unrelated change.
@@ -58,9 +61,10 @@ Trust a development certificate only in your controlled test environment. Do not
 
 ## npm 12 compatibility
 
-npm 12.2.3 is supported for validation with Node.js 24.22.1 (the Debian-salon
-deployment toolchain). npm 11 remains usable; existing CI and release workflows
-are not switched to npm 12 by this compatibility change.
+Node.js 24.22.1 and npm 12.2.3 are the reference toolchain for
+current CI, release packaging (Linux, Windows and macOS ARM64), GitHub Pages,
+Docker and Debian-salon. The shared [CI toolchain action](.github/actions/setup-nault-toolchain/action.yml)
+installs npm in an isolated runner directory and checks both versions before use.
 
 npm 12 requires Node.js `^22.22.2 || ^24.15.0 || >=26.0.0` and blocks
 dependency install scripts by default. Nault declares `allowScripts` in
@@ -72,11 +76,11 @@ To validate npm 12 without replacing the system npm, from a clean checkout
 on a Linux lab machine with the native prerequisites installed:
 
 ```bash
-node -v
+test "$(node -v)" = v24.22.1
 npm12_dir="$(mktemp -d)"
 npm install --prefix "$npm12_dir" --ignore-scripts --no-audit --no-fund npm@12.2.3
 export PATH="$npm12_dir/node_modules/.bin:$PATH"
-npm -v  # must print 12.2.3
+test "$(npm -v)" = 12.2.3
 node --test scripts/test-npm-install-policy.test.cjs
 npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
 npm run wallet:build
@@ -85,9 +89,8 @@ node scripts/test-ledger-bluetooth.js
 git diff --exit-code -- package.json package-lock.json
 ```
 
-Exit the lab shell and remove the temporary npm directory when finished. Do not
-change the production npm installation until the staged PWA and hardware tests
-pass. Use separate test wallets/profiles; verify Nano S Plus USB and Nano X USB
+Exit the lab shell and remove the temporary npm directory when finished.
+The Debian-salon deployment was validated on this toolchain following PR #180. Use separate test wallets/profiles; verify Nano S Plus USB and Nano X USB
 and Bluetooth, including disconnect/reconnect, before promotion.
 
 When a dependency with an install script changes, review the script and its
@@ -97,6 +100,16 @@ locked registry identity/integrity before updating its exact approval. Use
 approvals, `--dangerously-allow-all-scripts` or `--ignore-scripts` to bypass a
 failed Nault installation. The dedicated npm 12 workflow validates Linux and
 Windows builds without publishing releases.
+
+Script-free metadata parsing, dependency inventory and lockfile-only maintenance
+retain explicit `--ignore-scripts`; they do not compile or package the wallet.
+The Angular 21 validation/inventory and historical Angular 22 dependency-repair,
+migration-sandbox and Playwright-migration workflows retain their original
+baseline toolchains. They are not current production build paths and must not
+be used to install the master lockfile.
+The Vercel deployment workflow calls a remote build API and does not run Node/npm
+on the GitHub runner. Its managed build environment is separate from this toolchain;
+see [Vercel staging CI](docs/vercel-staging-ci.md).
 
 ## Production web and PWA build
 

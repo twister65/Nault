@@ -28,10 +28,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-          cache: npm
+      - uses: ./.github/actions/setup-nault-toolchain
       - name: Set up Python with distutils for legacy node-gyp
         if: runner.os != 'Linux'
         uses: actions/setup-python@v6
@@ -50,7 +47,10 @@ jobs:
         run: |
           node -e "const p=require('./package.json'),l=require('./package-lock.json'),v=process.env.RELEASE_TAG.replace(/^v/,''); if(p.version!==v||l.version!==v||l.packages[''].version!==v) throw Error('Release tag/version mismatch')"
       - name: Install locked dependencies
-        run: npm ci --legacy-peer-deps --no-audit --no-fund
+        shell: bash
+        run: |
+          node --test scripts/test-npm-install-policy.test.cjs
+          npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
       - name: Verify tar APIs used by native build tooling
         run: node scripts/test-build-dependencies.cjs
       - name: Build Desktop renderer and main process
@@ -145,10 +145,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: npm
+      - uses: ./.github/actions/setup-nault-toolchain
       - uses: actions/setup-python@v6
         id: python
         with:
@@ -170,7 +167,10 @@ jobs:
       - name: Install locked dependencies and native modules
         env:
           NODE_GYP_FORCE_PYTHON: ${{ steps.python.outputs.python-path }}
-        run: npm ci --legacy-peer-deps --include=optional --no-audit --no-fund
+        shell: bash
+        run: |
+          node --test scripts/test-npm-install-policy.test.cjs
+          npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
       - name: Compile, test, package and verify experimental ARM64 Desktop
         env:
           CSC_FOR_PULL_REQUEST: 'true'
@@ -219,6 +219,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - uses: ./.github/actions/setup-nault-toolchain
+        with:
+          cache: ''
       - uses: actions/download-artifact@v8
         with:
           name: ${{ matrix.artifact }}
@@ -252,10 +255,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-          cache: npm
+      - uses: ./.github/actions/setup-nault-toolchain
       - name: Install metadata parser from lockfile
         run: npm ci --legacy-peer-deps --ignore-scripts --no-audit --no-fund
       - name: Test release provenance verification gate (offline)

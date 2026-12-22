@@ -8,7 +8,7 @@ The permission check requires the trusted local main frame and the chooser requi
 
 ## Apple Silicon CI
 
-The [Electron App Release workflow](../.github/workflows/electron_hash.yml) builds experimental Apple Silicon DMG and ZIP packages on macOS 15 ARM64 for eligible pull requests, manual dispatch and release tags. It uses native Node.js 24, Python 3.11 and C++20, checks the packaged signature, camera permissions, WebHID and Ledger regressions, and validates both archives. Only tag builds can publish after all release gates pass. The separate [macOS ARM64 Desktop isolated test workflow](../.github/workflows/macos-arm64-camera-test.yml) remains available on manual dispatch for hardware tests using a separate wallet profile. Intel macOS builds remain disabled.
+The [Electron App Release workflow](../.github/workflows/electron_hash.yml) builds experimental Apple Silicon DMG and ZIP packages on macOS 15 ARM64 for eligible pull requests, manual dispatch and release tags. It uses native Node.js 24.22.1, npm 12.2.3, Python 3.11 and C++20, checks the packaged signature, camera permissions, WebHID and Ledger regressions, and validates both archives. Only tag builds can publish after all release gates pass. The separate [macOS ARM64 Desktop isolated test workflow](../.github/workflows/macos-arm64-camera-test.yml) remains available on manual dispatch for hardware tests using a separate wallet profile. Intel macOS builds remain disabled.
 
 ## Local Apple Silicon Desktop build
 
@@ -36,7 +36,9 @@ cd Nault
 git rev-parse --short HEAD
 NODE_GYP_FORCE_PYTHON="$(command -v python3.11)" \
 CXXFLAGS="-std=c++20" \
-npm ci --legacy-peer-deps --include=optional
+# Reference toolchain: Node.js 24.22.1 / npm 12.2.3
+node --test scripts/test-npm-install-policy.test.cjs
+npm ci --legacy-peer-deps --strict-allow-scripts --include=optional
 ```
 
 ### One-command local build and launch
