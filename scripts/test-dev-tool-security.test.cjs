@@ -356,3 +356,40 @@ test('retired Karma, Jasmine, and Istanbul rimraf consumers remain absent',()=>{
     assert.ok(!Object.keys(pk).some(key=>key.endsWith('/'+name)), name);
   }
 });
+
+// Dependabot #335/#334/#331 and #330: keep build-time DOM and image parsers patched.
+test('all domutils and probe-image-size copies use reviewed patched versions',()=>{
+  for(const [name,version,parents] of [
+    ['domutils','4.1.0',['css-select','htmlparser2']],
+    ['probe-image-size','7.5.0',['less']]
+  ]){
+    assert.equal(pkg.overrides[name],version);
+    const copies=Object.entries(pk).filter(([key])=>key.endsWith('/node_modules/'+name)||key==='node_modules/'+name);
+    assert.ok(copies.length>0,name);
+    for(const [key,entry] of copies){
+      assert.equal(entry.version,version,key);
+      assert.equal(entry.dev,true,key+' must remain development-only');
+      assert.match(entry.integrity,/^sha512-/);
+      assert.equal(entry.resolved,`https://registry.npmjs.org/${name}/-/${name}-${version}.tgz`);
+    }
+    for(const parent of parents)
+      assert.equal(resolve('node_modules/'+parent,name)?.entry.version,version,parent);
+  }
+});
+
+test('patched DOM and image parsers retain normal build-time behavior',async()=>{
+  const {parseDocument}=await import('htmlparser2');
+  const {findAll,removeSubsets,compareDocumentPosition}=await import('domutils');
+  const document=parseDocument('<main><div><span>one</span></div><div>two</div></main>');
+  const divs=findAll(node=>node.name==='div',document.children);
+  assert.equal(divs.length,2);
+  const spans=findAll(node=>node.name==='span',document.children);
+  assert.deepEqual(removeSubsets([divs[0],spans[0],divs[1]]),divs);
+  assert.notEqual(compareDocumentPosition(divs[0],divs[1]),0);
+  const probe=require('probe-image-size');
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aT9sAAAAASUVORK5CYII=','base64');
+  const result=probe.sync(png);
+  assert.equal(result.width,1);
+  assert.equal(result.height,1);
+  assert.equal(result.type,'png');
+});

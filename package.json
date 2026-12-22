@@ -329,7 +329,9 @@
     },
     "electron-updater": {
       "semver": "7.8.6"
-    }
+    },
+    "domutils": "4.1.0",
+    "probe-image-size": "7.5.0"
   },
   "browser": {
     "stream": "stream-browserify"
