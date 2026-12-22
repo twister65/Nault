@@ -1,6 +1,6 @@
 # Private Vercel Web Push test
 
-This branch is for the `nault-android-test` project only. Do not merge its test-only proxy or configuration into master. The application code and release version follow the isolated branch under hardware validation; only the Vercel test bridge, its routing, npm configuration and this document differ.
+This branch is for the `nault-android-test` project only. Do not merge its test-only proxy or configuration into master. The application code and release version follow master; only the Vercel test bridge, its routing, API-local npm configuration, tests and this document differ.
 
 ## Configuration
 
@@ -10,6 +10,23 @@ Configure the existing server-side Production environment variables:
 - `NAULT_PUSH_TEST_ALLOWED_IPS`: comma-separated exact client IP addresses.
 
 Never include these values in frontend builds, Git, screenshots or shared logs. The API fails closed when unconfigured. Vercel forwards only the permitted config and subscription requests to the separately authenticated test instance at `https://twister32.changeip.org/api/push-test/`, backed by the local test service on port 7086. No production subscriptions or VAPID keys are shared. Use dedicated low-value test accounts. Vercel infrastructure may retain request metadata including paths.
+
+## Build and verification
+
+The root install/build commands are identical to master: managed Node.js 24.x
+and npm 12.2.3 via `scripts/vercel-pwa.sh`. The PWA install explicitly disables
+dependency lifecycle scripts and runs the reviewed compatibility patches.
+The API has no package dependencies; its script-free npm settings reside in
+`api/.npmrc`, not at the repository root, so native desktop CI can still run
+strictly approved install scripts.
+Run the offline proxy tests before any deployment:
+
+```bash
+node --test scripts/test-vercel-web-push-proxy.test.cjs
+```
+
+The proxy remains fail-closed for this exact host and authorized IPs only.
+Do not enable automatic deployment of maintenance branches.
 
 ## After synchronizing with master
 

@@ -52,9 +52,9 @@ Then compare the output hash with the one listed in the corresponding checksums 
 
 Use the downloaded file's exact name if your shell does not expand the sample pattern. Native packages are updated by installing the next release package unless a package repository is configured; GitHub downloads alone do not set up an APT/DNF/Pacman repository. For verification and functional test guidance, see [Linux packaging](docs/linux-packaging.md).
 
-#### macOS (Intel and Apple Silicon): use the PWA
+#### macOS (Intel and Apple Silicon)
 
-**Install Nault with Google Chrome.** This is the recommended way to use this fork on a Mac. You do not need a Nault DMG or a Gatekeeper exception. Older native macOS releases no longer receive updates. Safari does not support the USB and Bluetooth interfaces Nault uses for Ledger devices.
+**Install Nault with Google Chrome.** This is the recommended way to use this fork on a Mac. You do not need a Nault DMG or a Gatekeeper exception. Experimental Desktop DMG and ZIP packages are available with new releases for **Apple Silicon (ARM64) only**. They are ad-hoc signed, not notarized, may be rejected by Gatekeeper, and have no automatic updates. Intel Desktop builds remain disabled. For development or testing, see the [local macOS ARM64 compilation guide](docs/ledger-usb-macos.md#local-apple-silicon-desktop-build). Safari does not support the USB and Bluetooth interfaces Nault uses for Ledger devices.
 
 1. Install or update [Google Chrome for Mac](https://www.google.com/chrome/). Open a regular window in the Chrome profile you intend to use for Nault.
 2. Open [https://twister32.changeip.org/](https://twister32.changeip.org/) and verify the address before setting up your wallet.
@@ -72,7 +72,7 @@ Use the downloaded file's exact name if your shell does not expand the sample pa
 #### Web App
 You can also use this Nault fork from any device on the web at [twister32.changeip.org](https://twister32.changeip.org/). Encrypted v2 wallet backup QR links created on this site point back to its own `/import-wallet` page. For recovery, also retain a securely stored offline seed or encrypted JSON backup; a QR link alone is not a durable backup.
 
-Both the Windows/Linux desktop app and compatible web browsers support Ledger Nano hardware wallets. For macOS, the Chrome PWA is recommended. For help using it, please refer to [this guide](https://docs.nault.cc/2020/08/04/ledger-guide.html).
+The Windows/Linux desktop app, experimental macOS ARM64 desktop app and compatible web browsers support Ledger Nano hardware wallets. For macOS, the Chrome PWA is recommended. For help using it, please refer to [this guide](https://docs.nault.cc/2020/08/04/ledger-guide.html).
 
 The original upstream web image remains available in the [upstream Docker Hub repository](https://hub.docker.com/r/nault/nault) using: `docker pull nault/nault:latest`. This upstream image is **not** the same as this fork's latest `master` and may not support v2 wallet backups.
 
@@ -98,7 +98,11 @@ Incoming, outgoing and PWA update alerts have been functionally tested on Androi
 
 On Windows 11, Firefox delivery was intermittent when the PWA was closed; opening the PWA allowed notifications to arrive. Tapping a Firefox notification may open a browser tab instead of the standalone PWA window (also observed on Android). Edge opened the installed PWA. Update notifications were observed to lead to successful PWA updates after tapping them. Browser and OS background policies can delay or suppress delivery: Web Push is best-effort, not a guaranteed security alarm.
 
-Apple supports standard Web Push for Home Screen web apps from iOS/iPadOS 16.4. Nault's frontend and test backend include Apple Web Push support with provider-specific VAPID audience signing. Incoming, outgoing, and PWA update notifications have been functionally tested on a real iPhone 8 running iOS 16.7 (installed via Google Chrome). Real-device Web Push delivery on iPadOS and macOS remains untested.
+**Recommended iPhone setup for Nault Web Push:** Open Nault in **Google Chrome**, choose **Share → Add to Home Screen**, and enable **Open as Web App** if offered. Launch Nault from its Home Screen icon, select the alerts you want in the app settings, and allow notifications when prompted. Update alerts work without a configured wallet.
+
+In our iOS 27.3 simulator test, a Safari-installed PWA timed out while checking the push subscription despite notification permission being granted. **Retry** restored access to the settings. This test did not establish whether Safari-installed Nault works on a physical iPhone.
+
+Apple supports standard Web Push for Home Screen web apps from iOS/iPadOS 16.4. Nault's frontend and test backend include Apple Web Push support with provider-specific VAPID audience signing. Incoming, outgoing, and PWA update notifications have been functionally tested on a real iPhone running iOS 16.7 with the PWA installed via Google Chrome. The device may have been an iPhone X, but the exact model is unconfirmed. Real-device Web Push delivery on iPadOS and macOS remains untested.
 
 See [Web Push on iOS and iPadOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) and the [Web Push backend design](docs/pwa-receivable-web-push-backend.md).
 

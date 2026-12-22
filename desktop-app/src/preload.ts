@@ -6,6 +6,9 @@ const allowedIncoming = new Set(['ledger', 'deeplink']);
 const allowedOutgoing = new Set(['ledger', 'deeplink-ready']);
 
 contextBridge.exposeInMainWorld('naultDesktop', {
+  deviceUnlock: process.platform === 'darwin' && process.arch === 'arm64'
+    ? (action: string, id?: string, salt?: string) => ipcRenderer.invoke('app-device-unlock', action, id, salt)
+    : undefined,
   // Read-only runtime metadata; no new IPC channel or privileged action.
   electronVersion: process.versions.electron,
   ledgerUsbMode: process.platform === 'darwin' ? 'webhid' : 'native',

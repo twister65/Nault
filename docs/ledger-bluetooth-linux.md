@@ -19,7 +19,9 @@ Then run each step, stopping on any failure:
 
 ```sh
 git pull --ff-only
-npm ci --legacy-peer-deps --include=optional --foreground-scripts
+# Reference toolchain: Node.js 24.22.1 / npm 12.2.3
+node --test scripts/test-npm-install-policy.test.cjs
+npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --foreground-scripts
 NODE_OPTIONS=--openssl-legacy-provider npm run desktop:build
 node scripts/test-ledger-bluetooth.js
 env -u NODE_OPTIONS npm run desktop:dev
