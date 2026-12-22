@@ -127,7 +127,7 @@ test('macOS ARM64 camera experiment stays isolated from production releases', ()
   assert.ok(!workflow.on.pull_request, 'Avoid duplicate macOS builds for PRs');
   assert.equal(workflow.permissions.contents, 'read');
   assert.equal(macJob.env.CXXFLAGS, '-std=c++20');
-  assert.equal(macJob.steps.find(step => step.uses?.startsWith('actions/setup-node@')).with['node-version'], '24');
+  assert.ok(macJob.steps.some(step => step.uses === './.github/actions/setup-nault-toolchain'));
   assert.equal(macJob.steps.find(step => step.uses?.startsWith('actions/setup-python@')).with['python-version'], '3.11');
   assert.match(macJob.steps.find(step => step.name === 'Install locked dependencies and native modules').env.NODE_GYP_FORCE_PYTHON, /steps\.python\.outputs\.python-path/);
   assert.match(testWorkflow, /scripts\/test-desktop-webhid\.test\.cjs/);
@@ -157,7 +157,7 @@ test('macOS ARM64 camera experiment stays isolated from production releases', ()
   assert.match(job.if, /!github\.event\.pull_request\.draft/);
   assert.match(job.if, /startsWith\(github.ref, 'refs\/tags\/v'\)/);
   assert.equal(job.env.CXXFLAGS, '-std=c++20');
-  assert.equal(job.steps.find(step => step.uses?.startsWith('actions/setup-node@')).with['node-version'], '24');
+  assert.ok(job.steps.some(step => step.uses === './.github/actions/setup-nault-toolchain'));
   assert.equal(job.steps.find(step => step.uses?.startsWith('actions/setup-python@')).with['python-version'], '3.11');
   assert.equal(job.steps.find(step => step.name === 'Compile, test, package and verify experimental ARM64 Desktop').run,
     'npm run desktop:macos:arm64 -- --no-launch');

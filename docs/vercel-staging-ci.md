@@ -19,6 +19,14 @@ This is a testing site; it is **not** the Apache release at `twister32.changeip.
 - Vercel native Git pushes must not simultaneously deploy the same project;
   choose one deployment path to avoid double builds.
 
+## Build toolchain boundary
+
+The GitHub workflow invokes the Vercel deployment API; it does not compile
+Nault on the Actions runner. The exact Node.js patch and npm version used by
+Vercel must be checked separately in its build logs and project settings.
+The script-free Web installation in `vercel.json` is unchanged by the
+Node.js/npm alignment of GitHub-hosted CI.
+
 ## One-time GitHub secret
 
 The workflow requires the Actions repository secret `VERCEL_TOKEN`:

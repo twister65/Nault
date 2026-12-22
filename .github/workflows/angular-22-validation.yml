@@ -19,10 +19,7 @@ jobs:
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24.15.0'
-          cache: npm
+      - uses: ./.github/actions/setup-nault-toolchain
       - name: Install native build prerequisites
         run: |
           sudo apt-get update
@@ -31,7 +28,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm ci --legacy-peer-deps --no-audit --no-fund 2>&1 | tee /tmp/nautl-npm-deprecations.log
+          node --test scripts/test-npm-install-policy.test.cjs
+          npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund 2>&1 | tee /tmp/nautl-npm-deprecations.log
           node scripts/check-deprecated-dependencies.cjs /tmp/nautl-npm-deprecations.log
       - name: Install Chromium for Vitest
         run: npx --no-install playwright install --with-deps chromium

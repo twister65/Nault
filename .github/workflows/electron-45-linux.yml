@@ -28,10 +28,7 @@ jobs:
       CXXFLAGS: '-std=c++20'
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
+      - uses: ./.github/actions/setup-nault-toolchain
       - uses: actions/setup-python@v5
         id: python
         with:
@@ -43,7 +40,10 @@ jobs:
       - name: Install locked dependencies and native bindings
         env:
           npm_config_python: ${{ steps.python.outputs.python-path }}
-        run: npm ci --legacy-peer-deps --include=optional --no-audit --no-fund
+        shell: bash
+        run: |
+          node --test scripts/test-npm-install-policy.test.cjs
+          npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
       - name: Compile Nault renderer and Electron main/preload
         run: npm run desktop:build
       - name: Electron 45 and Ledger regression tests

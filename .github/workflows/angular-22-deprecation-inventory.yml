@@ -16,12 +16,11 @@ jobs:
       CI: 'true'
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24.15.0'
-          cache: npm
+      - uses: ./.github/actions/setup-nault-toolchain
       - name: Identify deprecated transitive dependencies
+        shell: bash
         run: |
+          set -euo pipefail
           npm ci --legacy-peer-deps --ignore-scripts --no-audit --no-fund 2>&1 | tee /tmp/installation.log
           node - <<'NODE'
           const lock = require('./package-lock.json');

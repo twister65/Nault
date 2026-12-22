@@ -22,10 +22,9 @@ jobs:
           persist-credentials: false
 
       - name: Setup NodeJS
-        uses: actions/setup-node@v7
+        uses: ./.github/actions/setup-nault-toolchain
         with:
-          node-version: 22
-
+          cache: ''
       - name: Install APT dependencies
         run: |
           sudo apt-get update
@@ -34,8 +33,10 @@ jobs:
           sudo apt-get install libusb-1.0-0-dev -y
 
       - name: Install and Build
+        shell: bash
         run: |
-          npm ci --legacy-peer-deps --no-audit --no-fund
+          node --test scripts/test-npm-install-policy.test.cjs
+          npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
           npm run wallet:build
 
       - name: Deploy to gh-pages
