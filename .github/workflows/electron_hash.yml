@@ -5,10 +5,16 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
+    inputs:
+      validate_notarization:
+        description: 'Validate notarization on the reviewed feature branch without publishing'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   release:
+    if: github.event_name != 'workflow_dispatch' || !inputs.validate_notarization
     # Only the build jobs can mint OIDC-backed build attestations.
     permissions:
       contents: read
@@ -130,7 +136,7 @@ jobs:
     name: macOS ARM64 Desktop build
     # No Intel runner or fork/draft PR build. PRs test production-shaped packages,
     # but only version tags can attest and publish them.
-    if: github.repository == 'twister65/Nault' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository))
+    if: github.repository == 'twister65/Nault' && ((github.event_name == 'workflow_dispatch' && !inputs.validate_notarization) || startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository))
     environment: ${{ startsWith(github.ref, 'refs/tags/v') && 'macos-release' || 'macos-preview' }}
     runs-on: macos-15
     timeout-minutes: 90
@@ -209,6 +215,71 @@ jobs:
         with:
           name: desktop-macos-arm64
           if-no-files-found: error
+          path: |
+            desktop-app/build-macos-arm64/Nault-macOS-*-arm64-experimental.dmg
+            desktop-app/build-macos-arm64/Nault-macOS-*-arm64-experimental.zip
+
+  macos-notarization-validation:
+    name: macOS ARM64 Notarization Validation
+    if: github.repository == 'twister65/Nault' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/macos-notarization' && inputs.validate_notarization
+    environment: macos-release
+    runs-on: macos-15
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      CI: 'true'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      CXXFLAGS: '-std=c++20'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-nault-toolchain
+      - uses: actions/setup-python@v6
+        id: python
+        with:
+          python-version: '3.11'
+      - name: Confirm native ARM64 runner and Node.js
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          node -e "if (process.arch !== 'arm64') throw Error('Expected native ARM64 Node.js')"
+          sw_vers
+          node --version
+      - name: Install locked dependencies and native modules
+        env:
+          NODE_GYP_FORCE_PYTHON: ${{ steps.python.outputs.python-path }}
+        shell: bash
+        run: |
+          node --test scripts/test-npm-install-policy.test.cjs
+          npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
+      - name: Sign, notarize and verify ARM64 release
+        env:
+          NAULT_MACOS_SIGNED: '1'
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          key_dir="$(mktemp -d "$RUNNER_TEMP/nault-notary.XXXXXX")"
+          trap 'rm -rf "$key_dir"' EXIT
+          export APPLE_API_KEY="$key_dir/AuthKey.p8"
+          printf '%s' "$APPLE_API_KEY_BASE64" | base64 -D > "$APPLE_API_KEY"
+          unset APPLE_API_KEY_BASE64
+          test -s "$APPLE_API_KEY"
+          npm run desktop:macos:arm64 -- --no-launch
+      - name: Upload verified notarized validation packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: notarized-macos-arm64-validation
+          if-no-files-found: error
+          retention-days: 7
           path: |
             desktop-app/build-macos-arm64/Nault-macOS-*-arm64-experimental.dmg
             desktop-app/build-macos-arm64/Nault-macOS-*-arm64-experimental.zip
