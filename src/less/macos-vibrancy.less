@@ -1,0 +1,42 @@
+
+// Native macOS material is opt-in from the isolated Electron preload.
+// The media queries also independently respect Chromium accessibility signals.
+@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
+  html.mac-native-vibrancy {
+    &, body.body { background: transparent !important; }
+
+    body {
+      --mac-nav-solid: #1F1F24;
+      --mac-nav-tint: rgba(31, 31, 36, .86);
+      --mac-nav-active: rgba(74, 144, 226, .18);
+      --mac-nav-focus: #8FBFFF;
+    }
+    body.light-mode {
+      --mac-nav-solid: #F4FAFF;
+      --mac-nav-tint: rgba(244, 250, 255, .86);
+      --mac-nav-active: rgba(35, 103, 173, .12);
+      --mac-nav-focus: #2367AD;
+    }
+
+    // Only the navigation/toolbar shell reveals the material. The routed
+    // wallet content, balance header, account picker, and search stay opaque.
+    body .nav-container {
+      background: var(--mac-nav-tint);
+      > .nav-header, > .nav-search { background: var(--mac-nav-solid); }
+      > .left-nav a:not(.wallet-action-disabled) {
+        border-radius: 6px;
+        &:hover, &.active { background: var(--mac-nav-active); }
+        &:focus-visible {
+          outline: 2px solid var(--mac-nav-focus);
+          outline-offset: -2px;
+        }
+      }
+    }
+
+    body .mobile-top-bar { background-color: var(--mac-nav-tint); }
+    body .content-container { background: #fff; }
+    body.dark-mode .content-container { background: #19191B; }
+    // Make the sidebar search field opaque even if its own theme is transparent.
+    body .nav-search input { background-color: var(--mac-nav-solid); }
+  }
+}

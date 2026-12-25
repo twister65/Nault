@@ -2,6 +2,27 @@ import { contextBridge, ipcRenderer } from 'electron';
 
 // Keep the renderer API intentionally narrow. Do not expose ipcRenderer,
 // require(), or the Electron event object to the web page.
+// Apply only a boolean visual preference inside the isolated preload. No
+// new renderer-callable API, generic IPC, or native event object is exposed.
+if (process.platform === 'darwin' && process.isMainFrame) {
+  let revision = 0;
+  const apply = (enabled: unknown) => {
+    document.documentElement.classList.toggle('mac-native-vibrancy', enabled === true);
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    ipcRenderer.on('app-mac-vibrancy-changed', (_event, enabled: unknown) => {
+      revision++;
+      apply(enabled);
+    });
+    const requestedRevision = revision;
+    void ipcRenderer.invoke('app-mac-vibrancy').then(enabled => {
+      if (revision === requestedRevision) apply(enabled);
+    }).catch(() => {
+      if (revision === requestedRevision) apply(false);
+    });
+  }, { once: true });
+}
+
 const allowedIncoming = new Set(['ledger', 'deeplink']);
 const allowedOutgoing = new Set(['ledger', 'deeplink-ready']);
 
