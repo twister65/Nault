@@ -46,8 +46,26 @@ node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop
 node scripts/test-ledger-bluetooth.js
 
 echo '=== Package ARM64 DMG and ZIP (includes Swift helper compilation) ==='
-CSC_IDENTITY_AUTO_DISCOVERY=false npx --no-install electron-builder \
+if [[ "${NAULT_MACOS_SIGNED:-0}" = 1 ]]; then
+  : "${CSC_LINK:?Missing signing certificate}"
+  : "${CSC_KEY_PASSWORD:?Missing certificate password}"
+  : "${APPLE_ID:?Missing Apple ID}"
+  : "${APPLE_APP_SPECIFIC_PASSWORD:?Missing app-specific password}"
+  : "${APPLE_TEAM_ID:?Missing Apple team ID}"
+  export CSC_IDENTITY_AUTO_DISCOVERY=true
+  unset CSC_FOR_PULL_REQUEST
+else
+  export CSC_IDENTITY_AUTO_DISCOVERY=false
+fi
+npx --no-install electron-builder \
   --config desktop-app/macos-arm64-release.cjs --mac dmg zip --arm64 --publish never
+
+if [[ "${NAULT_MACOS_SIGNED:-0}" = 1 ]]; then
+  xcrun notarytool submit "$out/$base.dmg" --apple-id "$APPLE_ID" \
+    --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
+  xcrun stapler staple "$out/$base.dmg"
+  xcrun stapler validate "$out/$base.dmg"
+fi
 
 echo '=== Verify app, archive contents, signatures and native modules ==='
 bash scripts/verify-macos-arm64-release.sh

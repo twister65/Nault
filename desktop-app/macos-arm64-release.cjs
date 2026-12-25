@@ -2,6 +2,7 @@
 
 // Experimental Apple Silicon distribution, deliberately without any update feed.
 // Keep the real Nault identity and deep links; share the normal packaging config.
+const signed = process.env.NAULT_MACOS_SIGNED === '1';
 const { build } = require('../package.json');
 module.exports = {
   ...build,
@@ -27,6 +28,7 @@ module.exports = {
     ]);
     execFileSync('/usr/bin/codesign', ['--force', '--sign', '-', app]);
   },
+  forceCodeSigning: signed,
   npmRebuild: false,
   publish: null,
   mac: {
@@ -36,8 +38,8 @@ module.exports = {
       { target: 'zip', arch: ['arm64'] }
     ],
     artifactName: 'Nault-macOS-${version}-${arch}-experimental.${ext}',
-    identity: '-',
-    hardenedRuntime: false,
-    notarize: false
+    ...(signed ? { hardenedRuntime: true, notarize: true } : {
+      identity: '-', hardenedRuntime: false, notarize: false
+    })
   }
 };

@@ -131,8 +131,9 @@ jobs:
     # No Intel runner or fork/draft PR build. PRs test production-shaped packages,
     # but only version tags can attest and publish them.
     if: github.repository == 'twister65/Nault' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository))
+    environment: ${{ startsWith(github.ref, 'refs/tags/v') && 'macos-release' || 'macos-preview' }}
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: read
       id-token: write
@@ -172,8 +173,19 @@ jobs:
           node --test scripts/test-npm-install-policy.test.cjs
           npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
       - name: Compile, test, package and verify experimental ARM64 Desktop
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         env:
           CSC_FOR_PULL_REQUEST: 'true'
+        run: npm run desktop:macos:arm64 -- --no-launch
+      - name: Sign, notarize and verify ARM64 release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          NAULT_MACOS_SIGNED: '1'
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: npm run desktop:macos:arm64 -- --no-launch
       - name: Attest macOS ARM64 package provenance (SLSA)
         if: startsWith(github.ref, 'refs/tags/v')

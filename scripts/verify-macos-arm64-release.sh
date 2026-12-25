@@ -44,7 +44,15 @@ verify_bundle() {
   test ! -e "$bundle/Contents/Resources/app-update.yml"
   codesign --verify --deep --strict --verbose=2 "$bundle"
   sig_info="$(codesign -d --verbose=4 "$bundle" 2>&1)"
-  grep -Fxq 'Signature=adhoc' <<<"$sig_info"
+  if [[ "${NAULT_MACOS_SIGNED:-0}" = 1 ]]; then
+    grep -q '^Authority=Developer ID Application:' <<<"$sig_info"
+    grep -Fxq "TeamIdentifier=$APPLE_TEAM_ID" <<<"$sig_info"
+    grep -Eq '^CodeDirectory .*flags=.*runtime' <<<"$sig_info"
+    xcrun stapler validate "$bundle"
+    spctl --assess --type execute --verbose=4 "$bundle"
+  else
+    grep -Fxq 'Signature=adhoc' <<<"$sig_info"
+  fi
 }
 verify_bundle "$app_path"
 binary="$app_path/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app_path/Contents/Info.plist")"
@@ -68,4 +76,4 @@ mounted=1
 verify_bundle "$mnt/Nault.app"
 hdiutil detach "$mnt"
 mounted=0
-echo 'PASS: experimental macOS ARM64 DMG and ZIP, ad-hoc signatures, no updater feed'
+echo 'PASS: macOS ARM64 DMG and ZIP, verified signatures, no updater feed'
