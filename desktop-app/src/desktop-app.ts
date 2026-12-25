@@ -1,7 +1,8 @@
 import { runDeviceUnlock } from './device-unlock';
+import { allowsMacVibrancy } from './lib/macos-vibrancy';
 import 'core-js/stable';
 
-import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent } from 'electron';
+import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent, nativeTheme, systemPreferences } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import * as url from 'url';
 import * as path from 'path';
@@ -324,6 +325,64 @@ ipcMain.handle('app-diagnostic-reload-take', event => {
   return diagnosticReload.take();
 });
 
+// Fail closed if Electron cannot report either accessibility preference.
+function macVibrancyEnabled(): boolean {
+  if (process.platform !== 'darwin') return false;
+  try {
+    return allowsMacVibrancy(process.platform,
+      nativeTheme.prefersReducedTransparency ?? systemPreferences.accessibilityDisplayShouldReduceTransparency,
+      nativeTheme.shouldUseHighContrastColors);
+  } catch {
+    return false;
+  }
+}
+
+// Read-only preference; the same trusted local main-frame check as other IPC.
+ipcMain.handle('app-mac-vibrancy', event => {
+  if (!isTrustedLedgerSender(event)) throw new Error('Untrusted appearance request');
+  return macVibrancyEnabled();
+});
+
+function configureMacAppearance(win: BrowserWindow): void {
+  if (process.platform !== 'darwin') return;
+  let previous: boolean | undefined;
+  const refresh = () => {
+    if (win.isDestroyed()) return;
+    const enabled = macVibrancyEnabled();
+    if (previous !== enabled) {
+      win.setVibrancy(enabled ? 'sidebar' : null);
+      win.setBackgroundColor(enabled ? '#00000000' : '#ffffff');
+      previous = enabled;
+    }
+    if (isTrustedWalletURL(win.webContents.getURL())) {
+      win.webContents.send('app-mac-vibrancy-changed', enabled);
+    }
+  };
+  nativeTheme.on('updated', refresh);
+  win.on('focus', refresh);
+  win.webContents.on('did-finish-load', refresh);
+  win.once('closed', () => nativeTheme.removeListener('updated', refresh));
+  refresh();
+
+  // Standard native editing roles only. No selection text, URL, clipboard
+  // contents or WebFrameMain is forwarded to Menu (no Writing Tools/AutoFill).
+  win.webContents.on('context-menu', (_event, params) => {
+    if (!params.isEditable || params.frame !== win.webContents.mainFrame ||
+        !isTrustedWalletURL(params.frame.url)) return;
+    const t = desktopLabels(applicationMenuLocale ?? app.getLocale());
+    const flags = params.editFlags;
+    Menu.buildFromTemplate([
+      { role: 'undo', label: t.undo, enabled: flags.canUndo },
+      { role: 'redo', label: t.redo, enabled: flags.canRedo },
+      { type: 'separator' },
+      { role: 'cut', label: t.cut, enabled: flags.canCut },
+      { role: 'copy', label: t.copy, enabled: flags.canCopy },
+      { role: 'paste', label: t.paste, enabled: flags.canPaste },
+      { role: 'selectAll', label: t.selectAll, enabled: flags.canSelectAll }
+    ]).popup({ window: win });
+  });
+}
+
 function createWindow () {
   // Get window state
   const mainWindowStateKeeper = windowStateKeeper();
@@ -334,6 +393,12 @@ function createWindow () {
     y: mainWindowStateKeeper.y,
     width: mainWindowStateKeeper.width,
     height: mainWindowStateKeeper.height,
+    // Preserve native title/progress and traffic lights. Do not extend the
+    // renderer under the controls until a dedicated drag region is validated.
+    ...(process.platform === 'darwin' ? {
+      titleBarStyle: 'default' as const,
+      visualEffectState: 'followWindow' as const
+    } : {}),
     webPreferences:
     {
       // Renderer code must not have direct access to Node.js or Electron.
@@ -347,6 +412,7 @@ function createWindow () {
     }
   });
   mainWindow = currentWindow;
+  configureMacAppearance(currentWindow);
 
   // Block navigation in every frame, not just the top-level document.
   // Electron 44 documents will-frame-navigate, but some generated Electron
