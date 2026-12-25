@@ -18,6 +18,7 @@ if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]] ||
   echo 'Native Apple Silicon macOS and ARM64 Node.js are required.' >&2
   exit 1
 fi
+export CXXFLAGS="${CXXFLAGS:--std=c++20}"
 xcrun --find swiftc >/dev/null
 if [[ ! -x node_modules/.bin/electron-builder ]]; then
   echo 'Install locked dependencies first (see docs/ledger-usb-macos.md).' >&2
