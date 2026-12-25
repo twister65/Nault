@@ -34,12 +34,14 @@ git clone https://github.com/twister65/Nault.git
 cd Nault
 # Optional: select the exact release tag or PR branch to test.
 git rev-parse --short HEAD
-NODE_GYP_FORCE_PYTHON="$(command -v python3.11)" \
-CXXFLAGS="-std=c++20" \
 # Reference toolchain: Node.js 24.22.1 / npm 12.2.3
 node --test scripts/test-npm-install-policy.test.cjs
-npm ci --legacy-peer-deps --strict-allow-scripts --include=optional
+NODE_GYP_FORCE_PYTHON="$(command -v python3.11)" \
+CXXFLAGS="-std=c++20" \
+npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
 ```
+
+The project `.npmrc` preserves the CI peer dependency resolution. C++20 is required when compiling native USB dependencies; keep the explicit compiler flag for installation. The local build script defaults to C++20 while respecting an existing `CXXFLAGS`. To disable Angular analytics globally without changing the tracked project configuration, run `npx --no-install ng analytics disable --global` after installation.
 
 ### One-command local build and launch
 
