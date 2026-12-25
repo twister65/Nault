@@ -46,7 +46,7 @@ verify_bundle() {
   sig_info="$(codesign -d --verbose=4 "$bundle" 2>&1)"
   if [[ "${NAULT_MACOS_SIGNED:-0}" = 1 ]]; then
     grep -q '^Authority=Developer ID Application:' <<<"$sig_info"
-    grep -Fxq "TeamIdentifier=$APPLE_TEAM_ID" <<<"$sig_info"
+    grep -Fxq "TeamIdentifier=2RGCDMD92L" <<<"$sig_info"
     grep -Eq '^CodeDirectory .*flags=.*runtime' <<<"$sig_info"
     xcrun stapler validate "$bundle"
     spctl --assess --type execute --verbose=4 "$bundle"

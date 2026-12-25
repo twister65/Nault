@@ -49,9 +49,10 @@ echo '=== Package ARM64 DMG and ZIP (includes Swift helper compilation) ==='
 if [[ "${NAULT_MACOS_SIGNED:-0}" = 1 ]]; then
   : "${CSC_LINK:?Missing signing certificate}"
   : "${CSC_KEY_PASSWORD:?Missing certificate password}"
-  : "${APPLE_ID:?Missing Apple ID}"
-  : "${APPLE_APP_SPECIFIC_PASSWORD:?Missing app-specific password}"
-  : "${APPLE_TEAM_ID:?Missing Apple team ID}"
+  : "${APPLE_API_KEY:?Missing API key path}"
+  : "${APPLE_API_KEY_ID:?Missing API key ID}"
+  : "${APPLE_API_ISSUER:?Missing API issuer}"
+  test -s "$APPLE_API_KEY"
   export CSC_IDENTITY_AUTO_DISCOVERY=true
   unset CSC_FOR_PULL_REQUEST
 else
@@ -61,8 +62,7 @@ npx --no-install electron-builder \
   --config desktop-app/macos-arm64-release.cjs --mac dmg zip --arm64 --publish never
 
 if [[ "${NAULT_MACOS_SIGNED:-0}" = 1 ]]; then
-  xcrun notarytool submit "$out/$base.dmg" --apple-id "$APPLE_ID" \
-    --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
+  xcrun notarytool submit "$out/$base.dmg" --key "$APPLE_API_KEY" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER" --wait
   xcrun stapler staple "$out/$base.dmg"
   xcrun stapler validate "$out/$base.dmg"
 fi

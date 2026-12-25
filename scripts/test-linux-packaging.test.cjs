@@ -303,7 +303,13 @@ test('release assembler verifies experimental ARM64 packages and rejects missing
     assert.ok(names.includes(dmg) && names.includes(zip));
     assert.ok(!names.some(name => name.startsWith('latest-mac')));
     const releaseNotes = fs.readFileSync(notes, 'utf8');
-    assert.match(releaseNotes, /ad-hoc signed, not notarized/);
+    assert.match(releaseNotes, /Developer ID signed and notarized/);
+    assert.doesNotMatch(releaseNotes, /ad-hoc signed, not notarized/);
+    const preview = assemble('mac-preview', '', true);
+    assert.equal(preview.status, 0, preview.stderr + preview.stdout);
+    const previewNotes = fs.readFileSync(notes, 'utf8');
+    assert.match(previewNotes, /ad-hoc signed, not notarized/);
+    assert.doesNotMatch(previewNotes, /Developer ID signed and notarized/);
     assert.match(releaseNotes, /No Intel \(x64\) Desktop package and no automatic macOS updates/);
     const sums = fs.readFileSync(path.join(root, 'with-mac', 'SHA256SUMS'), 'utf8');
     assert.ok(sums.includes(dmg) && sums.includes(zip));
