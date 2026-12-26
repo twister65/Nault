@@ -4,6 +4,16 @@
 // Keep the real Nault identity and deep links; share the normal packaging config.
 const signed = process.env.NAULT_MACOS_SIGNED === '1';
 const { build } = require('../package.json');
+
+// electron-builder 26.18.0 prepares a fingerprint in its signing options,
+// but its default doSign path replaces it with the certificate's common name.
+// Pass the original options to its signer to avoid locale-dependent matching.
+async function signWithFingerprint(options) {
+  if (typeof options.identity !== 'string' || !/^[0-9a-f]{40}$/i.test(options.identity)) {
+    throw new Error('Expected the resolved Developer ID certificate SHA-1 fingerprint');
+  }
+  await require('app-builder-lib/out/codeSign/macCodeSign').sign(options);
+}
 module.exports = {
   ...build,
   directories: { ...build.directories, output: 'desktop-app/build-macos-arm64' },
@@ -42,6 +52,7 @@ module.exports = {
     artifactName: 'Nault-macOS-${version}-${arch}-experimental.${ext}',
     ...(signed ? {
       hardenedRuntime: true, notarize: false,
+      sign: signWithFingerprint,
       entitlements: 'desktop-app/entitlements.macos.plist'
     } : {
       identity: '-', hardenedRuntime: false, notarize: false

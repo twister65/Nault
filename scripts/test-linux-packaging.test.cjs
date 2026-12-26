@@ -328,7 +328,7 @@ test('release assembler verifies experimental ARM64 packages and rejects missing
   } finally { fs.rmSync(root, {recursive: true, force: true}); }
 });
 
-test('Developer ID packages require the camera entitlement, no microphone, and remote-only PoW', () => {
+test('Developer ID packages require a SHA-1 signer, camera entitlement, no microphone, and remote-only PoW', async (t) => {
   const configPath = require.resolve('../desktop-app/macos-arm64-release.cjs');
   const saved = process.env.NAULT_MACOS_SIGNED;
   try {
@@ -336,6 +336,15 @@ test('Developer ID packages require the camera entitlement, no microphone, and r
     delete require.cache[configPath];
     const signed = require(configPath);
     assert.equal(signed.mac.hardenedRuntime, true);
+    assert.equal(typeof signed.mac.sign, 'function');
+    await assert.rejects(signed.mac.sign({ identity: 'Developer ID Application: Example É' }), /SHA-1 fingerprint/);
+    await assert.rejects(signed.mac.sign({ identity: '-' }), /SHA-1 fingerprint/);
+    const signer = require('app-builder-lib/out/codeSign/macCodeSign');
+    const stub = t.mock.method(signer, 'sign', async () => {});
+    const opts = { identity: 'A'.repeat(40), identityValidation: false, keychain: '/tmp/test.keychain', hardenedRuntime: true };
+    await signed.mac.sign(opts);
+    assert.equal(stub.mock.callCount(), 1);
+    assert.equal(stub.mock.calls[0].arguments[0], opts);
     assert.equal(signed.mac.entitlements, 'desktop-app/entitlements.macos.plist');
     const plist = fs.readFileSync(signed.mac.entitlements, 'utf8');
     assert.match(plist, /<key>com\.apple\.security\.device\.camera<\/key>\s*<true\/>/);
