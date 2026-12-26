@@ -35,7 +35,7 @@ verify_bundle() {
     grep -Eq '^CodeDirectory .*flags=.*runtime' <<<"$root_sig"
     local entitlements
     entitlements="$(mktemp "$tmp/entitlements.XXXXXX")"
-    codesign -d --entitlements - "$bundle" >"$entitlements"
+    codesign -d --xml --entitlements - "$bundle" >"$entitlements"
     test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.device.camera' "$entitlements")" = true
     for key in com.apple.security.device.audio-input com.apple.security.device.microphone; do
       test "$(/usr/libexec/PlistBuddy -c "Print :$key" "$entitlements" 2>/dev/null || true)" != true
