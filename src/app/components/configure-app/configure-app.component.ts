@@ -5,7 +5,7 @@ import { DeviceUnlockService } from '../../services/device-unlock.service';
 import { ReceivablePushService } from '../../services/receivable-push.service';
 import {WalletService} from '../../services/wallet.service';
 import {NotificationService} from '../../services/notification.service';
-import {AppSettingsService, AppSettings, PoWSource} from '../../services/app-settings.service';
+import {AppSettingsService, AppSettings, PoWSource, normalizePoWSource} from '../../services/app-settings.service';
 import {DesktopService} from '../../services/desktop.service';
 import {PriceService} from '../../services/price.service';
 import {PowService} from '../../services/pow.service';
@@ -155,14 +155,14 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
   ];
   selectedInactivityMinutes = this.inactivityOptions[4].value;
 
-  powOptions: Array<{name: string; value: PoWSource}> = [
+  powOptions = ([
     { name: 'configure-app.pow-options.best-option-available', value: 'best' },
     { name: 'configure-app.pow-options.external-nano-to', value: 'nanoTo' },
     { name: 'configure-app.pow-options.client-side-gpu-webgl', value: 'clientWebGL' },
     { name: 'configure-app.pow-options.client-side-cpu-slowest', value: 'clientCPU' },
     { name: 'configure-app.pow-options.external-selected-server', value: 'server' },
     { name: 'configure-app.pow-options.external-custom-server', value: 'custom' },
-  ];
+  ] satisfies Array<{name: string; value: PoWSource}>).filter(option => normalizePoWSource(option.value) === option.value);
   selectedPoWOption = this.powOptions[0].value;
   powApiKeyInput = '';
   powApiKeyLabel = '';
@@ -712,7 +712,7 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
       }
     }
 
-    let newPoW = this.selectedPoWOption;
+    let newPoW = normalizePoWSource(this.selectedPoWOption);
     const newMultiplier = this.selectedMultiplierOption;
     const pendingOption = this.selectedPendingOption;
     let minReceive: string | null = null;

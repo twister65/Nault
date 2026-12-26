@@ -184,6 +184,7 @@ jobs:
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         env:
           CSC_FOR_PULL_REQUEST: 'true'
+          NAULT_MACOS_REMOTE_POW: '1'
         run: npm run desktop:macos:arm64 -- --no-launch
       - name: Build and verify signed ARM64 candidate (not for distribution)
         if: startsWith(github.ref, 'refs/tags/v')
@@ -320,6 +321,7 @@ jobs:
   macos-notarization-finalize:
     name: macOS ARM64 Await Apple and verify
     needs: macos-notarization-submit
+    if: ${{ !cancelled() && needs.macos-notarization-submit.result == 'success' }}
     environment: macos-release
     runs-on: macos-15
     timeout-minutes: 55
@@ -376,7 +378,7 @@ jobs:
   macos-notarization-attest:
     name: Attest finalized macOS ARM64 packages
     needs: macos-notarization-finalize
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.macos-notarization-finalize.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

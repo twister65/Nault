@@ -40,7 +40,10 @@ module.exports = {
       { target: 'zip', arch: ['arm64'] }
     ],
     artifactName: 'Nault-macOS-${version}-${arch}-experimental.${ext}',
-    ...(signed ? { hardenedRuntime: true, notarize: false } : {
+    ...(signed ? {
+      hardenedRuntime: true, notarize: false,
+      entitlements: 'desktop-app/entitlements.macos.plist'
+    } : {
       identity: '-', hardenedRuntime: false, notarize: false
     })
   }

@@ -74,6 +74,18 @@ npm run desktop:macos:arm64 -- --no-launch
 
 Move any DMG or ZIP artifacts from older versions out of `desktop-app/build-macos-arm64/` before running the command again. The script does not delete old archives. It never publishes artifacts.
 
+### Remote-only PoW preview and Developer ID distribution
+
+Developer ID signed ARM64 builds always use the remote-only renderer: CPU and WebGL selection, execution and automatic fallback are disabled. Existing local PoW preferences are migrated to Best; an unlocked Nano.to key is preferred and Twister32 is the public fallback. Selected and custom external servers remain supported, but literal loopback work endpoints are rejected. Work validation and the cached work pool remain available. If no external provider responds, generation fails rather than falling back locally. Wallet RPC selection remains independent.
+
+The unsigned PR preview also exercises this profile. To test it locally without contacting Apple:
+
+```sh
+NAULT_MACOS_REMOTE_POW=1 npm run desktop:macos:arm64
+```
+
+Normal local builds and other platforms keep their existing local PoW options. The signed release verifier checks the remote-only renderer and camera entitlement. No microphone entitlement is requested. Before a new Apple submission, test remote-only PoW, camera (on the signed build), Touch ID, Ledger USB/BLE, provider outages and restored settings. This profile alone does not establish Mac App Store eligibility.
+
 ### Manual equivalent
 
 Alternatively, run the individual build and verification steps:

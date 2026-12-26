@@ -173,10 +173,12 @@ test('macOS ARM64 camera experiment stays isolated from production releases', ()
   const attestation = releaseJobs['macos-notarization-attest'];
   assert.deepEqual(submission.needs, ['macos-arm64-release', 'macos-notarization-validation']);
   assert.equal(finalization.needs, 'macos-notarization-submit');
+  assert.match(finalization.if, /!cancelled\(\).*needs\.macos-notarization-submit\.result == 'success'/);
   assert.ok(finalization.steps.some(step => step.name === 'Require accepted Apple tickets, Developer ID and Gatekeeper'));
   assert.equal(attestation['runs-on'], 'ubuntu-24.04');
   assert.equal(attestation.needs, 'macos-notarization-finalize');
   assert.match(attestation.if, /refs\/tags\/v/);
+  assert.match(attestation.if, /needs\.macos-notarization-finalize\.result == 'success'/);
   assert.ok(attestation.steps.some(step => step.uses?.startsWith('actions/attest@')));
   const preview = releaseJobs['release-preview'];
   assert.deepEqual(preview.needs, ['release', 'macos-arm64-release', 'macos-notarization-attest']);
@@ -324,4 +326,26 @@ test('release assembler verifies experimental ARM64 packages and rejects missing
     const sums = fs.readFileSync(path.join(root, 'with-mac', 'SHA256SUMS'), 'utf8');
     assert.ok(sums.includes(dmg) && sums.includes(zip));
   } finally { fs.rmSync(root, {recursive: true, force: true}); }
+});
+
+test('Developer ID packages require the camera entitlement, no microphone, and remote-only PoW', () => {
+  const configPath = require.resolve('../desktop-app/macos-arm64-release.cjs');
+  const saved = process.env.NAULT_MACOS_SIGNED;
+  try {
+    process.env.NAULT_MACOS_SIGNED = '1';
+    delete require.cache[configPath];
+    const signed = require(configPath);
+    assert.equal(signed.mac.hardenedRuntime, true);
+    assert.equal(signed.mac.entitlements, 'desktop-app/entitlements.macos.plist');
+    const plist = fs.readFileSync(signed.mac.entitlements, 'utf8');
+    assert.match(plist, /<key>com\.apple\.security\.device\.camera<\/key>\s*<true\/>/);
+    assert.doesNotMatch(plist, /com\.apple\.security\.device\.(microphone|audio-input)/);
+    const verifier = fs.readFileSync('scripts/verify-macos-arm64-release.sh', 'utf8');
+    assert.match(verifier, /Print :com\.apple\.security\.device\.camera/);
+    assert.match(verifier, /Remote-only PoW index required/);
+  } finally {
+    if (saved === undefined) delete process.env.NAULT_MACOS_SIGNED;
+    else process.env.NAULT_MACOS_SIGNED = saved;
+    delete require.cache[configPath];
+  }
 });
