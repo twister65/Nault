@@ -24,12 +24,27 @@ test -s "$out/$base.dmg"
 test -s "$out/$base.zip"
 test -z "$(find "$out" -maxdepth 1 -name 'latest-mac*.yml' -print)"
 verify_bundle() {
-  local bundle="$1" plist binary sig_info
+  local bundle="$1" ticket_required="${2:-1}" plist binary
+  local root_sig nested_sig
+  # Verify the full code signature before executing any packaged binary.
+  codesign --verify --deep --strict --verbose=2 "$bundle"
+  root_sig="$(codesign -d --verbose=4 "$bundle" 2>&1)"
+  if [[ "${NAULT_MACOS_SIGNED:-0}" = 1 ]]; then
+    grep -q '^Authority=Developer ID Application:' <<<"$root_sig"
+    grep -Fxq "TeamIdentifier=2RGCDMD92L" <<<"$root_sig"
+    grep -Eq '^CodeDirectory .*flags=.*runtime' <<<"$root_sig"
+  fi
   local nested="$bundle/Contents/Helpers/Nault Unlock.app"
   local helper="$nested/Contents/MacOS/Nault"
   test -s "$nested/Contents/Resources/Nault.icns"
   test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$nested/Contents/Info.plist")" = Nault
   codesign --verify --strict "$nested"
+  if [[ "${NAULT_MACOS_SIGNED:-0}" = 1 ]]; then
+    nested_sig="$(codesign -d --verbose=4 "$nested" 2>&1)"
+    grep -q '^Authority=Developer ID Application:' <<<"$nested_sig"
+    grep -Fxq "TeamIdentifier=2RGCDMD92L" <<<"$nested_sig"
+    grep -Eq '^CodeDirectory .*flags=.*runtime' <<<"$nested_sig"
+  fi
   test -x "$helper"
   test "$(lipo -archs "$helper")" = arm64
   codesign --verify --strict "$helper"
@@ -42,18 +57,25 @@ verify_bundle() {
   /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$plist"
   /usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes' "$plist"
   test ! -e "$bundle/Contents/Resources/app-update.yml"
-  codesign --verify --deep --strict --verbose=2 "$bundle"
-  sig_info="$(codesign -d --verbose=4 "$bundle" 2>&1)"
   if [[ "${NAULT_MACOS_SIGNED:-0}" = 1 ]]; then
-    grep -q '^Authority=Developer ID Application:' <<<"$sig_info"
-    grep -Fxq "TeamIdentifier=2RGCDMD92L" <<<"$sig_info"
-    grep -Eq '^CodeDirectory .*flags=.*runtime' <<<"$sig_info"
-    xcrun stapler validate "$bundle"
-    spctl --assess --type execute --verbose=4 "$bundle"
+    if [[ "${NAULT_MACOS_SIGN_ONLY:-0}" != 1 ]]; then
+      if [[ "$ticket_required" = 1 ]]; then xcrun stapler validate "$bundle"; fi
+      spctl --assess --type execute --verbose=4 "$bundle"
+    fi
   else
-    grep -Fxq 'Signature=adhoc' <<<"$sig_info"
+    grep -Fxq 'Signature=adhoc' <<<"$root_sig"
   fi
 }
+if [[ "${NAULT_MACOS_SIGNED:-0}" = 1 ]]; then
+  codesign --verify --strict "$out/$base.dmg"
+  dmg_sig="$(codesign -d --verbose=4 "$out/$base.dmg" 2>&1)"
+  grep -q '^Authority=Developer ID Application:' <<<"$dmg_sig"
+  grep -Eq '^Authority=Developer ID Application: .* \(2RGCDMD92L\)$' <<<"$dmg_sig"
+  if [[ "${NAULT_MACOS_SIGN_ONLY:-0}" != 1 ]]; then
+    xcrun stapler validate "$out/$base.dmg"
+    spctl --assess --type open --context context:primary-signature --verbose=4 "$out/$base.dmg"
+  fi
+fi
 verify_bundle "$app_path"
 binary="$app_path/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app_path/Contents/Info.plist")"
 export NAULT_SMOKE_APP="$app_path/Contents/Resources/app.asar"
@@ -73,7 +95,19 @@ ditto -x -k "$out/$base.zip" "$tmp/zip"
 verify_bundle "$tmp/zip/Nault.app"
 hdiutil attach "$out/$base.dmg" -readonly -nobrowse -mountpoint "$mnt"
 mounted=1
-verify_bundle "$mnt/Nault.app"
+verify_bundle "$mnt/Nault.app" 0
+# Same signed application in all three locations; the DMG carries its outer ticket.
+cdhash() { codesign -d --verbose=4 "$1" 2>&1 | grep '^CDHash='; }
+app_hash="$(cdhash "$app_path")"
+zip_hash="$(cdhash "$tmp/zip/Nault.app")"
+dmg_hash="$(cdhash "$mnt/Nault.app")"
+test -n "$app_hash"
+test "$app_hash" = "$zip_hash"
+test "$app_hash" = "$dmg_hash"
 hdiutil detach "$mnt"
 mounted=0
-echo 'PASS: macOS ARM64 DMG and ZIP, verified signatures, no updater feed'
+if [[ "${NAULT_MACOS_SIGN_ONLY:-0}" = 1 ]]; then
+  echo 'PASS: signed candidate only; notarization still required; DO NOT DISTRIBUTE'
+else
+  echo 'PASS: macOS ARM64 DMG and ZIP, verified signatures, no updater feed'
+fi

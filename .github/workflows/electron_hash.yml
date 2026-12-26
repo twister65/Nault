@@ -57,6 +57,10 @@ jobs:
         run: |
           node --test scripts/test-npm-install-policy.test.cjs
           npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
+      - name: Test macOS notarization retry protocol offline
+        if: runner.os == 'Linux'
+        shell: bash
+        run: bash scripts/test-macos-notarization.sh
       - name: Verify tar APIs used by native build tooling
         run: node scripts/test-build-dependencies.cjs
       - name: Build Desktop renderer and main process
@@ -75,7 +79,7 @@ jobs:
         run: node scripts/verify-linux-update-feed.cjs
       - name: Verify asset filename order and updater manifest
         run: node scripts/verify-release-asset-order.cjs
-      # Sign the exact native artifacts on the runners that built them.
+      # Attest exact final artifacts; macOS is attested only after notarization.
       # PR previews do not mint or publish attestations.
       - name: Attest Windows installer provenance (SLSA)
         if: runner.os == 'Windows' && startsWith(github.ref, 'refs/tags/v')
@@ -142,8 +146,6 @@ jobs:
     timeout-minutes: 90
     permissions:
       contents: read
-      id-token: write
-      attestations: write
     env:
       CI: 'true'
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -183,34 +185,29 @@ jobs:
         env:
           CSC_FOR_PULL_REQUEST: 'true'
         run: npm run desktop:macos:arm64 -- --no-launch
-      - name: Sign, notarize and verify ARM64 release
+      - name: Build and verify signed ARM64 candidate (not for distribution)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           NAULT_MACOS_SIGNED: '1'
+          NAULT_MACOS_SIGN_ONLY: '1'
           CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
-          APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY }}
-          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
-          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
         shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          key_dir="$(mktemp -d "$RUNNER_TEMP/nault-notary.XXXXXX")"
-          trap 'rm -rf "$key_dir"' EXIT
-          export APPLE_API_KEY="$key_dir/AuthKey.p8"
-          printf '%s' "$APPLE_API_KEY_BASE64" | base64 -D > "$APPLE_API_KEY"
-          unset APPLE_API_KEY_BASE64
-          test -s "$APPLE_API_KEY"
-          npm run desktop:macos:arm64 -- --no-launch
-      - name: Attest macOS ARM64 package provenance (SLSA)
+        run: npm run desktop:macos:arm64 -- --no-launch
+      - name: Preserve signed candidate before Apple submission
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        uses: actions/upload-artifact@v7
         with:
-          subject-path: |
+          name: macos-signed-candidate-NOT-FOR-DISTRIBUTION
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+          compression-level: 0
+          path: |
             desktop-app/build-macos-arm64/Nault-macOS-*-arm64-experimental.dmg
             desktop-app/build-macos-arm64/Nault-macOS-*-arm64-experimental.zip
       - name: Upload experimental macOS ARM64 packages only
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v7
         with:
           name: desktop-macos-arm64
@@ -255,11 +252,48 @@ jobs:
         run: |
           node --test scripts/test-npm-install-policy.test.cjs
           npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
-      - name: Sign, notarize and verify ARM64 release
+      - name: Build and verify signed ARM64 candidate (not for distribution)
         env:
           NAULT_MACOS_SIGNED: '1'
+          NAULT_MACOS_SIGN_ONLY: '1'
           CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+        shell: bash
+        run: npm run desktop:macos:arm64 -- --no-launch
+      - name: Preserve signed candidate before Apple submission
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-signed-candidate-NOT-FOR-DISTRIBUTION
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+          compression-level: 0
+          path: |
+            desktop-app/build-macos-arm64/Nault-macOS-*-arm64-experimental.dmg
+            desktop-app/build-macos-arm64/Nault-macOS-*-arm64-experimental.zip
+
+  macos-notarization-submit:
+    name: macOS ARM64 Submit to Apple
+    needs: [macos-arm64-release, macos-notarization-validation]
+    if: ${{ !cancelled() && ((startsWith(github.ref, 'refs/tags/v') && needs.macos-arm64-release.result == 'success') || needs.macos-notarization-validation.result == 'success') }}
+    environment: macos-release
+    runs-on: macos-15
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-nault-toolchain
+        with:
+          cache: ''
+      - uses: actions/download-artifact@v8
+        with:
+          name: macos-signed-candidate-NOT-FOR-DISTRIBUTION
+          path: desktop-app/build-macos-arm64
+      - name: Submit DMG and record Apple submission ID
+        env:
           APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY }}
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
@@ -273,16 +307,92 @@ jobs:
           printf '%s' "$APPLE_API_KEY_BASE64" | base64 -D > "$APPLE_API_KEY"
           unset APPLE_API_KEY_BASE64
           test -s "$APPLE_API_KEY"
-          npm run desktop:macos:arm64 -- --no-launch
-      - name: Upload verified notarized validation packages
+          bash scripts/notarize-macos-arm64.sh submit
+      - name: Preserve submission receipt for retries
         uses: actions/upload-artifact@v7
         with:
-          name: notarized-macos-arm64-validation
+          name: macos-notary-receipt
+          path: notary-receipt.json
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+
+  macos-notarization-finalize:
+    name: macOS ARM64 Await Apple and verify
+    needs: macos-notarization-submit
+    environment: macos-release
+    runs-on: macos-15
+    timeout-minutes: 55
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-nault-toolchain
+        with:
+          cache: ''
+      - uses: actions/download-artifact@v8
+        with:
+          name: macos-signed-candidate-NOT-FOR-DISTRIBUTION
+          path: desktop-app/build-macos-arm64
+      - uses: actions/download-artifact@v8
+        with:
+          name: macos-notary-receipt
+          path: .
+      - name: Check existing submission and staple accepted packages
+        env:
+          APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          key_dir="$(mktemp -d "$RUNNER_TEMP/nault-notary.XXXXXX")"
+          trap 'rm -rf "$key_dir"' EXIT
+          export APPLE_API_KEY="$key_dir/AuthKey.p8"
+          printf '%s' "$APPLE_API_KEY_BASE64" | base64 -D > "$APPLE_API_KEY"
+          unset APPLE_API_KEY_BASE64
+          test -s "$APPLE_API_KEY"
+          bash scripts/notarize-macos-arm64.sh finalize
+      - name: Require accepted Apple tickets, Developer ID and Gatekeeper
+        env:
+          NAULT_MACOS_SIGNED: '1'
+          NAULT_MACOS_SIGN_ONLY: '0'
+        shell: bash
+        run: bash scripts/verify-macos-arm64-release.sh
+      - name: Upload verified notarized packages only
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && 'desktop-macos-arm64' || 'notarized-macos-arm64-validation' }}
           if-no-files-found: error
           retention-days: 7
+          overwrite: true
           path: |
             desktop-app/build-macos-arm64/Nault-macOS-*-arm64-experimental.dmg
             desktop-app/build-macos-arm64/Nault-macOS-*-arm64-experimental.zip
+
+  macos-notarization-attest:
+    name: Attest finalized macOS ARM64 packages
+    needs: macos-notarization-finalize
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: desktop-macos-arm64
+          path: verified-macos
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: |
+            verified-macos/Nault-macOS-*-arm64-experimental.dmg
+            verified-macos/Nault-macOS-*-arm64-experimental.zip
 
   linux-install-smoke:
     name: Install / remove native package (${{ matrix.distro }})
@@ -336,9 +446,9 @@ jobs:
 
   release-preview:
     name: Verify and preview OS-grouped downloads
-    needs: [release, macos-arm64-release]
+    needs: [release, macos-arm64-release, macos-notarization-attest]
     # A tag requires all platforms; fork/draft PRs can still preview Windows/Linux.
-    if: ${{ !cancelled() && needs.release.result == 'success' && (needs.macos-arm64-release.result == 'success' || (!startsWith(github.ref, 'refs/tags/v') && needs.macos-arm64-release.result == 'skipped')) }}
+    if: ${{ !cancelled() && needs.release.result == 'success' && ((startsWith(github.ref, 'refs/tags/v') && needs.macos-arm64-release.result == 'success' && needs.macos-notarization-attest.result == 'success') || (!startsWith(github.ref, 'refs/tags/v') && (needs.macos-arm64-release.result == 'success' || needs.macos-arm64-release.result == 'skipped'))) }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read

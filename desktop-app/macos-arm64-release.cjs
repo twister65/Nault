@@ -31,6 +31,8 @@ module.exports = {
   forceCodeSigning: signed,
   npmRebuild: false,
   publish: null,
+  // The outer DMG is the single Apple submission; the app ticket also covers the ZIP.
+  dmg: { ...build.dmg, sign: signed },
   mac: {
     ...build.mac,
     target: [
@@ -38,7 +40,7 @@ module.exports = {
       { target: 'zip', arch: ['arm64'] }
     ],
     artifactName: 'Nault-macOS-${version}-${arch}-experimental.${ext}',
-    ...(signed ? { hardenedRuntime: true, notarize: true } : {
+    ...(signed ? { hardenedRuntime: true, notarize: false } : {
       identity: '-', hardenedRuntime: false, notarize: false
     })
   }
