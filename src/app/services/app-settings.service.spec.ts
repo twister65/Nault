@@ -2,6 +2,7 @@ import { expect, vi } from "vitest";
 import { ComponentTestModule, isolateConstructorIO } from '../../testing/component-test.module';
 import { TestBed, inject } from '@angular/core/testing';
 
+import { environment } from '../../environments/environment';
 import { AppSettingsService } from './app-settings.service';
 import { DEFAULT_REPRESENTATIVE } from './default-representative';
 
@@ -78,6 +79,26 @@ describe('AppSettingsService', () => {
                 localStorage.removeItem('nanovault-rpc-local-nodes');
             else
                 localStorage.setItem('nanovault-rpc-local-nodes', localNodes);
+        }
+    }));
+
+    it('normalizes restored and imported local PoW settings in the remote-only profile', inject([AppSettingsService], (service: AppSettingsService) => {
+        const saved = localStorage.getItem(service.storeKey);
+        const original = environment.localPow;
+        environment.localPow = false;
+        try {
+            localStorage.setItem(service.storeKey, JSON.stringify({ ...service.settings, powSource: 'clientCPU' }));
+            service.loadAppSettings('fr-FR');
+            expect(service.settings.powSource).toBe('best');
+            expect(JSON.parse(localStorage.getItem(service.storeKey)!).powSource).toBe('best');
+            service.setAppSettings({ powSource: 'clientWebGL' });
+            expect(service.settings.powSource).toBe('best');
+            service.setAppSetting('powSource', 'nanoTo');
+            expect(service.settings.powSource).toBe('nanoTo');
+        } finally {
+            environment.localPow = original;
+            if (saved === null) localStorage.removeItem(service.storeKey);
+            else localStorage.setItem(service.storeKey, saved);
         }
     }));
 

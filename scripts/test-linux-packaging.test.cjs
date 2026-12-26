@@ -168,11 +168,23 @@ test('macOS ARM64 camera experiment stays isolated from production releases', ()
   assert.match(localBuild, /--config desktop-app\/macos-arm64-release\.cjs --mac dmg zip --arm64 --publish never/);
   assert.match(localBuild, /CSC_IDENTITY_AUTO_DISCOVERY=false/);
   assert.match(localBuild, /bash scripts\/verify-macos-arm64-release\.sh[\s\S]*if \[\[ "\$launch" = 1 \]\]; then[\s\S]*open "\$app"/);
-  assert.match(job.steps.find(step => step.name?.startsWith('Attest macOS')).if, /refs\/tags\/v/);
+  const submission = releaseJobs['macos-notarization-submit'];
+  const finalization = releaseJobs['macos-notarization-finalize'];
+  const attestation = releaseJobs['macos-notarization-attest'];
+  assert.deepEqual(submission.needs, ['macos-arm64-release', 'macos-notarization-validation']);
+  assert.equal(finalization.needs, 'macos-notarization-submit');
+  assert.match(finalization.if, /!cancelled\(\).*needs\.macos-notarization-submit\.result == 'success'/);
+  assert.ok(finalization.steps.some(step => step.name === 'Require accepted Apple tickets, Developer ID and Gatekeeper'));
+  assert.equal(attestation['runs-on'], 'ubuntu-24.04');
+  assert.equal(attestation.needs, 'macos-notarization-finalize');
+  assert.match(attestation.if, /refs\/tags\/v/);
+  assert.match(attestation.if, /needs\.macos-notarization-finalize\.result == 'success'/);
+  assert.ok(attestation.steps.some(step => step.uses?.startsWith('actions/attest@')));
   const preview = releaseJobs['release-preview'];
-  assert.deepEqual(preview.needs, ['release', 'macos-arm64-release']);
+  assert.deepEqual(preview.needs, ['release', 'macos-arm64-release', 'macos-notarization-attest']);
   assert.match(preview.if, /needs\.macos-arm64-release\.result == 'success'/);
   assert.match(preview.if, /needs\.macos-arm64-release\.result == 'skipped'/);
+  assert.match(preview.if, /needs\.macos-notarization-attest\.result == 'success'/);
   assert.doesNotMatch(JSON.stringify(job), /macos-[^\s]+-intel|--x64|x86_64/);
   const verifier = fs.readFileSync('scripts/verify-macos-arm64-release.sh', 'utf8');
   assert.match(verifier, /codesign --verify --deep --strict/);
@@ -303,9 +315,46 @@ test('release assembler verifies experimental ARM64 packages and rejects missing
     assert.ok(names.includes(dmg) && names.includes(zip));
     assert.ok(!names.some(name => name.startsWith('latest-mac')));
     const releaseNotes = fs.readFileSync(notes, 'utf8');
-    assert.match(releaseNotes, /ad-hoc signed, not notarized/);
+    assert.match(releaseNotes, /Developer ID signed and notarized/);
+    assert.doesNotMatch(releaseNotes, /ad-hoc signed, not notarized/);
+    const preview = assemble('mac-preview', '', true);
+    assert.equal(preview.status, 0, preview.stderr + preview.stdout);
+    const previewNotes = fs.readFileSync(notes, 'utf8');
+    assert.match(previewNotes, /ad-hoc signed, not notarized/);
+    assert.doesNotMatch(previewNotes, /Developer ID signed and notarized/);
     assert.match(releaseNotes, /No Intel \(x64\) Desktop package and no automatic macOS updates/);
     const sums = fs.readFileSync(path.join(root, 'with-mac', 'SHA256SUMS'), 'utf8');
     assert.ok(sums.includes(dmg) && sums.includes(zip));
   } finally { fs.rmSync(root, {recursive: true, force: true}); }
+});
+
+test('Developer ID packages require a SHA-1 signer, camera entitlement, no microphone, and remote-only PoW', async (t) => {
+  const configPath = require.resolve('../desktop-app/macos-arm64-release.cjs');
+  const saved = process.env.NAULT_MACOS_SIGNED;
+  try {
+    process.env.NAULT_MACOS_SIGNED = '1';
+    delete require.cache[configPath];
+    const signed = require(configPath);
+    assert.equal(signed.mac.hardenedRuntime, true);
+    assert.equal(typeof signed.mac.sign, 'function');
+    await assert.rejects(signed.mac.sign({ identity: 'Developer ID Application: Example É' }), /SHA-1 fingerprint/);
+    await assert.rejects(signed.mac.sign({ identity: '-' }), /SHA-1 fingerprint/);
+    const signer = require('app-builder-lib/out/codeSign/macCodeSign');
+    const stub = t.mock.method(signer, 'sign', async () => {});
+    const opts = { identity: 'A'.repeat(40), identityValidation: false, keychain: '/tmp/test.keychain', hardenedRuntime: true };
+    await signed.mac.sign(opts);
+    assert.equal(stub.mock.callCount(), 1);
+    assert.equal(stub.mock.calls[0].arguments[0], opts);
+    assert.equal(signed.mac.entitlements, 'desktop-app/entitlements.macos.plist');
+    const plist = fs.readFileSync(signed.mac.entitlements, 'utf8');
+    assert.match(plist, /<key>com\.apple\.security\.device\.camera<\/key>\s*<true\/>/);
+    assert.doesNotMatch(plist, /com\.apple\.security\.device\.(microphone|audio-input)/);
+    const verifier = fs.readFileSync('scripts/verify-macos-arm64-release.sh', 'utf8');
+    assert.match(verifier, /Print :com\.apple\.security\.device\.camera/);
+    assert.match(verifier, /Remote-only PoW index required/);
+  } finally {
+    if (saved === undefined) delete process.env.NAULT_MACOS_SIGNED;
+    else process.env.NAULT_MACOS_SIGNED = saved;
+    delete require.cache[configPath];
+  }
 });

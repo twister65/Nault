@@ -46,8 +46,23 @@ node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop
 node scripts/test-ledger-bluetooth.js
 
 echo '=== Package ARM64 DMG and ZIP (includes Swift helper compilation) ==='
-CSC_IDENTITY_AUTO_DISCOVERY=false npx --no-install electron-builder \
+if [[ "${NAULT_MACOS_SIGNED:-0}" = 1 ]]; then
+  : "${CSC_LINK:?Missing signing certificate}"
+  : "${CSC_KEY_PASSWORD:?Missing certificate password}"
+  # A signed candidate is deliberately NOT a distributable release yet.
+  [[ "$launch" = 0 && "${NAULT_MACOS_SIGN_ONLY:-0}" = 1 ]] || {
+    echo 'Signed builds require NAULT_MACOS_SIGN_ONLY=1 and --no-launch.' >&2
+    exit 2
+  }
+  export CSC_IDENTITY_AUTO_DISCOVERY=true
+  unset CSC_FOR_PULL_REQUEST
+else
+  export CSC_IDENTITY_AUTO_DISCOVERY=false
+fi
+npx --no-install electron-builder \
   --config desktop-app/macos-arm64-release.cjs --mac dmg zip --arm64 --publish never
+
+unset CSC_LINK CSC_KEY_PASSWORD
 
 echo '=== Verify app, archive contents, signatures and native modules ==='
 bash scripts/verify-macos-arm64-release.sh

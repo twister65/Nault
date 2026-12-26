@@ -2,6 +2,7 @@ import { expect, type Mock, vi } from "vitest";
 import { ComponentTestModule, isolateConstructorIO } from '../../../testing/component-test.module';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 
+import { environment } from '../../../environments/environment';
 import { ConfigureAppComponent } from './configure-app.component';
 import { PoWVaultUnlockError } from '../../services/pow-api-key-vault.service';
 import { WebsocketService } from '../../services/websocket.service';
@@ -25,6 +26,17 @@ describe('ConfigureAppComponent', () => {
         fixture = TestBed.createComponent(ConfigureAppComponent);
         component = fixture.componentInstance;
         // Constructor smoke test; lifecycle scenarios supply explicit inputs and I/O mocks.
+    });
+
+    it('offers only remote PoW sources in the remote-only profile', () => {
+        const original = environment.localPow;
+        environment.localPow = false;
+        try {
+            const remote = TestBed.createComponent(ConfigureAppComponent);
+            expect(remote.componentInstance.powOptions.map(option => option.value)).toEqual(['best', 'nanoTo', 'server', 'custom']);
+        } finally {
+            environment.localPow = original;
+        }
     });
 
     // Angular can capture ngOnInit before the instance spy is installed.

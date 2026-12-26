@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { secureEndpoint } from './endpoint-policy';
 import { DEFAULT_REPRESENTATIVE } from './default-representative';
 import officialNodeRegistry from '../../assets/nodes.json';
@@ -8,6 +9,9 @@ import { TranslocoService, getBrowserCultureLang, getBrowserLang } from '@jsvers
 
 export type WalletStore = 'localStorage'|'none';
 export type PoWSource = 'server'|'clientCPU'|'clientWebGL'|'best'|'custom'|'nanoTo';
+export function normalizePoWSource(source: PoWSource): PoWSource {
+  return !environment.localPow && (source === 'clientCPU' || source === 'clientWebGL') ? 'best' : source;
+}
 export type LedgerConnectionType = 'usb'|'bluetooth';
 
 export interface RpcServerOption {
@@ -267,6 +271,11 @@ export class AppSettingsService {
       settings = { ...this.settings, ...safeSettings };
     }
     this.settings = Object.assign(this.settings, settings);
+    const normalizedPoW = normalizePoWSource(this.settings.powSource);
+    if (normalizedPoW !== this.settings.powSource) {
+      this.settings.powSource = normalizedPoW;
+      this.saveAppSettings();
+    }
     // Migrate old cleartext preferences only AFTER applying their saved
     // non-secret fields. Never overwrite the user's selected RPC with defaults.
     if (legacyCustomAuthRequired) this.saveAppSettings();
@@ -433,6 +442,7 @@ export class AppSettingsService {
   }
 
   saveAppSettings() {
+    this.settings.powSource = normalizePoWSource(this.settings.powSource);
     // Never persist RPC Authorization credentials, including legacy imports.
     const { serverAuth: _credential, ...safeSettings } = this.settings;
     localStorage.setItem(this.storeKey, JSON.stringify(safeSettings));

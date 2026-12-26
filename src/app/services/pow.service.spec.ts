@@ -2,6 +2,7 @@ import { expect, vi } from "vitest";
 import { ComponentTestModule, isolateConstructorIO } from '../../testing/component-test.module';
 import { TestBed, inject } from '@angular/core/testing';
 
+import { environment } from '../../environments/environment';
 import { PowService, workState } from './pow.service';
 import { AppSettingsService } from './app-settings.service';
 import { RpcNodeRankingService } from './rpc-node-ranking.service';
@@ -341,6 +342,54 @@ describe('PowService', () => {
         expect(app.settings.serverAPI).toBe('https://rpc.nano.to/');
         expect(app.settings.powSource).toBe('server');
         expect(switchRpc).not.toHaveBeenCalled();
+    }));
+
+    it('uses only remote PoW in the notarized profile, including old local selections', inject([PowService, AppSettingsService, PoWApiKeyVaultService], async (pow: PowService, app: AppSettingsService, vault: PoWApiKeyVaultService) => {
+        const original = environment.localPow;
+        environment.localPow = false;
+        try {
+            vault.lock();
+            app.settings.serverName = 'twister32-rsnano';
+            app.settings.serverAPI = 'https://twister32.changeip.net/proxy';
+            app.settings.serverAuth = null;
+            const generate = vi.spyOn(pow, 'getHashServer').mockResolvedValue('0123456789ABCDEF');
+            const gpu = vi.spyOn(pow, 'getHashWebGL');
+            const cpu = vi.spyOn(pow, 'getHashCPUWorker');
+            for (const [source, hash] of [['clientCPU', 'A'], ['clientWebGL', 'B']] as const) {
+                app.settings.powSource = source;
+                await expect(pow.getPow(hash.repeat(64), 1)).resolves.toMatchObject({ state: workState.success });
+                expect(app.settings.powSource).toBe('best');
+            }
+            expect(generate).toHaveBeenCalledWith('A'.repeat(64), 1, 'https://twister32.changeip.net/pow', 30000);
+            generate.mockResolvedValue(null);
+            for (const [source, hash] of [['best', 'C'], ['server', 'D'], ['nanoTo', 'E']] as const) {
+                app.settings.powSource = source;
+                await expect(pow.getPow(hash.repeat(64), 1)).rejects.toMatchObject({ state: workState.error });
+            }
+            expect(cpu).not.toHaveBeenCalled();
+            expect(gpu).not.toHaveBeenCalled();
+            expect(pow.hasWorkerSupport()).toBe(false);
+            expect(pow.hasWebGLSupport()).toBe(false);
+            await expect(pow.getHashCPUSync('F'.repeat(64))).rejects.toBe(workState.error);
+            await expect(pow.getHashCPUWorker('F'.repeat(64), 1)).rejects.toBe(workState.error);
+            await expect(pow.getHashWebGL('F'.repeat(64), 1)).rejects.toBe(workState.error);
+        } finally {
+            environment.localPow = original;
+        }
+    }));
+
+    it('does not contact explicitly local work endpoints in the remote-only profile', inject([PowService], async (pow: PowService) => {
+        const original = environment.localPow;
+        environment.localPow = false;
+        try {
+            const api = vi.spyOn((pow as any).api, 'workGenerate');
+            for (const endpoint of ['http://localhost:7076', 'http://127.0.0.1:7076', 'http://[::1]:7076']) {
+                await expect(pow.getHashServer('A'.repeat(64), 1, endpoint)).resolves.toBeNull();
+            }
+            expect(api).not.toHaveBeenCalled();
+        } finally {
+            environment.localPow = original;
+        }
     }));
 
     it('never uses WebGL or unreliable RPC PoW alternatives on Android PWA', inject([PowService, AppSettingsService, PoWApiKeyVaultService], async (pow: PowService, app: AppSettingsService, vault: PoWApiKeyVaultService) => {
