@@ -27,6 +27,26 @@ html.mac-native-vibrancy body.light-mode {
   --mac-content-solid: #fff;
 }
 
+// Until the native appearance has caught up with the wallet theme (or
+// if IPC fails), avoid dark-on-dark or light-on-light navigation labels.
+// Theme-matched material retains its zero-opacity CSS veil.
+@media (prefers-color-scheme: dark) {
+  html.mac-native-vibrancy body.light-mode {
+    --mac-nav-tint: var(--mac-nav-solid);
+  }
+  html.mac-native-titlebar.mac-native-vibrancy body.light-mode #nault-mac-titlebar {
+    color: var(--mac-titlebar-text);
+  }
+}
+@media (prefers-color-scheme: light) {
+  html.mac-native-vibrancy body:not(.light-mode) {
+    --mac-nav-tint: var(--mac-nav-solid);
+  }
+  html.mac-native-titlebar.mac-native-vibrancy body:not(.light-mode) #nault-mac-titlebar {
+    color: var(--mac-titlebar-text);
+  }
+}
+
 // A positive Chromium accessibility signal is an independent opaque fallback.
 // A missing media feature must not override the fail-closed native preference.
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {

@@ -93,3 +93,19 @@ test('fullscreen control is scoped to the trusted macOS wallet and uses native s
   assert.match(markup, /data-fullscreen-icon="exit"/);
   assert.match(markup, /\(click\)="toggleMacVibrantFullscreen\(\)"/);
 });
+
+test('native theme follows the wallet classes with trusted two-value IPC only', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+  const main = read('desktop-app/src/desktop-app.ts');
+  const preload = read('desktop-app/src/preload.ts');
+  assert.match(main, /ipcMain\.handle\('app-mac-theme', \(event, theme: unknown\) => \{\s+if \(process\.platform !== 'darwin' \|\| !isTrustedLedgerSender\(event\)\)/);
+  assert.match(main, /if \(theme !== 'light' && theme !== 'dark'\) throw/);
+  assert.match(main, /nativeTheme\.themeSource = theme/);
+  assert.match(preload, /document\.body\.classList\.contains\('light-mode'\)/);
+  assert.match(preload, /document\.body\.classList\.contains\('dark-mode'\)/);
+  assert.match(preload, /ipcRenderer\.invoke\('app-mac-theme', mode\)/);
+  assert.match(preload, /attributeFilter: \['class'\]/);
+  assert.match(main, /previousDark !== dark/);
+});

@@ -16,12 +16,13 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
   await expect(root).not.toHaveClass(/mac-native-vibrancy/);
   await expect(page.locator('.mac-vibrancy-fullscreen-control')).toHaveCount(0);
   const cdp = await page.context().newCDPSession(page);
-  const media = async (reduced: boolean, contrast: boolean) => {
+  const media = async (reduced: boolean, contrast: boolean, light = false) => {
     await cdp.send('Emulation.setEmulatedMedia', {
       features: [
         { name: 'prefers-reduced-transparency', value: reduced ? 'reduce' : 'no-preference' },
         { name: 'prefers-contrast', value: contrast ? 'more' : 'no-preference' },
-        { name: 'forced-colors', value: 'none' }
+        { name: 'forced-colors', value: 'none' },
+        { name: 'prefers-color-scheme', value: light ? 'light' : 'dark' }
       ]
     });
   };
@@ -36,6 +37,7 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
   const titlebar = page.locator('#nault-mac-titlebar');
   await expect(titlebar).toBeVisible();
   for (const light of [false, true]) {
+    await media(false, false, light);
     await page.locator('body').evaluate((el, lightMode) => {
       el.classList.toggle('light-mode', lightMode);
       el.classList.toggle('dark-mode', !lightMode);
@@ -59,7 +61,7 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
     await expect(accountPicker).toHaveCSS('background-color', 'rgb(44, 45, 57)');
     await expect(search).toHaveCSS('background-color', solid);
     for (const [reduced, contrast] of [[true, false], [false, true], [true, true]]) {
-      await media(reduced, contrast);
+      await media(reduced, contrast, light);
       await expect(sidebar).toHaveCSS('background-color', solid);
       expect(await sidebar.evaluate(el => getComputedStyle(el, '::-webkit-scrollbar-track').backgroundColor)).toBe(solid);
       await expect(toolbar).toHaveCSS('background-color', solid);
@@ -69,7 +71,11 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
       await expect(balanceCard).toHaveCSS('background-color', light ? 'rgb(239, 246, 254)' : 'rgb(47, 50, 65)');
       await expect(page.locator('body')).toHaveCSS('background-color', wallet);
     }
-    await media(false, false);
+    await media(false, false, !light);
+    await expect(sidebar).toHaveCSS('background-color', solid);
+    await expect(titlebar).toHaveCSS('background-color', solid);
+    await media(false, false, light);
+    await expect(sidebar).toHaveCSS('background-color', tint);
   }
   await page.setViewportSize({ width: 850, height: 720 });
   await expect(toolbar).toHaveCSS('top', '36px');

@@ -342,6 +342,17 @@ function macVibrancyEnabled(): boolean {
   }
 }
 
+// Sync only this app's appearance with the wallet's saved light/dark theme.
+// No system-wide preference changes or renderer-selected arbitrary values.
+ipcMain.handle('app-mac-theme', (event, theme: unknown) => {
+  if (process.platform !== 'darwin' || !isTrustedLedgerSender(event)) {
+    throw new Error('Untrusted macOS theme request');
+  }
+  if (theme !== 'light' && theme !== 'dark') throw new Error('Unsupported macOS theme');
+  if (nativeTheme.themeSource !== theme) nativeTheme.themeSource = theme;
+  return true;
+});
+
 // Read-only preference; the same trusted local main-frame check as other IPC.
 ipcMain.handle('app-mac-vibrancy', event => {
   if (!isTrustedLedgerSender(event)) throw new Error('Untrusted appearance request');
@@ -449,10 +460,12 @@ ipcMain.handle('app-mac-toggle-vibrant-fullscreen', event => {
 function configureMacAppearance(win: BrowserWindow): void {
   if (process.platform !== 'darwin') return;
   let previous: boolean | undefined;
+  let previousDark: boolean | undefined;
   const refresh = () => {
     if (win.isDestroyed()) return;
     const enabled = macVibrancyEnabled();
-    if (previous !== enabled) {
+    const dark = nativeTheme.shouldUseDarkColors;
+    if (previous !== enabled || previousDark !== dark) {
       if (enabled) {
         win.setVibrancy('menu');
         win.setBackgroundColor('#00000000');
@@ -462,6 +475,7 @@ function configureMacAppearance(win: BrowserWindow): void {
         win.setVibrancy(null);
       }
       previous = enabled;
+      previousDark = dark;
       log.info('[macOS Vibrancy] Material ' + (enabled ? 'enabled' : 'disabled'));
     }
     if (isTrustedWalletURL(win.webContents.getURL())) {

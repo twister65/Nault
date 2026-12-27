@@ -87,6 +87,16 @@ Both modes hide the dedicated title strip, respect accessibility, and do not
 persist fullscreen bounds. The visual effect in simple fullscreen must be
 confirmed on the physical Mac; this is not a screenshot or wallpaper workaround.
 
+## Light and dark appearance synchronization
+
+The wallet's existing saved light/night mode now drives Electron's native
+application appearance on macOS, through a two-value IPC from the isolated
+preload. This includes the native material, titlebar, menus and floating About
+panel; macOS system-wide appearance is not changed. The native material remains
+unveiled when the theme matches. During an appearance mismatch, the sidebar
+and titlebar temporarily use their opaque theme palette to preserve legibility.
+Reduced transparency and increased contrast still take precedence.
+
 ## Validation before merge
 
 - Run `node --test scripts/test-macos-vibrancy.test.cjs` and the normal desktop

@@ -22,6 +22,21 @@ if (process.platform === 'darwin' && process.isMainFrame) {
     title.textContent = 'Nault';
     titlebar.appendChild(title);
     document.body.prepend(titlebar);
+    // The Angular theme class is also the source of truth for the native
+    // app appearance. Keep the IPC in the isolated preload; no new renderer API.
+    let requestedTheme: 'light' | 'dark' | undefined;
+    const syncNativeTheme = () => {
+      const mode = document.body.classList.contains('light-mode') ? 'light' :
+        document.body.classList.contains('dark-mode') ? 'dark' : undefined;
+      if (!mode || mode === requestedTheme) return;
+      requestedTheme = mode;
+      void ipcRenderer.invoke('app-mac-theme', mode).catch(() => {
+        if (requestedTheme === mode) requestedTheme = undefined;
+      });
+    };
+    const themeObserver = new MutationObserver(syncNativeTheme);
+    themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    syncNativeTheme();
     ipcRenderer.on('app-mac-titlebar-state', (_event, state: unknown) => {
       if (!state || typeof state !== 'object') return;
       const value = state as { title?: unknown; fullscreen?: unknown; simpleFullscreen?: unknown; nativeFullscreen?: unknown; label?: unknown };
