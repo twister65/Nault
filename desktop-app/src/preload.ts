@@ -9,7 +9,22 @@ if (process.platform === 'darwin' && process.isMainFrame) {
   const apply = (enabled: unknown) => {
     document.documentElement.classList.toggle('mac-native-vibrancy', enabled === true);
   };
+  // Reserve native traffic-light space even if accessibility disables material.
+  document.documentElement?.classList.add('mac-native-titlebar');
   document.addEventListener('DOMContentLoaded', () => {
+    document.documentElement.classList.add('mac-native-titlebar');
+    const titlebar = document.createElement('div');
+    titlebar.id = 'nault-mac-titlebar';
+    const title = document.createElement('span');
+    title.textContent = 'Nault';
+    titlebar.appendChild(title);
+    document.body.prepend(titlebar);
+    ipcRenderer.on('app-mac-titlebar-state', (_event, state: unknown) => {
+      if (!state || typeof state !== 'object') return;
+      const value = state as { title?: unknown; fullscreen?: unknown };
+      if (typeof value.title === 'string') title.textContent = value.title;
+      document.documentElement.classList.toggle('mac-native-fullscreen', value.fullscreen === true);
+    });
     ipcRenderer.on('app-mac-vibrancy-changed', (_event, enabled: unknown) => {
       revision++;
       apply(enabled);

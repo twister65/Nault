@@ -19,9 +19,10 @@ test('other platforms are always opaque', () => {
 
 test('native macOS compositor is initialized with vibrancy and an opaque bootstrap', () => {
   assert.deepEqual(macVibrancyWindowOptions('darwin'), {
-    titleBarStyle: 'default',
-    vibrancy: 'sidebar',
-    visualEffectState: 'followWindow',
+    titleBarStyle: 'hiddenInset',
+    titleBarOverlay: true,
+    vibrancy: 'menu',
+    visualEffectState: 'active',
     backgroundColor: '#19191B'
   });
   assert.equal('transparent' in macVibrancyWindowOptions('darwin'), false);
@@ -35,6 +36,7 @@ const { macAboutDocument, macAboutWindowOptions } = require('../desktop-app/src/
 test('floating About uses native popover and has no wallet session, preload or scripts', () => {
   const options = macAboutWindowOptions();
   assert.equal(options.vibrancy, 'popover');
+  assert.equal(options.visualEffectState, 'active');
   assert.equal(options.titleBarStyle, 'hiddenInset');
   assert.equal(options.show, false);
   assert.equal(options.backgroundColor, '#19191B');

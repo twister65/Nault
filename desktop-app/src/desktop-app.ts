@@ -190,7 +190,7 @@ class AppUpdater {
       if (isNativeLinuxPackage && !hasGraphicalElevation()) {
         log.warn('Native Linux update requires a graphical privilege helper (pkexec).');
         showUpdateErrors = false;
-        mainWindow?.setTitle(`Nault - ${autoUpdater.currentVersion}`);
+        setWalletTitle(mainWindow, `Nault - ${autoUpdater.currentVersion}`);
         const t = desktopLabels(applicationMenuLocale ?? app.getLocale());
         void dialog.showMessageBox({
           type: 'error', buttons: [t.ok], title: t.updateError,
@@ -212,7 +212,7 @@ class AppUpdater {
       manualUpdateCheck = false;
       showUpdateErrors = false;
       updatePromptOpen = false;
-      mainWindow?.setTitle(`Nault - ${autoUpdater.currentVersion}`);
+      setWalletTitle(mainWindow, `Nault - ${autoUpdater.currentVersion}`);
       if (!shouldNotify) return; // Keep automatic checks silent on network errors.
       const t = desktopLabels(applicationMenuLocale ?? app.getLocale());
       void dialog.showMessageBox({
@@ -405,6 +405,22 @@ function showMacAboutWindow(): void {
   });
 }
 
+// Public window chrome state is sent only to the trusted wallet document.
+function sendMacTitlebarState(win: BrowserWindow): void {
+  if (process.platform !== 'darwin' || win.isDestroyed() ||
+      !isTrustedWalletURL(win.webContents.getURL())) return;
+  win.webContents.send('app-mac-titlebar-state', {
+    title: win.getTitle(),
+    fullscreen: win.isFullScreen()
+  });
+}
+
+function setWalletTitle(win: BrowserWindow | null, title: string): void {
+  if (!win || win.isDestroyed()) return;
+  win.setTitle(title);
+  sendMacTitlebarState(win);
+}
+
 function configureMacAppearance(win: BrowserWindow): void {
   if (process.platform !== 'darwin') return;
   let previous: boolean | undefined;
@@ -413,7 +429,7 @@ function configureMacAppearance(win: BrowserWindow): void {
     const enabled = macVibrancyEnabled();
     if (previous !== enabled) {
       if (enabled) {
-        win.setVibrancy('sidebar');
+        win.setVibrancy('menu');
         win.setBackgroundColor('#00000000');
       } else {
         // Cover the native layer before removing it, including on startup.
@@ -430,6 +446,8 @@ function configureMacAppearance(win: BrowserWindow): void {
   nativeTheme.on('updated', refresh);
   win.on('focus', refresh);
   win.webContents.on('did-finish-load', refresh);
+  win.on('enter-full-screen', () => sendMacTitlebarState(win));
+  win.on('leave-full-screen', () => sendMacTitlebarState(win));
   win.once('closed', () => nativeTheme.removeListener('updated', refresh));
   refresh();
 
@@ -543,7 +561,7 @@ function createWindow () {
   });
 
   currentWindow.webContents.on('did-finish-load', function () {
-    currentWindow.setTitle(`Nault - ${autoUpdater.currentVersion}`);
+    setWalletTitle(currentWindow, `Nault - ${autoUpdater.currentVersion}`);
   });
 
   const menuTemplate = getApplicationMenu();
@@ -561,7 +579,7 @@ function sendStatusToWindow(progressObj: { bytesPerSecond: number; percent: numb
   // sending message to ipcRenderer can be done as well but not sure where and how to display it
   // using the title bar instead
   // mainWindow.webContents.send('downloading', Math.round(progressObj.percent));
-  mainWindow?.setTitle(`Nault - ${autoUpdater.currentVersion} - Downloading Update: ${Math.round(progressObj.percent)} %`);
+  setWalletTitle(mainWindow, `Nault - ${autoUpdater.currentVersion} - Downloading Update: ${Math.round(progressObj.percent)} %`);
 }
 
 // run only one app

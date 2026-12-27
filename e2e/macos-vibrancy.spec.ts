@@ -25,18 +25,28 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
     });
   };
   await media(false, false);
-  await root.evaluate(el => el.classList.add('mac-native-vibrancy'));
+  await root.evaluate(el => {
+    el.classList.add('mac-native-vibrancy', 'mac-native-titlebar');
+    const bar = document.createElement('div');
+    bar.id = 'nault-mac-titlebar';
+    bar.textContent = 'Nault';
+    document.body.prepend(bar);
+  });
+  const titlebar = page.locator('#nault-mac-titlebar');
+  await expect(titlebar).toBeVisible();
   for (const light of [false, true]) {
     await page.locator('body').evaluate((el, lightMode) => {
       el.classList.toggle('light-mode', lightMode);
       el.classList.toggle('dark-mode', !lightMode);
     }, light);
-    const tint = light ? 'rgba(244, 250, 255, 0.08)' : 'rgba(31, 31, 36, 0.08)';
+    const tint = 'rgba(0, 0, 0, 0)';
     const solid = light ? 'rgb(244, 250, 255)' : 'rgb(31, 31, 36)';
     const wallet = light ? 'rgb(255, 255, 255)' : 'rgb(25, 25, 27)';
     await expect(root).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(sidebar).toHaveCSS('background-color', tint);
     await expect(toolbar).toHaveCSS('background-color', tint);
+    await expect(titlebar).toHaveCSS('background-color', tint);
+    await expect(titlebar).toHaveCSS('height', '36px');
     await expect(content).toHaveCSS('background-color', wallet);
     // The header must not paint an opaque rectangle over the native sidebar.
     // The actual balance card and account picker remain independent solid surfaces.
@@ -48,6 +58,7 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
       await media(reduced, contrast);
       await expect(sidebar).toHaveCSS('background-color', solid);
       await expect(toolbar).toHaveCSS('background-color', solid);
+      await expect(titlebar).toHaveCSS('background-color', solid);
       await expect(content).toHaveCSS('background-color', wallet);
       await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       await expect(balanceCard).toHaveCSS('background-color', light ? 'rgb(239, 246, 254)' : 'rgb(47, 50, 65)');
@@ -55,7 +66,14 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
     }
     await media(false, false);
   }
-  await root.evaluate(el => el.classList.remove('mac-native-vibrancy'));
+  await page.setViewportSize({ width: 850, height: 720 });
+  await expect(toolbar).toHaveCSS('top', '36px');
+  await expect(sidebar).toHaveCSS('height', '634px');
+  await root.evaluate(el => el.classList.add('mac-native-fullscreen'));
+  await expect(titlebar).toBeHidden();
+  await expect(toolbar).toHaveCSS('top', '0px');
+  await expect(sidebar).toHaveCSS('height', '670px');
+  await root.evaluate(el => el.classList.remove('mac-native-vibrancy', 'mac-native-titlebar', 'mac-native-fullscreen'));
   await expect(sidebar).toHaveCSS('background-color', 'rgb(244, 250, 255)');
   await cdp.detach();
 });

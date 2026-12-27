@@ -1,11 +1,12 @@
 # macOS native appearance
 
-This first iteration uses Electron's native sidebar material, following window
-activity. The standard native title bar and its version/update status are
-retained rather than extending web content under the traffic lights.
+The main window uses Electron's native menu material with active appearance
+also when unfocused. The native traffic lights remain in the hiddenInset title
+bar; a dedicated draggable strip displays the current version/update status.
+The Window Controls Overlay supplies native control geometry.
 No dependencies, wallet logic, permission grants or signing changes.
 
-Only the shell navigation and narrow-window toolbar reveal material. The wallet
+Only the title strip, shell navigation and narrow-window toolbar reveal material. The wallet
 view, cards, account/address picker, search and confirmations retain solid
 surfaces. Standard editable-field context menus use native roles and omit
 Writing Tools and AutoFill. The existing Nault light/night theme is retained;
@@ -20,10 +21,10 @@ window focus, with positive CSS accessibility media queries as a second safeguar
 A standalone AppKit NSVisualEffectView was translucent while the initial Nault
 candidate remained opaque. Electron 45.8.2 selects its native compositor mode
 at BrowserWindow construction; setting vibrancy later is insufficient to
-establish that initial translucent widget. Initialize the sidebar material in
+establish that initial translucent widget. Initialize the menu material in
 the constructor with a solid bootstrap background, then apply the native
-accessibility decision before loading the wallet. The standard title bar and
-traffic lights remain intact (no transparent:true or custom drag regions).
+accessibility decision before loading the wallet. Native traffic lights remain intact (no transparent:true). The title strip
+is draggable and reserves its own space, including in accessibility modes.
 The sidebar tint is reduced and the shell ancestors are cleared explicitly.
 After hardware confirmed the material, the remaining opaque rectangle in
 the upper sidebar was traced to the `nav-header` background. Its surrounding
@@ -32,9 +33,10 @@ as the lower navigation. Balance and incoming cards preserve their own
 opaque base colors and light-mode gradients; account-specific representative
 headings, the account picker, search and routed wallet content remain opaque.
 Accessibility modes still cover the whole sidebar with a solid base.
-The theme tint is now 8% opaque (previously 25%), so the underlying native
-blur is more visible. Native menu and sidebar materials are different; the
-visual match and text contrast require validation on both macOS appearances.
+The theme tint is now fully transparent (previously 8%). The menu material
+is requested with visualEffectState active even when the window is unfocused.
+macOS still determines the native blur and tint; exact visual match with
+system menus and text contrast require hardware validation.
 
 The floating About panel uses Electron's native macOS popover material, with
 no additional CSS veil, and falls back to opaque when accessibility requires
@@ -59,7 +61,7 @@ Electron DevTools console (use a test wallet; never copy wallet data):
 })
 ```
 
-Expected with accessibility options off: nativeClass true, sidebar alpha .08,
+Expected with accessibility options off: nativeClass true, sidebar alpha 0,
 content opaque. With either accessibility option on, both surfaces are opaque.
 The main-process log reports whether the material is enabled, without wallet
 or credential data. These indicators do not replace the real Mac visual test.
@@ -72,7 +74,8 @@ or credential data. These indicators do not replace the real Mac visual test.
 - Check both Nault themes with light/dark system appearance, active/inactive
   windows, Reduce Transparency and Increase Contrast toggled while running.
 - Check normal/maximized/fullscreen windows and widths around 940px, keyboard
-  focus, native title controls, sidebar and context editing menus.
+  focus, native title controls, title drag/double-click, update progress text, sidebar
+  and context editing menus. Verify the title strip hides in fullscreen.
 - Confirm balance, address, mnemonic, password and transaction confirmation
   surfaces remain opaque; use a test wallet, not production credentials.
 - Open and close About repeatedly (including Escape and Cmd+W), compare its

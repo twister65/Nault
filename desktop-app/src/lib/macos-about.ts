@@ -11,7 +11,7 @@ export function macAboutWindowOptions() {
     height: 258,
     titleBarStyle: 'hiddenInset' as const,
     vibrancy: 'popover' as const,
-    visualEffectState: 'followWindow' as const,
+    visualEffectState: 'active' as const,
     backgroundColor: '#19191B',
     show: false,
     resizable: false,

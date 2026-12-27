@@ -7,8 +7,8 @@ html.mac-native-vibrancy {
 }
 
 html.mac-native-vibrancy body {
-  // Let the native blurred material dominate, as in the macOS menu.
-  --mac-nav-tint: rgba(31, 31, 36, .08);
+  // No CSS veil: reveal the native menu material directly.
+  --mac-nav-tint: transparent;
   --mac-nav-solid: #1F1F24;
   --mac-nav-active: rgba(74, 144, 226, .18);
   --mac-nav-focus: #8FBFFF;
@@ -16,7 +16,7 @@ html.mac-native-vibrancy body {
 }
 
 html.mac-native-vibrancy body.light-mode {
-  --mac-nav-tint: rgba(244, 250, 255, .08);
+  --mac-nav-tint: transparent;
   --mac-nav-solid: #F4FAFF;
   --mac-nav-active: rgba(35, 103, 173, .12);
   --mac-nav-focus: #2367AD;
@@ -111,4 +111,81 @@ html.mac-native-vibrancy body .mobile-top-bar {
 
 html.mac-native-vibrancy body .content-container {
   background: var(--mac-content-solid);
+}
+
+// hiddenInset keeps the real native controls; reserve their space even when
+// the material is unavailable. The overlay supplies control geometry.
+html.mac-native-titlebar {
+  --mac-titlebar-height: max(36px, env(titlebar-area-height, 36px));
+  --mac-mobile-bar-height: 0px;
+}
+html.mac-native-titlebar.mac-native-fullscreen {
+  --mac-titlebar-height: 0px;
+}
+html.mac-native-titlebar body {
+  padding-top: var(--mac-titlebar-height);
+  --mac-titlebar-solid: #19191B;
+  --mac-titlebar-text: #D5D5E8;
+}
+html.mac-native-titlebar body.light-mode {
+  --mac-titlebar-solid: #F4FAFF;
+  --mac-titlebar-text: #303D57;
+}
+html.mac-native-titlebar #nault-mac-titlebar {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--mac-titlebar-height);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  background: var(--mac-titlebar-solid);
+  color: var(--mac-titlebar-text);
+  font: 600 13px -apple-system, BlinkMacSystemFont, sans-serif;
+  user-select: none;
+  -webkit-app-region: no-drag;
+}
+html.mac-native-titlebar #nault-mac-titlebar > span {
+  flex: 1;
+  line-height: var(--mac-titlebar-height);
+  -webkit-app-region: drag;
+  margin-left: max(90px, env(titlebar-area-x, 90px));
+  padding: 0 12px;
+  max-width: env(titlebar-area-width, calc(100% - 90px));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.mac-native-titlebar.mac-native-fullscreen #nault-mac-titlebar {
+  display: none;
+}
+html.mac-native-titlebar.mac-native-vibrancy #nault-mac-titlebar {
+  background: var(--mac-nav-tint);
+  color-scheme: light dark;
+  color: CanvasText;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  html.mac-native-titlebar.mac-native-vibrancy #nault-mac-titlebar {
+    color: var(--mac-titlebar-text);
+  }
+}
+html.mac-native-titlebar body .app {
+  height: calc(100vh - var(--mac-titlebar-height)) !important;
+}
+html.mac-native-titlebar body .app-grid,
+html.mac-native-titlebar body .app-grid > .nav-container,
+html.mac-native-titlebar body .app-grid > .content-container {
+  height: calc(100vh - var(--mac-titlebar-height) - var(--mac-mobile-bar-height)) !important;
+}
+@media (max-width: 939px) {
+  html.mac-native-titlebar {
+    --mac-mobile-bar-height: 50px;
+  }
+  html.mac-native-titlebar .mobile-top-bar {
+    top: var(--mac-titlebar-height);
+  }
+}
+html.mac-native-titlebar .modal,
+html.mac-native-titlebar .modal-backdrop,
+html.mac-native-titlebar .pow-vault-overlay {
+  top: var(--mac-titlebar-height);
 }

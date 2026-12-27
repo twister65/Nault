@@ -10,7 +10,7 @@ export function allowsMacVibrancy(
 
 /**
  * Electron chooses the native widget's compositing mode at construction.
- * Seed the sidebar material even when accessibility is initially restricted,
+ * Seed the menu material even when accessibility is initially restricted,
  * so the same window can enable it later. Start with an opaque background;
  * configureMacAppearance immediately applies the fail-closed policy before
  * loading the wallet document. Do not use transparent:true: it hides the
@@ -18,9 +18,10 @@ export function allowsMacVibrancy(
  */
 export function macVibrancyWindowOptions(platform: string) {
   return platform === 'darwin' ? {
-    titleBarStyle: 'default' as const,
-    vibrancy: 'sidebar' as const,
-    visualEffectState: 'followWindow' as const,
+    titleBarStyle: 'hiddenInset' as const,
+    titleBarOverlay: true,
+    vibrancy: 'menu' as const,
+    visualEffectState: 'active' as const,
     backgroundColor: '#19191B'
   } : {};
 }
