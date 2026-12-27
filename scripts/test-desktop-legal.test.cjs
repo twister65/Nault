@@ -57,6 +57,9 @@ test('all application languages have seven complete localized legal sections', (
   assert.doesNotThrow(() => verifyLegalLocales(notices));
   assert.throws(() => verifyLegalLocales({...notices, languages: notices.languages.slice(1)}), /must match/);
   assert.throws(() => verifyLegalLocales({...notices, languages: [...notices.languages, notices.languages[0]]}), /must match/);
+  const missingContactLabel = structuredClone(notices);
+  delete missingContactLabel.languages[0].contactLabel;
+  assert.throws(() => verifyLegalLocales(missingContactLabel), /Missing contactLabel/);
   const incomplete = structuredClone(notices);
   incomplete.languages[0].sections.pop();
   assert.throws(() => verifyLegalLocales(incomplete), /Incomplete legal sections/);
@@ -65,12 +68,13 @@ test('all application languages have seven complete localized legal sections', (
 test('release gate rejects draft, outstanding blockers or unconfirmed contact/retention', () => {
   const valid = {
     status: 'approved', pending: [], languages: notices.languages,
-    publisher: { name:'Example publisher', contact:'contact@example.invalid', securityContact:'security@example.invalid' },
+    publisher: { name:'Example publisher', contact:'contact@example.invalid', securityContact:'security@example.invalid', contactVerified:true },
     twister32: { retention:'reviewed', logFields:'reviewed', hosting:'reviewed', legalBasis:'reviewed', recipients:'reviewed' }
   };
   assert.doesNotThrow(() => verifyLegalRelease(valid));
   assert.throws(() => verifyLegalRelease({...valid, status:'draft'}), /still a draft/);
   assert.throws(() => verifyLegalRelease({...valid, pending:['review']}), /outstanding blockers/);
   assert.throws(() => verifyLegalRelease({...valid, publisher:{...valid.publisher, contact:null}}), /Publisher field missing/);
+  assert.throws(() => verifyLegalRelease({...valid, publisher:{...valid.publisher, contactVerified:false}}), /contact verification pending/);
   assert.throws(() => verifyLegalRelease({...valid, twister32:{...valid.twister32, retention:null}}), /Twister32 field missing/);
 });

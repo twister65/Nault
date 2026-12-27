@@ -9,7 +9,9 @@ or Microsoft Store submission is planned. Do not publish this draft as a final p
 ## Publication blockers
 
 - [ ] Confirm the publisher's civil name, public contact address and private vulnerability
-  reporting route. Prefer a dedicated role mailbox, not a personal mailbox unless approved.
+  reporting route. The maintainer designated `twister32@orange.fr` for privacy, compliance
+  and security; verify receipt and reply from that mailbox before setting `contactVerified`.
+  Keep private GitHub vulnerability reporting as an alternative where available.
 - [ ] Document Twister32's actual RPC, WebSocket and PoW logging, retention, access,
   rotation/deletion, backups, hosting/subprocessors and applicable legal bases.
 - [ ] Confirm actual egress, recipient roles and international transfers; review the privacy
@@ -30,6 +32,22 @@ or Microsoft Store submission is planned. Do not publish this draft as a final p
 - [ ] Approve the French and English source notices and review all 12 additional draft
   translations for semantic and legal equivalence before publication. Update every locale together.
   `src/assets/legal/notices.json`, clear the pending review list and only then approve it.
+
+## Twister32 technical audit — 2026-12-27 (preliminary)
+
+The server-side inventory confirms daily Apache log rotation with 14 archives, compression
+and empty logs not rotated. This is a rotation count, not a guaranteed maximum age.
+The combined log format includes remote host/IP, time, request line, status, response size,
+referrer and user agent. ModSecurity is configured for relevant-only audit logging, with
+request/response body inspection enabled and audit parts that may include headers and
+bodies. Verify effective per-route exceptions and redaction, particularly for RPC/PoW
+and authentication data; do not assume that payloads are never logged.
+
+Persistent systemd journals contain entries dating back to November 2026, and a daily
+system backup is scheduled. Confirm journal limits, actual fields recorded by each service,
+backup inclusion/exclusion and deletion policy before stating a definitive retention
+period. No raw access log contents are included in this review. No service changes were
+made by the inventory. The retention and processing blockers remain open.
 
 ## Dependency and asset verification
 

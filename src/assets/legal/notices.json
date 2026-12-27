@@ -3,10 +3,11 @@
   "lastReviewed": "2026-12-27",
   "publisher": {
     "name": null,
-    "contact": null,
-    "securityContact": null,
+    "contact": "twister32@orange.fr",
+    "securityContact": "twister32@orange.fr",
     "country": "FR",
-    "type": "individual"
+    "type": "individual",
+    "contactVerified": false
   },
   "twister32": {
     "retention": null,
@@ -29,6 +30,8 @@
       "lang": "fr",
       "label": "Français",
       "draftNotice": "PROJET — informations à compléter et à valider avant publication de la v2.0.0. Les coordonnées de l’éditeur, les durées de conservation et les modalités des traitements Twister32 ne sont pas encore confirmées.",
+      "contactLabel": "Contact confidentialité, conformité et sécurité",
+      "contactPendingNotice": "Fonctionnement de la boîte mail à confirmer avant publication.",
       "sections": [
         {
           "title": "Éditeur et distribution",
@@ -64,6 +67,8 @@
       "lang": "en",
       "label": "English",
       "draftNotice": "DRAFT — information must be completed and reviewed before v2.0.0 is published. The publisher's contact details, retention periods and Twister32 processing arrangements have not yet been confirmed.",
+      "contactLabel": "Privacy, compliance and security contact",
+      "contactPendingNotice": "Mailbox operation must be verified before publication.",
       "sections": [
         {
           "title": "Publisher and distribution",
@@ -99,6 +104,8 @@
       "lang": "de",
       "label": "Deutsch",
       "draftNotice": "ENTWURF — vor Veröffentlichung von v2.0.0 zu vervollständigen und zu prüfen. Kontaktdaten des Herausgebers, Aufbewahrungsfristen und die Datenverarbeitung durch Twister32 sind noch nicht bestätigt.",
+      "contactLabel": "Kontakt für Datenschutz, Konformität und Sicherheit",
+      "contactPendingNotice": "Die Funktionsfähigkeit des Postfachs muss vor der Veröffentlichung bestätigt werden.",
       "sections": [
         {
           "title": "Herausgeber und Vertrieb",
@@ -134,6 +141,8 @@
       "lang": "es",
       "label": "Español",
       "draftNotice": "BORRADOR — debe completarse y revisarse antes de publicar v2.0.0. Los datos de contacto del editor, los plazos de conservación y el tratamiento de Twister32 aún no están confirmados.",
+      "contactLabel": "Contacto de privacidad, cumplimiento y seguridad",
+      "contactPendingNotice": "Se debe verificar el funcionamiento del buzón antes de la publicación.",
       "sections": [
         {
           "title": "Editor y distribución",
@@ -169,6 +178,8 @@
       "lang": "it",
       "label": "Italiano",
       "draftNotice": "BOZZA — da completare e verificare prima della pubblicazione di v2.0.0. I recapiti dell’editore, i periodi di conservazione e le modalità di trattamento Twister32 non sono ancora confermati.",
+      "contactLabel": "Contatto per privacy, conformità e sicurezza",
+      "contactPendingNotice": "Il funzionamento della casella di posta deve essere verificato prima della pubblicazione.",
       "sections": [
         {
           "title": "Editore e distribuzione",
@@ -204,6 +215,8 @@
       "lang": "pt-BR",
       "label": "Português (Brasil)",
       "draftNotice": "RASCUNHO — deve ser completado e revisado antes da publicação da v2.0.0. Os contatos do editor, os prazos de retenção e o tratamento de dados da Twister32 ainda não foram confirmados.",
+      "contactLabel": "Contato para privacidade, conformidade e segurança",
+      "contactPendingNotice": "O funcionamento da caixa de e-mail deve ser verificado antes da publicação.",
       "sections": [
         {
           "title": "Editor e distribuição",
@@ -239,6 +252,8 @@
       "lang": "da",
       "label": "Dansk",
       "draftNotice": "UDKAST — skal færdiggøres og gennemgås inden udgivelse af v2.0.0. Udgiverens kontaktoplysninger, opbevaringsperioder og Twister32s databehandling er endnu ikke bekræftet.",
+      "contactLabel": "Kontakt vedrørende privatliv, overholdelse og sikkerhed",
+      "contactPendingNotice": "Postkassens funktion skal bekræftes inden udgivelse.",
       "sections": [
         {
           "title": "Udgiver og distribution",
@@ -274,6 +289,8 @@
       "lang": "nb",
       "label": "Norsk bokmål",
       "draftNotice": "UTKAST — må fullføres og gjennomgås før v2.0.0 publiseres. Utgiverens kontaktopplysninger, lagringsperioder og Twister32s behandling av data er ennå ikke bekreftet.",
+      "contactLabel": "Kontakt for personvern, etterlevelse og sikkerhet",
+      "contactPendingNotice": "Det må bekreftes at postkassen fungerer før publisering.",
       "sections": [
         {
           "title": "Utgiver og distribusjon",
@@ -309,6 +326,8 @@
       "lang": "nl",
       "label": "Nederlands",
       "draftNotice": "CONCEPT — vóór publicatie van v2.0.0 te voltooien en te beoordelen. Contactgegevens van de uitgever, bewaartermijnen en de gegevensverwerking door Twister32 zijn nog niet bevestigd.",
+      "contactLabel": "Contact voor privacy, naleving en beveiliging",
+      "contactPendingNotice": "De werking van de mailbox moet vóór publicatie worden bevestigd.",
       "sections": [
         {
           "title": "Uitgever en distributie",
@@ -344,6 +363,8 @@
       "lang": "fi",
       "label": "Suomi",
       "draftNotice": "LUONNOS — täydennettävä ja tarkistettava ennen version v2.0.0 julkaisemista. Julkaisijan yhteystietoja, säilytysaikoja ja Twister32:n tietojenkäsittelyä ei ole vielä vahvistettu.",
+      "contactLabel": "Tietosuoja-, vaatimustenmukaisuus- ja turvallisuusyhteyshenkilö",
+      "contactPendingNotice": "Sähköpostilaatikon toimivuus on varmistettava ennen julkaisua.",
       "sections": [
         {
           "title": "Julkaisija ja jakelu",
@@ -379,6 +400,8 @@
       "lang": "ja",
       "label": "日本語",
       "draftNotice": "草案 — v2.0.0 の公開前に内容の補完と確認が必要です。発行者の連絡先、保存期間、Twister32 のデータ処理方法はまだ確定していません。",
+      "contactLabel": "プライバシー、法令遵守およびセキュリティの連絡先",
+      "contactPendingNotice": "公開前にメールボックスが正常に機能することを確認する必要があります。",
       "sections": [
         {
           "title": "発行者と配布",
@@ -414,6 +437,8 @@
       "lang": "ko",
       "label": "한국어",
       "draftNotice": "초안 — v2.0.0 공개 전에 내용을 보완하고 검토해야 합니다. 배포자의 연락처, 보관 기간 및 Twister32의 데이터 처리 방식은 아직 확정되지 않았습니다.",
+      "contactLabel": "개인정보 보호, 규정 준수 및 보안 연락처",
+      "contactPendingNotice": "공개 전에 메일함이 정상적으로 작동하는지 확인해야 합니다.",
       "sections": [
         {
           "title": "배포자 및 배포",
@@ -449,6 +474,8 @@
       "lang": "zh-CN",
       "label": "简体中文",
       "draftNotice": "草案 — 必须在 v2.0.0 发布前补充并审核。发布者的联系方式、数据保留期限及 Twister32 的数据处理安排尚未确认。",
+      "contactLabel": "隐私、合规与安全联系方式",
+      "contactPendingNotice": "发布前须确认邮箱可正常使用。",
       "sections": [
         {
           "title": "发布者与分发",
@@ -484,6 +511,8 @@
       "lang": "zh-HK",
       "label": "繁體中文（香港）",
       "draftNotice": "草稿 — 必須於 v2.0.0 發佈前補充及審閱。發佈者的聯絡資料、資料保留期限及 Twister32 的資料處理安排尚未確認。",
+      "contactLabel": "私隱、合規及保安聯絡方式",
+      "contactPendingNotice": "發佈前須確認郵箱可正常運作。",
       "sections": [
         {
           "title": "發佈者與分發",

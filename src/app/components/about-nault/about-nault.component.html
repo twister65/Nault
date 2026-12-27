@@ -69,6 +69,13 @@
           @if (legalNotices.status !== 'approved') {
             <p class="uk-alert-warning uk-padding-small" role="note">{{ notice.draftNotice }}</p>
           }
+          @if (legalNotices.publisher.contact) {
+            <p><strong>{{ notice.contactLabel }} :</strong> {{ legalNotices.publisher.contact }}
+              @if (!legalNotices.publisher.contactVerified) {
+                <span class="uk-text-meta"> — {{ notice.contactPendingNotice }}</span>
+              }
+            </p>
+          }
           @for (section of notice.sections; track section.title) {
             <h4>{{ section.title }}</h4>
             <p>{{ section.body }}</p>

@@ -10,7 +10,7 @@ function verifyLegalLocales(notice, expected = fs.readdirSync(path.join(__dirnam
   assert.deepEqual(notice.languages.map(entry => entry.lang).sort(), [...expected].sort(),
     'Legal notice languages must match application languages exactly');
   for (const locale of notice.languages) {
-    for (const key of ['label', 'draftNotice']) {
+    for (const key of ['label', 'draftNotice', 'contactLabel', 'contactPendingNotice']) {
       assert.ok(typeof locale[key] === 'string' && locale[key].trim(), 'Missing ' + key + ': ' + locale.lang);
     }
     assert.equal(locale.sections.length, 7, 'Incomplete legal sections: ' + locale.lang);
@@ -30,6 +30,7 @@ function verifyLegalRelease(notice) {
     assert.ok(typeof notice.publisher[key] === 'string' && notice.publisher[key].trim(),
       'Publisher field missing: ' + key);
   }
+  assert.equal(notice.publisher.contactVerified, true, 'Publisher contact verification pending');
   for (const key of ['retention', 'logFields', 'hosting', 'legalBasis', 'recipients']) {
     assert.ok(typeof notice.twister32[key] === 'string' && notice.twister32[key].trim(),
       'Twister32 field missing: ' + key);

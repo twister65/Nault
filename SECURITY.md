@@ -12,8 +12,8 @@ Do not disclose vulnerabilities, wallet seeds, private keys, passwords, API keys
 data in a public issue, pull request, screenshot or diagnostic report.
 
 Use GitHub's private vulnerability reporting feature if available from the repository's
-[Security tab](https://github.com/twister65/Nault/security). A dedicated private security
-contact is pending maintainer confirmation. If private reporting is unavailable, do not
+[Security tab](https://github.com/twister65/Nault/security). The designated security contact is `twister32@orange.fr`, pending verification that the
+mailbox can receive and reply to messages. Until verified, prefer private GitHub reporting. If private reporting is unavailable, do not
 publish exploit details in an issue; request a private contact without sensitive details.
 
 Include the affected release and platform, a minimal reproduction with dummy data, the
