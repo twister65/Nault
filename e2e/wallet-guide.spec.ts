@@ -76,6 +76,32 @@ test('Ledger Nano X Windows troubleshooting is available offline and never handl
   await context.setOffline(false);
 });
 
+test('PoW outage guide explains Nano.to recovery without handling secrets or requiring connectivity', async ({ page, context }) => {
+  await page.goto('/');
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Wallet assistant' }).click();
+  const panel = page.getByRole('dialog', { name: 'Wallet assistant' });
+  await panel.getByRole('button', { name: 'Proof of work (PoW) unavailable', exact: true }).click();
+  await expect(panel).toContainText('Twister32');
+  await expect(panel).toContainText('Signed macOS ARM64 builds have no local CPU/GPU PoW fallback');
+  await panel.getByRole('button', { name: 'Use Nano.to as a fallback', exact: true }).click();
+  await expect(panel).toContainText('External - Nano.to (API key)');
+  await expect(panel).toContainText('encrypted PoW vault');
+  await expect(panel).toContainText('Update Wallet Settings');
+  await expect(panel).toContainText('independent service');
+  await panel.getByRole('button', { name: 'PoW is still unavailable', exact: true }).click();
+  await expect(panel).toContainText('three consecutive incorrect attempts erase the PoW vault');
+  await expect(panel).toContainText('check its history to avoid sending twice');
+  await expect(panel).toContainText('Do not reset or restore the wallet');
+  await expect(panel.locator('input,textarea,[contenteditable],a')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Use Nano.to as a fallback', exact: true }).click();
+  await panel.getByRole('button', { name: 'Another question' }).click();
+  await expect(panel).toContainText('What would you like to do?');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await context.setOffline(false);
+});
+
 test.describe('French mobile guide', () => {
   test.use({ locale: 'fr-FR', viewport: { width: 320, height: 568 } });
 
@@ -115,6 +141,25 @@ test.describe('French mobile guide', () => {
     await expect(panel).toContainText('Que souhaitez-vous faire ?');
     await panel.getByRole('button', { name: 'Fermer' }).click();
     await expect(panel).toBeHidden();
+  });
+
+  test('PoW outage and Nano.to recovery fit a narrow French screen', async ({ page, context }) => {
+    await page.goto('/about-nault');
+    await context.setOffline(true);
+    await page.getByRole('button', { name: 'Assistant portefeuille' }).click();
+    const panel = page.getByRole('dialog', { name: 'Assistant portefeuille' });
+    await panel.getByRole('button', { name: 'Preuve de travail (PoW) indisponible', exact: true }).click();
+    await expect(panel).toContainText('aucun repli local CPU/GPU');
+    await panel.getByRole('button', { name: 'Utiliser Nano.to en solution de repli', exact: true }).click();
+    await expect(panel).toContainText('Externe — Nano.to (clé API)');
+    await expect(panel).toContainText('Mettre à jour le portefeuille');
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await panel.getByRole('button', { name: 'Le PoW est toujours indisponible', exact: true }).click();
+    await expect(panel).toContainText('éviter un double envoi');
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await panel.getByRole('button', { name: 'Fermer', exact: true }).click();
+    await expect(panel).toBeHidden();
+    await context.setOffline(false);
   });
 
   test('shows both encrypted import options', async ({ page }) => {

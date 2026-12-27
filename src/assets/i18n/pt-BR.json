@@ -16,7 +16,10 @@
       "ledger-pairing": "Já emparelhada, mas a conexão falha",
       "ledger-busy": "Já existe uma conexão em andamento",
       "ledger-app-closed": "O aplicativo Nano está fechado",
-      "ledger-reset-pairings": "O emparelhamento continua falhando"
+      "ledger-reset-pairings": "O emparelhamento continua falhando",
+      "pow-unavailable": "Prova de trabalho (PoW) indisponível",
+      "pow-nano-to": "Usar Nano.to como alternativa",
+      "pow-still-unavailable": "PoW continua indisponível"
     },
     "reply": {
       "start": "O que você quer fazer?",
@@ -31,7 +34,10 @@
       "ledger-pairing": "Se o Windows indicar que a Nano X está emparelhada, mas o Nault não conseguir autenticá-la, leia primeiro estas etapas. Feche o Nault e os outros aplicativos Ledger. Desconecte o cabo USB, desbloqueie a Nano X e ative o Bluetooth. Em Configurações do Windows > Bluetooth e dispositivos, remova o emparelhamento antigo da Nano X e emparelhe novamente pela tela inicial da Ledger. Confirme apenas se os códigos nas duas telas coincidirem. Abra o aplicativo Nano, reinicie o Nault e escolha reconectar via Bluetooth. Se um envio foi interrompido, verifique o histórico antes de repetir.",
       "ledger-busy": "Se já houver uma conexão em andamento, feche completamente o Nault e os outros aplicativos Ledger. Desative o Bluetooth no Windows por cerca de 10 segundos, desligue a Nano X e depois reative o Bluetooth e ligue a Ledger. Desbloqueie-a, abra o aplicativo Nano, reinicie o Nault e tente reconectar uma única vez. Se falhar, siga as etapas de emparelhamento.",
       "ledger-app-closed": "Desbloqueie a Ledger e abra o aplicativo Nano nela. Feche este guia e escolha reconectar via Bluetooth no Nault. Se um envio foi interrompido, verifique o histórico antes de repetir. Se a autenticação falhar, siga as etapas de emparelhamento.",
-      "ledger-reset-pairings": "Como último recurso, use “Reset pairings” (redefinir emparelhamentos) na central de controle da Nano X > Segurança. Isso esquece TODOS os emparelhamentos Bluetooth, incluindo outros computadores e celulares, sem apagar a carteira. Não escolha “Reset device” (redefinir dispositivo) nem digite a frase de recuperação no computador. Emparelhe novamente verificando os códigos. Se o Bluetooth continuar falhando, use USB."
+      "ledger-reset-pairings": "Como último recurso, use “Reset pairings” (redefinir emparelhamentos) na central de controle da Nano X > Segurança. Isso esquece TODOS os emparelhamentos Bluetooth, incluindo outros computadores e celulares, sem apagar a carteira. Não escolha “Reset device” (redefinir dispositivo) nem digite a frase de recuperação no computador. Emparelhe novamente verificando os códigos. Se o Bluetooth continuar falhando, use USB.",
+      "pow-unavailable": "Verifique sua conexão com a Internet. O PoW é necessário para publicar um novo bloco Nano. Em «Melhor opção disponível», o Nault tenta primeiro Nano.to se houver uma chave API ativa e desbloqueada, depois o provedor público Twister32. As versões assinadas para macOS ARM64 não oferecem PoW local por CPU/GPU. Você pode configurar Nano.to sem alterar o servidor RPC da carteira.",
+      "pow-nano-to": "Feche o guia. Abra Configurações do aplicativo > configurações da carteira > Fonte PoW e selecione «Externo - Nano.to (chave API)». Na seção de chaves API PoW Nano.to, crie uma chave RPC/PoW se precisar. Nano.to é um serviço independente, com termos e possíveis tarifas próprios. Insira apenas a chave API no cofre PoW criptografado do Nault e salve-a, ou desbloqueie o cofre existente e selecione uma chave ativa. Salve as configurações da carteira. Nunca compartilhe a chave nem use a semente ou senha da carteira como chave API.",
+      "pow-still-unavailable": "Verifique o provedor PoW ativo, a conexão, a validade da chave Nano.to e os créditos disponíveis. Desbloqueie o cofre PoW após reiniciar, se necessário. Não tente adivinhar a senha: três erros consecutivos apagam o cofre PoW e suas chaves. Se todos os provedores remotos falharem no macOS assinado, aguarde; não há PoW local por CPU/GPU. Confira o histórico antes de repetir um envio interrompido para evitar duplicidade. Não redefina nem restaure a carteira por uma falha de PoW."
     }
   },
   "diagnostic-report": {

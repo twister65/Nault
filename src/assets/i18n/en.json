@@ -16,7 +16,10 @@
       "ledger-pairing": "Already paired, but connection fails",
       "ledger-busy": "A connection is already in progress",
       "ledger-app-closed": "The Nano app is closed",
-      "ledger-reset-pairings": "Pairing still fails"
+      "ledger-reset-pairings": "Pairing still fails",
+      "pow-unavailable": "Proof of work (PoW) unavailable",
+      "pow-nano-to": "Use Nano.to as a fallback",
+      "pow-still-unavailable": "PoW is still unavailable"
     },
     "reply": {
       "start": "What would you like to do?",
@@ -31,7 +34,10 @@
       "ledger-pairing": "If Windows says the Nano X is paired but Nault cannot authenticate, read these steps first. Close Nault and any other Ledger apps. Unplug USB, unlock the Nano X and enable Bluetooth. In Windows Settings > Bluetooth & devices, remove the old Nano X pairing, then pair it again from the Ledger home screen. Confirm only if the codes on both displays match. Open the Nano app, reopen Nault and choose Reconnect via Bluetooth. If a transfer was interrupted, check its history before sending again.",
       "ledger-busy": "If you see a connection already in progress, close Nault completely and close other Ledger apps. Turn Windows Bluetooth off for about 10 seconds, turn off the Nano X, then turn Bluetooth and the Ledger back on. Unlock the Ledger, open the Nano app, reopen Nault and try reconnecting once. If it still fails, follow the pairing steps.",
       "ledger-app-closed": "Unlock the Ledger and open the Nano app on it. Close this guide and choose Reconnect via Bluetooth in Nault. If a transfer was interrupted, check its history before sending again. If authentication fails, follow the pairing steps.",
-      "ledger-reset-pairings": "As a last resort, use Reset pairings in the Nano X Control Center > Security. This forgets ALL Bluetooth pairings, including other computers and phones, without erasing the wallet. Do not select Reset device or enter your recovery phrase on the computer. Pair again with matching codes. If Bluetooth still fails, use USB."
+      "ledger-reset-pairings": "As a last resort, use Reset pairings in the Nano X Control Center > Security. This forgets ALL Bluetooth pairings, including other computers and phones, without erasing the wallet. Do not select Reset device or enter your recovery phrase on the computer. Pair again with matching codes. If Bluetooth still fails, use USB.",
+      "pow-unavailable": "Check your Internet connection. PoW is needed to publish a new Nano block. In Best Option Available mode, Nault tries Nano.to first if an active API key is unlocked, then the public Twister32 provider. Signed macOS ARM64 builds have no local CPU/GPU PoW fallback. If an external provider is unavailable, you can configure Nano.to without changing your wallet RPC server.",
+      "pow-nano-to": "Close this guide. Open App Settings > Wallet Settings > PoW Source and select External - Nano.to (API key). In Nano.to PoW API keys, use Create a Nano.to RPC/PoW API key if you need one; Nano.to is an independent service and its fees and terms may apply. Enter only the API key in Nault’s encrypted PoW vault, encrypt and save it, or unlock the existing vault and select an active key. Click Update Wallet Settings to apply the PoW source. Never share the API key or use your wallet seed or password as a key.",
+      "pow-still-unavailable": "Check the active PoW provider, Internet connection, Nano.to key validity and available credits. Unlock the PoW vault after restarting Nault if required. Do not guess its password: three consecutive incorrect attempts erase the PoW vault and its saved keys. If all remote providers fail on signed macOS, wait until one is available; local CPU/GPU work is not offered. Before retrying an interrupted send, check its history to avoid sending twice. Do not reset or restore the wallet for a PoW failure."
     }
   },
   "diagnostic-report": {

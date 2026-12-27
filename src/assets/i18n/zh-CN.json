@@ -16,7 +16,10 @@
       "ledger-pairing": "已配对，但连接失败",
       "ledger-busy": "已有连接操作正在进行",
       "ledger-app-closed": "Nano 应用未打开",
-      "ledger-reset-pairings": "重新配对仍然失败"
+      "ledger-reset-pairings": "重新配对仍然失败",
+      "pow-unavailable": "工作量证明（PoW）不可用",
+      "pow-nano-to": "使用 Nano.to 作为备用方案",
+      "pow-still-unavailable": "PoW 仍然不可用"
     },
     "reply": {
       "start": "您想做什么？",
@@ -31,7 +34,10 @@
       "ledger-pairing": "如果 Windows 显示 Nano X 已配对，但 Nault 无法通过身份验证，请先阅读以下步骤。关闭 Nault 和其他 Ledger 应用。拔掉 USB 数据线，解锁 Nano X 并启用蓝牙。在 Windows 设置 > 蓝牙和设备中删除旧的 Nano X 配对记录，然后从 Ledger 主屏幕重新配对。仅当两个屏幕上的代码一致时才确认。打开 Nano 应用，重启 Nault 并选择通过蓝牙重新连接。如果转账中断，请先查看历史记录再重新发送。",
       "ledger-busy": "如果已有连接操作正在进行，请完全关闭 Nault 及其他 Ledger 应用。关闭 Windows 蓝牙约 10 秒，关闭 Nano X 电源，然后重新开启蓝牙和 Ledger。解锁设备、打开 Nano 应用、重启 Nault，并仅尝试一次重新连接。如果仍失败，请按照配对步骤操作。",
       "ledger-app-closed": "解锁 Ledger 并在设备上打开 Nano 应用。关闭本指南，在 Nault 中选择通过蓝牙重新连接。如果转账中断，请先查看历史记录再重新发送。如果身份验证失败，请按照配对步骤操作。",
-      "ledger-reset-pairings": "最后可尝试 Nano X 控制中心 > 安全中的“Reset pairings”（重置配对）。此操作会忘记所有蓝牙配对，包括其他电脑和手机，但不会清除钱包。切勿选择“Reset device”（重置设备），也不要在电脑上输入恢复短语。核对代码后重新配对。如果蓝牙仍无法连接，请使用 USB。"
+      "ledger-reset-pairings": "最后可尝试 Nano X 控制中心 > 安全中的“Reset pairings”（重置配对）。此操作会忘记所有蓝牙配对，包括其他电脑和手机，但不会清除钱包。切勿选择“Reset device”（重置设备），也不要在电脑上输入恢复短语。核对代码后重新配对。如果蓝牙仍无法连接，请使用 USB。",
+      "pow-unavailable": "请检查互联网连接。发布新的 Nano 区块需要 PoW。在“可用的最佳选择”模式下，如果有已解锁的有效 API 密钥，Nault 会先尝试 Nano.to，然后尝试公共提供商 Twister32。已签名的 macOS ARM64 版本不支持回退到本地 CPU/GPU PoW。您可以配置 Nano.to 而无需更改钱包 RPC 服务器。",
+      "pow-nano-to": "关闭指南。打开应用程序设置 > 钱包设置 > PoW 来源，选择“外部 - Nano.to（API 密钥）”。如有需要，在 Nano.to PoW API 密钥中创建 RPC/PoW API 密钥。Nano.to 是独立服务，可能适用其自身条款和费用。仅将 API 密钥输入 Nault 的加密 PoW 保险库并保存，或解锁现有保险库并选择有效密钥。保存钱包设置。切勿分享密钥，也不要将钱包种子或密码用作 API 密钥。",
+      "pow-still-unavailable": "检查当前 PoW 提供商、网络连接、Nano.to 密钥是否有效以及可用额度。必要时在重启后解锁 PoW 保险库。不要猜测密码：连续三次错误会删除 PoW 保险库及保存的密钥。如果已签名 macOS 上所有远程提供商都失败，请等待恢复；不能使用本地 CPU/GPU PoW。重新发送中断的交易前先查看历史记录，避免重复发送。不要因 PoW 故障重置或恢复钱包。"
     }
   },
   "diagnostic-report": {

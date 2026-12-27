@@ -16,7 +16,10 @@
       "ledger-pairing": "Allerede paret, men tilkoblingen mislykkes",
       "ledger-busy": "En tilkobling pågår allerede",
       "ledger-app-closed": "Nano-appen er lukket",
-      "ledger-reset-pairings": "Paringen mislykkes fortsatt"
+      "ledger-reset-pairings": "Paringen mislykkes fortsatt",
+      "pow-unavailable": "Proof of work (PoW) utilgjengelig",
+      "pow-nano-to": "Bruk Nano.to som reserve",
+      "pow-still-unavailable": "PoW er fortsatt utilgjengelig"
     },
     "reply": {
       "start": "Hva vil du gjøre?",
@@ -31,7 +34,10 @@
       "ledger-pairing": "Hvis Windows viser at Nano X er paret, men Nault ikke kan autentisere den, les først disse trinnene. Lukk Nault og andre Ledger-apper. Koble fra USB-kabelen, lås opp Nano X og aktiver Bluetooth. I Windows-innstillinger > Bluetooth og enheter fjerner du den gamle Nano X-paringen og parer på nytt fra startskjermen på Ledger. Bekreft bare hvis kodene på begge skjermene samsvarer. Åpne Nano-appen, start Nault på nytt og velg å koble til igjen via Bluetooth. Hvis en overføring ble avbrutt, sjekk historikken før du sender på nytt.",
       "ledger-busy": "Hvis en tilkobling allerede pågår, lukk Nault helt og lukk andre Ledger-apper. Slå av Bluetooth i Windows i omtrent 10 sekunder, slå av Nano X og slå deretter på Bluetooth og Ledger igjen. Lås opp Ledger, åpne Nano-appen, start Nault på nytt og prøv å koble til én gang. Hvis det mislykkes, følg paringstrinnene.",
       "ledger-app-closed": "Lås opp Ledger og åpne Nano-appen på den. Lukk veiledningen og velg å koble til igjen via Bluetooth i Nault. Hvis en overføring ble avbrutt, sjekk historikken før du sender på nytt. Hvis autentiseringen mislykkes, følg paringstrinnene.",
-      "ledger-reset-pairings": "Som siste utvei kan du bruke «Reset pairings» (tilbakestill paringer) i kontrollsenteret på Nano X > Sikkerhet. Dette fjerner ALLE Bluetooth-paringer, også med andre datamaskiner og telefoner, uten å slette lommeboken. Ikke velg «Reset device» (tilbakestill enhet) eller skriv inn gjenopprettingsfrasen på datamaskinen. Par på nytt med samsvarende koder. Bruk USB hvis Bluetooth fortsatt ikke virker."
+      "ledger-reset-pairings": "Som siste utvei kan du bruke «Reset pairings» (tilbakestill paringer) i kontrollsenteret på Nano X > Sikkerhet. Dette fjerner ALLE Bluetooth-paringer, også med andre datamaskiner og telefoner, uten å slette lommeboken. Ikke velg «Reset device» (tilbakestill enhet) eller skriv inn gjenopprettingsfrasen på datamaskinen. Par på nytt med samsvarende koder. Bruk USB hvis Bluetooth fortsatt ikke virker.",
+      "pow-unavailable": "Kontroller Internett-forbindelsen. PoW trengs for å publisere en ny Nano-blokk. Med beste tilgjengelige alternativ prøver Nault først Nano.to hvis en aktiv API-nøkkel er låst opp, deretter den offentlige leverandøren Twister32. Signerte macOS ARM64-versjoner har ingen lokal CPU/GPU-PoW som reserve. Du kan konfigurere Nano.to uten å endre lommebokens RPC-server.",
+      "pow-nano-to": "Lukk veiledningen. Åpne Appinnstillinger > lommebokinnstillinger > PoW-kilde og velg «Ekstern - Nano.to (API-nøkkel)». Opprett ved behov en RPC/PoW API-nøkkel under Nano.to PoW API-nøkler. Nano.to er en uavhengig tjeneste med egne vilkår og mulige gebyrer. Legg bare API-nøkkelen i Naults krypterte PoW-hvelv og lagre den, eller lås opp eksisterende hvelv og velg en aktiv nøkkel. Lagre lommebokinnstillingene. Del aldri nøkkelen eller bruk lommebokens seed eller passord som API-nøkkel.",
+      "pow-still-unavailable": "Kontroller aktiv PoW-leverandør, tilkobling, Nano.to-nøkkelens gyldighet og tilgjengelig kreditt. Lås opp PoW-hvelvet etter omstart om nødvendig. Ikke gjett passordet: tre feil på rad sletter PoW-hvelvet og nøklene. Hvis alle eksterne leverandører feiler på signert macOS, vent; lokal CPU/GPU-PoW er ikke tilgjengelig. Sjekk historikken før du gjentar en avbrutt overføring. Ikke tilbakestill eller gjenopprett lommeboken ved en PoW-feil."
     }
   },
   "diagnostic-report": {
