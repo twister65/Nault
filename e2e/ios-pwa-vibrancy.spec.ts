@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+const mac = { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/27.3 Safari/605.1.15', platform: 'MacIntel', maxTouchPoints: 0 };
 const iphone = {
   userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 27_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',
   platform: 'iPhone', maxTouchPoints: 5
@@ -30,7 +31,7 @@ test('installed iOS PWA uses decorative glass only in the navigation shell', asy
   const content = page.locator('.content-container');
   const balance = sidebar.locator('.nano-card.is-wallet');
   const search = sidebar.locator('.nav-search input');
-  await expect(root).toHaveClass(/ios-pwa-vibrancy/);
+  await expect(root).toHaveClass(/apple-pwa-vibrancy/);
   await expect(root).not.toHaveClass(/mac-native-vibrancy/);
   await expect(page.locator('.mac-vibrancy-fullscreen-control')).toHaveCount(0);
   await expect(page.locator('body')).toHaveClass(/(?:light|dark)-mode/);
@@ -57,11 +58,14 @@ test('installed iOS PWA uses decorative glass only in the navigation shell', asy
       await accessibility(reduced, contrast);
       await expect(sidebar).toHaveCSS('background-image', 'none');
       await expect(toolbar).toHaveCSS('background-image', 'none');
+      await expect(page.getByRole('checkbox', { name: 'Vibrancy' })).toBeDisabled();
       await expect(content).toHaveCSS('background-color', wallet);
     }
     await accessibility(false, false, true);
     await expect(sidebar).toHaveCSS('background-image', 'none');
+    await expect(page.getByRole('checkbox', { name: 'Vibrancy' })).toBeDisabled();
     await accessibility();
+    await expect(page.getByRole('checkbox', { name: 'Vibrancy' })).toBeEnabled();
   }
   await page.setViewportSize({ width: 1024, height: 768 });
   await expect(sidebar).toBeVisible();
@@ -71,6 +75,7 @@ test('installed iOS PWA uses decorative glass only in the navigation shell', asy
 
 for (const [name, device] of [
   ['iPhone browser tab', { ...iphone, standalone: false }],
+  ['macOS browser tab', { ...mac, standalone: false }],
   ['Android installed PWA', { userAgent: 'Mozilla/5.0 (Linux; Android 16)', platform: 'Linux armv8l', maxTouchPoints: 5, standalone: true }],
 ] as const) {
   test(name + ' retains the ordinary web appearance', async ({ page }) => {
@@ -81,7 +86,50 @@ for (const [name, device] of [
     }, device);
     await page.goto('/');
     await expect(page.locator('body')).toHaveClass(/(?:light|dark)-mode/);
-    await expect(page.locator('html')).not.toHaveClass(/ios-pwa-vibrancy/);
+    await expect(page.locator('html')).not.toHaveClass(/apple-pwa-vibrancy/);
     await expect(page.locator('.nav-container')).toHaveCSS('background-image', 'none');
+    await expect(page.locator('.pwa-vibrancy-control')).toHaveCount(0);
+  });
+}
+
+for (const [name, device] of [
+  ['macOS Safari web app', mac],
+  ['iPhone installed WebKit PWA', iphone],
+  ['desktop-class iPad installed WebKit PWA', { ...mac, maxTouchPoints: 5 }],
+] as const) {
+  test(name + ' works without the reduced-transparency media feature and keeps manual preference', async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await page.addInitScript(device => {
+      for (const [key, value] of Object.entries(device)) {
+        Object.defineProperty(navigator, key, { configurable: true, value });
+      }
+      const matchMedia = window.matchMedia.bind(window);
+      window.matchMedia = query => {
+        if (query.includes('prefers-reduced-transparency')) {
+          return matchMedia('(unknown-nault-test-feature: unknown)');
+        }
+        if (query === '(display-mode: standalone)') return matchMedia('(min-width: 0px)');
+        return matchMedia(query);
+      };
+    }, { ...device, standalone: false });
+    await page.goto('/');
+    const root = page.locator('html');
+    const sidebar = page.locator('.nav-container');
+    const control = page.getByRole('checkbox', { name: 'Vibrancy' });
+    await expect(root).toHaveClass(/apple-pwa-vibrancy/);
+    await expect(sidebar).toHaveCSS('background-image', /radial-gradient/);
+    await expect(control).toBeChecked();
+    await control.uncheck();
+    await expect(root).not.toHaveClass(/apple-pwa-vibrancy/);
+    await expect(sidebar).toHaveCSS('background-image', 'none');
+    await page.reload();
+    await expect(control).not.toBeChecked();
+    await expect(root).not.toHaveClass(/apple-pwa-vibrancy/);
+    await control.check();
+    await expect(root).toHaveClass(/apple-pwa-vibrancy/);
+    await expect(sidebar).toHaveCSS('background-image', /radial-gradient/);
+    await page.reload();
+    await expect(control).toBeChecked();
+    await expect(root).toHaveClass(/apple-pwa-vibrancy/);
   });
 }

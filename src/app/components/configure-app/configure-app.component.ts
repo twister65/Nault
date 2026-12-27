@@ -1,4 +1,6 @@
 import { secureEndpoint } from '../../services/endpoint-policy';
+import { allowsPowKeyAcquisitionLink } from '../../services/pow-purchase-policy';
+import { environment } from '../../../environments/environment';
 import { Component, OnInit, OnDestroy, Renderer2, ChangeDetectionStrategy, inject, afterEveryRender, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DeviceUnlockService } from '../../services/device-unlock.service';
@@ -74,6 +76,9 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     });
   }
   wallet = this.walletService.wallet;
+  readonly showPowKeyAcquisitionLink = allowsPowKeyAcquisitionLink(
+    environment.desktop, environment.localPow, window.naultDesktop?.platform
+  );
 
   languages = this.translocoService.getAvailableLangs() as [{id: string, label: string}];
   selectedLanguage = this.languages[0].id;

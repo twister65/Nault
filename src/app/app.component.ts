@@ -1,4 +1,4 @@
-import { isIosStandalonePwa } from './services/ios-pwa-appearance';
+import { APPLE_PWA_ACCESSIBILITY_QUERIES, APPLE_PWA_VIBRANCY_KEY, applePwaVibrancyActive, isAppleStandalonePwa } from './services/ios-pwa-appearance';
 import { recordDiagnostic } from './services/diagnostic-report';
 import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject, signal} from '@angular/core';
 import { DeviceUnlockService } from './services/device-unlock.service';
@@ -103,6 +103,45 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly macFullscreenState = signal<NaultMacFullscreenState | null>(null);
   readonly macFullscreenBusy = signal(false);
   private stopMacFullscreen?: () => void;
+  readonly pwaVibrancyAvailable = signal(false);
+  readonly pwaVibrancyEnabled = signal(false);
+  readonly pwaVibrancyBlocked = signal(false);
+  private pwaVibrancyRequested = true;
+  private pwaVibrancyPreferences: MediaQueryList[] = [];
+
+  private readonly refreshPwaVibrancy = (): void => {
+    const preferences = this.pwaVibrancyPreferences.map(query => query.matches);
+    const enabled = applePwaVibrancyActive(this.pwaVibrancyRequested, preferences);
+    this.pwaVibrancyBlocked.set(preferences.some(Boolean));
+    this.pwaVibrancyEnabled.set(enabled);
+    if (enabled) this.renderer.addClass(document.documentElement, 'apple-pwa-vibrancy');
+    else this.renderer.removeClass(document.documentElement, 'apple-pwa-vibrancy');
+  };
+
+  setPwaVibrancy(enabled: boolean): void {
+    if (!this.pwaVibrancyAvailable() || this.pwaVibrancyBlocked()) return;
+    this.pwaVibrancyRequested = enabled;
+    try {
+      localStorage.setItem(APPLE_PWA_VIBRANCY_KEY, enabled ? 'on' : 'off');
+    } catch { /* The preference remains valid for this session. */ }
+    this.refreshPwaVibrancy();
+  }
+
+  private initPwaVibrancy(): void {
+    if (!isAppleStandalonePwa(navigator, window.matchMedia?.('(display-mode: standalone)').matches ?? false,
+      environment.desktop || Boolean(window.naultDesktop))) return;
+    this.pwaVibrancyAvailable.set(true);
+    try {
+      this.pwaVibrancyRequested = localStorage.getItem(APPLE_PWA_VIBRANCY_KEY) !== 'off';
+    } catch { /* Storage may be unavailable in the web app. */ }
+    this.pwaVibrancyPreferences = window.matchMedia
+      ? APPLE_PWA_ACCESSIBILITY_QUERIES.map(query => window.matchMedia(query))
+      : [];
+    for (const query of this.pwaVibrancyPreferences) {
+      query.addEventListener('change', this.refreshPwaVibrancy);
+    }
+    this.refreshPwaVibrancy();
+  }
 
   async toggleMacVibrantFullscreen(): Promise<void> {
     const bridge = window.naultDesktop?.macVibrantFullscreen;
@@ -302,7 +341,10 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.renderer.removeClass(document.documentElement, 'ios-pwa-vibrancy');
+    for (const query of this.pwaVibrancyPreferences) {
+      query.removeEventListener('change', this.refreshPwaVibrancy);
+    }
+    this.renderer.removeClass(document.documentElement, 'apple-pwa-vibrancy');
     this.stopMacFullscreen?.();
     this.qrCamera.stop();
     if (this.nativeNetworkTimer !== null) {
@@ -434,12 +476,8 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
-    // The effect is decorative and restricted to installed iOS/iPadOS web apps.
-    // The native desktop build and ordinary browser tabs keep their own styles.
-    if (isIosStandalonePwa(navigator, window.matchMedia?.('(display-mode: standalone)').matches ?? false,
-      environment.desktop || Boolean(window.naultDesktop))) {
-      this.renderer.addClass(document.documentElement, 'ios-pwa-vibrancy');
-    }
+    // Cosmetic only, independent of wallet capabilities and permissions.
+    this.initPwaVibrancy();
     const fullscreen = window.naultDesktop?.macVibrantFullscreen;
     if (fullscreen) this.stopMacFullscreen = fullscreen.subscribe(state => this.macFullscreenState.set(state));
     this.qrCamera.start();

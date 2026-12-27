@@ -18,9 +18,12 @@ terms. Nault does not claim sponsorship, endorsement or affiliation.
 - [Nano.to API key management](https://rpc.nano.to/account/api-keys)
 - [Nault MIT license](https://github.com/twister65/Nault/blob/master/LICENSE)
 
-Users obtain and manage their own Nano.to API keys. The settings screen links
-to the key management page and both third-party policy pages. API keys are
-entered into the encrypted local vault, **never** into a URL.
+Users obtain and manage their own Nano.to API keys outside Nault. Electron on
+macOS and Windows does not offer API-key acquisition links, account creation,
+credit purchases or checkout. A previously obtained key can still be entered
+into the encrypted local vault, **never** into a URL; the two third-party policy
+links remain informational. The PWA and Linux desktop retain the external key
+management link. The local wallet assistant explains existing-key use only.
 
 Only the **PoW service** may read decrypted credentials, and only after explicit
 unlock. The chosen key is sent exclusively in an HTTPS `Authorization: Bearer`

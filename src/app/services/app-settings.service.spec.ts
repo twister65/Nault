@@ -93,8 +93,10 @@ describe('AppSettingsService', () => {
             expect(JSON.parse(localStorage.getItem(service.storeKey)!).powSource).toBe('best');
             service.setAppSettings({ powSource: 'clientWebGL' });
             expect(service.settings.powSource).toBe('best');
-            service.setAppSetting('powSource', 'nanoTo');
-            expect(service.settings.powSource).toBe('nanoTo');
+            for (const source of ['nanoTo', 'server', 'custom'] as const) {
+                service.setAppSetting('powSource', source);
+                expect(service.settings.powSource).toBe(source);
+            }
         } finally {
             environment.localPow = original;
             if (saved === null) localStorage.removeItem(service.storeKey);

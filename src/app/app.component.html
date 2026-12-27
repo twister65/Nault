@@ -277,6 +277,15 @@
               </div>
               <div class="section-caption">{{ (settings.settings.lightModeEnabled ? 'ui-shell.light-mode' : 'ui-shell.night-mode') | transloco }}</div>
             </div>
+            @if (pwaVibrancyAvailable()) {
+              <label class="pwa-vibrancy-control">
+                <input #pwaGlassToggle type="checkbox" class="uk-checkbox"
+                  [checked]="pwaVibrancyEnabled()"
+                  [disabled]="pwaVibrancyBlocked()"
+                  (change)="setPwaVibrancy(pwaGlassToggle.checked)">
+                Vibrancy
+              </label>
+            }
             @if (macFullscreenState(); as fullscreen) {
               <button type="button" class="mac-vibrancy-fullscreen-control"
                 [attr.aria-label]="fullscreen.label"

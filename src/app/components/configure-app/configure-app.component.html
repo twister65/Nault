@@ -278,9 +278,11 @@
                                ? 'configure-app.pow-api-vault.status-locked'
                                : 'configure-app.pow-api-vault.status-empty') | transloco }}
                         </span>
-                        <a href="https://rpc.nano.to/account/api-keys" target="_blank" rel="noopener noreferrer">
-                          {{ 'configure-app.pow-api-vault.nano-to-create-key' | transloco }}
-                        </a>
+                        @if (showPowKeyAcquisitionLink) {
+                          <a href="https://rpc.nano.to/account/api-keys" target="_blank" rel="noopener noreferrer">
+                            {{ 'configure-app.pow-api-vault.nano-to-create-key' | transloco }}
+                          </a>
+                        }
                       </div>
 
                       <div class="pow-vault-group">

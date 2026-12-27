@@ -78,6 +78,7 @@ contextBridge.exposeInMainWorld('naultDesktop', {
   } : undefined,
   // Read-only runtime metadata.
   electronVersion: process.versions.electron,
+  platform: process.platform,
   ledgerUsbMode: process.platform === 'darwin' ? 'webhid' : 'native',
   // Fixed, one-shot diagnostic handoff; no generic IPC or persistent storage.
   saveDiagnosticReload(events: unknown): Promise<boolean> {
