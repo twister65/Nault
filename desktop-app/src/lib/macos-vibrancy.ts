@@ -7,3 +7,20 @@ export function allowsMacVibrancy(
 ): boolean {
   return platform === 'darwin' && reducedTransparency === false && increasedContrast === false;
 }
+
+/**
+ * Electron chooses the native widget's compositing mode at construction.
+ * Seed the sidebar material even when accessibility is initially restricted,
+ * so the same window can enable it later. Start with an opaque background;
+ * configureMacAppearance immediately applies the fail-closed policy before
+ * loading the wallet document. Do not use transparent:true: it hides the
+ * standard macOS title controls.
+ */
+export function macVibrancyWindowOptions(platform: string) {
+  return platform === 'darwin' ? {
+    titleBarStyle: 'default' as const,
+    vibrancy: 'sidebar' as const,
+    visualEffectState: 'followWindow' as const,
+    backgroundColor: '#19191B'
+  } : {};
+}

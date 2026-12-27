@@ -1,5 +1,5 @@
 import { runDeviceUnlock } from './device-unlock';
-import { allowsMacVibrancy } from './lib/macos-vibrancy';
+import { allowsMacVibrancy, macVibrancyWindowOptions } from './lib/macos-vibrancy';
 import 'core-js/stable';
 
 import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent, nativeTheme, systemPreferences } from 'electron';
@@ -350,9 +350,16 @@ function configureMacAppearance(win: BrowserWindow): void {
     if (win.isDestroyed()) return;
     const enabled = macVibrancyEnabled();
     if (previous !== enabled) {
-      win.setVibrancy(enabled ? 'sidebar' : null);
-      win.setBackgroundColor(enabled ? '#00000000' : '#ffffff');
+      if (enabled) {
+        win.setVibrancy('sidebar');
+        win.setBackgroundColor('#00000000');
+      } else {
+        // Cover the native layer before removing it, including on startup.
+        win.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#19191B' : '#ffffff');
+        win.setVibrancy(null);
+      }
       previous = enabled;
+      log.info('[macOS Vibrancy] Material ' + (enabled ? 'enabled' : 'disabled'));
     }
     if (isTrustedWalletURL(win.webContents.getURL())) {
       win.webContents.send('app-mac-vibrancy-changed', enabled);
@@ -393,12 +400,9 @@ function createWindow () {
     y: mainWindowStateKeeper.y,
     width: mainWindowStateKeeper.width,
     height: mainWindowStateKeeper.height,
-    // Preserve native title/progress and traffic lights. Do not extend the
-    // renderer under the controls until a dedicated drag region is validated.
-    ...(process.platform === 'darwin' ? {
-      titleBarStyle: 'default' as const,
-      visualEffectState: 'followWindow' as const
-    } : {}),
+    // Establish the native translucent widget at creation, not after
+    // BrowserWindow has already selected an opaque compositor.
+    ...macVibrancyWindowOptions(process.platform),
     webPreferences:
     {
       // Renderer code must not have direct access to Node.js or Electron.

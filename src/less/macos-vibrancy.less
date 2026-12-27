@@ -1,42 +1,79 @@
-
 // Native macOS material is opt-in from the isolated Electron preload.
-// The media queries also independently respect Chromium accessibility signals.
-@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
+// The main process is authoritative for accessibility. Do not require
+// positive matches for optional CSS media features to reveal the material:
+// browsers without a media feature would otherwise mask it entirely.
+html.mac-native-vibrancy {
+  --mac-root-background: transparent;
+}
+
+html.mac-native-vibrancy body {
+  --mac-nav-tint: rgba(31, 31, 36, .64);
+  --mac-nav-solid: #1F1F24;
+  --mac-nav-active: rgba(74, 144, 226, .18);
+  --mac-nav-focus: #8FBFFF;
+  --mac-content-solid: #19191B;
+}
+
+html.mac-native-vibrancy body.light-mode {
+  --mac-nav-tint: rgba(244, 250, 255, .64);
+  --mac-nav-solid: #F4FAFF;
+  --mac-nav-active: rgba(35, 103, 173, .12);
+  --mac-nav-focus: #2367AD;
+  --mac-content-solid: #fff;
+}
+
+// A positive Chromium accessibility signal is an independent opaque fallback.
+// A missing media feature must not override the fail-closed native preference.
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
   html.mac-native-vibrancy {
-    &, body.body { background: transparent !important; }
-
-    body {
-      --mac-nav-solid: #1F1F24;
-      --mac-nav-tint: rgba(31, 31, 36, .86);
-      --mac-nav-active: rgba(74, 144, 226, .18);
-      --mac-nav-focus: #8FBFFF;
-    }
-    body.light-mode {
-      --mac-nav-solid: #F4FAFF;
-      --mac-nav-tint: rgba(244, 250, 255, .86);
-      --mac-nav-active: rgba(35, 103, 173, .12);
-      --mac-nav-focus: #2367AD;
-    }
-
-    // Only the navigation/toolbar shell reveals the material. The routed
-    // wallet content, balance header, account picker, and search stay opaque.
-    body .nav-container {
-      background: var(--mac-nav-tint);
-      > .nav-header, > .nav-search { background: var(--mac-nav-solid); }
-      > .left-nav a:not(.wallet-action-disabled) {
-        border-radius: 6px;
-        &:hover, &.active { background: var(--mac-nav-active); }
-        &:focus-visible {
-          outline: 2px solid var(--mac-nav-focus);
-          outline-offset: -2px;
-        }
-      }
-    }
-
-    body .mobile-top-bar { background-color: var(--mac-nav-tint); }
-    body .content-container { background: #fff; }
-    body.dark-mode .content-container { background: #19191B; }
-    // Make the sidebar search field opaque even if its own theme is transparent.
-    body .nav-search input { background-color: var(--mac-nav-solid); }
+    --mac-root-background: #19191B;
   }
+  html.mac-native-vibrancy body,
+  html.mac-native-vibrancy body.light-mode {
+    --mac-root-background: var(--mac-content-solid);
+    --mac-nav-tint: var(--mac-nav-solid);
+  }
+}
+
+// Clear only the shell ancestors; never clear routed wallet surfaces.
+html.mac-native-vibrancy,
+html.mac-native-vibrancy body.body,
+html.mac-native-vibrancy app-root,
+html.mac-native-vibrancy app-root > .app,
+html.mac-native-vibrancy .app > .uk-width-1-1,
+html.mac-native-vibrancy .app-grid {
+  background: var(--mac-root-background) !important;
+}
+
+html.mac-native-vibrancy body .nav-container {
+  background: var(--mac-nav-tint);
+}
+
+html.mac-native-vibrancy body .nav-container > .nav-header,
+html.mac-native-vibrancy body .nav-container > .nav-search,
+html.mac-native-vibrancy body .nav-search input {
+  background: var(--mac-nav-solid);
+}
+
+// The actual navigation links are nested inside list items, not direct
+// descendants of the ul. Keep disabled links as defined by the regular theme.
+html.mac-native-vibrancy body .nav-container > .left-nav > li > a:not(.wallet-action-disabled) {
+  border-radius: 6px;
+}
+html.mac-native-vibrancy body .nav-container > .left-nav > li > a:not(.wallet-action-disabled):hover,
+html.mac-native-vibrancy body .nav-container > .left-nav > li > a:not(.wallet-action-disabled).active {
+  background: var(--mac-nav-active);
+}
+html.mac-native-vibrancy body .nav-container > .left-nav > li > a:not(.wallet-action-disabled):focus-visible {
+  outline: 2px solid var(--mac-nav-focus);
+  outline-offset: -2px;
+}
+
+// UIKit's uk-background-primary utility uses !important.
+html.mac-native-vibrancy body .mobile-top-bar {
+  background: var(--mac-nav-tint) !important;
+}
+
+html.mac-native-vibrancy body .content-container {
+  background: var(--mac-content-solid);
 }

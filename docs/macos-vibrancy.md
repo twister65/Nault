@@ -13,7 +13,36 @@ macOS controls native appearance. No system-theme option is added.
 
 Reduce Transparency or Increase Contrast disables material; an unknown
 preference also disables it. Changes are checked on native theme updates and
-window focus, with CSS accessibility media queries as a second safeguard.
+window focus, with positive CSS accessibility media queries as a second safeguard.
+
+## macOS 27.3 hardware follow-up
+
+A standalone AppKit NSVisualEffectView was translucent while the initial Nault
+candidate remained opaque. Electron 45.8.2 selects its native compositor mode
+at BrowserWindow construction; setting vibrancy later is insufficient to
+establish that initial translucent widget. Initialize the sidebar material in
+the constructor with a solid bootstrap background, then apply the native
+accessibility decision before loading the wallet. The standard title bar and
+traffic lights remain intact (no transparent:true or custom drag regions).
+The sidebar tint is reduced and the shell ancestors are cleared explicitly.
+
+For an optional local diagnostic, inspect only the CSS appearance state in the
+Electron DevTools console (use a test wallet; never copy wallet data):
+
+```js
+({
+  nativeClass: document.documentElement.classList.contains('mac-native-vibrancy'),
+  reduced: matchMedia('(prefers-reduced-transparency: reduce)').matches,
+  contrast: matchMedia('(prefers-contrast: more)').matches,
+  sidebar: getComputedStyle(document.querySelector('.nav-container')).backgroundColor,
+  content: getComputedStyle(document.querySelector('.content-container')).backgroundColor
+})
+```
+
+Expected with accessibility options off: nativeClass true, sidebar alpha .64,
+content opaque. With either accessibility option on, both surfaces are opaque.
+The main-process log reports whether the material is enabled, without wallet
+or credential data. These indicators do not replace the real Mac visual test.
 
 ## Validation before merge
 

@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test';
+
+test('macOS material styles reveal only shell surfaces and respect accessibility', async ({ page }) => {
+  await page.goto('/');
+  const root = page.locator('html');
+  const sidebar = page.locator('.nav-container');
+  const content = page.locator('.content-container');
+  const header = page.locator('.nav-header');
+  const search = page.locator('.nav-search input');
+  const toolbar = page.locator('.mobile-top-bar');
+  await expect(sidebar).toBeAttached();
+  // Ordinary browser/PWA never opts in. Simulate only the isolated preload's
+  // class, not native macOS compositing or the accessibility IPC.
+  await expect(root).not.toHaveClass(/mac-native-vibrancy/);
+  const cdp = await page.context().newCDPSession(page);
+  const media = async (reduced: boolean, contrast: boolean) => {
+    await cdp.send('Emulation.setEmulatedMedia', {
+      features: [
+        { name: 'prefers-reduced-transparency', value: reduced ? 'reduce' : 'no-preference' },
+        { name: 'prefers-contrast', value: contrast ? 'more' : 'no-preference' },
+        { name: 'forced-colors', value: 'none' }
+      ]
+    });
+  };
+  await media(false, false);
+  await root.evaluate(el => el.classList.add('mac-native-vibrancy'));
+  for (const light of [false, true]) {
+    await page.locator('body').evaluate((el, lightMode) => {
+      el.classList.toggle('light-mode', lightMode);
+      el.classList.toggle('dark-mode', !lightMode);
+    }, light);
+    const tint = light ? 'rgba(244, 250, 255, 0.64)' : 'rgba(31, 31, 36, 0.64)';
+    const solid = light ? 'rgb(244, 250, 255)' : 'rgb(31, 31, 36)';
+    const wallet = light ? 'rgb(255, 255, 255)' : 'rgb(25, 25, 27)';
+    await expect(root).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(sidebar).toHaveCSS('background-color', tint);
+    await expect(toolbar).toHaveCSS('background-color', tint);
+    await expect(content).toHaveCSS('background-color', wallet);
+    await expect(header).toHaveCSS('background-color', solid);
+    await expect(search).toHaveCSS('background-color', solid);
+    for (const [reduced, contrast] of [[true, false], [false, true], [true, true]]) {
+      await media(reduced, contrast);
+      await expect(sidebar).toHaveCSS('background-color', solid);
+      await expect(toolbar).toHaveCSS('background-color', solid);
+      await expect(content).toHaveCSS('background-color', wallet);
+      await expect(page.locator('body')).toHaveCSS('background-color', wallet);
+    }
+    await media(false, false);
+  }
+  await root.evaluate(el => el.classList.remove('mac-native-vibrancy'));
+  await expect(sidebar).toHaveCSS('background-color', 'rgb(244, 250, 255)');
+  await cdp.detach();
+});
