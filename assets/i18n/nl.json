@@ -16,7 +16,11 @@
       "ledger-pairing": "Al gekoppeld, maar de verbinding mislukt",
       "ledger-busy": "Er wordt al een verbinding gemaakt",
       "ledger-app-closed": "De Nano-app is gesloten",
-      "ledger-reset-pairings": "Koppelen lukt nog steeds niet"
+      "ledger-reset-pairings": "Koppelen lukt nog steeds niet",
+      "pow-unavailable": "Proof of work (PoW) niet beschikbaar",
+      "pow-nano-to": "Nano.to als terugvaloptie gebruiken",
+      "pow-still-unavailable": "PoW nog steeds niet beschikbaar",
+      "pow-custom-server": "Een aangepaste PoW-server instellen"
     },
     "reply": {
       "start": "Wat wil je doen?",
@@ -31,7 +35,11 @@
       "ledger-pairing": "Als Windows de Nano X als gekoppeld toont maar Nault deze niet kan authenticeren, lees dan eerst deze stappen. Sluit Nault en andere Ledger-apps. Koppel de USB-kabel los, ontgrendel de Nano X en zet Bluetooth aan. Verwijder in Windows-instellingen > Bluetooth en apparaten de oude koppeling van de Nano X en koppel opnieuw vanaf het startscherm van de Ledger. Bevestig alleen als de codes op beide schermen overeenkomen. Open de Nano-app, start Nault opnieuw en kies opnieuw verbinden via Bluetooth. Controleer bij een onderbroken verzending de geschiedenis voordat je opnieuw verzendt.",
       "ledger-busy": "Als er al een verbinding wordt gemaakt, sluit Nault dan volledig af en sluit andere Ledger-apps. Zet Bluetooth in Windows ongeveer 10 seconden uit, schakel de Nano X uit en zet daarna Bluetooth en de Ledger weer aan. Ontgrendel de Ledger, open de Nano-app, start Nault opnieuw en probeer één keer opnieuw te verbinden. Volg bij een fout de koppelstappen.",
       "ledger-app-closed": "Ontgrendel de Ledger en open daarop de Nano-app. Sluit deze gids en kies in Nault opnieuw verbinden via Bluetooth. Controleer bij een onderbroken verzending de geschiedenis voordat je opnieuw verzendt. Volg bij een authenticatiefout de koppelstappen.",
-      "ledger-reset-pairings": "Gebruik als laatste redmiddel ‘Reset pairings’ (koppelingen resetten) in het bedieningscentrum van de Nano X > Beveiliging. Dit wist ALLE Bluetooth-koppelingen, ook met andere computers en telefoons, zonder de wallet te wissen. Kies niet ‘Reset device’ (apparaat resetten) en voer je herstelzin niet in op de computer. Koppel opnieuw met overeenkomende codes. Gebruik USB als Bluetooth nog steeds niet werkt."
+      "ledger-reset-pairings": "Gebruik als laatste redmiddel ‘Reset pairings’ (koppelingen resetten) in het bedieningscentrum van de Nano X > Beveiliging. Dit wist ALLE Bluetooth-koppelingen, ook met andere computers en telefoons, zonder de wallet te wissen. Kies niet ‘Reset device’ (apparaat resetten) en voer je herstelzin niet in op de computer. Koppel opnieuw met overeenkomende codes. Gebruik USB als Bluetooth nog steeds niet werkt.",
+      "pow-unavailable": "Controleer je internetverbinding. PoW is nodig om een nieuw Nano-blok te publiceren. Bij ‘Beste beschikbare optie’ probeert Nault eerst Nano.to als een actieve API-sleutel ontgrendeld is, daarna de openbare aanbieder Twister32. De gedistribueerde macOS- en Windows-applicaties bieden geen lokale CPU/GPU-PoW als terugval. Je kunt Nano.to instellen zonder de RPC-server van de portemonnee te wijzigen. In de PWA kun je lokale CPU of GPU/WebGL expliciet kiezen als de browser dit ondersteunt; automatische WebGL-terugval is uitgeschakeld op gedetecteerde mobiele platforms.",
+      "pow-nano-to": "Sluit de gids. Open App-instellingen > portemonnee-instellingen > PoW-bron en kies ‘Extern - Nano.to (API-sleutel)’. Nano.to is een onafhankelijke dienst. Gebruik een API-sleutel die je al buiten Nault hebt verkregen. Nault verkoopt geen sleutels of tegoed. Voer alleen de API-sleutel in de versleutelde PoW-kluis van Nault in en sla hem op, of ontgrendel de bestaande kluis en kies een actieve sleutel. Sla de portemonnee-instellingen op. Deel de sleutel nooit en gebruik je seed of portemonneewachtwoord niet als API-sleutel.",
+      "pow-still-unavailable": "Controleer de actieve PoW-aanbieder, verbinding, geldigheid van de Nano.to-sleutel en beschikbare tegoeden. Ontgrendel de PoW-kluis zo nodig na herstart. Raad het wachtwoord niet: drie opeenvolgende fouten wissen de PoW-kluis en sleutels. Wacht bij uitval van alle externe aanbieders in de macOS- en Windows-applicaties; lokale CPU/GPU-PoW is niet beschikbaar. Controleer de geschiedenis vóór je een onderbroken verzending herhaalt. Reset of herstel je portemonnee niet wegens een PoW-storing.",
+      "pow-custom-server": "Sluit de gids. Open App-instellingen > Portemonnee-instellingen > PoW-bron en kies ‘Extern - Aangepaste server’. Voer bij Werkserver de HTTPS-URL van een Nano-endpoint met work_generate in (bijvoorbeeld https://pow.example.com/pow). In de PWA moet de server aanvragen vanaf de oorsprong van de app toestaan (CORS). Zet geen inloggegevens in de URL. Werk de portemonnee-instellingen bij en controleer de actieve PoW-provider na een werkaanvraag. De RPC-server van de portemonnee blijft gelijk. Kies eventueel ‘Extern - Geselecteerde server’ als de RPC-node PoW ondersteunt. De macOS- en Windows-applicaties weigeren localhost en letterlijke loopbackadressen voor PoW; een aparte netwerkserver wordt ondersteund. Controleer de geschiedenis voor je een onderbroken verzending herhaalt."
     }
   },
   "diagnostic-report": {
@@ -377,7 +385,7 @@
       "external-nano-to": "Extern - Nano.to (API-sleutel)"
     },
     "pow-source": "PoW-bron",
-    "pow-source-help": "De best beschikbare optie wordt automatisch op de achtergrond uitgevoerd op basis van de context. Het is raadzaam om een ​​API-sleutel Nano.to te maken voor het geval een andere PoW-bron niet meer beschikbaar is.",
+    "pow-source-help": "De best beschikbare optie wordt automatisch op de achtergrond uitgevoerd op basis van de context. Als een andere PoW-bron niet beschikbaar is, kun je een bestaande Nano.to API-sleutel gebruiken.",
     "pow-active-provider": "Actieve PoW-provider",
     "pow-api-vault": {
       "vault-access": "Toegang tot kluis",

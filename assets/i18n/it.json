@@ -16,7 +16,11 @@
       "ledger-pairing": "Già associata, ma la connessione non riesce",
       "ledger-busy": "Una connessione è già in corso",
       "ledger-app-closed": "L’app Nano è chiusa",
-      "ledger-reset-pairings": "L’associazione non riesce ancora"
+      "ledger-reset-pairings": "L’associazione non riesce ancora",
+      "pow-unavailable": "Proof of work (PoW) non disponibile",
+      "pow-nano-to": "Usa Nano.to come alternativa",
+      "pow-still-unavailable": "PoW ancora non disponibile",
+      "pow-custom-server": "Configura un server PoW personalizzato"
     },
     "reply": {
       "start": "Cosa vuoi fare?",
@@ -31,7 +35,11 @@
       "ledger-pairing": "Se Windows indica che Nano X è associata ma Nault non riesce ad autenticarla, leggi prima questi passaggi. Chiudi Nault e le altre app Ledger. Scollega il cavo USB, sblocca Nano X e attiva Bluetooth. In Impostazioni di Windows > Bluetooth e dispositivi, rimuovi la vecchia associazione di Nano X, poi associala di nuovo dalla schermata iniziale di Ledger. Conferma solo se i codici sui due schermi coincidono. Apri l’app Nano, riavvia Nault e scegli la riconnessione via Bluetooth. Se un invio è stato interrotto, controlla la cronologia prima di ripeterlo.",
       "ledger-busy": "Se una connessione è già in corso, chiudi completamente Nault e le altre app Ledger. Disattiva Bluetooth in Windows per circa 10 secondi, spegni Nano X, poi riattiva Bluetooth e riaccendi Ledger. Sbloccala, apri l’app Nano, riavvia Nault e prova a riconnetterti una sola volta. Se non riesci, segui i passaggi di associazione.",
       "ledger-app-closed": "Sblocca Ledger e apri l’app Nano sul dispositivo. Chiudi questa guida e scegli la riconnessione via Bluetooth in Nault. Se un invio è stato interrotto, controlla la cronologia prima di ripeterlo. Se l’autenticazione non riesce, segui i passaggi di associazione.",
-      "ledger-reset-pairings": "Come ultima risorsa, usa «Reset pairings» (reimposta associazioni) nel centro di controllo di Nano X > Sicurezza. Vengono dimenticate TUTTE le associazioni Bluetooth, anche con altri computer e telefoni, senza cancellare il portafoglio. Non scegliere «Reset device» (reimposta dispositivo) e non inserire la frase di recupero sul computer. Ripeti l’associazione verificando i codici. Se Bluetooth non funziona ancora, usa USB."
+      "ledger-reset-pairings": "Come ultima risorsa, usa «Reset pairings» (reimposta associazioni) nel centro di controllo di Nano X > Sicurezza. Vengono dimenticate TUTTE le associazioni Bluetooth, anche con altri computer e telefoni, senza cancellare il portafoglio. Non scegliere «Reset device» (reimposta dispositivo) e non inserire la frase di recupero sul computer. Ripeti l’associazione verificando i codici. Se Bluetooth non funziona ancora, usa USB.",
+      "pow-unavailable": "Controlla la connessione Internet. Il PoW serve per pubblicare un nuovo blocco Nano. Con «Migliore opzione disponibile», Nault prova prima Nano.to se una chiave API attiva è sbloccata, poi il fornitore pubblico Twister32. Le applicazioni distribuite per macOS e Windows non prevedono PoW locale CPU/GPU. Puoi configurare Nano.to senza cambiare il server RPC del portafoglio. Nella PWA puoi selezionare esplicitamente CPU o GPU/WebGL locale se il browser lo supporta; il ripiego automatico WebGL è disabilitato sulle piattaforme mobili rilevate.",
+      "pow-nano-to": "Chiudi la guida. Apri Impostazioni dell’app > impostazioni del portafoglio > Sorgente PoW e scegli «Esterno - Nano.to (chiave API)». Nano.to è un servizio indipendente. Usa una chiave API che hai già ottenuto al di fuori di Nault. Nault non vende chiavi né crediti. Inserisci solo la chiave API nel vault PoW cifrato di Nault e salvala, oppure sblocca il vault esistente e scegli una chiave attiva. Salva le impostazioni del portafoglio. Non condividere la chiave e non usare seed o password del portafoglio come chiave API.",
+      "pow-still-unavailable": "Controlla il fornitore PoW attivo, la connessione, la validità della chiave Nano.to e i crediti disponibili. Sblocca il vault PoW dopo il riavvio se necessario. Non indovinare la password: tre errori consecutivi cancellano il vault PoW e le sue chiavi. Se tutti i fornitori remoti falliscono nelle applicazioni per macOS e Windows, attendi; il PoW locale CPU/GPU non è disponibile. Controlla la cronologia prima di ripetere un invio interrotto per evitare duplicati. Non reimpostare o ripristinare il portafoglio per un errore PoW.",
+      "pow-custom-server": "Chiudi la guida. Apri Impostazioni dell’app > Impostazioni del portafoglio > Sorgente PoW e scegli «Esterno - Server personalizzato». In Server di lavoro inserisci l’URL HTTPS di un endpoint Nano compatibile con work_generate (ad esempio https://pow.example.com/pow). Nella PWA il server deve consentire richieste dall’origine dell’app (CORS). Non inserire credenziali nell’URL. Aggiorna le impostazioni del portafoglio e verifica il fornitore PoW attivo dopo una richiesta di lavoro. Il server RPC del portafoglio non cambia. In alternativa scegli «Esterno - Server selezionato» se il nodo RPC supporta PoW. Le applicazioni per macOS e Windows rifiutano localhost e gli indirizzi di loopback letterali per PoW; è supportato un server distinto in rete. Controlla la cronologia prima di ripetere un invio interrotto."
     }
   },
   "diagnostic-report": {
@@ -377,7 +385,7 @@
       "external-nano-to": "Esterno - Nano.to (chiave API)"
     },
     "pow-source": "Sorgente PoW",
-    "pow-source-help": "La migliore opzione disponibile viene eseguita automaticamente in background in base al contesto. Si consiglia di creare una chiave API Nano.to nel caso in cui un'altra fonte PoW non sia più disponibile.",
+    "pow-source-help": "La migliore opzione disponibile viene eseguita automaticamente in background in base al contesto. Se un’altra sorgente PoW non è disponibile, puoi usare una chiave API Nano.to già esistente.",
     "pow-active-provider": "Fornitore PoW attivo",
     "pow-api-vault": {
       "vault-access": "Accesso al caveau",
