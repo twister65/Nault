@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { generateDesktopLegal } = require('./generate-desktop-legal.cjs');
-const { verifyLegalRelease } = require('./check-legal-release.cjs');
+const { verifyLegalRelease, verifyLegalLocales } = require('./check-legal-release.cjs');
 
 test('collects installed package notices, preserves the root license and reports gaps', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nault-legal-'));
@@ -51,9 +51,20 @@ test('collects installed package notices, preserves the root license and reports
   assert.throws(() => generateDesktopLegal(root), /Installed version differs from lock/);
 });
 
+const notices = require('../src/assets/legal/notices.json');
+
+test('all application languages have seven complete localized legal sections', () => {
+  assert.doesNotThrow(() => verifyLegalLocales(notices));
+  assert.throws(() => verifyLegalLocales({...notices, languages: notices.languages.slice(1)}), /must match/);
+  assert.throws(() => verifyLegalLocales({...notices, languages: [...notices.languages, notices.languages[0]]}), /must match/);
+  const incomplete = structuredClone(notices);
+  incomplete.languages[0].sections.pop();
+  assert.throws(() => verifyLegalLocales(incomplete), /Incomplete legal sections/);
+});
+
 test('release gate rejects draft, outstanding blockers or unconfirmed contact/retention', () => {
   const valid = {
-    status: 'approved', pending: [],
+    status: 'approved', pending: [], languages: notices.languages,
     publisher: { name:'Example publisher', contact:'contact@example.invalid', securityContact:'security@example.invalid' },
     twister32: { retention:'reviewed', logFields:'reviewed', hosting:'reviewed', legalBasis:'reviewed', recipients:'reviewed' }
   };

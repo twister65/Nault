@@ -27,8 +27,8 @@ or Microsoft Store submission is planned. Do not publish this draft as a final p
 - [ ] Confirm whether the proposed Snap Store channel is suitable, its publisher terms,
   metadata, permissions, data use, review and packaging requirements. No Snap publication
   is part of this PR.
-- [ ] Approve the French and English notices and determine whether further translations
-  are needed for distribution. Complete the structured fields in
+- [ ] Approve the French and English source notices and review all 12 additional draft
+  translations for semantic and legal equivalence before publication. Update every locale together.
   `src/assets/legal/notices.json`, clear the pending review list and only then approve it.
 
 ## Dependency and asset verification

@@ -34,7 +34,7 @@ Use dedicated, revocable keys and review the provider's terms. See the
 
 ## Legal and privacy information
 
-A draft bilingual privacy and legal notice for v2.0.0 is available in the About
+Draft privacy and legal notices for v2.0.0 are available in all 14 supported languages; the selected application language is displayed in the About
 screen and [source](src/assets/legal/notices.json). The
 [release review checklist](docs/legal/release-review.md) records outstanding
 publisher, data-processing, license and regulatory checks. Desktop builds

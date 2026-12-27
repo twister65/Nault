@@ -63,10 +63,9 @@
   </div>
   <div class="uk-card uk-card-default uk-margin legal-notices">
     <div class="uk-card-body">
-      <h3 class="uk-card-title">{{ 'about-nault.legal-notices' | transloco }}</h3>
-      @for (notice of legalNotices.languages; track notice.lang) {
+      @if (legalNotice(); as notice) {
         <details [attr.lang]="notice.lang">
-          <summary>{{ notice.label }}</summary>
+          <summary class="uk-card-title">{{ 'about-nault.legal-notices' | transloco }}</summary>
           @if (legalNotices.status !== 'approved') {
             <p class="uk-alert-warning uk-padding-small" role="note">{{ notice.draftNotice }}</p>
           }

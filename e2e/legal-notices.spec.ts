@@ -1,19 +1,29 @@
 import { expect, test } from '@playwright/test';
 
-test('bilingual legal notices are readable without a network connection', async ({ page, context }) => {
-  await page.goto('/about-nault');
-  const legal = page.locator('.legal-notices');
-  await expect(legal).toBeVisible();
-  await context.setOffline(true);
-  try {
-    await legal.getByText('English', { exact: true }).click();
-    await expect(legal.getByRole('heading', { name: 'Wallet and terms of use' })).toBeVisible();
-    await expect(legal).toContainText('Nault sells neither keys nor credits');
-    await legal.getByText('Français', { exact: true }).click();
-    await expect(legal.getByRole('heading', { name: 'Portefeuille et conditions d’utilisation' })).toBeVisible();
-    await expect(legal).toContainText('sans commission, abonnement ni affiliation rémunérée');
-    await expect(legal.locator('input,textarea,[contenteditable]')).toHaveCount(0);
-  } finally {
-    await context.setOffline(false);
-  }
-});
+for (const [locale, heading] of [
+  ['en', 'Wallet and terms of use'],
+  ['fr', 'Portefeuille et conditions d’utilisation'],
+  ['de', 'Wallet und Nutzungsbedingungen'],
+  ['ja', 'ウォレットと利用条件'],
+] as const) {
+  test('legal notices follow the selected language offline: ' + locale, async ({ page, context }) => {
+    await page.addInitScript(language => {
+      localStorage.setItem('nanovault-appsettings', JSON.stringify({ language }));
+    }, locale);
+    await page.goto('/about-nault');
+    const legal = page.locator('.legal-notices');
+    await expect(legal).toBeVisible();
+    await expect(legal.locator('details')).toHaveCount(1);
+    await expect(legal.locator('details')).toHaveAttribute('lang', locale);
+    await context.setOffline(true);
+    try {
+      await legal.locator('summary').click();
+      await expect(legal.getByRole('heading', { name: heading })).toBeVisible();
+      await expect(legal.locator('h4')).toHaveCount(7);
+      await expect(legal.locator('[role="note"]')).toBeVisible();
+      await expect(legal.locator('input,textarea,[contenteditable]')).toHaveCount(0);
+    } finally {
+      await context.setOffline(false);
+    }
+  });
+}
