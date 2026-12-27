@@ -1,0 +1,130 @@
+// iOS/iPadOS installed PWA only. A web app cannot access the system
+// wallpaper or native glass material. Use an opaque, local decorative base
+// and translucent navigation chrome. Never blur the wallet behind the drawer.
+// Fail closed if the WebKit accessibility media features are unavailable.
+@media (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference) {
+  html.ios-pwa-vibrancy:not(.mac-native-vibrancy) body.dark-mode {
+    --ios-glass-base: #1F1F24;
+    --ios-glass-decoration: radial-gradient(ellipse at 10% 12%, rgba(52, 94, 157, .42), transparent 58%),
+      radial-gradient(ellipse at 95% 78%, rgba(61, 110, 117, .30), transparent 62%),
+      radial-gradient(ellipse at 10% 100%, rgba(112, 78, 136, .26), transparent 56%);
+    --ios-glass-text: #F0F2FB;
+    --ios-glass-muted: #C0C7DB;
+    --ios-glass-active: rgba(144, 182, 248, .16);
+    --ios-glass-highlight: #91C4FF;
+    --ios-glass-separator: rgba(221, 229, 255, .16);
+    --ios-glass-search: #22222A;
+  }
+
+  html.ios-pwa-vibrancy:not(.mac-native-vibrancy) body.light-mode {
+    --ios-glass-base: #F5F7FB;
+    --ios-glass-decoration: radial-gradient(ellipse at 10% 12%, rgba(118, 171, 235, .35), transparent 58%),
+      radial-gradient(ellipse at 95% 78%, rgba(130, 205, 196, .27), transparent 62%),
+      radial-gradient(ellipse at 10% 100%, rgba(183, 166, 229, .26), transparent 56%);
+    --ios-glass-text: #24334B;
+    --ios-glass-muted: #46556B;
+    --ios-glass-active: rgba(42, 91, 156, .10);
+    --ios-glass-highlight: #135A9D;
+    --ios-glass-separator: rgba(31, 51, 82, .16);
+    --ios-glass-search: #F5F7FB;
+  }
+
+  html.ios-pwa-vibrancy:not(.mac-native-vibrancy) body:is(.dark-mode, .light-mode) {
+    .nav-container {
+      // The opaque base also prevents disclosure through the mobile drawer.
+      background-color: var(--ios-glass-base);
+      background-image: var(--ios-glass-decoration);
+      color: var(--ios-glass-muted);
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+
+      &::-webkit-scrollbar { width: 7px; background: transparent; }
+      &::-webkit-scrollbar-track { background: transparent; }
+      &::-webkit-scrollbar-thumb {
+        background: var(--ios-glass-muted);
+        border: 2px solid transparent;
+        background-clip: padding-box;
+        border-radius: 6px;
+      }
+
+      .nav-header { background: transparent; }
+      .left-nav > li {
+        > a:not(.wallet-action-disabled) {
+          color: var(--ios-glass-text);
+          border-bottom-color: var(--ios-glass-separator);
+          border-radius: 6px;
+          &:focus-visible {
+            outline: 2px solid var(--ios-glass-highlight);
+            outline-offset: -2px;
+          }
+          &.active, &:hover {
+            color: var(--ios-glass-highlight);
+            background: var(--ios-glass-active);
+            // The only blur is over our local decorative navigation base.
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+          }
+        }
+        &.uk-parent.uk-open > a:not(.wallet-action-disabled) { color: var(--ios-glass-muted); }
+        .uk-nav-sub > li > a {
+          color: var(--ios-glass-text);
+          &:hover, &.active { color: var(--ios-glass-highlight); }
+        }
+      }
+
+      .nav-separator-top, .nav-status-row, .nav-representative-info {
+        border-color: var(--ios-glass-separator);
+      }
+      .nav-status-row.half-muted,
+      .nav-action-receive > .label,
+      .nav-representative-info > .representative > h2 {
+        color: var(--ios-glass-muted);
+      }
+
+      // Keep balances, account information and search independently opaque.
+      .nav-header .nano-card { background-color: #4E91E0; }
+      .nav-header .nano-card.is-wallet { background-color: #2F3241; }
+      .nav-header .nano-card.incoming-card { background-color: #272837; }
+      .nav-header .representative:not(:first-child) > h2,
+      .nav-search, .nav-search input { background-color: var(--ios-glass-search); }
+      .nav-search input {
+        color: var(--ios-glass-text);
+        &::placeholder { color: var(--ios-glass-muted); }
+      }
+    }
+
+    .mobile-top-bar.uk-background-primary {
+      background-color: var(--ios-glass-base) !important;
+      background-image: var(--ios-glass-decoration) !important;
+      color: var(--ios-glass-text);
+      border-bottom-color: var(--ios-glass-separator);
+      > .button-column > .nav-button > .uk-icon { color: var(--ios-glass-muted); }
+    }
+  }
+
+  html.ios-pwa-vibrancy:not(.mac-native-vibrancy) body.light-mode .nav-container {
+    .nav-header .nano-card, .nav-header .nano-card.is-wallet { background-color: #EFF6FE; }
+    .nav-header .nano-card.incoming-card { background-color: #EAF7F3; }
+    .nav-representative-info > .representative > .representative-health-row {
+      &.health-green { color: #17603D; }
+      &.health-yellow { color: #834700; }
+      &.health-red { color: #A21B37; }
+      &.health-unknown { color: var(--ios-glass-muted); }
+      > .health-icon { background-color: currentColor; }
+    }
+  }
+}
+
+// Forced colors must not retain a decorative image or filtering.
+@media (forced-colors: active) {
+  html.ios-pwa-vibrancy:not(.mac-native-vibrancy) body:is(.dark-mode, .light-mode) {
+    .nav-container, .mobile-top-bar.uk-background-primary {
+      background: Canvas !important;
+      color: CanvasText;
+    }
+    .nav-container .left-nav > li > a:not(.wallet-action-disabled) {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { isIosStandalonePwa } from './services/ios-pwa-appearance';
 import { recordDiagnostic } from './services/diagnostic-report';
 import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject, signal} from '@angular/core';
 import { DeviceUnlockService } from './services/device-unlock.service';
@@ -301,6 +302,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.renderer.removeClass(document.documentElement, 'ios-pwa-vibrancy');
     this.stopMacFullscreen?.();
     this.qrCamera.stop();
     if (this.nativeNetworkTimer !== null) {
@@ -432,6 +434,12 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
+    // The effect is decorative and restricted to installed iOS/iPadOS web apps.
+    // The native desktop build and ordinary browser tabs keep their own styles.
+    if (isIosStandalonePwa(navigator, window.matchMedia?.('(display-mode: standalone)').matches ?? false,
+      environment.desktop || Boolean(window.naultDesktop))) {
+      this.renderer.addClass(document.documentElement, 'ios-pwa-vibrancy');
+    }
     const fullscreen = window.naultDesktop?.macVibrantFullscreen;
     if (fullscreen) this.stopMacFullscreen = fullscreen.subscribe(state => this.macFullscreenState.set(state));
     this.qrCamera.start();
