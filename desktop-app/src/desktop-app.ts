@@ -101,6 +101,8 @@ function windowStateKeeper() {
     if (saveTimeout !== null) clearTimeout(saveTimeout);
     saveTimeout = setTimeout(() => {
       if (!trackedWindow || trackedWindow.isDestroyed()) return;
+      // Do not persist the screen-sized bounds of either macOS fullscreen mode.
+      if (process.platform === 'darwin' && (trackedWindow.isFullScreen() || trackedWindow.isSimpleFullScreen())) return;
       if (!trackedWindow.isMaximized()) {
         windowState = { ...windowState, ...trackedWindow.getBounds() };
       }
@@ -411,13 +413,23 @@ function sendMacTitlebarState(win: BrowserWindow): void {
       !isTrustedWalletURL(win.webContents.getURL())) return;
   win.webContents.send('app-mac-titlebar-state', {
     title: win.getTitle(),
-    fullscreen: win.isFullScreen()
+    fullscreen: win.isFullScreen() || win.isSimpleFullScreen()
   });
 }
 
 function setWalletTitle(win: BrowserWindow | null, title: string): void {
   if (!win || win.isDestroyed()) return;
   win.setTitle(title);
+  sendMacTitlebarState(win);
+}
+
+// Unlike the native fullscreen Space, simple fullscreen keeps the window
+// on its current desktop, so macOS can still supply a behind-window material.
+function toggleMacVibrantFullscreen(): void {
+  if (process.platform !== 'darwin' || !mainWindow || mainWindow.isDestroyed()) return;
+  const win = mainWindow;
+  if (win.isFullScreen()) return; // Leave the native Space before using this mode.
+  win.setSimpleFullScreen(!win.isSimpleFullScreen());
   sendMacTitlebarState(win);
 }
 
@@ -446,8 +458,25 @@ function configureMacAppearance(win: BrowserWindow): void {
   nativeTheme.on('updated', refresh);
   win.on('focus', refresh);
   win.webContents.on('did-finish-load', refresh);
-  win.on('enter-full-screen', () => sendMacTitlebarState(win));
-  win.on('leave-full-screen', () => sendMacTitlebarState(win));
+  const refreshFullscreen = () => {
+    previous = undefined; // Reapply native material after the window style changes.
+    refresh();
+    sendMacTitlebarState(win);
+  };
+  win.on('enter-full-screen', refreshFullscreen);
+  win.on('leave-full-screen', refreshFullscreen);
+  // Simple fullscreen does not consistently emit native Space events.
+  let wasFullscreen = false;
+  win.on('resize', () => {
+    const fullscreen = win.isFullScreen() || win.isSimpleFullScreen();
+    if (fullscreen !== wasFullscreen) {
+      wasFullscreen = fullscreen;
+      sendMacTitlebarState(win);
+    }
+  });
+  win.on('close', () => {
+    if (win.isSimpleFullScreen()) win.setSimpleFullScreen(false);
+  });
   win.once('closed', () => nativeTheme.removeListener('updated', refresh));
   refresh();
 
@@ -774,6 +803,13 @@ function getApplicationMenu() {
         {type: 'separator'},
         {role: 'quit', label: t.quit}
       ]
+    });
+
+    // Separate opt-in fullscreen without moving to a native macOS Space.
+    template[2].submenu.push({
+      label: `${t.toggleFullScreen} · Vibrancy`,
+      accelerator: 'Command+Shift+F',
+      click: toggleMacVibrantFullscreen
     });
 
     // Edit menu

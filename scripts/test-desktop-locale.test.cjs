@@ -214,7 +214,16 @@ test('all Electron role commands have explicit labels for all 14 languages while
   const menuSource = electronSource.split('function getApplicationMenu() {')[1]
     .split('function loadExternal(')[0];
   const roleEntries = [...menuSource.matchAll(/\{role: '([a-z]+)'(?:, label: t\.([a-zA-Z]+))?\}/g)];
-  assert.ok(roleEntries.length >= 28, 'all native menu commands should be covered');
+  // About is intentionally a custom floating panel, not Electron's opaque
+  // native About role. Keep strict coverage of the remaining native commands.
+  assert.deepEqual(roleEntries.map(entry => entry[1]), [
+    'undo', 'redo', 'cut', 'copy', 'paste', 'pasteandmatchstyle', 'delete', 'selectall',
+    'reload', 'forcereload', 'toggledevtools', 'resetzoom', 'zoomin', 'zoomout',
+    'togglefullscreen', 'minimize', 'close', 'hide', 'hideothers', 'unhide', 'quit',
+    'startspeaking', 'stopspeaking', 'close', 'minimize', 'zoom', 'front'
+  ]);
+  assert.match(menuSource, /\{label: t\.about, click: showMacAboutWindow\}/);
+  assert.match(menuSource, /label: `\$\{t\.toggleFullScreen\} · Vibrancy`,\s+accelerator: 'Command\+Shift\+F',\s+click: toggleMacVibrantFullscreen/);
   const locales = [
     'en-US', 'fr-FR', 'es-ES', 'de-DE', 'zh-HK',
     'nb-NO', 'da-DK', 'nl-NL', 'fi-FI', 'pt-BR', 'it-IT',
@@ -226,6 +235,10 @@ test('all Electron role commands have explicit labels for all 14 languages while
       assert.equal(typeof labels[key], 'string', 'missing ' + role + ' label: ' + key);
       assert.ok(labels[key].trim(), 'empty translated command ' + role);
     }
+  }
+  for (const labels of locales) {
+    assert.ok(labels.about.trim(), 'custom About must have a localized label');
+    assert.ok(labels.toggleFullScreen.trim(), 'Vibrancy fullscreen must have a localized label');
   }
   const fr = desktopLabels('fr-FR');
   assert.equal(fr.reload, 'Recharger');

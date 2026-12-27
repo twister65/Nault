@@ -66,6 +66,21 @@ content opaque. With either accessibility option on, both surfaces are opaque.
 The main-process log reports whether the material is enabled, without wallet
 or credential data. These indicators do not replace the real Mac visual test.
 
+## Fullscreen on macOS
+
+Native fullscreen moves the window into a dedicated macOS Space. The captured
+hardware result showed a uniform background although the CSS veil was zero.
+Electron's native behind-window material depends on available background content;
+reapplying it on native fullscreen transitions does not guarantee a wallpaper blur.
+
+The normal macOS fullscreen command remains available. A separate **Vibrancy**
+fullscreen command in View (Command+Shift+F) uses Electron's simple fullscreen
+mode, keeping the window on the current desktop and auto-hiding the menu bar
+and Dock. Invoke it from windowed mode, then invoke it again to return.
+Both modes hide the dedicated title strip, respect accessibility, and do not
+persist fullscreen bounds. The visual effect in simple fullscreen must be
+confirmed on the physical Mac; this is not a screenshot or wallpaper workaround.
+
 ## Validation before merge
 
 - Run `node --test scripts/test-macos-vibrancy.test.cjs` and the normal desktop

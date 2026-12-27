@@ -65,3 +65,14 @@ test('About displays release, Electron and MIT credit without stale build number
   assert.equal('buildVersion' in build, false);
   assert.ok(build.mac.extraResources.some(resource => resource.from === 'LICENSE' && resource.to === 'LICENSE'));
 });
+
+test('macOS Vibrancy fullscreen is opt-in and does not replace native fullscreen', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname, '../desktop-app/src/desktop-app.ts'), 'utf8');
+  assert.match(source, /win\.setSimpleFullScreen\(!win\.isSimpleFullScreen\(\)\)/);
+  assert.match(source, /fullscreen: win\.isFullScreen\(\) \|\| win\.isSimpleFullScreen\(\)/);
+  assert.match(source, /\{role: 'togglefullscreen', label: t\.toggleFullScreen\}/);
+  assert.match(source, /click: toggleMacVibrantFullscreen/);
+  assert.match(source, /trackedWindow\.isFullScreen\(\) \|\| trackedWindow\.isSimpleFullScreen\(\)/);
+});
