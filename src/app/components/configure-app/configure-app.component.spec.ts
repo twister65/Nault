@@ -214,6 +214,13 @@ describe('ConfigureAppComponent', () => {
         expect(termsLink).toBeTruthy();
         expect(privacyLink.rel).toContain('noopener');
         expect(termsLink.rel).toContain('noreferrer');
+        // Browser users retain the existing external link. Signed desktop
+        // users can still enter an existing key, but never see acquisition.
+        expect(fixture.nativeElement.querySelector('a[href="https://rpc.nano.to/account/api-keys"]')).toBeTruthy();
+        Object.defineProperty(component, 'showPowKeyAcquisitionLink', { value: false });
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('a[href="https://rpc.nano.to/account/api-keys"]')).toBeNull();
+        expect(fixture.nativeElement.querySelector('#pow-vault-help')).toBeTruthy();
         // Legal notice and links belong to the disclosure, not under the key fields.
         expect(fixture.nativeElement.querySelectorAll('a[href="https://rpc.nano.to/privacy"]').length).toBe(1);
         summary.click();

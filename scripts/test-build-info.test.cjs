@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { resolveCommitSha, angularBuildArgs, remotePowIndex } = require('./build-with-revision.cjs');
+const { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow } = require('./build-with-revision.cjs');
 
 const shaA = 'ABCDEF1234567890ABCDEF1234567890ABCDEF12';
 const shaB = '1234567890abcdef1234567890abcdef12345678';
@@ -68,4 +68,47 @@ test('remote-only desktop profile drops PoW scripts and copied assets; other pro
   }
   assert.match(fs.readFileSync('src/environments/environment.macos-remote-pow.ts', 'utf8'), /localPow: false/);
   assert.doesNotMatch(fs.readFileSync('src/app/services/local-pow-worker.remote.ts', 'utf8'), /new Worker/);
+});
+
+
+test('Windows desktop is remote-only by default; Linux and PWA retain local PoW', () => {
+  for (const platform of ['win32', 'linux', 'darwin']) {
+    assert.equal(requiresRemotePow('production', platform, {}), false);
+    assert.equal(requiresRemotePow('production', platform, { NAULT_WINDOWS_REMOTE_POW: '1' }), false);
+  }
+  assert.equal(requiresRemotePow('desktop', 'win32', {}), true);
+  assert.equal(requiresRemotePow('desktop', 'win32', { NAULT_WINDOWS_REMOTE_POW: '0' }), true);
+  assert.equal(requiresRemotePow('desktop', 'linux', {}), false);
+  assert.equal(requiresRemotePow('desktop', 'darwin', {}), false);
+  assert.equal(requiresRemotePow('desktop', 'darwin', { NAULT_MACOS_SIGNED: '1' }), true);
+  assert.equal(requiresRemotePow('desktop', 'darwin', { NAULT_MACOS_REMOTE_POW: '1' }), true);
+  assert.equal(requiresRemotePow('desktop', 'linux', { NAULT_WINDOWS_REMOTE_POW: '1' }), true);
+});
+
+test('packaging rejects a renderer with the wrong PoW policy for Windows or Linux', () => {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const { verifyDesktopPowTarget } = require('./check-remote-pow-build.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nault-pow-policy-'));
+  try {
+    const html = fs.readFileSync('src/index.html', 'utf8');
+    fs.writeFileSync(path.join(dir, 'index.html'), html);
+    for (const asset of ['assets/lib/pow/startThreads.js', 'assets/lib/pow/nano-webgl-pow.js', 'assets/lib/cpupow.js', 'pow.wasm']) {
+      const file = path.join(dir, asset);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, '');
+    }
+    assert.doesNotThrow(() => verifyDesktopPowTarget('linux', dir));
+    assert.throws(() => verifyDesktopPowTarget('win32', dir));
+    fs.writeFileSync(path.join(dir, 'index.html'), remotePowIndex(html));
+    assert.throws(() => verifyDesktopPowTarget('win32', dir), /Unexpected local PoW asset/);
+    fs.rmSync(path.join(dir, 'assets'), { recursive: true });
+    fs.rmSync(path.join(dir, 'pow.wasm'));
+    assert.doesNotThrow(() => verifyDesktopPowTarget('win32', dir));
+    assert.throws(() => verifyDesktopPowTarget('linux', dir), /Linux must use its local-capable renderer/);
+    assert.doesNotThrow(() => verifyDesktopPowTarget('darwin', dir));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

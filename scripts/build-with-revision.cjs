@@ -55,6 +55,14 @@ function remotePowIndex(html) {
   return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n  <meta name="nault-pow-mode" content="remote-only">');
 }
 
+// Windows packages use the same compile-time remote-only profile as signed
+// macOS. An explicit opt-in supports a Windows target built on another host.
+function requiresRemotePow(config, platform = process.platform, env = process.env) {
+  return config === 'desktop' && (platform === 'win32' ||
+    env.NAULT_WINDOWS_REMOTE_POW === '1' ||
+    env.NAULT_MACOS_SIGNED === '1' || env.NAULT_MACOS_REMOTE_POW === '1');
+}
+
 function main() {
   const config = process.argv[2] || '';
   if (config && config !== 'production' && config !== 'desktop') {
@@ -66,7 +74,8 @@ function main() {
   console.log('Nault embedded build commit:', sha ? sha.slice(0, 7) : 'unavailable');
   console.log('Nault embedded release version:', releaseVersion);
   const angularCli = require.resolve('@angular/cli/bin/ng.js');
-  const remotePow = config === 'desktop' && (process.env.NAULT_MACOS_SIGNED === '1' || process.env.NAULT_MACOS_REMOTE_POW === '1');
+  const remotePow = requiresRemotePow(config);
+  console.log('Nault PoW build mode:', remotePow ? 'remote-only' : 'local-capable');
   const args = angularBuildArgs(config, sha, angularCli, releaseVersion, remotePow);
   let directory;
   let child;
@@ -105,4 +114,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { resolveCommitSha, angularBuildArgs, remotePowIndex };
+module.exports = { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow };

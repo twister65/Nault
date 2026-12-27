@@ -13,5 +13,20 @@ function verifyRemotePowBuild(root) {
   console.log('Remote-only PoW renderer verified');
 }
 
+// Prevent accidentally packaging a local-capable renderer for Windows or a
+// remote-only renderer for Linux, including cross-compilation and stale dist.
+function verifyDesktopPowTarget(platform, root) {
+  if (platform === 'win32') {
+    verifyRemotePowBuild(root);
+  } else if (platform === 'linux') {
+    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+    assert.doesNotMatch(html, /name=["']nault-pow-mode["']\s+content=["']remote-only["']/,
+      'Linux must use its local-capable renderer; build each target separately');
+    for (const asset of ['assets/lib/pow/startThreads.js', 'assets/lib/pow/nano-webgl-pow.js', 'assets/lib/cpupow.js', 'pow.wasm']) {
+      assert.ok(fs.existsSync(path.join(root, asset)), 'Missing Linux local PoW asset: ' + asset);
+    }
+  }
+}
+
 if (require.main === module) verifyRemotePowBuild(process.argv[2] || 'dist');
-module.exports = { verifyRemotePowBuild };
+module.exports = { verifyRemotePowBuild, verifyDesktopPowTarget };
