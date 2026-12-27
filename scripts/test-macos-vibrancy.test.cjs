@@ -60,7 +60,7 @@ test('About displays release, Electron and MIT credit without stale build number
   assert.doesNotMatch(html, /Copyright|<script/);
   const hostile = macAboutDocument('<script>', '2.0.0', '46.0.0', '<title>', 'https://example.com/a.png');
   assert.match(hostile, /&lt;script&gt;/);
-  assert.doesNotMatch(hostile, /<script>|https:\/\/example/);
+  assert.doesNotMatch(hostile, /<script>|https:\/\/example/i);
   const build = require('../package.json').build;
   assert.equal('buildVersion' in build, false);
   assert.ok(build.mac.extraResources.some(resource => resource.from === 'LICENSE' && resource.to === 'LICENSE'));
