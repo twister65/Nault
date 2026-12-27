@@ -108,6 +108,23 @@
                 }
               ]
             },
+            "macos-remote-pow": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.macos-remote-pow.ts"
+                },
+                {
+                  "replace": "src/app/services/local-pow-worker.ts",
+                  "with": "src/app/services/local-pow-worker.remote.ts"
+                }
+              ],
+              "assets": [
+                { "glob": "**/*", "input": "src/assets", "output": "assets", "ignore": ["lib/pow/**", "lib/cpupow.js"] },
+                "src/404.html",
+                "src/manifest.webmanifest"
+              ]
+            },
             "testing": {
               "polyfills": [
                 "src/polyfills.ts",

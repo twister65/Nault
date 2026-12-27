@@ -3,12 +3,12 @@ import { Injectable } from '@angular/core';
 import {AppSettingsService} from './app-settings.service';
 import {ApiService} from './api.service';
 import {NotificationService} from './notification.service';
-import { PoWSource } from './app-settings.service';
+import { PoWSource, normalizePoWSource } from './app-settings.service';
+import { environment } from '../../environments/environment';
 import { RpcNodeRankingService } from './rpc-node-ranking.service';
 import { PoWApiKeyVaultService } from './pow-api-key-vault.service';
 import { secureEndpoint } from './endpoint-policy';
-// Native browser worker; esbuild bundles the worker from a stable module-relative URL.
-const createPowWorker = () => new Worker(new URL('../../assets/lib/cpupow.js', import.meta.url));
+import { createPowWorker } from './local-pow-worker';
 import {UtilService} from './util.service';
 import {BehaviorSubject} from 'rxjs';
 
@@ -102,6 +102,7 @@ export class PowService {
   // Called after initial settings restoration and when the user explicitly
   // changes a configuration. Do not erase a working fallback on page visits.
   syncProviderFromSettings(force = false): void {
+    this.appSettings.settings.powSource = normalizePoWSource(this.appSettings.settings.powSource);
     const source = this.appSettings.settings.powSource;
     const previous = this.activeProvider$.value;
     if (!force && previous.name && previous.source === source) return;
@@ -182,7 +183,7 @@ export class PowService {
   private canUseWebGLFallback(): boolean {
     // Android PWA is server-only. Desktop Electron and Chromebook/PWA may
     // compute locally if the sole public fallback is unavailable.
-    return !this.isAndroidInstalledPwa() &&
+    return environment.localPow && !this.isAndroidInstalledPwa() &&
       typeof navigator !== 'undefined' &&
       !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) &&
       this.hasWebGLSupport();
@@ -469,7 +470,7 @@ export class PowService {
    * @returns {boolean}
    */
   public hasWorkerSupport() {
-    return !!window['Worker'];
+    return environment.localPow && !!window['Worker'];
   }
 
   /**
@@ -477,6 +478,7 @@ export class PowService {
    * @returns {boolean}
    */
   public hasWebGLSupport() {
+    if (!environment.localPow) return false;
     if (this.webGLTested) return this.webGLAvailable;
 
     this.webGLTested = true;
@@ -519,6 +521,7 @@ export class PowService {
     // can be answered. Wait only for the user's one-time unlock/skip decision
     // when the selected PoW endpoint needs a paid credential. Do not interpret
     // the locked vault as a failed PoW node or change the selected provider.
+    this.appSettings.settings.powSource = normalizePoWSource(this.appSettings.settings.powSource);
     const selectedSource = this.appSettings.settings.powSource;
     const selectedPaidUrl = selectedSource === 'best' || selectedSource === 'nanoTo'
       ? 'https://rpc.nano.to/'
@@ -538,6 +541,7 @@ export class PowService {
       return queueItem;
     } // extra safety to ensure the alert is always reset
 
+    this.appSettings.settings.powSource = normalizePoWSource(this.appSettings.settings.powSource);
     let powSource = this.appSettings.settings.powSource;
     const multiplierSource: number = this.appSettings.settings.multiplierSource;
     let localMultiplier: number = 1;
@@ -656,6 +660,16 @@ export class PowService {
     // With a selected Nano.to RPC node the caller may use the implicit work
     // URL. Resolve it only for PoW: ordinary RPC reads stay unauthenticated.
     const authUrl = workServer || this.appSettings.settings.serverAPI || '';
+    if (!environment.localPow) {
+      // Do not send work_generate to an explicitly local machine endpoint.
+      // Private servers on the LAN remain usable; DNS/network identity is not inferred.
+      try {
+        const host = new URL(authUrl).hostname.toLowerCase().replace(/\.$/, '');
+        if (host === 'localhost' || host.endsWith('.localhost') || host.startsWith('127.') ||
+            host === '0.0.0.0' || host === '[::]' || host === '[::1]' ||
+            host.startsWith('[::ffff:7f') || host === '[::ffff:0:0]') return null;
+      } catch (_) { return null; }
+    }
     const headers = this.powApiKeys.getAuthorizedHeaders(authUrl);
     if (headers) {
       return this.generateAuthenticatedWork(authUrl, hash, newThreshold, timeoutMs, headers);
@@ -679,6 +693,7 @@ export class PowService {
    * Generate PoW using CPU without workers (Not used)
    */
   getHashCPUSync(hash: string): Promise<string> {
+    if (!environment.localPow) return Promise.reject(workState.error);
     const response = this.getDeferredPromise();
 
     const PoW = mod.cwrap('launchPoW', 'string', ['string']);
@@ -695,6 +710,7 @@ export class PowService {
    * Generate PoW using CPU and WebWorkers
    */
   async getHashCPUWorker(hash: string, multiplier: number): Promise<string> {
+    if (!environment.localPow) return Promise.reject(workState.error);
     this.checkPowProcessLength(); // start alert timer
     // console.log('Generating work using CPU for', hash);
 
@@ -750,6 +766,7 @@ export class PowService {
    * Generate PoW using WebGL
    */
   getHashWebGL(hash: string, multiplier: number): Promise<string> {
+    if (!environment.localPow) return Promise.reject(workState.error);
     this.checkPowProcessLength(); // start alert timer
     const newThreshold = this.util.nano.difficultyFromMultiplier(multiplier, baseThreshold);
     console.log('Generating work with multiplier ' + multiplier + ' at threshold ' + newThreshold + ' using WebGL for hash: ', hash);
