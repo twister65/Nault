@@ -29,9 +29,11 @@ const path = require('node:path');
     const balanceCamera = page.locator('.nano-card.is-wallet .balance-qr-button');
     await expect(balanceCamera).toBeEnabled({ timeout: 30000 });
     await expect(page.locator('zxing-scanner')).toHaveCount(0);
+    const originatingUrl = page.url();
     await balanceCamera.click();
-    await expect(page).toHaveURL(/#\/qr-scan\/wallet/);
-    const scanner = page.locator('app-qr-scan');
+    const scanner = page.locator('ngb-modal-window.scanner-modal app-qr-modal');
+    await expect(scanner).toBeVisible();
+    await expect(page).toHaveURL(originatingUrl);
     const video = scanner.locator('video');
     await expect.poll(() => video.evaluate(v =>
       v.srcObject?.getVideoTracks()[0]?.readyState), { timeout: 30000 }).toBe('live');
@@ -43,10 +45,30 @@ const path = require('node:path');
     assert.equal(await video.evaluate((v, active) => v.srcObject.getVideoTracks()[0] === active, track), true,
       'Reselecting the active camera must not replace the stream');
     await scanner.locator('.qr-scanner-cancel').click();
+    await expect(scanner).toHaveCount(0);
+    await expect(page).toHaveURL(originatingUrl);
+    await expect.poll(() => track.evaluate(t => t.readyState)).toBe('ended');
+    await track.dispose();
+    await expect(page.locator('zxing-scanner')).toHaveCount(0);
+    // The setup file-import button retains its dedicated scanner route.
+    // Select it explicitly; cancellation of the balance modal no longer navigates.
+    await page.evaluate(() => { location.hash = '/configure-wallet'; });
     await expect(page).toHaveURL(/#\/configure-wallet/);
+    await page.locator('app-configure-wallet button.wallet-option').nth(4).click();
     const importCamera = page.locator('.wallet-transfer-qr-button');
     await expect(importCamera).toBeEnabled();
-    await expect.poll(() => track.evaluate(t => t.readyState)).toBe('ended');
+    await importCamera.click();
+    await expect(page).toHaveURL(/#\/qr-scan\/wallet/);
+    const importScanner = page.locator('app-qr-scan');
+    const importVideo = importScanner.locator('video');
+    await expect.poll(() => importVideo.evaluate(v =>
+      v.srcObject?.getVideoTracks()[0]?.readyState), { timeout: 30000 }).toBe('live');
+    const importTrack = await importVideo.evaluateHandle(v => v.srcObject.getVideoTracks()[0]);
+    await importScanner.locator('.qr-scanner-cancel').click();
+    await expect(page).toHaveURL(/#\/configure-wallet/);
+    await expect(importCamera).toBeEnabled();
+    await expect.poll(() => importTrack.evaluate(t => t.readyState)).toBe('ended');
+    await importTrack.dispose();
     await expect(page.locator('zxing-scanner')).toHaveCount(0);
     // Camera entitlement must not implicitly grant the microphone or mixed capture.
     for (const constraints of [{ audio: true }, { audio: true, video: true }]) {
@@ -67,7 +89,7 @@ const path = require('node:path');
     await expect(balanceCamera).toBeDisabled();
     await expect(page.locator('zxing-scanner')).toHaveCount(0);
     assert.deepEqual(duplicateCameraWarnings, [], 'Redundant ZXing camera assignment');
-    console.log('Electron virtual camera: video works, cancel ends track, audio denied, no-camera controls disabled');
+    console.log('Electron virtual camera: balance modal preserves URL, both scanners release video, audio denied, no-camera controls disabled');
   } finally {
     await electron?.close();
     fs.rmSync(profile, { recursive: true, force: true });
