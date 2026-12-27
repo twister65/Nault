@@ -88,5 +88,8 @@ test('fullscreen control is scoped to the trusted macOS wallet and uses native s
   assert.match(preload, /macVibrantFullscreen: process\.platform === 'darwin' && process\.isMainFrame/);
   assert.match(markup, /@if \(macFullscreenState\(\); as fullscreen\)/);
   assert.match(markup, /\[attr\.aria-pressed\]="fullscreen\.simpleFullscreen"/);
+  assert.match(markup, /\[attr\.aria-label\]="fullscreen\.label"/);
+  assert.match(markup, /data-fullscreen-icon="enter"/);
+  assert.match(markup, /data-fullscreen-icon="exit"/);
   assert.match(markup, /\(click\)="toggleMacVibrantFullscreen\(\)"/);
 });

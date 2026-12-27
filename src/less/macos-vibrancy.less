@@ -56,10 +56,15 @@ html.mac-native-vibrancy body .nav-container {
   background: var(--mac-nav-tint);
 }
 
-// Chromium's standard scrollbar-color must be auto so it does not override
-// the WebKit pseudo-elements. Reveal the same material under the track.
+// Both standard scrollbar properties must be auto, otherwise Chromium
+// ignores the WebKit pseudo-elements and paints a native opaque track.
 html.mac-native-vibrancy body .nav-container {
+  scrollbar-width: auto;
   scrollbar-color: auto;
+}
+html.mac-native-vibrancy body .nav-container::-webkit-scrollbar {
+  width: 9px;
+  background: var(--mac-nav-tint);
 }
 html.mac-native-vibrancy body .nav-container::-webkit-scrollbar-track,
 html.mac-native-vibrancy body .nav-container::-webkit-scrollbar-corner {
@@ -73,19 +78,40 @@ html.mac-native-vibrancy body .nav-container::-webkit-scrollbar-thumb {
 html.mac-native-vibrancy body .nav-container::-webkit-scrollbar-thumb:hover {
   background-color: var(--mac-scroll-hover);
 }
-html.mac-native-titlebar .mac-vibrancy-fullscreen-control {
-  margin: 4px 12px 12px;
+html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 6px 0 0 12px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: #B5B5C8;
+  background: transparent;
+  cursor: pointer;
 }
-html.mac-native-titlebar .mac-vibrancy-fullscreen-control > button {
-  max-width: 100%;
-  white-space: normal;
-  line-height: 1.4;
-  padding: 8px 12px;
-  border-radius: 20px;
+html.mac-native-titlebar body.light-mode .dark-mode-column > .mac-vibrancy-fullscreen-control {
+  color: #535B72;
 }
-html.mac-native-titlebar .mac-vibrancy-fullscreen-control > button[aria-pressed="true"] {
-  border-color: #4A90E2;
+html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control[aria-pressed="true"],
+html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control:hover:not(:disabled) {
   color: #4A90E2;
+}
+html.mac-native-titlebar body.light-mode .dark-mode-column > .mac-vibrancy-fullscreen-control[aria-pressed="true"],
+html.mac-native-titlebar body.light-mode .dark-mode-column > .mac-vibrancy-fullscreen-control:hover:not(:disabled) {
+  color: #2367AD;
+}
+html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control:disabled {
+  opacity: .5;
+  cursor: default;
 }
 
 // The header is a shell container, not the balance card itself. Let it

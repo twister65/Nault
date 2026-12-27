@@ -46,6 +46,7 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
     await expect(root).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(sidebar).toHaveCSS('background-color', tint);
     await expect(sidebar).toHaveCSS('scrollbar-color', 'auto');
+    await expect(sidebar).toHaveCSS('scrollbar-width', 'auto');
     expect(await sidebar.evaluate(el => getComputedStyle(el, '::-webkit-scrollbar-track').backgroundColor)).toBe(tint);
     await expect(toolbar).toHaveCSS('background-color', tint);
     await expect(titlebar).toHaveCSS('background-color', tint);
@@ -123,14 +124,19 @@ test('macOS Vibrancy control follows native state and toggles both ways', async 
     });
   });
   await page.goto('/');
-  const button = page.getByRole('button', { name: 'Fullscreen · Vibrancy' });
+  const button = page.locator('.dark-mode-column').getByRole('button', { name: 'Fullscreen · Vibrancy' });
+  await expect(button).toHaveText('');
   await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await expect(button.locator('[data-fullscreen-icon="enter"]')).toBeVisible();
   await button.click();
   await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(button.locator('[data-fullscreen-icon="exit"]')).toBeVisible();
   await button.click();
   await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await expect(button.locator('[data-fullscreen-icon="enter"]')).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event('test-vibrancy-shortcut')));
   await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(button.locator('[data-fullscreen-icon="exit"]')).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event('test-native-fullscreen')));
   await expect(button).toBeDisabled();
 });
