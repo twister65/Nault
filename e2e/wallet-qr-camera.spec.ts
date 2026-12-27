@@ -9,19 +9,18 @@ test.use({
   }
 });
 
-test('Wallet scanner opens as a page and Cancel returns to file import, releasing video', async ({ page }) => {
+test('Balance scanner opens as a modal and Cancel preserves setup, releasing video', async ({ page }) => {
   const duplicateCameraWarnings: string[] = [];
   page.on('console', msg => {
     if (msg.text().includes('Setting the same device is not allowed.')) duplicateCameraWarnings.push(msg.text());
   });
   await page.goto('/configure-wallet');
   const setup = page.locator('app-configure-wallet');
-  await page.locator('.nano-card.is-wallet .balance-qr-button').click();
-  const open = setup.locator('.wallet-transfer-qr-button');
-  await expect(page).toHaveURL(/\/qr-scan\/wallet(?:[?#]|$)/);
-  const scanner = page.locator('app-qr-scan');
+  const open = page.locator('.nano-card.is-wallet .balance-qr-button');
+  await open.click();
+  await expect(page).toHaveURL(/\/configure-wallet(?:[?#]|$)/);
+  const scanner = page.locator('ngb-modal-window.scanner-modal app-qr-modal');
   await expect(scanner).toBeVisible();
-  await expect(page.locator('ngb-modal-window.scanner-modal')).toHaveCount(0);
   const video = scanner.locator('video');
   await expect.poll(async () => video.evaluate((v: HTMLVideoElement) =>
     (v.srcObject as MediaStream | null)?.getVideoTracks().some(track => track.readyState === 'live') ?? false
@@ -41,12 +40,15 @@ test('Wallet scanner opens as a page and Cancel returns to file import, releasin
   });
   await scanner.locator('.qr-scanner-cancel').click();
   await expect(page).toHaveURL(/\/configure-wallet(?:[?#]|$)/);
+  await expect(scanner).toHaveCount(0);
+  await expect(setup).toBeVisible();
   await expect(open).toBeVisible();
   await expect.poll(() => page.evaluate(() => (window as any).__testQrTracks.every((track: MediaStreamTrack) => track.readyState === 'ended'))).toBe(true);
   await open.click();
   await expect(scanner).toBeVisible();
   await expect(scanner.locator('select')).toBeEnabled();
   await scanner.locator('.qr-scanner-cancel').click();
+  await expect(scanner).toHaveCount(0);
   await expect(open).toBeVisible();
   expect(duplicateCameraWarnings).toEqual([]);
 });
@@ -69,7 +71,12 @@ test('mobile account cards keep refresh and camera actions after account selecti
   await expect(menu.locator('.balance-qr-button')).toBeInViewport();
   await page.locator('.mobile-top-bar .nav-button').click();
   await card.locator('.balance-qr-button').click();
-  await expect(page).toHaveURL(/\/qr-scan/);
+  await expect(page).toHaveURL(/\/account\//);
+  const scanner = page.locator('ngb-modal-window.scanner-modal app-qr-modal');
+  await expect(scanner).toBeVisible();
+  await scanner.locator('.qr-scanner-cancel').click();
+  await expect(scanner).toHaveCount(0);
+  await expect(card).toBeVisible();
 });
 
 for (const width of [360, 1280]) {

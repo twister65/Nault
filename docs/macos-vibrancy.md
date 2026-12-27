@@ -117,3 +117,7 @@ Reduced transparency and increased contrast still take precedence.
 ### macOS light chrome
 
 The macOS light sidebar uses the browser's semantic light `CanvasText`, neutral gray separators and opaque fallback/search surfaces, and darker semantic status colors (including wallet lock/unlock and representative health). The native macOS material remains unmasked in normal Vibrancy mode. The higher-contrast palette is also applied when native transparency is disabled. The wallet content and its branding keep their existing theme; other platforms and PWA retain their original colors. Native appearance and contrast over real wallpapers still require a MacBook visual check.
+
+
+### QR scanner dialog
+The balance-card camera opens the same in-app scanner dialog as address fields; cancellation preserves the current wallet page. For macOS with native material enabled, the dialog uses translucent, blurred light/dark chrome within the renderer (not a separate native window), with opaque camera preview and device selector. Reduced transparency, increased contrast, forced colors and a native-theme mismatch disable the blur. PWA and other desktop platforms retain their existing modal styling. Verify the dialog on the MacBook in both appearances, including cancellation and camera release.

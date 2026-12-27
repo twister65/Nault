@@ -1,3 +1,5 @@
+import { QrModalService, QRScanResult } from './services/qr-modal.service';
+import { DeeplinkService } from './services/deeplink.service';
 import { BalanceHeaderComponent } from './balance-header.component';
 import { QrCameraAvailabilityService } from './services/qr-camera-availability.service';
 import { expect, vi } from "vitest";
@@ -159,9 +161,10 @@ describe('AppComponent', () => {
         }
     });
 
-    it('opens wallet import on first launch and the general scanner after setup when a camera is detected', async () => {
+    it('opens the appropriate QR modal and keeps the originating page on cancellation', async () => {
         const app = TestBed.createComponent(BalanceHeaderComponent).componentInstance;
         const configured = vi.spyOn(TestBed.inject(WalletService), 'isConfigured').mockReturnValue(false);
+        const open = vi.spyOn(TestBed.inject(QrModalService), 'openQR').mockRejectedValue(undefined);
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
         const enumerateDevices = vi.fn<MediaDevices['enumerateDevices']>().mockResolvedValue([
             { kind: 'videoinput' } as MediaDeviceInfo
@@ -171,21 +174,24 @@ describe('AppComponent', () => {
         await TestBed.inject(QrCameraAvailabilityService).refresh(media);
         expect(app.canScanQr).toBe(true);
         expect(app.qrLabel).toBe('wallet-qr.import');
-        app.openQrScanner();
-        expect(navigate).toHaveBeenCalledWith(['/qr-scan/wallet']);
-        navigate.mockClear();
+        await app.openQrScanner();
+        expect(open).toHaveBeenCalledWith('balance-header', 'walletTransfer', expect.any(AbortSignal));
+        expect(navigate).not.toHaveBeenCalled();
+        open.mockClear();
 
         configured.mockReturnValue(true);
         expect(app.qrLabel).toBe('general.scan-qr-code');
         expect(app.canScanQr).toBe(true);
-        app.openQrScanner();
-        expect(navigate).toHaveBeenCalledWith(['/qr-scan']);
-        navigate.mockClear();
+        await app.openQrScanner();
+        expect(open).toHaveBeenCalledWith('balance-header', 'deeplink', expect.any(AbortSignal));
+        expect(navigate).not.toHaveBeenCalled();
+        open.mockClear();
 
         enumerateDevices.mockResolvedValue([{ kind: 'audioinput' } as MediaDeviceInfo]);
         await TestBed.inject(QrCameraAvailabilityService).refresh(media);
         expect(app.canScanQr).toBe(false);
-        app.openQrScanner();
+        await app.openQrScanner();
+        expect(open).not.toHaveBeenCalled();
         expect(navigate).not.toHaveBeenCalled();
 
         enumerateDevices.mockResolvedValue([{ kind: 'videoinput' } as MediaDeviceInfo]);
@@ -194,6 +200,34 @@ describe('AppComponent', () => {
         enumerateDevices.mockRejectedValue(new Error('Permission denied'));
         await TestBed.inject(QrCameraAvailabilityService).refresh(media);
         expect(app.canScanQr).toBe(false);
+    });
+
+    it('prevents duplicate balance scanner openings and dispatches a successful encrypted transfer', async () => {
+        const fixture = TestBed.createComponent(BalanceHeaderComponent);
+        const app = fixture.componentInstance;
+        vi.spyOn(TestBed.inject(WalletService), 'isConfigured').mockReturnValue(false);
+        const navigate = vi.spyOn(TestBed.inject(DeeplinkService), 'navigate').mockReturnValue(true);
+        let resolve!: (value: QRScanResult) => void;
+        const open = vi.spyOn(TestBed.inject(QrModalService), 'openQR').mockImplementation(() =>
+            new Promise<QRScanResult>(done => { resolve = done; }));
+        await TestBed.inject(QrCameraAvailabilityService).refresh({
+            enumerateDevices: async () => [{ kind: 'videoinput' }]
+        } as unknown as MediaDevices);
+        const pending = app.openQrScanner();
+        await app.openQrScanner();
+        expect(open).toHaveBeenCalledTimes(1);
+        expect(app.canScanQr).toBe(false);
+        resolve({ reference: 'balance-header', content: 'validated wallet transfer' });
+        await pending;
+        expect(navigate).toHaveBeenCalledWith('validated wallet transfer');
+        expect(app.canScanQr).toBe(true);
+        const next = app.openQrScanner();
+        const signal = open.mock.calls[1][2];
+        fixture.destroy();
+        expect(signal?.aborted).toBe(true);
+        resolve({ reference: 'balance-header', content: 'late result' });
+        await next;
+        expect(navigate).toHaveBeenCalledTimes(1);
     });
 
     it('ignores a stale camera enumeration after a newer device check', async () => {

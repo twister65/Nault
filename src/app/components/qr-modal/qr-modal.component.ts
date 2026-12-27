@@ -9,10 +9,11 @@ import { UtilService } from '../../services/util.service';
 import * as bip39 from 'bip39';
 import { parseWalletQr } from '../../services/wallet-qr-transfer';
 import { ZXingScannerComponent } from '@zxing/ngx-scanner';
+import { DeeplinkService } from '../../services/deeplink.service';
 import { stopQrCamera } from '../../services/qr-camera-stop';
 import { selectQrCamera } from '../../services/qr-camera-selection';
 
-export type QRType = 'account' | 'hash' | 'mnemonic' | 'generic' | 'walletTransfer';
+export type QRType = 'account' | 'hash' | 'mnemonic' | 'generic' | 'walletTransfer' | 'deeplink';
 
 @Component({
     selector: 'app-qr-modal',
@@ -22,6 +23,7 @@ export type QRType = 'account' | 'hash' | 'mnemonic' | 'generic' | 'walletTransf
     standalone: false
 })
 export class QrModalComponent implements OnInit, OnDestroy {
+  private readonly deeplink = inject(DeeplinkService);
   private readonly translocoService = inject(TranslocoService);
   @ViewChild(ZXingScannerComponent) scanner?: ZXingScannerComponent;
   private stopped = false;
@@ -69,6 +71,20 @@ export class QrModalComponent implements OnInit, OnDestroy {
 
   onCodeResult(resultString: string) {
     if (this.stopped) return;
+    if (this.type === 'deeplink') {
+      // Preserve the entire payload (including payment amount and signing
+      // parameters). Field-specific QR parsing below must not strip it.
+      try {
+        if (this.deeplink.navigate(resultString)) {
+          this.finishScan('');
+          return;
+        }
+      } catch {
+        // Malformed URI; keep the scanner open for another attempt.
+      }
+      this.notifcationService.sendWarning(this.translocoService.translate('ui-notifications.qr-unrecognized'), { length: 5000, identifier: 'qr-not-recognized' });
+      return;
+    }
     if (this.type === 'walletTransfer') {
       try {
         parseWalletQr(resultString);

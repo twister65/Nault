@@ -15,6 +15,8 @@ html.mac-native-vibrancy body {
   --mac-nav-active: rgba(74, 144, 226, .18);
   --mac-nav-focus: #8FBFFF;
   --mac-content-solid: #19191B;
+  --mac-scanner-background: rgba(31, 31, 36, .72);
+  --mac-scanner-filter: blur(28px);
 }
 
 html.mac-native-vibrancy body.light-mode {
@@ -25,6 +27,8 @@ html.mac-native-vibrancy body.light-mode {
   --mac-nav-active: rgba(0, 0, 0, .08);
   --mac-nav-focus: #0056B3;
   --mac-content-solid: #fff;
+  --mac-scanner-background: rgba(245, 245, 247, .78);
+  --mac-scanner-filter: blur(28px);
 }
 
 // Until the native appearance has caught up with the wallet theme (or
@@ -33,6 +37,8 @@ html.mac-native-vibrancy body.light-mode {
 @media (prefers-color-scheme: dark) {
   html.mac-native-vibrancy body.light-mode {
     --mac-nav-tint: var(--mac-nav-solid);
+    --mac-scanner-background: var(--mac-nav-solid);
+    --mac-scanner-filter: none;
   }
   html.mac-native-titlebar.mac-native-vibrancy body.light-mode #nault-mac-titlebar {
     color: var(--mac-titlebar-text);
@@ -41,6 +47,8 @@ html.mac-native-vibrancy body.light-mode {
 @media (prefers-color-scheme: light) {
   html.mac-native-vibrancy body:not(.light-mode) {
     --mac-nav-tint: var(--mac-nav-solid);
+    --mac-scanner-background: var(--mac-nav-solid);
+    --mac-scanner-filter: none;
   }
   html.mac-native-titlebar.mac-native-vibrancy body:not(.light-mode) #nault-mac-titlebar {
     color: var(--mac-titlebar-text);
@@ -57,6 +65,8 @@ html.mac-native-vibrancy body.light-mode {
   html.mac-native-vibrancy body.light-mode {
     --mac-root-background: var(--mac-content-solid);
     --mac-nav-tint: var(--mac-nav-solid);
+    --mac-scanner-background: var(--mac-nav-solid);
+    --mac-scanner-filter: none;
     --mac-scroll-thumb: #828598;
     --mac-scroll-hover: #62677C;
   }
@@ -365,4 +375,21 @@ html.mac-native-titlebar body.light-mode .nav-container {
 html.mac-native-titlebar:not(.mac-native-vibrancy) body.light-mode .nav-container {
   background: #F5F5F7;
   .nav-search, .nav-search input { background: #F5F5F7; }
+}
+
+// Scanner dialogs live inside the wallet renderer, so they cannot sample a
+// separate native window's behind-window material. Frost the dialog chrome
+// over the existing dimmed application, only when native material is allowed.
+// The camera preview, selector and any alert retain opaque backgrounds.
+@supports (backdrop-filter: blur(1px)) {
+  html.mac-native-vibrancy body .scanner-modal .modal-content {
+    background: var(--mac-scanner-background);
+    backdrop-filter: var(--mac-scanner-filter);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  html.mac-native-vibrancy body .scanner-modal app-qr-modal {
+    .uk-card, .uk-select { background-color: var(--mac-content-solid); }
+    video { background-color: #000; }
+  }
 }
