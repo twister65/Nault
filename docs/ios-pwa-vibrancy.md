@@ -26,3 +26,8 @@ Safari's installed macOS web app uses website data separate from the Safari tab.
 - Deploy a second revision to the same URL with the same application version number; keep the installed app open. In a visible controlled app, wait for the update to finish downloading and verify the persistent “Apply now” action. Repeat after returning from the background and after reconnecting.
 - Click Apply now outside a signature operation, confirm the new commit and that the wallet, address book, preferences and local data remain intact.
 - Check normal Safari tabs independently. Do not clear site data, unregister the worker, or remove/reinstall a PWA containing wallet data to force updates. The first upgrade from a build without the explicit check may require a normal reload (macOS Cmd+R) or a normal quit/relaunch.
+
+### Observed macOS validation — 2026-12-27
+
+- Installed web app (Safari Add to Dock): on commit `a129cec`, the update notification and Apply now button appeared at 16:31 local time. At 16:32, About displayed `9ebc1c2`, with the same application version, wallet balance, locked state, representative and Vibrancy selection still displayed. This confirms the transition and preservation of the visible state, not yet the new check scheduler (which was introduced in `9ebc1c2`).
+- Next: use this documentation-only revision as the second preview deployment, leaving the installed app on `9ebc1c2` open and online. Observe automatic detection and Apply now without reloading manually. Record the new commit and check the same visible state after activation.
