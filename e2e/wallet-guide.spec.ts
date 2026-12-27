@@ -84,6 +84,14 @@ test('PoW outage guide explains Nano.to recovery without handling secrets or req
   await panel.getByRole('button', { name: 'Proof of work (PoW) unavailable', exact: true }).click();
   await expect(panel).toContainText('Twister32');
   await expect(panel).toContainText('Signed macOS ARM64 builds have no local CPU/GPU PoW fallback');
+  await expect(panel).toContainText('local CPU or GPU/WebGL can be selected explicitly');
+  await panel.getByRole('button', { name: 'Configure a custom PoW server', exact: true }).click();
+  await expect(panel).toContainText('External - Custom Server');
+  await expect(panel).toContainText('work_generate');
+  await expect(panel).toContainText('CORS');
+  await expect(panel).toContainText('This does not change the wallet RPC server');
+  await expect(panel).toContainText('External - Selected Server');
+  await expect(panel).toContainText('rejects localhost');
   await panel.getByRole('button', { name: 'Use Nano.to as a fallback', exact: true }).click();
   await expect(panel).toContainText('External - Nano.to (API key)');
   await expect(panel).toContainText('encrypted PoW vault');
@@ -93,6 +101,7 @@ test('PoW outage guide explains Nano.to recovery without handling secrets or req
   await expect(panel).toContainText('three consecutive incorrect attempts erase the PoW vault');
   await expect(panel).toContainText('check its history to avoid sending twice');
   await expect(panel).toContainText('Do not reset or restore the wallet');
+  await expect(panel.getByRole('button', { name: 'Configure a custom PoW server', exact: true })).toBeVisible();
   await expect(panel.locator('input,textarea,[contenteditable],a')).toHaveCount(0);
   await panel.getByRole('button', { name: 'Use Nano.to as a fallback', exact: true }).click();
   await panel.getByRole('button', { name: 'Another question' }).click();
@@ -100,6 +109,18 @@ test('PoW outage guide explains Nano.to recovery without handling secrets or req
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await context.setOffline(false);
+});
+
+test('browser settings retain local and custom PoW choices', async ({ page }) => {
+  await page.goto('/configure-app');
+  const source = page.getByRole('combobox', { name: 'PoW Source' });
+  await expect(source.locator('option[value="clientCPU"]')).toHaveCount(1);
+  await expect(source.locator('option[value="clientWebGL"]')).toHaveCount(1);
+  await expect(source.locator('option[value="nanoTo"]')).toHaveCount(1);
+  await expect(source.locator('option[value="server"]')).toHaveCount(1);
+  await expect(source.locator('option[value="custom"]')).toHaveCount(1);
+  await source.selectOption('custom');
+  await expect(page.getByPlaceholder('https://my-work-server:port')).toBeVisible();
 });
 
 test.describe('French mobile guide', () => {
@@ -150,6 +171,12 @@ test.describe('French mobile guide', () => {
     const panel = page.getByRole('dialog', { name: 'Assistant portefeuille' });
     await panel.getByRole('button', { name: 'Preuve de travail (PoW) indisponible', exact: true }).click();
     await expect(panel).toContainText('aucun repli local CPU/GPU');
+    await expect(panel).toContainText('Dans la PWA, le CPU ou le GPU/WebGL local peut être sélectionné explicitement');
+    await panel.getByRole('button', { name: 'Configurer un serveur PoW personnalisé', exact: true }).click();
+    await expect(panel).toContainText('Externe — serveur personnalisé');
+    await expect(panel).toContainText('Serveur PoW');
+    await expect(panel).toContainText('Le serveur RPC du portefeuille reste inchangé');
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await panel.getByRole('button', { name: 'Utiliser Nano.to en solution de repli', exact: true }).click();
     await expect(panel).toContainText('Externe — Nano.to (clé API)');
     await expect(panel).toContainText('Mettre à jour le portefeuille');

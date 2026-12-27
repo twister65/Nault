@@ -19,7 +19,8 @@
       "ledger-reset-pairings": "페어링이 계속 실패함",
       "pow-unavailable": "작업 증명(PoW)을 사용할 수 없음",
       "pow-nano-to": "대체 수단으로 Nano.to 사용",
-      "pow-still-unavailable": "PoW를 여전히 사용할 수 없음"
+      "pow-still-unavailable": "PoW를 여전히 사용할 수 없음",
+      "pow-custom-server": "사용자 정의 PoW 서버 구성"
     },
     "reply": {
       "start": "무엇을 하시겠어요?",
@@ -35,9 +36,10 @@
       "ledger-busy": "이미 연결 작업이 진행 중이면 Nault와 다른 Ledger 앱을 완전히 종료합니다. Windows의 블루투스를 약 10초 동안 끄고 Nano X의 전원을 끈 다음 블루투스와 Ledger를 다시 켭니다. 잠금을 해제하고 Nano 앱을 열고 Nault를 다시 시작하여 한 번만 재연결을 시도합니다. 실패하면 페어링 단계를 따르세요.",
       "ledger-app-closed": "Ledger 잠금을 해제하고 기기에서 Nano 앱을 엽니다. 이 안내를 닫고 Nault에서 블루투스 재연결을 선택합니다. 송금이 중단된 경우 다시 보내기 전에 기록을 확인하세요. 인증에 실패하면 페어링 단계를 따르세요.",
       "ledger-reset-pairings": "마지막 수단으로 Nano X의 제어 센터 > 보안에서 “Reset pairings”(페어링 초기화)를 사용합니다. 지갑은 지워지지 않지만 다른 컴퓨터와 휴대전화를 포함한 모든 블루투스 페어링이 삭제됩니다. “Reset device”(기기 초기화)를 선택하거나 컴퓨터에 복구 문구를 입력하지 마세요. 코드를 대조하여 다시 페어링합니다. 그래도 실패하면 USB를 사용하세요.",
-      "pow-unavailable": "인터넷 연결을 확인하세요. 새 Nano 블록을 발행하려면 PoW가 필요합니다. ‘사용 가능한 최상의 옵션’에서 Nault는 활성 API 키가 잠금 해제되어 있으면 먼저 Nano.to를, 그다음 공개 제공자 Twister32를 시도합니다. 서명된 macOS ARM64 빌드에는 로컬 CPU/GPU PoW 대체 기능이 없습니다. 지갑 RPC 서버를 변경하지 않고 Nano.to를 설정할 수 있습니다.",
+      "pow-unavailable": "인터넷 연결을 확인하세요. 새 Nano 블록을 발행하려면 PoW가 필요합니다. ‘사용 가능한 최상의 옵션’에서 Nault는 활성 API 키가 잠금 해제되어 있으면 먼저 Nano.to를, 그다음 공개 제공자 Twister32를 시도합니다. 서명된 macOS ARM64 빌드에는 로컬 CPU/GPU PoW 대체 기능이 없습니다. 지갑 RPC 서버를 변경하지 않고 Nano.to를 설정할 수 있습니다. PWA에서는 브라우저가 지원하면 로컬 CPU 또는 GPU/WebGL을 명시적으로 선택할 수 있습니다. 감지된 모바일 플랫폼에서는 자동 WebGL 대체 기능이 비활성화됩니다.",
       "pow-nano-to": "안내를 닫고 앱 설정 > 지갑 설정 > PoW 소스에서 ‘외부 - Nano.to(API 키)’를 선택하세요. 필요하면 Nano.to PoW API 키 영역에서 RPC/PoW API 키를 만드세요. Nano.to는 독립 서비스이며 자체 약관 및 요금이 적용될 수 있습니다. API 키만 Nault의 암호화된 PoW 금고에 입력하여 저장하거나 기존 금고의 잠금을 해제하고 활성 키를 선택하세요. 지갑 설정을 저장하세요. 키를 공유하거나 지갑 시드 또는 비밀번호를 API 키로 사용하지 마세요.",
-      "pow-still-unavailable": "활성 PoW 제공자, 연결, Nano.to 키의 유효성과 사용 가능한 크레딧을 확인하세요. 필요하면 재시작 후 PoW 금고를 잠금 해제하세요. 비밀번호를 추측하지 마세요. 세 번 연속 틀리면 PoW 금고와 저장된 키가 삭제됩니다. 서명된 macOS에서 모든 원격 제공자가 실패하면 복구를 기다리세요. 로컬 CPU/GPU PoW는 제공되지 않습니다. 중단된 송금을 다시 시도하기 전에 기록을 확인하세요. PoW 오류로 지갑을 초기화하거나 복원하지 마세요."
+      "pow-still-unavailable": "활성 PoW 제공자, 연결, Nano.to 키의 유효성과 사용 가능한 크레딧을 확인하세요. 필요하면 재시작 후 PoW 금고를 잠금 해제하세요. 비밀번호를 추측하지 마세요. 세 번 연속 틀리면 PoW 금고와 저장된 키가 삭제됩니다. 서명된 macOS에서 모든 원격 제공자가 실패하면 복구를 기다리세요. 로컬 CPU/GPU PoW는 제공되지 않습니다. 중단된 송금을 다시 시도하기 전에 기록을 확인하세요. PoW 오류로 지갑을 초기화하거나 복원하지 마세요.",
+      "pow-custom-server": "안내를 닫고 앱 설정 > 지갑 설정 > PoW 소스에서 ‘외부 - 사용자 정의 서버’를 선택하세요. 업무용 서버에 Nano work_generate 호환 엔드포인트의 HTTPS URL(예: https://pow.example.com/pow)을 입력하세요. PWA의 경우 서버가 앱 출처의 요청을 허용해야 합니다(CORS). URL에 인증 정보를 넣지 마세요. 지갑 설정을 업데이트하고 작업 요청 후 활성 PoW 제공자를 확인하세요. 지갑 RPC 서버는 변경되지 않습니다. RPC 노드가 PoW를 지원하면 ‘외부 - 선택된 서버’를 선택할 수도 있습니다. 서명된 macOS ARM64에서는 PoW용 localhost 및 명시적 루프백 주소가 거부되며 별도의 네트워크 서버는 지원됩니다. 중단된 송금을 다시 시도하기 전에 기록을 확인하세요."
     }
   },
   "diagnostic-report": {
