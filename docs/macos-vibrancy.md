@@ -113,3 +113,7 @@ Reduced transparency and increased contrast still take precedence.
   native blur with the Touch ID panel, and verify its opaque accessibility fallback.
 - Retest Touch ID, Nano S Plus USB, Nano X BLE and the unchanged Linux/Windows/PWA.
 - Native macOS rendering must be verified on hardware before merging.
+
+### macOS light chrome
+
+The macOS light sidebar uses the browser's semantic light `CanvasText`, neutral gray separators and opaque fallback/search surfaces, and darker semantic status colors (including wallet lock/unlock and representative health). The native macOS material remains unmasked in normal Vibrancy mode. The higher-contrast palette is also applied when native transparency is disabled. The wallet content and its branding keep their existing theme; other platforms and PWA retain their original colors. Native appearance and contrast over real wallpapers still require a MacBook visual check.

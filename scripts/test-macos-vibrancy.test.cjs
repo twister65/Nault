@@ -109,3 +109,15 @@ test('native theme follows the wallet classes with trusted two-value IPC only', 
   assert.match(preload, /attributeFilter: \['class'\]/);
   assert.match(main, /previousDark !== dark/);
 });
+
+test('native light chrome retains transparent material and contrast-safe status colors', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const css = fs.readFileSync(path.join(__dirname, '../src/less/macos-vibrancy.less'), 'utf8');
+  assert.match(css, /html\.mac-native-vibrancy body\.light-mode \{\s+--mac-nav-tint: transparent;/);
+  assert.match(css, /html\.mac-native-titlebar body\.light-mode \.nav-container \{\s+color-scheme: light;/);
+  assert.match(css, /--mac-light-primary: CanvasText;/);
+  assert.match(css, /\.nav-status-row \.status-labels > \.label\.half-muted \{\s+color: var\(--mac-light-secondary\);/);
+  assert.match(css, /&\.health-green \{ color: #17603D; \}/);
+  assert.match(css, /html\.mac-native-titlebar:not\(\.mac-native-vibrancy\) body\.light-mode \.nav-container \{/);
+});

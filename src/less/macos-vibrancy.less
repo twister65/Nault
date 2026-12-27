@@ -19,11 +19,11 @@ html.mac-native-vibrancy body {
 
 html.mac-native-vibrancy body.light-mode {
   --mac-nav-tint: transparent;
-  --mac-nav-solid: #F4FAFF;
-  --mac-scroll-thumb: rgba(72, 91, 120, .44);
-  --mac-scroll-hover: rgba(72, 91, 120, .76);
-  --mac-nav-active: rgba(35, 103, 173, .12);
-  --mac-nav-focus: #2367AD;
+  --mac-nav-solid: #F5F5F7;
+  --mac-scroll-thumb: rgba(0, 0, 0, .35);
+  --mac-scroll-hover: rgba(0, 0, 0, .55);
+  --mac-nav-active: rgba(0, 0, 0, .08);
+  --mac-nav-focus: #0056B3;
   --mac-content-solid: #fff;
 }
 
@@ -115,7 +115,7 @@ html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control {
   cursor: pointer;
 }
 html.mac-native-titlebar body.light-mode .dark-mode-column > .mac-vibrancy-fullscreen-control {
-  color: #535B72;
+  color: #303034;
 }
 html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control[aria-pressed="true"],
 html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control:hover:not(:disabled) {
@@ -123,7 +123,7 @@ html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control:ho
 }
 html.mac-native-titlebar body.light-mode .dark-mode-column > .mac-vibrancy-fullscreen-control[aria-pressed="true"],
 html.mac-native-titlebar body.light-mode .dark-mode-column > .mac-vibrancy-fullscreen-control:hover:not(:disabled) {
-  color: #2367AD;
+  color: #0056B3;
 }
 html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control:focus-visible {
   outline: 2px solid currentColor;
@@ -212,8 +212,8 @@ html.mac-native-titlebar body {
   --mac-titlebar-text: #D5D5E8;
 }
 html.mac-native-titlebar body.light-mode {
-  --mac-titlebar-solid: #F4FAFF;
-  --mac-titlebar-text: #303D57;
+  --mac-titlebar-solid: #F5F5F7;
+  --mac-titlebar-text: #1C1C1E;
 }
 html.mac-native-titlebar #nault-mac-titlebar {
   position: fixed;
@@ -272,4 +272,97 @@ html.mac-native-titlebar .modal,
 html.mac-native-titlebar .modal-backdrop,
 html.mac-native-titlebar .pow-vault-overlay {
   top: var(--mac-titlebar-height);
+}
+
+// macOS light chrome uses neutral native-style foregrounds and a native
+// light color scheme, not the web sidebar's blue-gray palette. Keep the
+// native material exposed, even when only the wallet theme is light.
+// The titlebar class is present even with accessibility transparency off.
+html.mac-native-titlebar body.light-mode .nav-container {
+  color-scheme: light;
+  --mac-light-primary: CanvasText;
+  --mac-light-secondary: #303034;
+  --mac-light-separator: rgba(0, 0, 0, .16);
+  --mac-light-accent: #0056B3;
+  color: var(--mac-light-secondary);
+
+  .left-nav > li {
+    > a:not(.wallet-action-disabled) {
+      color: var(--mac-light-primary);
+      border-bottom-color: var(--mac-light-separator);
+      &:focus { color: var(--mac-light-primary); }
+      &:hover, &.active {
+        color: var(--mac-light-accent);
+        border-left-color: var(--mac-light-accent);
+        background: rgba(0, 0, 0, .08);
+      }
+    }
+    &.uk-parent.uk-open > a:not(.wallet-action-disabled) {
+      color: var(--mac-light-secondary);
+      border-left-color: var(--mac-light-separator);
+    }
+    .uk-nav-sub {
+      border-left-color: var(--mac-light-separator);
+      border-bottom-color: var(--mac-light-separator);
+      &::after, > li::after { background: var(--mac-light-separator); }
+      > li > a {
+        color: var(--mac-light-primary);
+        &:hover, &.active { color: var(--mac-light-accent); }
+      }
+    }
+  }
+
+  .nav-separator-top, .nav-status-row, .nav-representative-info {
+    border-color: var(--mac-light-separator);
+  }
+
+  .nav-action-receive > .label,
+  .nav-representative-info > .representative > h2,
+  .nav-status-row.half-muted,
+  .nav-status-row .status-labels > .label.half-muted {
+    color: var(--mac-light-secondary);
+  }
+  .nav-status-row.interactable:hover > .status-labels > .label.half-muted {
+    border-color: var(--mac-light-secondary);
+  }
+  .nav-status-row > .status-labels > .secondary > a {
+    color: var(--mac-light-accent);
+  }
+
+  .nav-representative-info > .representative > .representative-name-row {
+    > .name, > .weight-total { color: var(--mac-light-primary); }
+    > .name:not(.no-interact):hover { border-color: var(--mac-light-primary); }
+  }
+  // These are dark semantic foregrounds on light material, not the bright
+  // dark-mode status colors. Preserve the accompanying text and dot.
+  .nav-representative-info > .representative > .representative-health-row {
+    &.health-green { color: #17603D; }
+    &.health-yellow { color: #834700; }
+    &.health-red { color: #A21B37; }
+    &.health-unknown { color: var(--mac-light-secondary); }
+    > .health-icon { background-color: currentColor; }
+  }
+
+  .nav-search {
+    box-shadow: inset 0 0 0 1px var(--mac-light-separator);
+    input { color: var(--mac-light-primary); }
+    input::placeholder, .uk-search-icon { color: var(--mac-light-secondary); }
+  }
+  > .footer {
+    .section-caption, &.footer-attribution > .attribution { color: var(--mac-light-secondary); }
+    &.footer-actions::after { background: var(--mac-light-separator); }
+    &.footer-attribution > .attribution > a { color: var(--mac-light-accent); }
+    .dark-mode-column .dark-mode-area,
+    .dark-mode-column .dark-mode-area > .dark-mode-switch {
+      border-color: var(--mac-light-secondary);
+    }
+    .dark-mode-column .dark-mode-area > .dark-mode-switch svg g {
+      fill: var(--mac-light-secondary);
+      stroke: var(--mac-light-secondary);
+    }
+  }
+}
+html.mac-native-titlebar:not(.mac-native-vibrancy) body.light-mode .nav-container {
+  background: #F5F5F7;
+  .nav-search, .nav-search input { background: #F5F5F7; }
 }

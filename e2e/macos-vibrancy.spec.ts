@@ -43,7 +43,7 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
       el.classList.toggle('dark-mode', !lightMode);
     }, light);
     const tint = 'rgba(0, 0, 0, 0)';
-    const solid = light ? 'rgb(244, 250, 255)' : 'rgb(31, 31, 36)';
+    const solid = light ? 'rgb(245, 245, 247)' : 'rgb(31, 31, 36)';
     const wallet = light ? 'rgb(255, 255, 255)' : 'rgb(25, 25, 27)';
     await expect(root).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(sidebar).toHaveCSS('background-color', tint);
@@ -60,6 +60,22 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
     await expect(balanceCard).toHaveCSS('background-color', light ? 'rgb(239, 246, 254)' : 'rgb(47, 50, 65)');
     await expect(accountPicker).toHaveCSS('background-color', 'rgb(44, 45, 57)');
     await expect(search).toHaveCSS('background-color', solid);
+    if (light) {
+      // Wallet-free fixture exercises the exact status-widget selectors.
+      await header.evaluate(el => {
+        const fixture = document.createElement('div');
+        fixture.id = 'mac-light-status-fixture';
+        fixture.innerHTML = '<div class="nav-status-row half-muted interactable"><div class="status-icon">Lock</div><div class="status-labels"><div class="label primary half-muted">Locked</div></div></div><div class="nav-representative-info"><div class="representative"><div class="representative-health-row health-green"><div class="health-icon"></div><div class="label">Good representative</div></div></div></div>';
+        el.append(fixture);
+      });
+      const fixture = page.locator('#mac-light-status-fixture');
+      await expect(fixture.locator('.status-icon')).toHaveCSS('color', 'rgb(48, 48, 52)');
+      await expect(fixture.locator('.label.half-muted')).toHaveCSS('color', 'rgb(48, 48, 52)');
+      await expect(fixture.locator('.health-green .label')).toHaveCSS('color', 'rgb(23, 96, 61)');
+      await expect(fixture.locator('.health-icon')).toHaveCSS('background-color', 'rgb(23, 96, 61)');
+      await expect(sidebar).toHaveCSS('color-scheme', 'light');
+      await fixture.evaluate(el => el.remove());
+    }
     for (const [reduced, contrast] of [[true, false], [false, true], [true, true]]) {
       await media(reduced, contrast, light);
       await expect(sidebar).toHaveCSS('background-color', solid);
@@ -84,7 +100,9 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
   await expect(titlebar).toBeHidden();
   await expect(toolbar).toHaveCSS('top', '0px');
   await expect(sidebar).toHaveCSS('height', '670px');
-  await root.evaluate(el => el.classList.remove('mac-native-vibrancy', 'mac-native-titlebar', 'mac-native-fullscreen'));
+  await root.evaluate(el => el.classList.remove('mac-native-vibrancy'));
+  await expect(sidebar).toHaveCSS('background-color', 'rgb(245, 245, 247)');
+  await root.evaluate(el => el.classList.remove('mac-native-titlebar', 'mac-native-fullscreen'));
   await expect(sidebar).toHaveCSS('background-color', 'rgb(244, 250, 255)');
   await cdp.detach();
 });
