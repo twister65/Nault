@@ -25,6 +25,13 @@ the constructor with a solid bootstrap background, then apply the native
 accessibility decision before loading the wallet. The standard title bar and
 traffic lights remain intact (no transparent:true or custom drag regions).
 The sidebar tint is reduced and the shell ancestors are cleared explicitly.
+After hardware confirmed the material, the remaining opaque rectangle in
+the upper sidebar was traced to the `nav-header` background. Its surrounding
+shell, representative/status rows and spacing now reveal the same material
+as the lower navigation. Balance and incoming cards preserve their own
+opaque base colors and light-mode gradients; account-specific representative
+headings, the account picker, search and routed wallet content remain opaque.
+Accessibility modes still cover the whole sidebar with a solid base.
 
 For an optional local diagnostic, inspect only the CSS appearance state in the
 Electron DevTools console (use a test wallet; never copy wallet data):

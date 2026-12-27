@@ -49,7 +49,41 @@ html.mac-native-vibrancy body .nav-container {
   background: var(--mac-nav-tint);
 }
 
-html.mac-native-vibrancy body .nav-container > .nav-header,
+// The header is a shell container, not the balance card itself. Let it
+// reveal the same underlying tint as the rest of the sidebar (no second tint).
+html.mac-native-vibrancy body .nav-container > .nav-header {
+  background: transparent;
+}
+
+// Retain each card's existing opaque palette and light-mode gradients.
+// Set an opaque base color as well, so no transparent card background is
+// inherited from the newly translucent header.
+html.mac-native-vibrancy body .nav-header .nano-card {
+  background-color: #4E91E0;
+}
+html.mac-native-vibrancy body .nav-header .nano-card.is-wallet {
+  background-color: #2F3241;
+}
+html.mac-native-vibrancy body .nav-header .nano-card.incoming-card {
+  background-color: #272837;
+}
+html.mac-native-vibrancy body.light-mode .nav-header .nano-card,
+html.mac-native-vibrancy body.light-mode .nav-header .nano-card.is-wallet {
+  background-color: #EFF6FE;
+}
+html.mac-native-vibrancy body.light-mode .nav-header .nano-card.incoming-card {
+  background-color: #EAF7F3;
+}
+
+// Secondary representative headings may include wallet account names or
+// shortened addresses. Keep those labels opaque without masking the status
+// area for the entire sidebar.
+html.mac-native-vibrancy body .nav-header .representative:not(:first-child) > h2 {
+  align-self: flex-start;
+  max-width: 100%;
+  background-color: var(--mac-nav-solid);
+}
+
 html.mac-native-vibrancy body .nav-container > .nav-search,
 html.mac-native-vibrancy body .nav-search input {
   background: var(--mac-nav-solid);

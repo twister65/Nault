@@ -6,6 +6,8 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
   const sidebar = page.locator('.nav-container');
   const content = page.locator('.content-container');
   const header = page.locator('.nav-header');
+  const balanceCard = header.locator('.nano-card.is-wallet');
+  const accountPicker = page.locator('.accounts-dropdown');
   const search = page.locator('.nav-search input');
   const toolbar = page.locator('.mobile-top-bar');
   await expect(sidebar).toBeAttached();
@@ -36,13 +38,19 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
     await expect(sidebar).toHaveCSS('background-color', tint);
     await expect(toolbar).toHaveCSS('background-color', tint);
     await expect(content).toHaveCSS('background-color', wallet);
-    await expect(header).toHaveCSS('background-color', solid);
+    // The header must not paint an opaque rectangle over the native sidebar.
+    // The actual balance card and account picker remain independent solid surfaces.
+    await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(balanceCard).toHaveCSS('background-color', light ? 'rgb(239, 246, 254)' : 'rgb(47, 50, 65)');
+    await expect(accountPicker).toHaveCSS('background-color', 'rgb(44, 45, 57)');
     await expect(search).toHaveCSS('background-color', solid);
     for (const [reduced, contrast] of [[true, false], [false, true], [true, true]]) {
       await media(reduced, contrast);
       await expect(sidebar).toHaveCSS('background-color', solid);
       await expect(toolbar).toHaveCSS('background-color', solid);
       await expect(content).toHaveCSS('background-color', wallet);
+      await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(balanceCard).toHaveCSS('background-color', light ? 'rgb(239, 246, 254)' : 'rgb(47, 50, 65)');
       await expect(page.locator('body')).toHaveCSS('background-color', wallet);
     }
     await media(false, false);
