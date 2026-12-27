@@ -21,6 +21,10 @@ const path = require('node:path');
       timeout: 60000,
     });
     const page = await electron.firstWindow();
+    const duplicateCameraWarnings = [];
+    page.on('console', message => {
+      if (message.text().includes('Setting the same device is not allowed.')) duplicateCameraWarnings.push(message.text());
+    });
     await page.waitForLoadState('domcontentloaded');
     const balanceCamera = page.locator('.nano-card.is-wallet .balance-qr-button');
     await expect(balanceCamera).toBeEnabled({ timeout: 30000 });
@@ -31,7 +35,13 @@ const path = require('node:path');
     const video = scanner.locator('video');
     await expect.poll(() => video.evaluate(v =>
       v.srcObject?.getVideoTracks()[0]?.readyState), { timeout: 30000 }).toBe('live');
+    const camera = scanner.locator('select');
+    await expect(camera).toBeEnabled();
+    await expect(camera).not.toHaveValue('');
     const track = await video.evaluateHandle(v => v.srcObject.getVideoTracks()[0]);
+    await camera.dispatchEvent('change');
+    assert.equal(await video.evaluate((v, active) => v.srcObject.getVideoTracks()[0] === active, track), true,
+      'Reselecting the active camera must not replace the stream');
     await scanner.locator('.qr-scanner-cancel').click();
     await expect(page).toHaveURL(/#\/configure-wallet/);
     const importCamera = page.locator('.wallet-transfer-qr-button');
@@ -56,6 +66,7 @@ const path = require('node:path');
     await expect(importCamera).toBeDisabled();
     await expect(balanceCamera).toBeDisabled();
     await expect(page.locator('zxing-scanner')).toHaveCount(0);
+    assert.deepEqual(duplicateCameraWarnings, [], 'Redundant ZXing camera assignment');
     console.log('Electron virtual camera: video works, cancel ends track, audio denied, no-camera controls disabled');
   } finally {
     await electron?.close();

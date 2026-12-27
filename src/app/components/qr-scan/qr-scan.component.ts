@@ -8,6 +8,7 @@ import { inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { ZXingScannerComponent } from '@zxing/ngx-scanner';
 import { stopQrCamera } from '../../services/qr-camera-stop';
+import { selectQrCamera } from '../../services/qr-camera-selection';
 import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
@@ -27,6 +28,7 @@ export class QrScanComponent implements OnInit, OnDestroy {
 
   availableDevices: MediaDeviceInfo[] = [];
   currentDevice: MediaDeviceInfo | null = null;
+  cameraReady = false;
 
   formatsEnabled: BarcodeFormat[] = [
     BarcodeFormat.CODE_128,
@@ -94,10 +96,18 @@ export class QrScanComponent implements OnInit, OnDestroy {
     this.stopCamera();
   }
 
-  onDeviceSelectChange(selected: string) {
-    if (this.stopped) return;
-    const device = this.availableDevices.find(x => x.deviceId === selected);
-    this.currentDevice = device || null;
+  onScannerDeviceChange(device: MediaDeviceInfo | null | undefined): void {
+    // The automatic camera is already active. Never bind it back to ZXing.
+    if (!this.stopped) this.currentDevice = device ?? null;
+  }
+
+  onScannerReady(): void {
+    if (!this.stopped) this.cameraReady = true;
+  }
+
+  onDeviceSelectChange(selected: string): void {
+    if (this.stopped || !this.cameraReady || !this.hasPermission || !this.scanner) return;
+    this.currentDevice = selectQrCamera(this.scanner, this.availableDevices, selected);
   }
 
   onHasPermission(has: boolean) {

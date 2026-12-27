@@ -10,6 +10,7 @@ import * as bip39 from 'bip39';
 import { parseWalletQr } from '../../services/wallet-qr-transfer';
 import { ZXingScannerComponent } from '@zxing/ngx-scanner';
 import { stopQrCamera } from '../../services/qr-camera-stop';
+import { selectQrCamera } from '../../services/qr-camera-selection';
 
 export type QRType = 'account' | 'hash' | 'mnemonic' | 'generic' | 'walletTransfer';
 
@@ -34,6 +35,7 @@ export class QrModalComponent implements OnInit, OnDestroy {
   @Input() type!: QRType;
   availableDevices: MediaDeviceInfo[] = [];
   currentDevice: MediaDeviceInfo | null = null;
+  cameraReady = false;
   nano_scheme = /^(xrb|nano|nanorep|nanoseed|nanokey):.+$/g;
 
   formatsEnabled: BarcodeFormat[] = [
@@ -149,10 +151,18 @@ export class QrModalComponent implements OnInit, OnDestroy {
     this.stopCamera();
   }
 
-  onDeviceSelectChange(selected: string) {
-    if (this.stopped) return;
-    const device = this.availableDevices.find(x => x.deviceId === selected);
-    this.currentDevice = device || null;
+  onScannerDeviceChange(device: MediaDeviceInfo | null | undefined): void {
+    // The automatic camera is already active. Never bind it back to ZXing.
+    if (!this.stopped) this.currentDevice = device ?? null;
+  }
+
+  onScannerReady(): void {
+    if (!this.stopped) this.cameraReady = true;
+  }
+
+  onDeviceSelectChange(selected: string): void {
+    if (this.stopped || !this.cameraReady || !this.hasPermission || !this.scanner) return;
+    this.currentDevice = selectQrCamera(this.scanner, this.availableDevices, selected);
   }
 
   onHasPermission(has: boolean) {
