@@ -76,6 +76,9 @@ jobs:
       - name: Verify packaged Windows remote-only PoW assets
         if: runner.os == 'Windows'
         env:
+          # Electron rejects the job's legacy OpenSSL flag in NODE_OPTIONS.
+          # Keep it for the build tools, not for Electron's ASAR inspection.
+          NODE_OPTIONS: ''
           ELECTRON_RUN_AS_NODE: '1'
         run: node node_modules/electron/cli.js scripts/check-remote-pow-build.cjs desktop-app/build/win-unpacked/resources/app.asar/dist
       - name: Verify Linux packages and application-menu integration
