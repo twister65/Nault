@@ -17,6 +17,7 @@ interface NaultDesktopBridge {
     subscribe(listener: (state: NaultMacFullscreenState) => void): () => void;
   };
   readonly electronVersion?: string;
+  readonly platform?: string;
   readonly ledgerUsbMode?: 'webhid' | 'native';
   saveDiagnosticReload?(events: unknown): Promise<boolean>;
   takeDiagnosticReload?(): Promise<unknown>;

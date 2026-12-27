@@ -97,6 +97,8 @@ test('PoW outage guide explains Nano.to recovery without handling secrets or req
   await expect(panel).toContainText('encrypted PoW vault');
   await expect(panel).toContainText('Update Wallet Settings');
   await expect(panel).toContainText('independent service');
+  await expect(panel).toContainText('already obtained outside Nault');
+  await expect(panel).not.toContainText('Create a Nano.to RPC/PoW API key');
   await panel.getByRole('button', { name: 'PoW is still unavailable', exact: true }).click();
   await expect(panel).toContainText('three consecutive incorrect attempts erase the PoW vault');
   await expect(panel).toContainText('macOS and Windows applications');
@@ -182,6 +184,8 @@ test.describe('French mobile guide', () => {
     await panel.getByRole('button', { name: 'Utiliser Nano.to en solution de repli', exact: true }).click();
     await expect(panel).toContainText('Externe — Nano.to (clé API)');
     await expect(panel).toContainText('Mettre à jour le portefeuille');
+    await expect(panel).toContainText('déjà obtenue en dehors de Nault');
+    await expect(panel).not.toContainText('Créer une clé API RPC/PoW Nano.to');
     expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await panel.getByRole('button', { name: 'Le PoW est toujours indisponible', exact: true }).click();
     await expect(panel).toContainText('éviter un double envoi');
