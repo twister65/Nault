@@ -10,6 +10,8 @@ html.mac-native-vibrancy body {
   // No CSS veil: reveal the native menu material directly.
   --mac-nav-tint: transparent;
   --mac-nav-solid: #1F1F24;
+  --mac-scroll-thumb: rgba(167, 169, 185, .46);
+  --mac-scroll-hover: rgba(167, 169, 185, .78);
   --mac-nav-active: rgba(74, 144, 226, .18);
   --mac-nav-focus: #8FBFFF;
   --mac-content-solid: #19191B;
@@ -18,6 +20,8 @@ html.mac-native-vibrancy body {
 html.mac-native-vibrancy body.light-mode {
   --mac-nav-tint: transparent;
   --mac-nav-solid: #F4FAFF;
+  --mac-scroll-thumb: rgba(72, 91, 120, .44);
+  --mac-scroll-hover: rgba(72, 91, 120, .76);
   --mac-nav-active: rgba(35, 103, 173, .12);
   --mac-nav-focus: #2367AD;
   --mac-content-solid: #fff;
@@ -33,6 +37,8 @@ html.mac-native-vibrancy body.light-mode {
   html.mac-native-vibrancy body.light-mode {
     --mac-root-background: var(--mac-content-solid);
     --mac-nav-tint: var(--mac-nav-solid);
+    --mac-scroll-thumb: #828598;
+    --mac-scroll-hover: #62677C;
   }
 }
 
@@ -48,6 +54,38 @@ html.mac-native-vibrancy .app-grid {
 
 html.mac-native-vibrancy body .nav-container {
   background: var(--mac-nav-tint);
+}
+
+// Chromium's standard scrollbar-color must be auto so it does not override
+// the WebKit pseudo-elements. Reveal the same material under the track.
+html.mac-native-vibrancy body .nav-container {
+  scrollbar-color: auto;
+}
+html.mac-native-vibrancy body .nav-container::-webkit-scrollbar-track,
+html.mac-native-vibrancy body .nav-container::-webkit-scrollbar-corner {
+  background: var(--mac-nav-tint);
+}
+html.mac-native-vibrancy body .nav-container::-webkit-scrollbar-thumb {
+  background: var(--mac-scroll-thumb);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+html.mac-native-vibrancy body .nav-container::-webkit-scrollbar-thumb:hover {
+  background-color: var(--mac-scroll-hover);
+}
+html.mac-native-titlebar .mac-vibrancy-fullscreen-control {
+  margin: 4px 12px 12px;
+}
+html.mac-native-titlebar .mac-vibrancy-fullscreen-control > button {
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.4;
+  padding: 8px 12px;
+  border-radius: 20px;
+}
+html.mac-native-titlebar .mac-vibrancy-fullscreen-control > button[aria-pressed="true"] {
+  border-color: #4A90E2;
+  color: #4A90E2;
 }
 
 // The header is a shell container, not the balance card itself. Let it

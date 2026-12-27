@@ -303,6 +303,7 @@ ipcMain.handle('app-menu-language', (event, language: unknown) => {
   }
   applicationMenuLocale = language;
   Menu.setApplicationMenu(Menu.buildFromTemplate(getApplicationMenu()));
+  if (mainWindow) sendMacTitlebarState(mainWindow);
   return true;
 });
 // Read-only native connectivity hint. Never expose generic IPC.
@@ -413,7 +414,10 @@ function sendMacTitlebarState(win: BrowserWindow): void {
       !isTrustedWalletURL(win.webContents.getURL())) return;
   win.webContents.send('app-mac-titlebar-state', {
     title: win.getTitle(),
-    fullscreen: win.isFullScreen() || win.isSimpleFullScreen()
+    fullscreen: win.isFullScreen() || win.isSimpleFullScreen(),
+    simpleFullscreen: win.isSimpleFullScreen(),
+    nativeFullscreen: win.isFullScreen(),
+    label: `${desktopLabels(applicationMenuLocale ?? app.getLocale()).toggleFullScreen} · Vibrancy`
   });
 }
 
@@ -425,13 +429,22 @@ function setWalletTitle(win: BrowserWindow | null, title: string): void {
 
 // Unlike the native fullscreen Space, simple fullscreen keeps the window
 // on its current desktop, so macOS can still supply a behind-window material.
-function toggleMacVibrantFullscreen(): void {
-  if (process.platform !== 'darwin' || !mainWindow || mainWindow.isDestroyed()) return;
+function toggleMacVibrantFullscreen(): boolean {
+  if (process.platform !== 'darwin' || !mainWindow || mainWindow.isDestroyed()) return false;
   const win = mainWindow;
-  if (win.isFullScreen()) return; // Leave the native Space before using this mode.
+  if (win.isFullScreen()) return false; // Leave the native Space before using this mode.
   win.setSimpleFullScreen(!win.isSimpleFullScreen());
   sendMacTitlebarState(win);
+  return true;
 }
+
+// Single no-argument action; only our trusted macOS wallet may toggle its own window.
+ipcMain.handle('app-mac-toggle-vibrant-fullscreen', event => {
+  if (process.platform !== 'darwin' || !isTrustedLedgerSender(event)) {
+    throw new Error('Untrusted fullscreen request');
+  }
+  return toggleMacVibrantFullscreen();
+});
 
 function configureMacAppearance(win: BrowserWindow): void {
   if (process.platform !== 'darwin') return;

@@ -14,6 +14,7 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
   // Ordinary browser/PWA never opts in. Simulate only the isolated preload's
   // class, not native macOS compositing or the accessibility IPC.
   await expect(root).not.toHaveClass(/mac-native-vibrancy/);
+  await expect(page.locator('.mac-vibrancy-fullscreen-control')).toHaveCount(0);
   const cdp = await page.context().newCDPSession(page);
   const media = async (reduced: boolean, contrast: boolean) => {
     await cdp.send('Emulation.setEmulatedMedia', {
@@ -44,6 +45,8 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
     const wallet = light ? 'rgb(255, 255, 255)' : 'rgb(25, 25, 27)';
     await expect(root).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await expect(sidebar).toHaveCSS('background-color', tint);
+    await expect(sidebar).toHaveCSS('scrollbar-color', 'auto');
+    expect(await sidebar.evaluate(el => getComputedStyle(el, '::-webkit-scrollbar-track').backgroundColor)).toBe(tint);
     await expect(toolbar).toHaveCSS('background-color', tint);
     await expect(titlebar).toHaveCSS('background-color', tint);
     await expect(titlebar).toHaveCSS('height', '36px');
@@ -57,6 +60,7 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
     for (const [reduced, contrast] of [[true, false], [false, true], [true, true]]) {
       await media(reduced, contrast);
       await expect(sidebar).toHaveCSS('background-color', solid);
+      expect(await sidebar.evaluate(el => getComputedStyle(el, '::-webkit-scrollbar-track').backgroundColor)).toBe(solid);
       await expect(toolbar).toHaveCSS('background-color', solid);
       await expect(titlebar).toHaveCSS('background-color', solid);
       await expect(content).toHaveCSS('background-color', wallet);
@@ -76,4 +80,57 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
   await root.evaluate(el => el.classList.remove('mac-native-vibrancy', 'mac-native-titlebar', 'mac-native-fullscreen'));
   await expect(sidebar).toHaveCSS('background-color', 'rgb(244, 250, 255)');
   await cdp.detach();
+});
+
+// This tests the renderer control with a narrow fake bridge; real macOS
+// compositor and menu/keyboard behavior remain a hardware test.
+test('macOS Vibrancy control follows native state and toggles both ways', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => {
+    let simpleFullscreen = false;
+    let nativeFullscreen = false;
+    let listener: ((state: NaultMacFullscreenState) => void) | undefined;
+    const publish = () => listener?.({ simpleFullscreen, nativeFullscreen, label: 'Fullscreen · Vibrancy' });
+    window.naultDesktop = {
+      getSystemLocale: async () => 'en-US',
+      setMenuLanguage: async () => true,
+      isNetworkOnline: async () => true,
+      on: () => true, send: () => true,
+      releaseLedgerUsb: async () => true,
+      beginLedgerSigning: async () => true, endLedgerSigning: async () => true,
+      macVibrantFullscreen: {
+        subscribe: callback => {
+          listener = callback;
+          publish();
+          return () => { listener = undefined; };
+        },
+        toggle: async () => {
+          if (nativeFullscreen) return false;
+          simpleFullscreen = !simpleFullscreen;
+          publish();
+          return true;
+        }
+      }
+    };
+    window.addEventListener('test-vibrancy-shortcut', () => {
+      simpleFullscreen = !simpleFullscreen;
+      publish();
+    });
+    window.addEventListener('test-native-fullscreen', () => {
+      simpleFullscreen = false;
+      nativeFullscreen = true;
+      publish();
+    });
+  });
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'Fullscreen · Vibrancy' });
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  await page.evaluate(() => window.dispatchEvent(new Event('test-vibrancy-shortcut')));
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await page.evaluate(() => window.dispatchEvent(new Event('test-native-fullscreen')));
+  await expect(button).toBeDisabled();
 });

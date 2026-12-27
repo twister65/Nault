@@ -76,3 +76,17 @@ test('macOS Vibrancy fullscreen is opt-in and does not replace native fullscreen
   assert.match(source, /click: toggleMacVibrantFullscreen/);
   assert.match(source, /trackedWindow\.isFullScreen\(\) \|\| trackedWindow\.isSimpleFullScreen\(\)/);
 });
+
+test('fullscreen control is scoped to the trusted macOS wallet and uses native state', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+  const main = read('desktop-app/src/desktop-app.ts');
+  const preload = read('desktop-app/src/preload.ts');
+  const markup = read('src/app/app.component.html');
+  assert.match(main, /ipcMain\.handle\('app-mac-toggle-vibrant-fullscreen', event => \{\s+if \(process\.platform !== 'darwin' \|\| !isTrustedLedgerSender\(event\)\)/);
+  assert.match(preload, /macVibrantFullscreen: process\.platform === 'darwin' && process\.isMainFrame/);
+  assert.match(markup, /@if \(macFullscreenState\(\); as fullscreen\)/);
+  assert.match(markup, /\[attr\.aria-pressed\]="fullscreen\.simpleFullscreen"/);
+  assert.match(markup, /\(click\)="toggleMacVibrantFullscreen\(\)"/);
+});

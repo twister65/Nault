@@ -1,5 +1,5 @@
 import { recordDiagnostic } from './services/diagnostic-report';
-import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject} from '@angular/core';
+import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject, signal} from '@angular/core';
 import { DeviceUnlockService } from './services/device-unlock.service';
 import { QrCameraAvailabilityService } from './services/qr-camera-availability.service';
 import { ReceivablePushService } from './services/receivable-push.service';
@@ -99,6 +99,17 @@ export class AppComponent implements OnInit, OnDestroy {
   navAnimating = false;
   showAccountsDropdown = false;
   canToggleLightMode = true;
+  readonly macFullscreenState = signal<NaultMacFullscreenState | null>(null);
+  readonly macFullscreenBusy = signal(false);
+  private stopMacFullscreen?: () => void;
+
+  async toggleMacVibrantFullscreen(): Promise<void> {
+    const bridge = window.naultDesktop?.macVibrantFullscreen;
+    if (!bridge || this.macFullscreenBusy() || this.macFullscreenState()?.nativeFullscreen) return;
+    this.macFullscreenBusy.set(true);
+    try { await bridge.toggle(); } catch { /* The native window remains unchanged. */ }
+    finally { this.macFullscreenBusy.set(false); }
+  }
   searchData = '';
   showPowVaultUnlock = false;
   powVaultUnlockPassphrase = '';
@@ -290,6 +301,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stopMacFullscreen?.();
     this.qrCamera.stop();
     if (this.nativeNetworkTimer !== null) {
       clearInterval(this.nativeNetworkTimer);
@@ -420,6 +432,8 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
+    const fullscreen = window.naultDesktop?.macVibrantFullscreen;
+    if (fullscreen) this.stopMacFullscreen = fullscreen.subscribe(state => this.macFullscreenState.set(state));
     this.qrCamera.start();
     void this.deviceUnlock.isSupported().then(supported => this.deviceUnlockSupported = supported);
     this.onWindowResize(window);
