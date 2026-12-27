@@ -17,6 +17,8 @@ import {PowService} from './services/pow.service';
 import {PoWApiKeyVaultService, PoWVaultUnlockError} from './services/pow-api-key-vault.service';
 import {Router} from '@angular/router';
 import {SwUpdate} from '@angular/service-worker';
+import { PwaUpdateCheck } from './services/pwa-update-check';
+import { Subscription } from 'rxjs';
 import {RepresentativeService} from './services/representative.service';
 import {NodeService} from './services/node.service';
 import {ApiService} from './services/api.service';
@@ -341,6 +343,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stopPwaUpdateMonitor();
     for (const query of this.pwaVibrancyPreferences) {
       query.removeEventListener('change', this.refreshPwaVibrancy);
     }
@@ -478,6 +481,8 @@ export class AppComponent implements OnInit, OnDestroy {
   async ngOnInit() {
     // Cosmetic only, independent of wallet capabilities and permissions.
     this.initPwaVibrancy();
+    // Subscribe before any asynchronous wallet/network initialization can delay us.
+    this.startPwaUpdateMonitor();
     const fullscreen = window.naultDesktop?.macVibrantFullscreen;
     if (fullscreen) this.stopMacFullscreen = fullscreen.subscribe(state => this.macFullscreenState.set(state));
     this.qrCamera.start();
@@ -638,22 +643,6 @@ export class AppComponent implements OnInit, OnDestroy {
     });
     this.desktop.send('deeplink-ready');
 
-    // Angular 17 emits version lifecycle events through versionUpdates.
-    this.updates.versionUpdates.subscribe((event) => {
-      if (event.type === 'VERSION_READY') {
-        recordDiagnostic('sw-update-ready');
-        console.log(`SW update available. Current: ${event.currentVersion.hash}. New: ${event.latestVersion.hash}`);
-        this.notifications.sendInfo(
-          'An update was installed in the background and will be applied on next launch.',
-          { identifier: 'pwa-update-ready', length: 0,
-            action: { labelKey: 'ui-notifications.apply-update', run: () => { void this.applySwUpdate(); } } }
-        );
-      } else if (event.type === 'VERSION_INSTALLATION_FAILED') {
-        recordDiagnostic('sw-install-failed');
-        console.error('SW update installation failed:', event.error);
-      }
-    });
-
     // Check how long the wallet has been inactive, and lock it if it's been too long.
     setInterval(() => this.checkWalletInactivity(), 1000);
 
@@ -725,6 +714,70 @@ export class AppComponent implements OnInit, OnDestroy {
     this.representative.patchXrbPrefixData();
 
     this.settings.setAppSetting('walletVersion', 2); // Update wallet version so we do not patch in the future.
+  }
+
+  private pwaUpdateMonitor?: PwaUpdateCheck;
+  private pwaUpdateEvents?: Subscription;
+  private pwaUpdateTimer?: ReturnType<typeof setInterval>;
+  private pwaUpdateWorker?: ServiceWorkerContainer;
+
+  private readonly checkPwaUpdate = (): void => {
+    const controlled = Boolean(this.pwaUpdateWorker?.controller);
+    if (controlled && this.pwaUpdateTimer === undefined) {
+      // Start polling only after the worker controls this client; otherwise
+      // timers may delay Angular's initial stable-state registration.
+      this.pwaUpdateTimer = setInterval(this.checkPwaUpdate, 60000);
+    }
+    void this.pwaUpdateMonitor?.check(controlled && navigator.onLine !== false &&
+      document.visibilityState !== 'hidden');
+  };
+
+  private startPwaUpdateMonitor(): void {
+    if (!this.updates.isEnabled || environment.desktop || this.pwaUpdateMonitor) return;
+    this.pwaUpdateWorker = navigator.serviceWorker;
+    if (!this.pwaUpdateWorker) return;
+    const monitor = new PwaUpdateCheck(
+      () => this.updates.checkForUpdate(),
+      () => {
+        recordDiagnostic('sw-update-ready');
+        this.notifications.sendInfo(
+          'An update was installed in the background and will be applied on next launch.',
+          { identifier: 'pwa-update-ready', length: 0,
+            action: { labelKey: 'ui-notifications.apply-update', run: () => { void this.applySwUpdate(); } } }
+        );
+      }
+    );
+    this.pwaUpdateMonitor = monitor;
+    // Register the listener before triggering any checks, including at startup.
+    this.pwaUpdateEvents = this.updates.versionUpdates.subscribe(event => {
+      if (event.type === 'VERSION_READY') {
+        monitor.markReady();
+      } else if (event.type === 'VERSION_INSTALLATION_FAILED') {
+        recordDiagnostic('sw-install-failed');
+        console.error('SW update installation failed:', event.error);
+      }
+    });
+    this.pwaUpdateWorker.addEventListener('controllerchange', this.checkPwaUpdate);
+    document.addEventListener('visibilitychange', this.checkPwaUpdate);
+    window.addEventListener('focus', this.checkPwaUpdate);
+    window.addEventListener('pageshow', this.checkPwaUpdate);
+    window.addEventListener('online', this.checkPwaUpdate);
+    this.checkPwaUpdate();
+  }
+
+  private stopPwaUpdateMonitor(): void {
+    this.pwaUpdateMonitor?.dispose();
+    this.pwaUpdateEvents?.unsubscribe();
+    this.pwaUpdateWorker?.removeEventListener('controllerchange', this.checkPwaUpdate);
+    document.removeEventListener('visibilitychange', this.checkPwaUpdate);
+    window.removeEventListener('focus', this.checkPwaUpdate);
+    window.removeEventListener('pageshow', this.checkPwaUpdate);
+    window.removeEventListener('online', this.checkPwaUpdate);
+    if (this.pwaUpdateTimer !== undefined) clearInterval(this.pwaUpdateTimer);
+    this.pwaUpdateTimer = undefined;
+    this.pwaUpdateMonitor = undefined;
+    this.pwaUpdateEvents = undefined;
+    this.pwaUpdateWorker = undefined;
   }
 
   async applySwUpdate(): Promise<void> {

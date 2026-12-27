@@ -17,3 +17,12 @@ Both wallet light/dark modes work independently of the OS setting. A positive re
 - The automated Chromium tests simulate platform and accessibility signals, including unavailable reduced-transparency support; actual WebKit rendering and physical OS preferences require device tests. Simulator tests do not replace camera, biometric or hardware-device validation.
 
 This PR does not change signing/notarization or release workflows.
+
+## Installed PWA update validation
+
+Safari's installed macOS web app uses website data separate from the Safari tab. The update toast in one instance does not prove that the other has detected the update. The app now subscribes to `VERSION_READY` before wallet/network restoration and explicitly checks once controlled by the worker, on return to the foreground or reconnection, and every minute while visible. Checks are throttled to at most one per 15 seconds and non-overlapping. Electron is excluded. Applying the update remains opt-in and is blocked while Ledger signing is in progress.
+
+- Install the preview at a stable branch URL and confirm its build commit in About.
+- Deploy a second revision to the same URL with the same application version number; keep the installed app open. In a visible controlled app, wait for the update to finish downloading and verify the persistent “Apply now” action. Repeat after returning from the background and after reconnecting.
+- Click Apply now outside a signature operation, confirm the new commit and that the wallet, address book, preferences and local data remain intact.
+- Check normal Safari tabs independently. Do not clear site data, unregister the worker, or remove/reinstall a PWA containing wallet data to force updates. The first upgrade from a build without the explicit check may require a normal reload (macOS Cmd+R) or a normal quit/relaunch.
