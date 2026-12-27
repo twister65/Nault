@@ -14,7 +14,7 @@
             <div class="uk-margin">
               <label class="uk-form-label">{{ 'ui-qr-scan.device' | transloco }}</label>
               <div class="uk-form-controls">
-                <select class="uk-select" (change)="onDeviceSelectChange($event.target.value)">
+                <select class="uk-select" [disabled]="!cameraReady || !hasPermission" (change)="onDeviceSelectChange($event.target.value)">
                   <option value="" [selected]="!currentDevice">{{ 'ui-qr-scan.no-device' | transloco }}</option>
                   @for (device of availableDevices; track device) {
                     <option [value]="device.deviceId"
@@ -29,7 +29,7 @@
 
         <div class="uk-card uk-card-default uk-card-small">
           <div class="uk-card-body uk-center">
-            <zxing-scanner [torch]="torchEnabled" [(device)]="currentDevice" (scanSuccess)="onCodeResult($event)"
+            <zxing-scanner [torch]="torchEnabled" (deviceChange)="onScannerDeviceChange($event)" (autostarted)="onScannerReady()" (scanSuccess)="onCodeResult($event)"
               [formats]="formatsEnabled" [tryHarder]="tryHarder" (permissionResponse)="onHasPermission($event)"
             (camerasFound)="onCamerasFound($event)" (torchCompatible)="onTorchCompatible($event)"></zxing-scanner>
           </div>

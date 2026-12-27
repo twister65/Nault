@@ -118,8 +118,11 @@ jobs:
       - name: Typecheck and compile Electron main/preload
         run: npm run desktop:compile
 
+      - name: Verify ZXing reader handles normal decode failures without warning
+        run: node --test scripts/test-zxing-reader-compat.test.cjs
+
       - name: Verify Desktop QR camera permission isolation
-        run: node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop-webhid.test.cjs
+        run: node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop-webhid.test.cjs scripts/test-qr-camera-selection.test.cjs
       - name: Electron 45 compatibility and sandbox contract checks
         run: node --test scripts/test-electron45-compat.test.cjs
 

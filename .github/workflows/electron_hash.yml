@@ -65,11 +65,19 @@ jobs:
         run: node scripts/test-build-dependencies.cjs
       - name: Build Desktop renderer and main process
         run: npm run desktop:build
+      - name: Verify Windows remote-only PoW renderer
+        if: runner.os == 'Windows'
+        run: node scripts/check-remote-pow-build.cjs dist
       - name: Test Electron QR scanner with a virtual camera
         if: runner.os == 'Linux' && github.event_name == 'pull_request'
         run: xvfb-run -a node scripts/test-desktop-camera.cjs
       - name: Package without publishing
         run: npm run desktop:local
+      - name: Verify packaged Windows remote-only PoW assets
+        if: runner.os == 'Windows'
+        env:
+          ELECTRON_RUN_AS_NODE: '1'
+        run: node node_modules/electron/cli.js scripts/check-remote-pow-build.cjs desktop-app/build/win-unpacked/resources/app.asar/dist
       - name: Verify Linux packages and application-menu integration
         if: runner.os == 'Linux'
         shell: bash

@@ -1,7 +1,9 @@
 import { runDeviceUnlock } from './device-unlock';
+import { macAboutDocument, macAboutWindowOptions } from './lib/macos-about';
+import { allowsMacVibrancy, macVibrancyWindowOptions } from './lib/macos-vibrancy';
 import 'core-js/stable';
 
-import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent } from 'electron';
+import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent, nativeTheme, systemPreferences, nativeImage } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import * as url from 'url';
 import * as path from 'path';
@@ -99,6 +101,8 @@ function windowStateKeeper() {
     if (saveTimeout !== null) clearTimeout(saveTimeout);
     saveTimeout = setTimeout(() => {
       if (!trackedWindow || trackedWindow.isDestroyed()) return;
+      // Do not persist the screen-sized bounds of either macOS fullscreen mode.
+      if (process.platform === 'darwin' && (trackedWindow.isFullScreen() || trackedWindow.isSimpleFullScreen())) return;
       if (!trackedWindow.isMaximized()) {
         windowState = { ...windowState, ...trackedWindow.getBounds() };
       }
@@ -188,7 +192,7 @@ class AppUpdater {
       if (isNativeLinuxPackage && !hasGraphicalElevation()) {
         log.warn('Native Linux update requires a graphical privilege helper (pkexec).');
         showUpdateErrors = false;
-        mainWindow?.setTitle(`Nault - ${autoUpdater.currentVersion}`);
+        setWalletTitle(mainWindow, `Nault - ${autoUpdater.currentVersion}`);
         const t = desktopLabels(applicationMenuLocale ?? app.getLocale());
         void dialog.showMessageBox({
           type: 'error', buttons: [t.ok], title: t.updateError,
@@ -210,7 +214,7 @@ class AppUpdater {
       manualUpdateCheck = false;
       showUpdateErrors = false;
       updatePromptOpen = false;
-      mainWindow?.setTitle(`Nault - ${autoUpdater.currentVersion}`);
+      setWalletTitle(mainWindow, `Nault - ${autoUpdater.currentVersion}`);
       if (!shouldNotify) return; // Keep automatic checks silent on network errors.
       const t = desktopLabels(applicationMenuLocale ?? app.getLocale());
       void dialog.showMessageBox({
@@ -241,6 +245,7 @@ const supportedMenuLanguages = new Set([
 ]);
 let applicationMenuLocale: string | null = null;
 let mainWindow: BrowserWindow | null = null;
+let macAboutWindow: BrowserWindow | null = null;
 const diagnosticReload = new DiagnosticReloadHandoff();
 
 // The desktop UI is bundled locally. Reject navigation and privileged IPC
@@ -298,6 +303,7 @@ ipcMain.handle('app-menu-language', (event, language: unknown) => {
   }
   applicationMenuLocale = language;
   Menu.setApplicationMenu(Menu.buildFromTemplate(getApplicationMenu()));
+  if (mainWindow) sendMacTitlebarState(mainWindow);
   return true;
 });
 // Read-only native connectivity hint. Never expose generic IPC.
@@ -324,6 +330,202 @@ ipcMain.handle('app-diagnostic-reload-take', event => {
   return diagnosticReload.take();
 });
 
+// Fail closed if Electron cannot report either accessibility preference.
+function macVibrancyEnabled(): boolean {
+  if (process.platform !== 'darwin') return false;
+  try {
+    return allowsMacVibrancy(process.platform,
+      nativeTheme.prefersReducedTransparency ?? systemPreferences.accessibilityDisplayShouldReduceTransparency,
+      nativeTheme.shouldUseHighContrastColors);
+  } catch {
+    return false;
+  }
+}
+
+// Sync only this app's appearance with the wallet's saved light/dark theme.
+// No system-wide preference changes or renderer-selected arbitrary values.
+ipcMain.handle('app-mac-theme', (event, theme: unknown) => {
+  if (process.platform !== 'darwin' || !isTrustedLedgerSender(event)) {
+    throw new Error('Untrusted macOS theme request');
+  }
+  if (theme !== 'light' && theme !== 'dark') throw new Error('Unsupported macOS theme');
+  if (nativeTheme.themeSource !== theme) nativeTheme.themeSource = theme;
+  return true;
+});
+
+// Read-only preference; the same trusted local main-frame check as other IPC.
+ipcMain.handle('app-mac-vibrancy', event => {
+  if (!isTrustedLedgerSender(event)) throw new Error('Untrusted appearance request');
+  return macVibrancyEnabled();
+});
+
+// About is a read-only, isolated public document, never a wallet renderer.
+function showMacAboutWindow(): void {
+  if (process.platform !== 'darwin') return;
+  if (macAboutWindow && !macAboutWindow.isDestroyed()) {
+    macAboutWindow.show();
+    macAboutWindow.focus();
+    return;
+  }
+  const title = desktopLabels(applicationMenuLocale ?? app.getLocale()).about;
+  const parent = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
+  const win = new BrowserWindow({ ...macAboutWindowOptions(), title, parent });
+  macAboutWindow = win;
+  const contents = win.webContents;
+  contents.session.setPermissionCheckHandler(() => false);
+  contents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
+  contents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  contents.on('will-navigate', event => event.preventDefault());
+  contents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && input.key === 'Escape') {
+      event.preventDefault();
+      win.close();
+    }
+  });
+
+  // Like the wallet, select a native translucent compositor at construction,
+  // then apply the fail-closed system accessibility policy before first paint.
+  const refresh = () => {
+    if (win.isDestroyed()) return;
+    if (macVibrancyEnabled()) {
+      win.setVibrancy('popover');
+      win.setBackgroundColor('#00000000');
+    } else {
+      win.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#19191B' : '#ffffff');
+      win.setVibrancy(null);
+    }
+  };
+  nativeTheme.on('updated', refresh);
+  win.on('focus', refresh);
+  win.once('closed', () => {
+    nativeTheme.removeListener('updated', refresh);
+    if (macAboutWindow === win) macAboutWindow = null;
+  });
+  refresh();
+  const icon = nativeImage.createFromPath(path.resolve(path.dirname(trustedIndexPath),
+    'assets/favicon/android-chrome-192x192.png'));
+  const name = app.getName() === 'nault' ? 'Nault' : app.getName();
+  const html = macAboutDocument(name, app.getVersion(), process.versions.electron,
+    title, icon.isEmpty() ? '' : icon.toDataURL());
+  win.once('ready-to-show', () => {
+    if (!win.isDestroyed()) {
+      refresh();
+      win.show();
+    }
+  });
+  void win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html)).catch(() => {
+    if (!win.isDestroyed()) win.destroy();
+    log.warn('Could not load the local About panel');
+  });
+}
+
+// Public window chrome state is sent only to the trusted wallet document.
+function sendMacTitlebarState(win: BrowserWindow): void {
+  if (process.platform !== 'darwin' || win.isDestroyed() ||
+      !isTrustedWalletURL(win.webContents.getURL())) return;
+  win.webContents.send('app-mac-titlebar-state', {
+    title: win.getTitle(),
+    fullscreen: win.isFullScreen() || win.isSimpleFullScreen(),
+    simpleFullscreen: win.isSimpleFullScreen(),
+    nativeFullscreen: win.isFullScreen(),
+    label: `${desktopLabels(applicationMenuLocale ?? app.getLocale()).toggleFullScreen} · Vibrancy`
+  });
+}
+
+function setWalletTitle(win: BrowserWindow | null, title: string): void {
+  if (!win || win.isDestroyed()) return;
+  win.setTitle(title);
+  sendMacTitlebarState(win);
+}
+
+// Unlike the native fullscreen Space, simple fullscreen keeps the window
+// on its current desktop, so macOS can still supply a behind-window material.
+function toggleMacVibrantFullscreen(): boolean {
+  if (process.platform !== 'darwin' || !mainWindow || mainWindow.isDestroyed()) return false;
+  const win = mainWindow;
+  if (win.isFullScreen()) return false; // Leave the native Space before using this mode.
+  win.setSimpleFullScreen(!win.isSimpleFullScreen());
+  sendMacTitlebarState(win);
+  return true;
+}
+
+// Single no-argument action; only our trusted macOS wallet may toggle its own window.
+ipcMain.handle('app-mac-toggle-vibrant-fullscreen', event => {
+  if (process.platform !== 'darwin' || !isTrustedLedgerSender(event)) {
+    throw new Error('Untrusted fullscreen request');
+  }
+  return toggleMacVibrantFullscreen();
+});
+
+function configureMacAppearance(win: BrowserWindow): void {
+  if (process.platform !== 'darwin') return;
+  let previous: boolean | undefined;
+  let previousDark: boolean | undefined;
+  const refresh = () => {
+    if (win.isDestroyed()) return;
+    const enabled = macVibrancyEnabled();
+    const dark = nativeTheme.shouldUseDarkColors;
+    if (previous !== enabled || previousDark !== dark) {
+      if (enabled) {
+        win.setVibrancy('menu');
+        win.setBackgroundColor('#00000000');
+      } else {
+        // Cover the native layer before removing it, including on startup.
+        win.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#19191B' : '#ffffff');
+        win.setVibrancy(null);
+      }
+      previous = enabled;
+      previousDark = dark;
+      log.info('[macOS Vibrancy] Material ' + (enabled ? 'enabled' : 'disabled'));
+    }
+    if (isTrustedWalletURL(win.webContents.getURL())) {
+      win.webContents.send('app-mac-vibrancy-changed', enabled);
+    }
+  };
+  nativeTheme.on('updated', refresh);
+  win.on('focus', refresh);
+  win.webContents.on('did-finish-load', refresh);
+  const refreshFullscreen = () => {
+    previous = undefined; // Reapply native material after the window style changes.
+    refresh();
+    sendMacTitlebarState(win);
+  };
+  win.on('enter-full-screen', refreshFullscreen);
+  win.on('leave-full-screen', refreshFullscreen);
+  // Simple fullscreen does not consistently emit native Space events.
+  let wasFullscreen = false;
+  win.on('resize', () => {
+    const fullscreen = win.isFullScreen() || win.isSimpleFullScreen();
+    if (fullscreen !== wasFullscreen) {
+      wasFullscreen = fullscreen;
+      sendMacTitlebarState(win);
+    }
+  });
+  win.on('close', () => {
+    if (win.isSimpleFullScreen()) win.setSimpleFullScreen(false);
+  });
+  win.once('closed', () => nativeTheme.removeListener('updated', refresh));
+  refresh();
+
+  // Standard native editing roles only. No selection text, URL, clipboard
+  // contents or WebFrameMain is forwarded to Menu (no Writing Tools/AutoFill).
+  win.webContents.on('context-menu', (_event, params) => {
+    if (!params.isEditable || params.frame !== win.webContents.mainFrame ||
+        !isTrustedWalletURL(params.frame.url)) return;
+    const t = desktopLabels(applicationMenuLocale ?? app.getLocale());
+    const flags = params.editFlags;
+    Menu.buildFromTemplate([
+      { role: 'undo', label: t.undo, enabled: flags.canUndo },
+      { role: 'redo', label: t.redo, enabled: flags.canRedo },
+      { type: 'separator' },
+      { role: 'cut', label: t.cut, enabled: flags.canCut },
+      { role: 'copy', label: t.copy, enabled: flags.canCopy },
+      { role: 'paste', label: t.paste, enabled: flags.canPaste },
+      { role: 'selectAll', label: t.selectAll, enabled: flags.canSelectAll }
+    ]).popup({ window: win });
+  });
+}
+
 function createWindow () {
   // Get window state
   const mainWindowStateKeeper = windowStateKeeper();
@@ -334,6 +536,9 @@ function createWindow () {
     y: mainWindowStateKeeper.y,
     width: mainWindowStateKeeper.width,
     height: mainWindowStateKeeper.height,
+    // Establish the native translucent widget at creation, not after
+    // BrowserWindow has already selected an opaque compositor.
+    ...macVibrancyWindowOptions(process.platform),
     webPreferences:
     {
       // Renderer code must not have direct access to Node.js or Electron.
@@ -347,6 +552,7 @@ function createWindow () {
     }
   });
   mainWindow = currentWindow;
+  configureMacAppearance(currentWindow);
 
   // Block navigation in every frame, not just the top-level document.
   // Electron 44 documents will-frame-navigate, but some generated Electron
@@ -411,7 +617,7 @@ function createWindow () {
   });
 
   currentWindow.webContents.on('did-finish-load', function () {
-    currentWindow.setTitle(`Nault - ${autoUpdater.currentVersion}`);
+    setWalletTitle(currentWindow, `Nault - ${autoUpdater.currentVersion}`);
   });
 
   const menuTemplate = getApplicationMenu();
@@ -429,7 +635,7 @@ function sendStatusToWindow(progressObj: { bytesPerSecond: number; percent: numb
   // sending message to ipcRenderer can be done as well but not sure where and how to display it
   // using the title bar instead
   // mainWindow.webContents.send('downloading', Math.round(progressObj.percent));
-  mainWindow?.setTitle(`Nault - ${autoUpdater.currentVersion} - Downloading Update: ${Math.round(progressObj.percent)} %`);
+  setWalletTitle(mainWindow, `Nault - ${autoUpdater.currentVersion} - Downloading Update: ${Math.round(progressObj.percent)} %`);
 }
 
 // run only one app
@@ -606,7 +812,7 @@ function getApplicationMenu() {
     template.unshift({
       label: 'Nault',
       submenu: [
-        {role: 'about', label: t.about},
+        {label: t.about, click: showMacAboutWindow},
         {type: 'separator'},
         {
           label: t.checkUpdates,
@@ -624,6 +830,13 @@ function getApplicationMenu() {
         {type: 'separator'},
         {role: 'quit', label: t.quit}
       ]
+    });
+
+    // Separate opt-in fullscreen without moving to a native macOS Space.
+    template[2].submenu.push({
+      label: `${t.toggleFullScreen} · Vibrancy`,
+      accelerator: 'Command+Shift+F',
+      click: toggleMacVibrantFullscreen
     });
 
     // Edit menu

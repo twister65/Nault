@@ -344,7 +344,7 @@ describe('PowService', () => {
         expect(switchRpc).not.toHaveBeenCalled();
     }));
 
-    it('uses only remote PoW in the notarized profile, including old local selections', inject([PowService, AppSettingsService, PoWApiKeyVaultService], async (pow: PowService, app: AppSettingsService, vault: PoWApiKeyVaultService) => {
+    it('uses only remote PoW in Windows and signed macOS profiles, including old local selections', inject([PowService, AppSettingsService, PoWApiKeyVaultService], async (pow: PowService, app: AppSettingsService, vault: PoWApiKeyVaultService) => {
         const original = environment.localPow;
         environment.localPow = false;
         try {
@@ -361,8 +361,16 @@ describe('PowService', () => {
                 expect(app.settings.powSource).toBe('best');
             }
             expect(generate).toHaveBeenCalledWith('A'.repeat(64), 1, 'https://twister32.changeip.net/pow', 30000);
+            app.settings.powSource = 'server';
+            await expect(pow.getPow('1'.repeat(64), 1)).resolves.toMatchObject({ state: workState.success });
+            expect(app.settings.powSource).toBe('server');
+            app.settings.powSource = 'custom';
+            app.settings.customWorkServer = 'https://private-work.example/pow';
+            await expect(pow.getPow('2'.repeat(64), 1)).resolves.toMatchObject({ state: workState.success });
+            expect(generate.mock.lastCall?.[2]).toBe('https://private-work.example/pow');
+            expect(app.settings.powSource).toBe('custom');
             generate.mockResolvedValue(null);
-            for (const [source, hash] of [['best', 'C'], ['server', 'D'], ['nanoTo', 'E']] as const) {
+            for (const [source, hash] of [['best', 'C'], ['server', 'D'], ['nanoTo', 'E'], ['custom', '3']] as const) {
                 app.settings.powSource = source;
                 await expect(pow.getPow(hash.repeat(64), 1)).rejects.toMatchObject({ state: workState.error });
             }

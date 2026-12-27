@@ -41,6 +41,21 @@ test('CI and Docker pin and verify the Debian-salon toolchain', () => {
   assert.match(docker, /RUN node --test scripts\/test-npm-install-policy\.test\.cjs \\\n\s*&& npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund/);
 });
 
+test('Docker copies all postinstall scripts before npm ci', () => {
+  const postinstall = JSON.parse(read('package.json')).scripts.postinstall;
+  const scripts = [...postinstall.matchAll(/\bnode\s+(scripts\/[^\s]+\.cjs)\b/g)]
+    .map(match => match[1]);
+  assert.ok(scripts.length, 'Expected explicit Node postinstall scripts');
+  const docker = read('Dockerfile').replace(/\\\r?\n/g, ' ');
+  const installIndex = docker.search(/^RUN\b[^\n]*\bnpm ci\b/m);
+  assert.ok(installIndex >= 0, 'Expected Docker npm ci layer');
+  const copies = [...docker.slice(0, installIndex).matchAll(/^COPY\s+([^\n]+)\s+\.\/scripts\/\s*$/gm)]
+    .flatMap(match => match[1].trim().split(/\s+/));
+  for (const script of scripts) {
+    assert.ok(copies.includes(script), script + ' must be copied before npm ci');
+  }
+});
+
 test('every current workflow using Node or npm selects the toolchain before use', () => {
   const workflows = fs.readdirSync(path.join(root, '.github/workflows')).filter(name => /\.ya?ml$/.test(name));
   const checked = new Set();

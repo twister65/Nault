@@ -60,10 +60,15 @@ verify_bundle() {
   plist="$bundle/Contents/Info.plist"
   test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = cc.nault
   test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" = "$version"
+  local bundle_version
+  bundle_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")"
+  # Electron Builder derives the build version from the release (and optional CI build number).
+  [[ "$bundle_version" = "$version" || "$bundle_version" = "$version".* ]]
   binary="$bundle/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")"
   test "$(lipo -archs "$binary")" = arm64
   /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$plist"
   /usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes' "$plist"
+  cmp LICENSE "$bundle/Contents/Resources/LICENSE"
   test ! -e "$bundle/Contents/Resources/app-update.yml"
   if [[ "${NAULT_MACOS_SIGNED:-0}" = 1 ]]; then
     if [[ "${NAULT_MACOS_SIGN_ONLY:-0}" != 1 ]]; then
@@ -130,3 +135,4 @@ if [[ "${NAULT_MACOS_SIGN_ONLY:-0}" = 1 ]]; then
 else
   echo 'PASS: macOS ARM64 DMG and ZIP, verified signatures, no updater feed'
 fi
+
