@@ -32,12 +32,17 @@ as the lower navigation. Balance and incoming cards preserve their own
 opaque base colors and light-mode gradients; account-specific representative
 headings, the account picker, search and routed wallet content remain opaque.
 Accessibility modes still cover the whole sidebar with a solid base.
-The theme tint is now 25% opaque (previously 64%), so the underlying native
+The theme tint is now 8% opaque (previously 25%), so the underlying native
 blur is more visible. Native menu and sidebar materials are different; the
 visual match and text contrast require validation on both macOS appearances.
 
-The native About panel uses the running app version and Electron runtime
-version, credits the Twister32 fork, and preserves the original copyright.
+The floating About panel uses Electron's native macOS popover material, with
+no additional CSS veil, and falls back to opaque when accessibility requires
+it. It keeps native window controls and uses a separate in-memory session,
+no scripts, preload, wallet access or network content. It displays the running
+app version, Electron runtime version, Twister32 credit and MIT license.
+The original copyright is retained in LICENSE and in packaging metadata;
+LICENSE is explicitly included in macOS Resources.
 The obsolete fixed build version was removed; Electron Builder derives the
 bundle build version from the release and optional CI build number.
 
@@ -54,7 +59,7 @@ Electron DevTools console (use a test wallet; never copy wallet data):
 })
 ```
 
-Expected with accessibility options off: nativeClass true, sidebar alpha .25,
+Expected with accessibility options off: nativeClass true, sidebar alpha .08,
 content opaque. With either accessibility option on, both surfaces are opaque.
 The main-process log reports whether the material is enabled, without wallet
 or credential data. These indicators do not replace the real Mac visual test.
@@ -70,5 +75,7 @@ or credential data. These indicators do not replace the real Mac visual test.
   focus, native title controls, sidebar and context editing menus.
 - Confirm balance, address, mnemonic, password and transaction confirmation
   surfaces remain opaque; use a test wallet, not production credentials.
+- Open and close About repeatedly (including Escape and Cmd+W), compare its
+  native blur with the Touch ID panel, and verify its opaque accessibility fallback.
 - Retest Touch ID, Nano S Plus USB, Nano X BLE and the unchanged Linux/Windows/PWA.
 - Native macOS rendering must be verified on hardware before merging.

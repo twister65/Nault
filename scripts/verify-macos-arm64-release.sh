@@ -45,6 +45,7 @@ verify_bundle() {
   test "$(lipo -archs "$binary")" = arm64
   /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$plist"
   /usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes' "$plist"
+  cmp LICENSE "$bundle/Contents/Resources/LICENSE"
   test ! -e "$bundle/Contents/Resources/app-update.yml"
   codesign --verify --deep --strict --verbose=2 "$bundle"
   sig_info="$(codesign -d --verbose=4 "$bundle" 2>&1)"

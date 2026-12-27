@@ -31,7 +31,7 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
       el.classList.toggle('light-mode', lightMode);
       el.classList.toggle('dark-mode', !lightMode);
     }, light);
-    const tint = light ? 'rgba(244, 250, 255, 0.25)' : 'rgba(31, 31, 36, 0.25)';
+    const tint = light ? 'rgba(244, 250, 255, 0.08)' : 'rgba(31, 31, 36, 0.08)';
     const solid = light ? 'rgb(244, 250, 255)' : 'rgb(31, 31, 36)';
     const wallet = light ? 'rgb(255, 255, 255)' : 'rgb(25, 25, 27)';
     await expect(root).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');

@@ -1,9 +1,9 @@
 import { runDeviceUnlock } from './device-unlock';
-import { macAboutPanelOptions } from './lib/macos-about';
+import { macAboutDocument, macAboutWindowOptions } from './lib/macos-about';
 import { allowsMacVibrancy, macVibrancyWindowOptions } from './lib/macos-vibrancy';
 import 'core-js/stable';
 
-import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent, nativeTheme, systemPreferences } from 'electron';
+import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent, nativeTheme, systemPreferences, nativeImage } from 'electron';
 import { autoUpdater } from 'electron-updater';
 import * as url from 'url';
 import * as path from 'path';
@@ -243,6 +243,7 @@ const supportedMenuLanguages = new Set([
 ]);
 let applicationMenuLocale: string | null = null;
 let mainWindow: BrowserWindow | null = null;
+let macAboutWindow: BrowserWindow | null = null;
 const diagnosticReload = new DiagnosticReloadHandoff();
 
 // The desktop UI is bundled locally. Reject navigation and privileged IPC
@@ -343,6 +344,66 @@ ipcMain.handle('app-mac-vibrancy', event => {
   if (!isTrustedLedgerSender(event)) throw new Error('Untrusted appearance request');
   return macVibrancyEnabled();
 });
+
+// About is a read-only, isolated public document, never a wallet renderer.
+function showMacAboutWindow(): void {
+  if (process.platform !== 'darwin') return;
+  if (macAboutWindow && !macAboutWindow.isDestroyed()) {
+    macAboutWindow.show();
+    macAboutWindow.focus();
+    return;
+  }
+  const title = desktopLabels(applicationMenuLocale ?? app.getLocale()).about;
+  const parent = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
+  const win = new BrowserWindow({ ...macAboutWindowOptions(), title, parent });
+  macAboutWindow = win;
+  const contents = win.webContents;
+  contents.session.setPermissionCheckHandler(() => false);
+  contents.session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
+  contents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  contents.on('will-navigate', event => event.preventDefault());
+  contents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && input.key === 'Escape') {
+      event.preventDefault();
+      win.close();
+    }
+  });
+
+  // Like the wallet, select a native translucent compositor at construction,
+  // then apply the fail-closed system accessibility policy before first paint.
+  const refresh = () => {
+    if (win.isDestroyed()) return;
+    if (macVibrancyEnabled()) {
+      win.setVibrancy('popover');
+      win.setBackgroundColor('#00000000');
+    } else {
+      win.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#19191B' : '#ffffff');
+      win.setVibrancy(null);
+    }
+  };
+  nativeTheme.on('updated', refresh);
+  win.on('focus', refresh);
+  win.once('closed', () => {
+    nativeTheme.removeListener('updated', refresh);
+    if (macAboutWindow === win) macAboutWindow = null;
+  });
+  refresh();
+  const icon = nativeImage.createFromPath(path.resolve(path.dirname(trustedIndexPath),
+    'assets/favicon/android-chrome-192x192.png'));
+  const name = app.getName() === 'nault' ? 'Nault' : app.getName();
+  const html = macAboutDocument(name, app.getVersion(), process.versions.electron,
+    title, icon.isEmpty() ? '' : icon.toDataURL());
+  win.once('ready-to-show', () => {
+    if (!win.isDestroyed()) {
+      refresh();
+      win.show();
+    }
+  });
+  void win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html)).catch(() => {
+    if (!win.isDestroyed()) win.destroy();
+    log.warn('Could not load the local About panel');
+  });
+}
 
 function configureMacAppearance(win: BrowserWindow): void {
   if (process.platform !== 'darwin') return;
@@ -510,9 +571,6 @@ if (!appLock) {
   app.quit();
 } else {
   app.on('ready', () => {
-    if (process.platform === 'darwin') {
-      app.setAboutPanelOptions(macAboutPanelOptions(app.getName(), app.getVersion(), process.versions.electron));
-    }
     // Once the app is ready, launch the wallet window
     createWindow();
 
@@ -680,7 +738,7 @@ function getApplicationMenu() {
     template.unshift({
       label: 'Nault',
       submenu: [
-        {role: 'about', label: t.about},
+        {label: t.about, click: showMacAboutWindow},
         {type: 'separator'},
         {
           label: t.checkUpdates,

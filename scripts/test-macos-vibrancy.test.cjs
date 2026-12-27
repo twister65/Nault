@@ -30,16 +30,36 @@ test('native macOS compositor is initialized with vibrancy and an opaque bootstr
   }
 });
 
-const { macAboutPanelOptions } = require('../desktop-app/src/lib/macos-about.ts');
+const { macAboutDocument, macAboutWindowOptions } = require('../desktop-app/src/lib/macos-about.ts');
 
-test('native About panel uses runtime versions, credits the fork and keeps upstream attribution', () => {
-  const panel = macAboutPanelOptions('Nault', '1.20.5', '45.8.2');
-  assert.equal(panel.applicationName, 'Nault');
-  assert.equal(panel.applicationVersion, '1.20.5');
-  assert.match(panel.credits, /Twister32/);
-  assert.match(panel.credits, /Electron 45\.8\.2/);
-  assert.match(panel.copyright, /The Nano Community \/ Andrew Steele/);
-  assert.equal('version' in panel, false, 'native build number comes from Info.plist');
-  assert.equal(macAboutPanelOptions('Nault by Twister', '2.0.0', '46.0.0').applicationVersion, '2.0.0');
-  assert.equal('buildVersion' in require('../package.json').build, false);
+test('floating About uses native popover and has no wallet session, preload or scripts', () => {
+  const options = macAboutWindowOptions();
+  assert.equal(options.vibrancy, 'popover');
+  assert.equal(options.titleBarStyle, 'hiddenInset');
+  assert.equal(options.show, false);
+  assert.equal(options.backgroundColor, '#19191B');
+  assert.equal('transparent' in options, false);
+  assert.equal(options.webPreferences.partition, 'nault-about');
+  assert.equal(options.webPreferences.javascript, false);
+  assert.equal(options.webPreferences.sandbox, true);
+  assert.equal(options.webPreferences.nodeIntegration, false);
+  assert.equal(options.webPreferences.contextIsolation, true);
+  assert.equal('preload' in options.webPreferences, false);
+});
+
+test('About displays release, Electron and MIT credit without stale build number or unescaped HTML', () => {
+  const html = macAboutDocument('Nault', '1.20.5', '45.8.2', 'À propos de Nault', 'data:image/png;base64,AAAA');
+  assert.match(html, /Nault<\/h1>/);
+  assert.match(html, /v1\.20\.5 · Electron 45\.8\.2/);
+  assert.match(html, /Twister32 · MIT/);
+  assert.match(html, /default-src 'none'/);
+  assert.match(html, /prefers-reduced-transparency: reduce/);
+  assert.match(html, /<img src="data:image\/png;base64,AAAA"/);
+  assert.doesNotMatch(html, /Copyright|<script/);
+  const hostile = macAboutDocument('<script>', '2.0.0', '46.0.0', '<title>', 'https://example.com/a.png');
+  assert.match(hostile, /&lt;script&gt;/);
+  assert.doesNotMatch(hostile, /<script>|https:\/\/example/);
+  const build = require('../package.json').build;
+  assert.equal('buildVersion' in build, false);
+  assert.ok(build.mac.extraResources.some(resource => resource.from === 'LICENSE' && resource.to === 'LICENSE'));
 });

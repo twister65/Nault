@@ -166,6 +166,9 @@
         "zip"
       ],
       "category": "public.app-category.finance",
+      "extraResources": [
+        { "from": "LICENSE", "to": "LICENSE" }
+      ],
       "extendInfo": {
         "NSCameraUsageDescription": "Scan QR codes in Nault when you open the QR scanner.",
         "CFBundleURLTypes": [
