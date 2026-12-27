@@ -33,21 +33,46 @@ or Microsoft Store submission is planned. Do not publish this draft as a final p
   translations for semantic and legal equivalence before publication. Update every locale together.
   `src/assets/legal/notices.json`, clear the pending review list and only then approve it.
 
-## Twister32 technical audit — 2026-12-27 (preliminary)
+## Twister32 technical audit — 2026-12-27 (configuration applied; review open)
 
 The server-side inventory confirms daily Apache log rotation with 14 archives, compression
 and empty logs not rotated. This is a rotation count, not a guaranteed maximum age.
-The combined log format includes remote host/IP, time, request line, status, response size,
-referrer and user agent. ModSecurity is configured for relevant-only audit logging, with
-request/response body inspection enabled and audit parts that may include headers and
-bodies. Verify effective per-route exceptions and redaction, particularly for RPC/PoW
-and authentication data; do not assume that payloads are never logged.
+The combined log format includes remote host/IP, time, request line (potentially with
+query parameters), status, response size, referrer and user agent. Existing detailed
+logs and error messages still require review for excessive or sensitive data.
 
-Persistent systemd journals contain entries dating back to November 2026, and a daily
-system backup is scheduled. Confirm journal limits, actual fields recorded by each service,
-backup inclusion/exclusion and deletion policy before stating a definitive retention
-period. No raw access log contents are included in this review. No service changes were
-made by the inventory. The retention and processing blockers remain open.
+The maintainer applied and reported successful validation of the following production
+configuration changes on 27 December:
+
+| Control | Observed configuration / validation |
+| --- | --- |
+| ModSecurity | Relevant-only auditing with default parts `AHZ`; request and response inspection remain enabled. A local phase-5 rule removes response body part E that CRS rules can re-enable. Apache config test and graceful reload passed. |
+| Minimal HTTP security events | A separate conditional Apache log sends virtual host, source IP, HTTP status, transaction ID and WAF anomaly indicator to the system journal. The format does not include URL/query, user agent, cookies, headers or bodies. |
+| Security event validation | A local HTTP test returned 405 and was recorded; a second controlled disallowed-method test returned 403 with the WAF anomaly indicator set. No test wallet data was submitted. |
+| System journal | Explicit `MaxRetentionSec=180day` and `MaxFileSec=1day` applied; restart and test message succeeded. Disk-size limits may shorten retention; age-based deletion is file-granular. |
+| System backup | Exclusions added for contents of Apache and persistent journal directories; script syntax and targeted diff validated. System and wallet-related database backup mechanisms were left unchanged. |
+| Availability | All seven application services were reported active after Apache changes; journald and those services remained active after restarting journald. |
+
+No raw access log contents, addresses of individual clients or transaction identifiers
+are included in this review. The previous backup still contains historical copies;
+inventory was read-only and no voluntary purge was performed. The first scheduled run
+with the new exclusions is due on 28 December 2026.
+
+Outstanding validation:
+
+- [ ] Verify actual sections in new ModSecurity audit records and review the remaining
+  H section, rule messages, application/system logs, and detailed access/error log
+  formats for sensitive data, without exporting raw logs.
+- [ ] Verify retention behavior, including the 14 archive rotation policy, effective
+  age and size limits of journald, and completeness/delivery of minimized security events.
+- [ ] Verify the first scheduled backup after the change, then determine an authorized
+  retention/deletion procedure for existing backup copies and older logs without
+  compromising recovery or needed security evidence.
+- [ ] Confirm service-specific data flows (RPC, WebSocket, PoW and Web Push), backup
+  policies, access, hosting, recipients and legal basis before approving the notices.
+
+The retention and processing blockers remain open. No legal notice is approved by
+these configuration changes alone.
 
 ## Dependency and asset verification
 
