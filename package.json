@@ -160,15 +160,16 @@
     "nsis": {
       "artifactName": "Nault-Windows-Setup-${version}.${ext}"
     },
+    "extraResources": [
+      { "from": "LICENSE", "to": "LICENSE" },
+      { "from": "dist/legal", "to": "legal" }
+    ],
     "mac": {
       "target": [
         "dmg",
         "zip"
       ],
       "category": "public.app-category.finance",
-      "extraResources": [
-        { "from": "LICENSE", "to": "LICENSE" }
-      ],
       "extendInfo": {
         "NSCameraUsageDescription": "Scan QR codes in Nault when you open the QR scanner.",
         "CFBundleURLTypes": [

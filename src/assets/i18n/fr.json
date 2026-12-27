@@ -88,6 +88,7 @@
       "failed": "Déverrouillage par l'appareil indisponible, annulé ou expiré. Utilisez le mot de passe."
     },
   "about-nault": {
+    "legal-notices": "Confidentialité et informations légales",
     "status-latest": "Dernière version stable",
     "status-not-latest": "Version différente de la dernière version stable",
     "status-unverified": "Dernière version non vérifiée",

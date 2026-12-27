@@ -87,6 +87,7 @@
     "failed": "Enhetsopplåsing utilgjengelig, kansellert eller utløpt. Bruk det vanlige passordet."
   },
   "about-nault": {
+    "legal-notices": "Personvern og juridisk informasjon",
     "status-latest": "Nyeste stabile versjon",
     "status-not-latest": "Ikke nyeste stabile versjon",
     "status-unverified": "Nyeste versjon ikke bekreftet",

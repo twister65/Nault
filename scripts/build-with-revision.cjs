@@ -110,6 +110,9 @@ function main() {
     console.error('Angular build interrupted by', child.signal);
     process.exit(1);
   }
+  if (child.status === 0 && config === 'desktop') {
+    require('./generate-desktop-legal.cjs').generateDesktopLegal(root);
+  }
   process.exit(child.status === null ? 1 : child.status);
 }
 

@@ -45,6 +45,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential python3 pkg-config libudev-dev libusb-1.0-0-dev rpm zstd libarchive-tools
+      - name: Require completed legal review for a tagged release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: node scripts/check-legal-release.cjs
       - name: Verify release tag matches package and lockfile versions
         if: startsWith(github.ref, 'refs/tags/')
         shell: bash
@@ -81,6 +84,16 @@ jobs:
           NODE_OPTIONS: ''
           ELECTRON_RUN_AS_NODE: '1'
         run: node node_modules/electron/cli.js scripts/check-remote-pow-build.cjs desktop-app/build/win-unpacked/resources/app.asar/dist
+      - name: Verify packaged Windows legal notices
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $resource = 'desktop-app/build/win-unpacked/resources'
+          foreach ($file in @('LICENSE', 'legal/THIRD-PARTY-NOTICES.txt', 'legal/SBOM.cdx.json', 'legal/notices.json', 'legal/license-review.json')) {
+            if (-not (Test-Path (Join-Path $resource $file) -PathType Leaf)) { throw "Missing legal resource: $file" }
+            if ((Get-Item (Join-Path $resource $file)).Length -eq 0) { throw "Empty legal resource: $file" }
+          }
+          if ((Get-FileHash (Join-Path $resource 'LICENSE')).Hash -ne (Get-FileHash 'LICENSE').Hash) { throw 'License mismatch' }
       - name: Verify Linux packages and application-menu integration
         if: runner.os == 'Linux'
         shell: bash
@@ -178,6 +191,9 @@ jobs:
           node -e "if (process.arch !== 'arm64') throw Error('Expected native ARM64 Node.js')"
           sw_vers
           node --version
+      - name: Require completed legal review for a tagged release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: node scripts/check-legal-release.cjs
       - name: Verify release tag matches package and lockfile versions
         if: startsWith(github.ref, 'refs/tags/v')
         env:

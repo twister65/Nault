@@ -87,6 +87,7 @@
     "failed": "デバイスのロックを解除できない、キャンセルされた、または期限切れです。通常のパスワードを使用してください。"
   },
   "about-nault": {
+    "legal-notices": "プライバシーと法的情報",
     "status-latest": "最新の安定版",
     "status-not-latest": "最新の安定版ではありません",
     "status-unverified": "最新バージョンを確認できません",

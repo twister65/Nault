@@ -1,0 +1,65 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { generateDesktopLegal } = require('./generate-desktop-legal.cjs');
+const { verifyLegalRelease } = require('./check-legal-release.cjs');
+
+test('collects installed package notices, preserves the root license and reports gaps', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nault-legal-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const write = (location, content) => {
+    const file = path.join(root, location);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content));
+  };
+  write('package.json', { name: 'nault', version: '2.0.0' });
+  write('package-lock.json', { packages: {
+    '': { name: 'nault' },
+    'node_modules/example': { version: '1.0.0' },
+    'node_modules/tool': { version: '2.0.0', dev: true },
+    'node_modules/optional': { version: '3.0.0', optional: true },
+  } });
+  write('LICENSE', 'original MIT copyright');
+  write('src/assets/legal/notices.json', { status: 'draft' });
+  write('docs/legal/release-review.md', 'review');
+  write('src/assets/lib/base/DOMPURIFY-LICENSE', 'DOMPurify notice');
+  write('src/assets/nano-community-representatives-LICENSE.txt', 'Directory notice');
+  write('dist/3rdpartylicenses.txt', 'Angular license');
+  write('node_modules/example/package.json', {name:'example', version:'1.0.0', license:'MIT'});
+  write('node_modules/example/LICENSE-MIT', 'preserve exact license');
+  write('node_modules/example/NOTICE', 'preserve attribution');
+  write('node_modules/tool/package.json', {name:'tool', version:'2.0.0'});
+  const result = generateDesktopLegal(root);
+  assert.equal(result.components.length, 2);
+  assert.deepEqual(result.absent, ['node_modules/optional']);
+  assert.ok(result.unresolved.some(x => x.location === 'node_modules/tool'));
+  const read = file => fs.readFileSync(path.join(root, 'dist/legal', file), 'utf8');
+  assert.equal(read('LICENSE'), 'original MIT copyright');
+  const notice = read('THIRD-PARTY-NOTICES.txt');
+  for (const phrase of ['preserve exact license','preserve attribution','Angular license','DOMPurify notice','Directory notice']) {
+    assert.ok(notice.includes(phrase));
+  }
+  const sbom = JSON.parse(read('SBOM.cdx.json'));
+  assert.equal(sbom.bomFormat, 'CycloneDX');
+  assert.equal(sbom.components.length, 2);
+  assert.ok(sbom.components.find(x => x.name === 'tool').properties.some(x => x.value === 'true'));
+  // An installed mismatch must not silently produce a misleading SBOM.
+  write('node_modules/example/package.json', {name:'example', version:'9.0.0', license:'MIT'});
+  assert.throws(() => generateDesktopLegal(root), /Installed version differs from lock/);
+});
+
+test('release gate rejects draft, outstanding blockers or unconfirmed contact/retention', () => {
+  const valid = {
+    status: 'approved', pending: [],
+    publisher: { name:'Example publisher', contact:'contact@example.invalid', securityContact:'security@example.invalid' },
+    twister32: { retention:'reviewed', logFields:'reviewed', hosting:'reviewed', legalBasis:'reviewed', recipients:'reviewed' }
+  };
+  assert.doesNotThrow(() => verifyLegalRelease(valid));
+  assert.throws(() => verifyLegalRelease({...valid, status:'draft'}), /still a draft/);
+  assert.throws(() => verifyLegalRelease({...valid, pending:['review']}), /outstanding blockers/);
+  assert.throws(() => verifyLegalRelease({...valid, publisher:{...valid.publisher, contact:null}}), /Publisher field missing/);
+  assert.throws(() => verifyLegalRelease({...valid, twister32:{...valid.twister32, retention:null}}), /Twister32 field missing/);
+});

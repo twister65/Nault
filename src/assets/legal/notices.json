@@ -1,0 +1,99 @@
+{
+  "status": "draft",
+  "lastReviewed": "2026-12-27",
+  "publisher": {
+    "name": null,
+    "contact": null,
+    "securityContact": null,
+    "country": "FR",
+    "type": "individual"
+  },
+  "twister32": {
+    "retention": null,
+    "logFields": null,
+    "hosting": null,
+    "legalBasis": null,
+    "recipients": null
+  },
+  "pending": [
+    "publisher-identity-and-contact",
+    "twister32-log-inventory-and-retention",
+    "third-party-and-cross-border-data-review",
+    "license-and-binary-notice-review",
+    "trademark-review",
+    "mica-cra-qualification",
+    "final-legal-review"
+  ],
+  "languages": [
+    {
+      "lang": "fr",
+      "label": "Français",
+      "draftNotice": "PROJET — informations à compléter et à valider avant publication de la v2.0.0. Les coordonnées de l’éditeur, les durées de conservation et les modalités des traitements Twister32 ne sont pas encore confirmées.",
+      "sections": [
+        {
+          "title": "Éditeur et distribution",
+          "body": "Nault by Twister est un projet de logiciel libre sous licence MIT, maintenu par un développeur indépendant en France (Twister32). Il est gratuit, sans commission, abonnement ni affiliation rémunérée au bénéfice de l’éditeur. Le dépôt officiel et ses versions sont disponibles sur https://github.com/twister65/Nault ; une distribution Ubuntu Snap Store est envisagée séparément. Nault n’est pas affilié aux fournisseurs tiers. L’identité civile et les coordonnées publiques de l’éditeur seront confirmées avant publication."
+        },
+        {
+          "title": "Portefeuille et conditions d’utilisation",
+          "body": "Nault est un portefeuille Nano non custodial : les moyens de signature sont gérés par l’utilisateur, sur son appareil ou sur un dispositif Ledger. L’éditeur ne demande jamais de communiquer une seed, une phrase de récupération, une clé privée ou un mot de passe. Conservez une sauvegarde hors ligne et vérifiez le destinataire, le montant et la transaction avant de signer. Une transaction publiée peut être irréversible ; le réseau et les services tiers peuvent être indisponibles. Nault ne fournit pas de service de change ou de conseil en investissement. La licence MIT régit les droits sur le logiciel et son texte original demeure applicable ; aucune mention ici ne prive l’utilisateur de droits impératifs prévus par la loi."
+        },
+        {
+          "title": "Données sur l’appareil",
+          "body": "Selon le type de portefeuille et les réglages, Nault conserve localement les paramètres de l’application, les comptes, le carnet d’adresses, le portefeuille logiciel chiffré et le coffre chiffré facultatif des clés API de PoW. Le déverrouillage Touch ID utilise les mécanismes de sécurité de macOS ; Nault ne reçoit pas les empreintes digitales. Le scanner QR utilise la caméra avec autorisation et traite les images pour la lecture du code. Les données de sauvegarde et de diagnostic exportées restent sous votre contrôle. Effacer les données locales ou désinstaller l’application peut entraîner la perte de données ; sauvegardez d’abord votre portefeuille."
+        },
+        {
+          "title": "Communications réseau et prestataires",
+          "body": "Pour consulter les comptes, suivre les transactions et publier les blocs signés, Nault communique avec le serveur RPC/WebSocket sélectionné et, si nécessaire, avec des serveurs de repli autorisés. Ceux-ci reçoivent notamment l’adresse IP de connexion, les requêtes RPC, ainsi que les adresses publiques et les blocs nécessaires au fonctionnement. Les fournisseurs de PoW reçoivent le hash et les paramètres de travail ; Nano.to reçoit aussi la clé API déverrouillée lorsque l’utilisateur choisit cette intégration. Nano.to est un service indépendant : Nault ne vend ni clés ni crédits et les applications macOS et Windows n’offrent pas de lien d’acquisition. Les conditions du fournisseur s’appliquent séparément. Les cours proviennent de CoinGecko, les informations sur les représentants de sources telles que Nanonode.de, et GitHub assure les vérifications de version et la distribution. Les prestataires peuvent traiter des données selon leurs propres politiques. La liste des nœuds évolue ; consultez les paramètres de l’application et le dépôt source. La qualification des destinataires, de leurs rôles et des transferts hors EEE doit être finalisée."
+        },
+        {
+          "title": "Services Twister32 et protection des données",
+          "body": "Les services Twister32 sont proposés pour le fonctionnement RPC, WebSocket et PoW. Les champs réellement journalisés, les destinataires, les éventuels transferts, les bases légales et les durées de conservation restent à documenter après audit des serveurs. Ce projet de notice ne suppose ni absence de journaux ni durée arbitraire. Lorsque le RGPD s’applique, vous pouvez exercer les droits d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité dans les conditions prévues par ce règlement, et saisir la CNIL. Les données déjà publiées sur le réseau Nano ne sont pas sous le contrôle exclusif de Nault. Les coordonnées de contact seront indiquées après validation."
+        },
+        {
+          "title": "Rapports de diagnostic et sécurité",
+          "body": "Nault prépare un rapport de diagnostic local limité à des catégories techniques. L’utilisateur peut le consulter, le copier ou l’exporter ; l’ouverture d’un rapport GitHub est une action explicite qui peut transmettre son contenu à GitHub via une URL. Les issues GitHub sont publiques. Ne publiez jamais de secrets, de clés API ni de données personnelles sensibles. Pour une vulnérabilité, utilisez un canal privé de divulgation coordonnée indiqué dans la politique SECURITY.md, jamais une issue publique."
+        },
+        {
+          "title": "Licence et composants tiers",
+          "body": "Licence du projet : MIT, copyright original The Nano Community (2020). Les composants tiers restent soumis à leurs propres licences ; consultez les fichiers LICENSE, THIRD-PARTY-NOTICES.txt et SBOM.cdx.json livrés avec les paquets Electron. L’inventaire généré décrit les dépendances installées et ne garantit pas à lui seul l’exhaustivité des composants effectivement distribués. Les notices des ressources graphiques, polices et bibliothèques natives doivent être vérifiées avant publication."
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "label": "English",
+      "draftNotice": "DRAFT — information must be completed and reviewed before v2.0.0 is published. The publisher's contact details, retention periods and Twister32 processing arrangements have not yet been confirmed.",
+      "sections": [
+        {
+          "title": "Publisher and distribution",
+          "body": "Nault by Twister is an MIT-licensed open-source project maintained by an independent developer in France (Twister32). It is free of charge, without commissions, subscriptions or paid affiliations benefiting the publisher. The official source and releases are available at https://github.com/twister65/Nault; Ubuntu Snap Store distribution is a separate planned channel. Nault is not affiliated with third-party providers. The publisher’s legal identity and public contact details will be confirmed before publication."
+        },
+        {
+          "title": "Wallet and terms of use",
+          "body": "Nault is a non-custodial Nano wallet: signing credentials are controlled by the user on their device or Ledger hardware wallet. The publisher will never ask for your seed, recovery phrase, private key or password. Keep an offline backup and verify the recipient, amount and transaction before signing. Published transactions may be irreversible; the network and third-party services may be unavailable. Nault does not provide an exchange or investment advice. The MIT license governs software rights and its original text remains applicable; nothing here removes mandatory rights under applicable law."
+        },
+        {
+          "title": "Data on your device",
+          "body": "Depending on wallet type and settings, Nault stores application settings, accounts, address book, the encrypted software wallet and the optional encrypted PoW API-key vault locally. Touch ID unlocking uses macOS security mechanisms; Nault does not receive fingerprints. The QR scanner uses the camera with permission and processes images to read codes. Exported backups and diagnostics remain under your control. Deleting local data or uninstalling the app may cause data loss; back up your wallet first."
+        },
+        {
+          "title": "Network communications and providers",
+          "body": "To read accounts, track transactions and publish signed blocks, Nault contacts the selected RPC/WebSocket server and authorized fallback servers when necessary. These receive connection IP addresses, RPC requests, and public addresses and blocks required for operation. PoW providers receive the hash and work parameters; Nano.to also receives the unlocked API key when the user chooses the integration. Nano.to is independent: Nault sells neither keys nor credits, and macOS and Windows apps provide no acquisition link. The provider's terms apply separately. CoinGecko provides prices, sources such as Nanonode.de provide representative information, and GitHub provides version checks and distribution. Providers may process data under their own policies. The node list can change; consult application settings and the source repository. Recipient roles and transfers outside the EEA still require review."
+        },
+        {
+          "title": "Twister32 services and data protection",
+          "body": "Twister32 services are offered for RPC, WebSocket and PoW functions. Actual log fields, recipients, possible transfers, legal bases and retention periods must be documented following a server audit. This draft assumes neither zero logging nor an arbitrary retention period. Where the GDPR applies, you may exercise rights of access, rectification, erasure, restriction, objection and portability subject to its conditions, and lodge a complaint with the CNIL. Data already published to the Nano network is not under Nault's exclusive control. Contact details will be supplied after review."
+        },
+        {
+          "title": "Diagnostics and security",
+          "body": "Nault prepares a local diagnostic report limited to technical categories. Users may preview, copy or export it; opening a GitHub report is an explicit action that may send the contents to GitHub in a URL. GitHub issues are public. Never publish secrets, API keys or sensitive personal data. Report vulnerabilities through the private coordinated-disclosure channel indicated in SECURITY.md, never in a public issue."
+        },
+        {
+          "title": "License and third-party components",
+          "body": "Project license: MIT, original copyright The Nano Community (2020). Third-party components retain their own licenses; see LICENSE, THIRD-PARTY-NOTICES.txt and SBOM.cdx.json supplied with Electron packages. The generated inventory describes installed dependencies, not a guarantee of every component actually distributed. Notices for artwork, fonts and native libraries must be verified before publication."
+        }
+      ]
+    }
+  ]
+}

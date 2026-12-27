@@ -58,7 +58,7 @@ jobs:
         run: npm run test:electron-updater-security
 
       - name: Verify Linux release packaging policy
-        run: node --test scripts/test-linux-packaging.test.cjs
+        run: node --test scripts/test-linux-packaging.test.cjs scripts/test-desktop-legal.test.cjs
 
       - name: Verify remote-only PoW build configuration
         run: npm run test:build-info
