@@ -1,3 +1,4 @@
+import { APPLE_PWA_ACCESSIBILITY_QUERIES, APPLE_PWA_VIBRANCY_KEY, applePwaVibrancyActive, isAppleStandalonePwa } from './services/ios-pwa-appearance';
 import { recordDiagnostic } from './services/diagnostic-report';
 import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject, signal} from '@angular/core';
 import { DeviceUnlockService } from './services/device-unlock.service';
@@ -16,6 +17,8 @@ import {PowService} from './services/pow.service';
 import {PoWApiKeyVaultService, PoWVaultUnlockError} from './services/pow-api-key-vault.service';
 import {Router} from '@angular/router';
 import {SwUpdate} from '@angular/service-worker';
+import { PwaUpdateCheck } from './services/pwa-update-check';
+import { Subscription } from 'rxjs';
 import {RepresentativeService} from './services/representative.service';
 import {NodeService} from './services/node.service';
 import {ApiService} from './services/api.service';
@@ -102,6 +105,45 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly macFullscreenState = signal<NaultMacFullscreenState | null>(null);
   readonly macFullscreenBusy = signal(false);
   private stopMacFullscreen?: () => void;
+  readonly pwaVibrancyAvailable = signal(false);
+  readonly pwaVibrancyEnabled = signal(false);
+  readonly pwaVibrancyBlocked = signal(false);
+  private pwaVibrancyRequested = true;
+  private pwaVibrancyPreferences: MediaQueryList[] = [];
+
+  private readonly refreshPwaVibrancy = (): void => {
+    const preferences = this.pwaVibrancyPreferences.map(query => query.matches);
+    const enabled = applePwaVibrancyActive(this.pwaVibrancyRequested, preferences);
+    this.pwaVibrancyBlocked.set(preferences.some(Boolean));
+    this.pwaVibrancyEnabled.set(enabled);
+    if (enabled) this.renderer.addClass(document.documentElement, 'apple-pwa-vibrancy');
+    else this.renderer.removeClass(document.documentElement, 'apple-pwa-vibrancy');
+  };
+
+  setPwaVibrancy(enabled: boolean): void {
+    if (!this.pwaVibrancyAvailable() || this.pwaVibrancyBlocked()) return;
+    this.pwaVibrancyRequested = enabled;
+    try {
+      localStorage.setItem(APPLE_PWA_VIBRANCY_KEY, enabled ? 'on' : 'off');
+    } catch { /* The preference remains valid for this session. */ }
+    this.refreshPwaVibrancy();
+  }
+
+  private initPwaVibrancy(): void {
+    if (!isAppleStandalonePwa(navigator, window.matchMedia?.('(display-mode: standalone)').matches ?? false,
+      environment.desktop || Boolean(window.naultDesktop))) return;
+    this.pwaVibrancyAvailable.set(true);
+    try {
+      this.pwaVibrancyRequested = localStorage.getItem(APPLE_PWA_VIBRANCY_KEY) !== 'off';
+    } catch { /* Storage may be unavailable in the web app. */ }
+    this.pwaVibrancyPreferences = window.matchMedia
+      ? APPLE_PWA_ACCESSIBILITY_QUERIES.map(query => window.matchMedia(query))
+      : [];
+    for (const query of this.pwaVibrancyPreferences) {
+      query.addEventListener('change', this.refreshPwaVibrancy);
+    }
+    this.refreshPwaVibrancy();
+  }
 
   async toggleMacVibrantFullscreen(): Promise<void> {
     const bridge = window.naultDesktop?.macVibrantFullscreen;
@@ -301,6 +343,11 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stopPwaUpdateMonitor();
+    for (const query of this.pwaVibrancyPreferences) {
+      query.removeEventListener('change', this.refreshPwaVibrancy);
+    }
+    this.renderer.removeClass(document.documentElement, 'apple-pwa-vibrancy');
     this.stopMacFullscreen?.();
     this.qrCamera.stop();
     if (this.nativeNetworkTimer !== null) {
@@ -432,6 +479,10 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
+    // Cosmetic only, independent of wallet capabilities and permissions.
+    this.initPwaVibrancy();
+    // Subscribe before any asynchronous wallet/network initialization can delay us.
+    this.startPwaUpdateMonitor();
     const fullscreen = window.naultDesktop?.macVibrantFullscreen;
     if (fullscreen) this.stopMacFullscreen = fullscreen.subscribe(state => this.macFullscreenState.set(state));
     this.qrCamera.start();
@@ -592,22 +643,6 @@ export class AppComponent implements OnInit, OnDestroy {
     });
     this.desktop.send('deeplink-ready');
 
-    // Angular 17 emits version lifecycle events through versionUpdates.
-    this.updates.versionUpdates.subscribe((event) => {
-      if (event.type === 'VERSION_READY') {
-        recordDiagnostic('sw-update-ready');
-        console.log(`SW update available. Current: ${event.currentVersion.hash}. New: ${event.latestVersion.hash}`);
-        this.notifications.sendInfo(
-          'An update was installed in the background and will be applied on next launch.',
-          { identifier: 'pwa-update-ready', length: 0,
-            action: { labelKey: 'ui-notifications.apply-update', run: () => { void this.applySwUpdate(); } } }
-        );
-      } else if (event.type === 'VERSION_INSTALLATION_FAILED') {
-        recordDiagnostic('sw-install-failed');
-        console.error('SW update installation failed:', event.error);
-      }
-    });
-
     // Check how long the wallet has been inactive, and lock it if it's been too long.
     setInterval(() => this.checkWalletInactivity(), 1000);
 
@@ -679,6 +714,70 @@ export class AppComponent implements OnInit, OnDestroy {
     this.representative.patchXrbPrefixData();
 
     this.settings.setAppSetting('walletVersion', 2); // Update wallet version so we do not patch in the future.
+  }
+
+  private pwaUpdateMonitor?: PwaUpdateCheck;
+  private pwaUpdateEvents?: Subscription;
+  private pwaUpdateTimer?: ReturnType<typeof setInterval>;
+  private pwaUpdateWorker?: ServiceWorkerContainer;
+
+  private readonly checkPwaUpdate = (): void => {
+    const controlled = Boolean(this.pwaUpdateWorker?.controller);
+    if (controlled && this.pwaUpdateTimer === undefined) {
+      // Start polling only after the worker controls this client; otherwise
+      // timers may delay Angular's initial stable-state registration.
+      this.pwaUpdateTimer = setInterval(this.checkPwaUpdate, 60000);
+    }
+    void this.pwaUpdateMonitor?.check(controlled && navigator.onLine !== false &&
+      document.visibilityState !== 'hidden');
+  };
+
+  private startPwaUpdateMonitor(): void {
+    if (!this.updates.isEnabled || environment.desktop || this.pwaUpdateMonitor) return;
+    this.pwaUpdateWorker = navigator.serviceWorker;
+    if (!this.pwaUpdateWorker) return;
+    const monitor = new PwaUpdateCheck(
+      () => this.updates.checkForUpdate(),
+      () => {
+        recordDiagnostic('sw-update-ready');
+        this.notifications.sendInfo(
+          'An update was installed in the background and will be applied on next launch.',
+          { identifier: 'pwa-update-ready', length: 0,
+            action: { labelKey: 'ui-notifications.apply-update', run: () => { void this.applySwUpdate(); } } }
+        );
+      }
+    );
+    this.pwaUpdateMonitor = monitor;
+    // Register the listener before triggering any checks, including at startup.
+    this.pwaUpdateEvents = this.updates.versionUpdates.subscribe(event => {
+      if (event.type === 'VERSION_READY') {
+        monitor.markReady();
+      } else if (event.type === 'VERSION_INSTALLATION_FAILED') {
+        recordDiagnostic('sw-install-failed');
+        console.error('SW update installation failed:', event.error);
+      }
+    });
+    this.pwaUpdateWorker.addEventListener('controllerchange', this.checkPwaUpdate);
+    document.addEventListener('visibilitychange', this.checkPwaUpdate);
+    window.addEventListener('focus', this.checkPwaUpdate);
+    window.addEventListener('pageshow', this.checkPwaUpdate);
+    window.addEventListener('online', this.checkPwaUpdate);
+    this.checkPwaUpdate();
+  }
+
+  private stopPwaUpdateMonitor(): void {
+    this.pwaUpdateMonitor?.dispose();
+    this.pwaUpdateEvents?.unsubscribe();
+    this.pwaUpdateWorker?.removeEventListener('controllerchange', this.checkPwaUpdate);
+    document.removeEventListener('visibilitychange', this.checkPwaUpdate);
+    window.removeEventListener('focus', this.checkPwaUpdate);
+    window.removeEventListener('pageshow', this.checkPwaUpdate);
+    window.removeEventListener('online', this.checkPwaUpdate);
+    if (this.pwaUpdateTimer !== undefined) clearInterval(this.pwaUpdateTimer);
+    this.pwaUpdateTimer = undefined;
+    this.pwaUpdateMonitor = undefined;
+    this.pwaUpdateEvents = undefined;
+    this.pwaUpdateWorker = undefined;
   }
 
   async applySwUpdate(): Promise<void> {
