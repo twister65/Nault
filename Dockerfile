@@ -10,7 +10,8 @@ RUN npm install --global --ignore-scripts --no-audit --no-fund npm@12.2.3 \
     && test "$(npm --version)" = "12.2.3"
 COPY package.json package-lock.json ./
 COPY scripts/prepare-glob-compat.cjs scripts/glob-legacy-compat.cjs \
-     scripts/prepare-nanocurrency-web-compat.cjs scripts/test-npm-install-policy.test.cjs ./scripts/
+     scripts/prepare-nanocurrency-web-compat.cjs scripts/prepare-zxing-reader-compat.cjs \
+     scripts/test-npm-install-policy.test.cjs ./scripts/
 RUN node --test scripts/test-npm-install-policy.test.cjs \
     && npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
 COPY . .
