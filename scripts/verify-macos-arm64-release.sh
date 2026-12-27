@@ -37,6 +37,10 @@ verify_bundle() {
   plist="$bundle/Contents/Info.plist"
   test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = cc.nault
   test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" = "$version"
+  local bundle_version
+  bundle_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")"
+  # Electron Builder derives the build version from the release (and optional CI build number).
+  [[ "$bundle_version" = "$version" || "$bundle_version" = "$version".* ]]
   binary="$bundle/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")"
   test "$(lipo -archs "$binary")" = arm64
   /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$plist"

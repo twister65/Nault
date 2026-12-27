@@ -1,4 +1,5 @@
 import { runDeviceUnlock } from './device-unlock';
+import { macAboutPanelOptions } from './lib/macos-about';
 import { allowsMacVibrancy, macVibrancyWindowOptions } from './lib/macos-vibrancy';
 import 'core-js/stable';
 
@@ -509,6 +510,9 @@ if (!appLock) {
   app.quit();
 } else {
   app.on('ready', () => {
+    if (process.platform === 'darwin') {
+      app.setAboutPanelOptions(macAboutPanelOptions(app.getName(), app.getVersion(), process.versions.electron));
+    }
     // Once the app is ready, launch the wallet window
     createWindow();
 

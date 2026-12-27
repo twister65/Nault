@@ -29,3 +29,17 @@ test('native macOS compositor is initialized with vibrancy and an opaque bootstr
     assert.deepEqual(macVibrancyWindowOptions(platform), {});
   }
 });
+
+const { macAboutPanelOptions } = require('../desktop-app/src/lib/macos-about.ts');
+
+test('native About panel uses runtime versions, credits the fork and keeps upstream attribution', () => {
+  const panel = macAboutPanelOptions('Nault', '1.20.5', '45.8.2');
+  assert.equal(panel.applicationName, 'Nault');
+  assert.equal(panel.applicationVersion, '1.20.5');
+  assert.match(panel.credits, /Twister32/);
+  assert.match(panel.credits, /Electron 45\.8\.2/);
+  assert.match(panel.copyright, /The Nano Community \/ Andrew Steele/);
+  assert.equal('version' in panel, false, 'native build number comes from Info.plist');
+  assert.equal(macAboutPanelOptions('Nault by Twister', '2.0.0', '46.0.0').applicationVersion, '2.0.0');
+  assert.equal('buildVersion' in require('../package.json').build, false);
+});

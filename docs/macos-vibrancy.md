@@ -32,6 +32,14 @@ as the lower navigation. Balance and incoming cards preserve their own
 opaque base colors and light-mode gradients; account-specific representative
 headings, the account picker, search and routed wallet content remain opaque.
 Accessibility modes still cover the whole sidebar with a solid base.
+The theme tint is now 25% opaque (previously 64%), so the underlying native
+blur is more visible. Native menu and sidebar materials are different; the
+visual match and text contrast require validation on both macOS appearances.
+
+The native About panel uses the running app version and Electron runtime
+version, credits the Twister32 fork, and preserves the original copyright.
+The obsolete fixed build version was removed; Electron Builder derives the
+bundle build version from the release and optional CI build number.
 
 For an optional local diagnostic, inspect only the CSS appearance state in the
 Electron DevTools console (use a test wallet; never copy wallet data):
@@ -46,7 +54,7 @@ Electron DevTools console (use a test wallet; never copy wallet data):
 })
 ```
 
-Expected with accessibility options off: nativeClass true, sidebar alpha .64,
+Expected with accessibility options off: nativeClass true, sidebar alpha .25,
 content opaque. With either accessibility option on, both surfaces are opaque.
 The main-process log reports whether the material is enabled, without wallet
 or credential data. These indicators do not replace the real Mac visual test.
