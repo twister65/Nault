@@ -60,6 +60,8 @@ function main() {
   if (config && config !== 'production' && config !== 'desktop') {
     throw new Error('Unknown Angular build configuration: ' + config);
   }
+  // Also cover script-free/cached installs and existing local dependency trees.
+  require('./prepare-zxing-reader-compat.cjs').prepareZxingReaderCompat();
   const sha = resolveCommitSha();
   console.log('Nault embedded build commit:', sha ? sha.slice(0, 7) : 'unavailable');
   console.log('Nault embedded release version:', releaseVersion);

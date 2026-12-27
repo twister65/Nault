@@ -1,0 +1,395 @@
+// Native macOS material is opt-in from the isolated Electron preload.
+// The main process is authoritative for accessibility. Do not require
+// positive matches for optional CSS media features to reveal the material:
+// browsers without a media feature would otherwise mask it entirely.
+html.mac-native-vibrancy {
+  --mac-root-background: transparent;
+}
+
+html.mac-native-vibrancy body {
+  // No CSS veil: reveal the native menu material directly.
+  --mac-nav-tint: transparent;
+  --mac-nav-solid: #1F1F24;
+  --mac-scroll-thumb: rgba(167, 169, 185, .46);
+  --mac-scroll-hover: rgba(167, 169, 185, .78);
+  --mac-nav-active: rgba(74, 144, 226, .18);
+  --mac-nav-focus: #8FBFFF;
+  --mac-content-solid: #19191B;
+  --mac-scanner-background: rgba(31, 31, 36, .72);
+  --mac-scanner-filter: blur(28px);
+}
+
+html.mac-native-vibrancy body.light-mode {
+  --mac-nav-tint: transparent;
+  --mac-nav-solid: #F5F5F7;
+  --mac-scroll-thumb: rgba(0, 0, 0, .35);
+  --mac-scroll-hover: rgba(0, 0, 0, .55);
+  --mac-nav-active: rgba(0, 0, 0, .08);
+  --mac-nav-focus: #0056B3;
+  --mac-content-solid: #fff;
+  --mac-scanner-background: rgba(245, 245, 247, .78);
+  --mac-scanner-filter: blur(28px);
+}
+
+// Until the native appearance has caught up with the wallet theme (or
+// if IPC fails), avoid dark-on-dark or light-on-light navigation labels.
+// Theme-matched material retains its zero-opacity CSS veil.
+@media (prefers-color-scheme: dark) {
+  html.mac-native-vibrancy body.light-mode {
+    --mac-nav-tint: var(--mac-nav-solid);
+    --mac-scanner-background: var(--mac-nav-solid);
+    --mac-scanner-filter: none;
+  }
+  html.mac-native-titlebar.mac-native-vibrancy body.light-mode #nault-mac-titlebar {
+    color: var(--mac-titlebar-text);
+  }
+}
+@media (prefers-color-scheme: light) {
+  html.mac-native-vibrancy body:not(.light-mode) {
+    --mac-nav-tint: var(--mac-nav-solid);
+    --mac-scanner-background: var(--mac-nav-solid);
+    --mac-scanner-filter: none;
+  }
+  html.mac-native-titlebar.mac-native-vibrancy body:not(.light-mode) #nault-mac-titlebar {
+    color: var(--mac-titlebar-text);
+  }
+}
+
+// A positive Chromium accessibility signal is an independent opaque fallback.
+// A missing media feature must not override the fail-closed native preference.
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  html.mac-native-vibrancy {
+    --mac-root-background: #19191B;
+  }
+  html.mac-native-vibrancy body,
+  html.mac-native-vibrancy body.light-mode {
+    --mac-root-background: var(--mac-content-solid);
+    --mac-nav-tint: var(--mac-nav-solid);
+    --mac-scanner-background: var(--mac-nav-solid);
+    --mac-scanner-filter: none;
+    --mac-scroll-thumb: #828598;
+    --mac-scroll-hover: #62677C;
+  }
+}
+
+// Clear only the shell ancestors; never clear routed wallet surfaces.
+html.mac-native-vibrancy,
+html.mac-native-vibrancy body.body,
+html.mac-native-vibrancy app-root,
+html.mac-native-vibrancy app-root > .app,
+html.mac-native-vibrancy .app > .uk-width-1-1,
+html.mac-native-vibrancy .app-grid {
+  background: var(--mac-root-background) !important;
+}
+
+html.mac-native-vibrancy body .nav-container {
+  background: var(--mac-nav-tint);
+}
+
+// Both standard scrollbar properties must be auto, otherwise Chromium
+// ignores the WebKit pseudo-elements and paints a native opaque track.
+html.mac-native-vibrancy body .nav-container {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+html.mac-native-vibrancy body .nav-container::-webkit-scrollbar {
+  width: 9px;
+  background: var(--mac-nav-tint);
+}
+html.mac-native-vibrancy body .nav-container::-webkit-scrollbar-track,
+html.mac-native-vibrancy body .nav-container::-webkit-scrollbar-corner {
+  background: var(--mac-nav-tint);
+}
+html.mac-native-vibrancy body .nav-container::-webkit-scrollbar-thumb {
+  background: var(--mac-scroll-thumb);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+html.mac-native-vibrancy body .nav-container::-webkit-scrollbar-thumb:hover {
+  background-color: var(--mac-scroll-hover);
+}
+html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 6px 0 0 12px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: #B5B5C8;
+  background: transparent;
+  cursor: pointer;
+}
+html.mac-native-titlebar body.light-mode .dark-mode-column > .mac-vibrancy-fullscreen-control {
+  color: #303034;
+}
+html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control[aria-pressed="true"],
+html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control:hover:not(:disabled) {
+  color: #4A90E2;
+}
+html.mac-native-titlebar body.light-mode .dark-mode-column > .mac-vibrancy-fullscreen-control[aria-pressed="true"],
+html.mac-native-titlebar body.light-mode .dark-mode-column > .mac-vibrancy-fullscreen-control:hover:not(:disabled) {
+  color: #0056B3;
+}
+html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+// The header is a shell container, not the balance card itself. Let it
+// reveal the same underlying tint as the rest of the sidebar (no second tint).
+html.mac-native-vibrancy body .nav-container > .nav-header {
+  background: transparent;
+}
+
+// Retain each card's existing opaque palette and light-mode gradients.
+// Set an opaque base color as well, so no transparent card background is
+// inherited from the newly translucent header.
+html.mac-native-vibrancy body .nav-header .nano-card {
+  background-color: #4E91E0;
+}
+html.mac-native-vibrancy body .nav-header .nano-card.is-wallet {
+  background-color: #2F3241;
+}
+html.mac-native-vibrancy body .nav-header .nano-card.incoming-card {
+  background-color: #272837;
+}
+html.mac-native-vibrancy body.light-mode .nav-header .nano-card,
+html.mac-native-vibrancy body.light-mode .nav-header .nano-card.is-wallet {
+  background-color: #EFF6FE;
+}
+html.mac-native-vibrancy body.light-mode .nav-header .nano-card.incoming-card {
+  background-color: #EAF7F3;
+}
+
+// Secondary representative headings may include wallet account names or
+// shortened addresses. Keep those labels opaque without masking the status
+// area for the entire sidebar.
+html.mac-native-vibrancy body .nav-header .representative:not(:first-child) > h2 {
+  align-self: flex-start;
+  max-width: 100%;
+  background-color: var(--mac-nav-solid);
+}
+
+html.mac-native-vibrancy body .nav-container > .nav-search,
+html.mac-native-vibrancy body .nav-search input {
+  background: var(--mac-nav-solid);
+}
+
+// The actual navigation links are nested inside list items, not direct
+// descendants of the ul. Keep disabled links as defined by the regular theme.
+html.mac-native-vibrancy body .nav-container > .left-nav > li > a:not(.wallet-action-disabled) {
+  border-radius: 6px;
+}
+html.mac-native-vibrancy body .nav-container > .left-nav > li > a:not(.wallet-action-disabled):hover,
+html.mac-native-vibrancy body .nav-container > .left-nav > li > a:not(.wallet-action-disabled).active {
+  background: var(--mac-nav-active);
+}
+html.mac-native-vibrancy body .nav-container > .left-nav > li > a:not(.wallet-action-disabled):focus-visible {
+  outline: 2px solid var(--mac-nav-focus);
+  outline-offset: -2px;
+}
+
+// UIKit's uk-background-primary utility uses !important.
+html.mac-native-vibrancy body .mobile-top-bar {
+  background: var(--mac-nav-tint) !important;
+}
+
+html.mac-native-vibrancy body .content-container {
+  background: var(--mac-content-solid);
+}
+
+// hiddenInset keeps the real native controls; reserve their space even when
+// the material is unavailable. The overlay supplies control geometry.
+html.mac-native-titlebar {
+  --mac-titlebar-height: max(36px, env(titlebar-area-height, 36px));
+  --mac-mobile-bar-height: 0px;
+}
+html.mac-native-titlebar.mac-native-fullscreen {
+  --mac-titlebar-height: 0px;
+}
+html.mac-native-titlebar body {
+  padding-top: var(--mac-titlebar-height);
+  --mac-titlebar-solid: #19191B;
+  --mac-titlebar-text: #D5D5E8;
+}
+html.mac-native-titlebar body.light-mode {
+  --mac-titlebar-solid: #F5F5F7;
+  --mac-titlebar-text: #1C1C1E;
+}
+html.mac-native-titlebar #nault-mac-titlebar {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--mac-titlebar-height);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  background: var(--mac-titlebar-solid);
+  color: var(--mac-titlebar-text);
+  font: 600 13px -apple-system, BlinkMacSystemFont, sans-serif;
+  user-select: none;
+  -webkit-app-region: no-drag;
+}
+html.mac-native-titlebar #nault-mac-titlebar > span {
+  flex: 1;
+  line-height: var(--mac-titlebar-height);
+  -webkit-app-region: drag;
+  margin-left: max(90px, env(titlebar-area-x, 90px));
+  padding: 0 12px;
+  max-width: env(titlebar-area-width, calc(100% - 90px));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.mac-native-titlebar.mac-native-fullscreen #nault-mac-titlebar {
+  display: none;
+}
+html.mac-native-titlebar.mac-native-vibrancy #nault-mac-titlebar {
+  background: var(--mac-nav-tint);
+  color-scheme: light dark;
+  color: CanvasText;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  html.mac-native-titlebar.mac-native-vibrancy #nault-mac-titlebar {
+    color: var(--mac-titlebar-text);
+  }
+}
+html.mac-native-titlebar body .app {
+  height: calc(100vh - var(--mac-titlebar-height)) !important;
+}
+html.mac-native-titlebar body .app-grid,
+html.mac-native-titlebar body .app-grid > .nav-container,
+html.mac-native-titlebar body .app-grid > .content-container {
+  height: calc(100vh - var(--mac-titlebar-height) - var(--mac-mobile-bar-height)) !important;
+}
+@media (max-width: 939px) {
+  html.mac-native-titlebar {
+    --mac-mobile-bar-height: 50px;
+  }
+  html.mac-native-titlebar .mobile-top-bar {
+    top: var(--mac-titlebar-height);
+  }
+}
+html.mac-native-titlebar .modal,
+html.mac-native-titlebar .modal-backdrop,
+html.mac-native-titlebar .pow-vault-overlay {
+  top: var(--mac-titlebar-height);
+}
+
+// macOS light chrome uses neutral native-style foregrounds and a native
+// light color scheme, not the web sidebar's blue-gray palette. Keep the
+// native material exposed, even when only the wallet theme is light.
+// The titlebar class is present even with accessibility transparency off.
+html.mac-native-titlebar body.light-mode .nav-container {
+  color-scheme: light;
+  --mac-light-primary: CanvasText;
+  --mac-light-secondary: #303034;
+  --mac-light-separator: rgba(0, 0, 0, .16);
+  --mac-light-accent: #0056B3;
+  color: var(--mac-light-secondary);
+
+  .left-nav > li {
+    > a:not(.wallet-action-disabled) {
+      color: var(--mac-light-primary);
+      border-bottom-color: var(--mac-light-separator);
+      &:focus { color: var(--mac-light-primary); }
+      &:hover, &.active {
+        color: var(--mac-light-accent);
+        border-left-color: var(--mac-light-accent);
+        background: rgba(0, 0, 0, .08);
+      }
+    }
+    &.uk-parent.uk-open > a:not(.wallet-action-disabled) {
+      color: var(--mac-light-secondary);
+      border-left-color: var(--mac-light-separator);
+    }
+    .uk-nav-sub {
+      border-left-color: var(--mac-light-separator);
+      border-bottom-color: var(--mac-light-separator);
+      &::after, > li::after { background: var(--mac-light-separator); }
+      > li > a {
+        color: var(--mac-light-primary);
+        &:hover, &.active { color: var(--mac-light-accent); }
+      }
+    }
+  }
+
+  .nav-separator-top, .nav-status-row, .nav-representative-info {
+    border-color: var(--mac-light-separator);
+  }
+
+  .nav-action-receive > .label,
+  .nav-representative-info > .representative > h2,
+  .nav-status-row.half-muted,
+  .nav-status-row .status-labels > .label.half-muted {
+    color: var(--mac-light-secondary);
+  }
+  .nav-status-row.interactable:hover > .status-labels > .label.half-muted {
+    border-color: var(--mac-light-secondary);
+  }
+  .nav-status-row > .status-labels > .secondary > a {
+    color: var(--mac-light-accent);
+  }
+
+  .nav-representative-info > .representative > .representative-name-row {
+    > .name, > .weight-total { color: var(--mac-light-primary); }
+    > .name:not(.no-interact):hover { border-color: var(--mac-light-primary); }
+  }
+  // These are dark semantic foregrounds on light material, not the bright
+  // dark-mode status colors. Preserve the accompanying text and dot.
+  .nav-representative-info > .representative > .representative-health-row {
+    &.health-green { color: #17603D; }
+    &.health-yellow { color: #834700; }
+    &.health-red { color: #A21B37; }
+    &.health-unknown { color: var(--mac-light-secondary); }
+    > .health-icon { background-color: currentColor; }
+  }
+
+  .nav-search {
+    box-shadow: inset 0 0 0 1px var(--mac-light-separator);
+    input { color: var(--mac-light-primary); }
+    input::placeholder, .uk-search-icon { color: var(--mac-light-secondary); }
+  }
+  > .footer {
+    .section-caption, &.footer-attribution > .attribution { color: var(--mac-light-secondary); }
+    &.footer-actions::after { background: var(--mac-light-separator); }
+    &.footer-attribution > .attribution > a { color: var(--mac-light-accent); }
+    .dark-mode-column .dark-mode-area,
+    .dark-mode-column .dark-mode-area > .dark-mode-switch {
+      border-color: var(--mac-light-secondary);
+    }
+    .dark-mode-column .dark-mode-area > .dark-mode-switch svg g {
+      fill: var(--mac-light-secondary);
+      stroke: var(--mac-light-secondary);
+    }
+  }
+}
+html.mac-native-titlebar:not(.mac-native-vibrancy) body.light-mode .nav-container {
+  background: #F5F5F7;
+  .nav-search, .nav-search input { background: #F5F5F7; }
+}
+
+// Scanner dialogs live inside the wallet renderer, so they cannot sample a
+// separate native window's behind-window material. Frost the dialog chrome
+// over the existing dimmed application, only when native material is allowed.
+// The camera preview, selector and any alert retain opaque backgrounds.
+@supports (backdrop-filter: blur(1px)) {
+  html.mac-native-vibrancy body .scanner-modal .modal-content {
+    background: var(--mac-scanner-background);
+    backdrop-filter: var(--mac-scanner-filter);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  html.mac-native-vibrancy body .scanner-modal app-qr-modal {
+    .uk-card, .uk-select { background-color: var(--mac-content-solid); }
+    video { background-color: #000; }
+  }
+}
