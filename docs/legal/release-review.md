@@ -1,9 +1,9 @@
 # Desktop release compliance review — v2.0.0 (draft)
 
 Scope: Nault by Twister, Electron macOS and Windows; Linux packaging and a prospective
-Ubuntu Snap Store channel are included where notices are shared. The maintainer confirms:
+Ubuntu Snap Store channel and planned Docker image distribution are included where notices are shared. The maintainer confirms:
 free of charge, no commission, subscription or paid affiliation; individual publisher in
-France; distribution via GitHub, with Snap Store separately planned. No Mac App Store
+France; distribution via GitHub, with Snap Store and a Docker image repository separately planned (Docker repository not yet created). No Mac App Store
 or Microsoft Store submission is planned. Do not publish this draft as a final policy.
 
 ## Publication blockers
@@ -29,11 +29,15 @@ or Microsoft Store submission is planned. Do not publish this draft as a final p
 - [ ] Confirm whether the proposed Snap Store channel is suitable, its publisher terms,
   metadata, permissions, data use, review and packaging requirements. No Snap publication
   is part of this PR.
+- [ ] Review the planned Docker distribution (PWA and, separately, self-hostable Web Push
+  backend), image provenance, licenses and notices, SBOM, default network configuration
+  and documentation of operator responsibilities. The Docker repository is not yet created;
+  no Docker publication is part of this PR.
 - [ ] Approve the French and English source notices and review all 12 additional draft
   translations for semantic and legal equivalence before publication. Update every locale together.
   `src/assets/legal/notices.json`, clear the pending review list and only then approve it.
 
-## Twister32 technical audit — 2026-12-27 (configuration applied; review open)
+## Twister32 technical audit — 2026-12-27/28 (configuration applied; review open)
 
 The server-side inventory confirms daily Apache log rotation with 14 archives, compression
 and empty logs not rotated. This is a rotation count, not a guaranteed maximum age.
@@ -56,16 +60,21 @@ configuration changes on 27 December:
 No raw access log contents, addresses of individual clients or transaction identifiers
 are included in this review. The previous backup still contains historical copies;
 inventory was read-only and no voluntary purge was performed. The first scheduled run
-with the new exclusions is due on 28 December 2026.
+with the new exclusions reported success on 28 December 2026 (exit status 0). The short
+runtime warrants confirmation that the system backup actually ran rather than being
+skipped. A subsequent read-only inventory showed no backup log files modified after
+the exclusions were installed, while production logs had changed. Historical copies
+remain on the backup disk. All eight services were reported active.
 
 Outstanding validation:
 
-- [ ] Verify actual sections in new ModSecurity audit records and review the remaining
-  H section, rule messages, application/system logs, and detailed access/error log
-  formats for sensitive data, without exporting raw logs.
+- [x] Verify actual sections in a new blocked ModSecurity audit record: A, H, Z only.
+- [ ] Review the remaining H section, rule messages, application/system logs, and
+  detailed access/error log formats for sensitive data, without exporting raw logs.
 - [ ] Verify retention behavior, including the 14 archive rotation policy, effective
   age and size limits of journald, and completeness/delivery of minimized security events.
-- [ ] Verify the first scheduled backup after the change, then determine an authorized
+- [ ] Confirm the first scheduled backup completed its system copy rather than a skip,
+  then determine an authorized
   retention/deletion procedure for existing backup copies and older logs without
   compromising recovery or needed security evidence.
 - [ ] Confirm service-specific data flows (RPC, WebSocket, PoW and Web Push), backup
