@@ -38,9 +38,10 @@ or Microsoft Store submission is planned. Do not publish this draft as a final p
 
 The server-side inventory confirms daily Apache log rotation with 14 archives, compression
 and empty logs not rotated. This is a rotation count, not a guaranteed maximum age.
-The combined log format includes remote host/IP, time, request line (potentially with
-query parameters), status, response size, referrer and user agent. Existing detailed
-logs and error messages still require review for excessive or sensitive data.
+The historical combined log format included remote host/IP, time, request line
+(potentially with query parameters), status, response size, referrer and user agent.
+It was subsequently replaced by the minimized production formats described below.
+Historical logs and residual error diagnostics remain subject to review.
 
 The maintainer applied and reported successful validation of the following production
 configuration changes on 27 December:
@@ -136,10 +137,97 @@ No external observer's UI attribution behavior is required for local node
 availability; telemetry was independently received.
 
 Historical production journal files were not purged during this migration.
-Other log sources, including Banano's internal rotated log files, still require
-review, as do the exact hold periods and backup coverage for any additional log
-directories. These results are maintainer-reported technical evidence, not
+Banano's internal rotated logs were subsequently reviewed and minimized as described
+below. Effective retention and processing policies remain subject to review. These results are maintainer-reported technical evidence, not
 a legal compliance certification.
+
+
+### Production minimization and hybrid CRS validation — 28 December 2026
+
+- Apache access format: `%v %t %m %>s %O %D`; dedicated Web Push access
+  format: `push %t %>s %D`. New sample records omit URLs, queries, referrers
+  and user agents. Conditional HTTP security events still retain source IP,
+  transaction ID, vhost, status and WAF marker in journald.
+- Banano V26.1 was retained. A bounded internal log sample found representative
+  and other account markers. Native configuration was adjusted: RPC logging off,
+  representative crawler and vote logging off, network logging retained,
+  32 MiB maximum log size and 4 MiB rotation size. Restart, RPC, WebSocket
+  and voting checks passed. A daily 04:30 local-time retention timer removes
+  closed log files older than 14 days by modification time, excluding open
+  files; its first scheduled execution is pending. The initial manual run
+  completed, and 18 historical backup log files (12,826,622 bytes) were
+  removed from Netac after authorization; the remaining count was zero.
+  Banano log contents are excluded from future Netac system syncs.
+  Production historical logs were not indiscriminately erased.
+
+#### ModSecurity hybrid F
+
+The initial action-update approach caused false positives for chained rules:
+the 228-update candidate blocked all five ordinary requests in a controlled
+lab test. It was rejected. The replacement combines 176 simple action updates
+(including the native body-parser rule) with 52 chained rule adaptations in
+13 local CRS copies. Only explicit `logdata` and two dynamic `msg` fields of
+the copied rules are changed; the packaged originals and rule order are
+preserved. Twenty phrase/data dependencies refer to the installed package files.
+
+The isolated Debian 13/KVM lab used Apache 2.4.72-1~deb13u1,
+ModSecurity 2.9.11-1+deb13u1 and CRS 3.3.7-1+deb13u2.
+
+| Test | Result |
+| --- | --- |
+| Standard and targeted HTTP | 16/16 expected responses; identical rule IDs and scores; 33/33 examined matched-data fields masked |
+| Application regression (B2/F/restored B2) | Identical PWA HTTP, simulated Nano/Banano RPC, secure WebSockets and PoW, Web Push maintenance health and internal-route protection |
+| HTTPS security corpus | 4/4 normal requests accepted; 14/14 suspicious requests blocked; identical rule IDs and score distributions; 14 audited transactions with A/H/Z only |
+| HTTPS log confidentiality | 60/60 examined data fields masked with F vs 12/60 with B2; zero searched synthetic payload markers in F |
+| Integrity | Original Web Push SQLite, PWA vhost and packaged CRS preserved; rollback validated |
+
+The real Web Push backend ran with maintenance enabled, registration/delivery
+disabled, local simulated nodes and an isolated temporary SQLite filesystem.
+The PWA was tested at HTTP level, not full browser interaction. Node consensus,
+real PoW and notification delivery were not tested by this corpus. The 228
+adaptations were not all triggered individually. Static diagnostic text, header
+names, IP addresses, URIs and other transaction metadata may remain in logs;
+this is minimization, not guaranteed anonymization.
+
+#### Production deployment and upgrade protection
+
+The lab and production normalized 53-file CRS manifests matched exactly.
+The verified F archive was transferred, and only the loader paths were adapted
+for production. Local copies reside under `/etc/modsecurity/twister32-crs`.
+Existing local protections and per-vhost blocking policies were preserved:
+global DetectionOnly, selected vhosts On, relevant-only AHZ auditing,
+local rules 32001/32002 and scoped Web Push blocking with auditing disabled.
+
+Compatibility checks cover package versions/status, vendor inventory and hashes,
+hybrid hashes, dependency symlinks and hashes. The native CRS fallback preserves
+the existing local protections but suspends matched-data redaction. Its
+configuration and the hybrid were syntax-tested in private mount namespaces.
+Systemd start/reload preflight and APT/dpkg hooks were installed; incompatible
+hybrid configurations are not intended to be reused automatically. No package
+holds were added. Positive and negative integrity checks, a simulated APT
+fallback and a systemd reload passed. Actual package upgrades and all
+concurrent-operation paths have not been qualified; direct apachectl reloads
+can bypass the systemd guard. Use the guarded service reload and revalidate
+before reactivating F after upgrades.
+
+The maintainer reported successful installation and final production checks:
+
+- Hybrid compatibility and Apache configuration syntax passed.
+- All three public HTTPS endpoints returned 200; synthetic scanner requests
+  to both node frontends returned 403.
+- Both live read-only node RPC block-count queries succeeded.
+- All seven monitored application services remained active; Apache retained
+  its main PID with zero automatic restarts.
+- Twelve redaction markers were counted in a recent audit-log tail (not an
+  isolated per-request confidentiality test).
+- Netac backup and Banano retention timers remain scheduled for 29 December
+  at 03:00 and 04:30 local time respectively.
+
+The laboratory is shut down, with the snapshot and validation reports retained.
+A separate Observatoire integration is planned. The production deployment is
+technically validated within the tested scope; final retention behavior, complete
+processing disclosures, legal notices, dependency review and final distribution
+artifacts remain publication blockers.
 
 ## Dependency and asset verification
 
