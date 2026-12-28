@@ -88,6 +88,7 @@
       "failed": "Desbloqueo con dispositivo no disponible o cancelado. Use la contraseña."
     },
   "about-nault": {
+    "legal-notices": "Privacidad e información legal",
     "status-latest": "Última versión estable",
     "status-not-latest": "No es la última versión estable",
     "status-unverified": "Última versión sin verificar",

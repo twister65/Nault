@@ -32,6 +32,15 @@ checkout. The PWA and Linux desktop retain a link to the independent service.
 Use dedicated, revocable keys and review the provider's terms. See the
 [PoW vault security design](docs/security/pow-api-key-vault.md).
 
+## Legal and privacy information
+
+Draft privacy and legal notices for v2.0.0 are available in all 14 supported languages; the selected application language is displayed in the About
+screen and [source](src/assets/legal/notices.json). The
+[release review checklist](docs/legal/release-review.md) records outstanding
+publisher, data-processing, license and regulatory checks. Desktop builds
+generate a third-party notice file and CycloneDX dependency inventory in
+`dist/legal`; release packages include these files and the original MIT license.
+
 ## How To Use
 Nault comes in different flavors to suit your needs.
 #### Desktop App

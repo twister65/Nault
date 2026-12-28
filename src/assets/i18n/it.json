@@ -87,6 +87,7 @@
     "failed": "Sblocco del dispositivo non disponibile, annullato o scaduto. Utilizza la password normale."
   },
   "about-nault": {
+    "legal-notices": "Privacy e informazioni legali",
     "status-latest": "Ultima versione stabile",
     "status-not-latest": "Non è l’ultima versione stabile",
     "status-unverified": "Ultima versione non verificata",

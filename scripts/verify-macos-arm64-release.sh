@@ -69,6 +69,9 @@ verify_bundle() {
   /usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$plist"
   /usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes' "$plist"
   cmp LICENSE "$bundle/Contents/Resources/LICENSE"
+  for legal_file in THIRD-PARTY-NOTICES.txt SBOM.cdx.json notices.json license-review.json; do
+    test -s "$bundle/Contents/Resources/legal/$legal_file"
+  done
   test ! -e "$bundle/Contents/Resources/app-update.yml"
   if [[ "${NAULT_MACOS_SIGNED:-0}" = 1 ]]; then
     if [[ "${NAULT_MACOS_SIGN_ONLY:-0}" != 1 ]]; then

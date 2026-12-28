@@ -1,0 +1,29 @@
+import { expect, test } from '@playwright/test';
+
+for (const [locale, heading] of [
+  ['en', 'Wallet and terms of use'],
+  ['fr', 'Portefeuille et conditions d’utilisation'],
+  ['de', 'Wallet und Nutzungsbedingungen'],
+  ['ja', 'ウォレットと利用条件'],
+] as const) {
+  test('legal notices follow the selected language offline: ' + locale, async ({ page, context }) => {
+    await page.addInitScript(language => {
+      localStorage.setItem('nanovault-appsettings', JSON.stringify({ language }));
+    }, locale);
+    await page.goto('/about-nault');
+    const legal = page.locator('.legal-notices');
+    await expect(legal).toBeVisible();
+    await expect(legal.locator('details')).toHaveCount(1);
+    await expect(legal.locator('details')).toHaveAttribute('lang', locale);
+    await context.setOffline(true);
+    try {
+      await legal.locator('summary').click();
+      await expect(legal.getByRole('heading', { name: heading })).toBeVisible();
+      await expect(legal.locator('h4')).toHaveCount(7);
+      await expect(legal.locator('[role="note"]')).toBeVisible();
+      await expect(legal.locator('input,textarea,[contenteditable]')).toHaveCount(0);
+    } finally {
+      await context.setOffline(false);
+    }
+  });
+}

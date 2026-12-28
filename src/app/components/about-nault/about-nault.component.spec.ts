@@ -2,9 +2,35 @@ import { expect, vi } from "vitest";
 import { AboutNaultComponent, readBuildCommit, readBuildVersion, readPwaDomain, readFrameworkVersion, readReleaseUrl, readFrameworkUrl, fetchLatestRelease, versionStatus } from './about-nault.component';
 
 import { VERSION } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@jsverse/transloco';
+import { BehaviorSubject } from 'rxjs';
 import { clearDiagnostics, recordDiagnostic } from '../../services/diagnostic-report';
 
 describe('Nault build commit', () => {
+    let language: BehaviorSubject<string>;
+    beforeEach(() => {
+        language = new BehaviorSubject('en');
+        TestBed.configureTestingModule({
+            providers: [{ provide: TranslocoService, useValue: {
+                langChanges$: language.asObservable(), getActiveLang: () => language.value
+            } }]
+        });
+    });
+    const createAbout = () => TestBed.runInInjectionContext(() => new AboutNaultComponent());
+
+    it('selects one complete legal notice and reacts to a language change', () => {
+        const component = createAbout();
+        expect(component.legalNotice().lang).toBe('en');
+        for (const locale of component.legalNotices.languages) {
+            language.next(locale.lang);
+            expect(component.legalNotice().lang).toBe(locale.lang);
+            expect(component.legalNotice().sections.length).toBe(7);
+        }
+        language.next('unsupported');
+        expect(component.legalNotice().lang).toBe('en');
+        component.ngOnDestroy();
+    });
     it('displays the actual runtime version for the selected platform', () => {
         expect(readFrameworkVersion(false, '45.7.0')).toBe(VERSION.full);
         expect(readFrameworkVersion(true, '45.7.0')).toBe('45.7.0');
@@ -113,7 +139,7 @@ describe('Nault build commit', () => {
 
     it('previews a detached local diagnostic snapshot and erases it on demand', () => {
         clearDiagnostics();
-        const component = new AboutNaultComponent();
+        const component = createAbout();
         try {
             component.releaseVersion = '1.20.0';
             recordDiagnostic('rpc-network-failed');
@@ -144,7 +170,7 @@ describe('Nault build commit', () => {
     it('opens only the reviewed report on an explicit GitHub action', () => {
         clearDiagnostics();
         const open = vi.spyOn(window, 'open').mockReturnValue(null);
-        const component = new AboutNaultComponent();
+        const component = createAbout();
         try {
             component.openDiagnosticIssue();
             expect(open).not.toHaveBeenCalled();
@@ -172,7 +198,7 @@ describe('Nault build commit', () => {
     it('checks Electron on Desktop and exposes all three status states', async () => {
         const request = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
             new Response(JSON.stringify({ tag_name: 'v45.7.0', draft: false, prerelease: false })));
-        const component = new AboutNaultComponent();
+        const component = createAbout();
         Object.defineProperty(component, 'isDesktop', { value: true });
         component.frameworkVersion = '45.7.0';
         try {
@@ -200,7 +226,7 @@ describe('Nault build commit', () => {
                     String(input).includes('electron/electron') ? 'v45.7.0' : 'v1.20.0',
                 draft: false, prerelease: false
             })));
-        const component = new AboutNaultComponent();
+        const component = createAbout();
         try {
             expect(() => component.ngOnInit()).not.toThrow();
             expect(component.latestNault()).toBeNull();
