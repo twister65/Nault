@@ -87,6 +87,7 @@
     "failed": "Enhedsoplåsning er utilgængelig, annulleret eller udløbet. Brug den normale adgangskode."
   },
   "about-nault": {
+    "legal-notices": "Privatliv og juridiske oplysninger",
     "status-latest": "Seneste stabile version",
     "status-not-latest": "Ikke seneste stabile version",
     "status-unverified": "Seneste version ikke bekræftet",

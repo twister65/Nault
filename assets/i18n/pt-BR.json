@@ -87,6 +87,7 @@
     "failed": "Desbloqueio do dispositivo indisponível, cancelado ou expirado. Use a senha normal."
   },
   "about-nault": {
+    "legal-notices": "Privacidade e informações legais",
     "status-latest": "Última versão estável",
     "status-not-latest": "Não é a última versão estável",
     "status-unverified": "Última versão não verificada",
