@@ -35,7 +35,7 @@
       "sections": [
         {
           "title": "Éditeur et distribution",
-          "body": "Nault by Twister est un projet de logiciel libre sous licence MIT, maintenu par un développeur indépendant en France (Twister32). Il est gratuit, sans commission, abonnement ni affiliation rémunérée au bénéfice de l’éditeur. Le dépôt officiel et ses versions sont disponibles sur https://github.com/twister65/Nault ; des distributions via Ubuntu Snap Store et un dépôt d’images Docker sont prévues séparément ; le dépôt Docker n’est pas encore créé. Nault n’est pas affilié aux fournisseurs tiers. L’identité civile et les coordonnées publiques de l’éditeur seront confirmées avant publication."
+          "body": "Nault by Twister est un projet de logiciel libre sous licence MIT, maintenu par un développeur indépendant en France (Twister32). Il est gratuit, sans commission, abonnement ni affiliation rémunérée au bénéfice de l’éditeur. Le dépôt officiel et ses versions sont disponibles sur https://github.com/twister65/Nault ; les seuls canaux de distribution officiels sont GitHub et un dépôt d’images Docker. Nault n’est pas affilié aux fournisseurs tiers. L’identité civile et les coordonnées publiques de l’éditeur seront confirmées avant publication."
         },
         {
           "title": "Portefeuille et conditions d’utilisation",
@@ -72,7 +72,7 @@
       "sections": [
         {
           "title": "Publisher and distribution",
-          "body": "Nault by Twister is an MIT-licensed open-source project maintained by an independent developer in France (Twister32). It is free of charge, without commissions, subscriptions or paid affiliations benefiting the publisher. The official source and releases are available at https://github.com/twister65/Nault; Ubuntu Snap Store distribution and a Docker image repository are separate planned channels; the Docker repository has not yet been created. Nault is not affiliated with third-party providers. The publisher’s legal identity and public contact details will be confirmed before publication."
+          "body": "Nault by Twister is an MIT-licensed open-source project maintained by an independent developer in France (Twister32). It is free of charge, without commissions, subscriptions or paid affiliations benefiting the publisher. The official source and releases are available at https://github.com/twister65/Nault; the only official distribution channels are GitHub and a Docker image repository. Nault is not affiliated with third-party providers. The publisher’s legal identity and public contact details will be confirmed before publication."
         },
         {
           "title": "Wallet and terms of use",
@@ -109,7 +109,7 @@
       "sections": [
         {
           "title": "Herausgeber und Vertrieb",
-          "body": "Nault by Twister ist ein MIT-lizenziertes Open-Source-Projekt eines unabhängigen Entwicklers in Frankreich (Twister32). Es ist kostenlos, ohne Provisionen, Abonnements oder vergütete Partnerschaften zugunsten des Herausgebers. Offizieller Quellcode und Veröffentlichungen: https://github.com/twister65/Nault; der Ubuntu Snap Store und ein Docker-Image-Repository sind als weitere Vertriebswege geplant; das Docker-Repository wurde noch nicht erstellt. Nault ist nicht mit Drittanbietern verbunden. Bürgerlicher Name und öffentliche Kontaktdaten werden vor Veröffentlichung bestätigt."
+          "body": "Nault by Twister ist ein MIT-lizenziertes Open-Source-Projekt eines unabhängigen Entwicklers in Frankreich (Twister32). Es ist kostenlos, ohne Provisionen, Abonnements oder vergütete Partnerschaften zugunsten des Herausgebers. Offizieller Quellcode und Veröffentlichungen: https://github.com/twister65/Nault; die einzigen offiziellen Vertriebswege sind GitHub und ein Docker-Image-Repository. Nault ist nicht mit Drittanbietern verbunden. Bürgerlicher Name und öffentliche Kontaktdaten werden vor Veröffentlichung bestätigt."
         },
         {
           "title": "Wallet und Nutzungsbedingungen",
@@ -146,7 +146,7 @@
       "sections": [
         {
           "title": "Editor y distribución",
-          "body": "Nault by Twister es un proyecto de código abierto con licencia MIT mantenido por un desarrollador independiente en Francia (Twister32). Es gratuito, sin comisiones, suscripciones ni afiliaciones remuneradas en beneficio del editor. Código y versiones oficiales: https://github.com/twister65/Nault; se prevé por separado la distribución en Ubuntu Snap Store y mediante un repositorio de imágenes Docker; este último aún no se ha creado. Nault no está afiliado a proveedores externos. La identidad legal y los datos públicos de contacto del editor se confirmarán antes de publicar."
+          "body": "Nault by Twister es un proyecto de código abierto con licencia MIT mantenido por un desarrollador independiente en Francia (Twister32). Es gratuito, sin comisiones, suscripciones ni afiliaciones remuneradas en beneficio del editor. Código y versiones oficiales: https://github.com/twister65/Nault; los únicos canales oficiales de distribución son GitHub y un repositorio de imágenes Docker. Nault no está afiliado a proveedores externos. La identidad legal y los datos públicos de contacto del editor se confirmarán antes de publicar."
         },
         {
           "title": "Monedero y condiciones de uso",
@@ -183,7 +183,7 @@
       "sections": [
         {
           "title": "Editore e distribuzione",
-          "body": "Nault by Twister è un progetto open source con licenza MIT mantenuto da uno sviluppatore indipendente in Francia (Twister32). È gratuito, senza commissioni, abbonamenti o affiliazioni remunerate a favore dell’editore. Sorgenti e versioni ufficiali: https://github.com/twister65/Nault; sono previsti separatamente la distribuzione tramite Ubuntu Snap Store e un repository di immagini Docker; quest’ultimo non è ancora stato creato. Nault non è affiliato ai fornitori terzi. Identità legale e recapiti pubblici dell’editore saranno confermati prima della pubblicazione."
+          "body": "Nault by Twister è un progetto open source con licenza MIT mantenuto da uno sviluppatore indipendente in Francia (Twister32). È gratuito, senza commissioni, abbonamenti o affiliazioni remunerate a favore dell’editore. Sorgenti e versioni ufficiali: https://github.com/twister65/Nault; gli unici canali ufficiali di distribuzione sono GitHub e un repository di immagini Docker. Nault non è affiliato ai fornitori terzi. Identità legale e recapiti pubblici dell’editore saranno confermati prima della pubblicazione."
         },
         {
           "title": "Portafoglio e condizioni d’uso",
@@ -220,7 +220,7 @@
       "sections": [
         {
           "title": "Editor e distribuição",
-          "body": "Nault by Twister é um projeto de código aberto sob licença MIT, mantido por um desenvolvedor independente na França (Twister32). É gratuito, sem comissões, assinaturas ou afiliações remuneradas em benefício do editor. Código e versões oficiais: https://github.com/twister65/Nault; a distribuição via Ubuntu Snap Store e um repositório de imagens Docker são planejados separadamente; o repositório Docker ainda não foi criado. Nault não é afiliado aos provedores terceiros. A identidade legal e os contatos públicos do editor serão confirmados antes da publicação."
+          "body": "Nault by Twister é um projeto de código aberto sob licença MIT, mantido por um desenvolvedor independente na França (Twister32). É gratuito, sem comissões, assinaturas ou afiliações remuneradas em benefício do editor. Código e versões oficiais: https://github.com/twister65/Nault; os únicos canais oficiais de distribuição são o GitHub e um repositório de imagens Docker. Nault não é afiliado aos provedores terceiros. A identidade legal e os contatos públicos do editor serão confirmados antes da publicação."
         },
         {
           "title": "Carteira e termos de uso",
@@ -257,7 +257,7 @@
       "sections": [
         {
           "title": "Udgiver og distribution",
-          "body": "Nault by Twister er et MIT-licenseret open source-projekt vedligeholdt af en uafhængig udvikler i Frankrig (Twister32). Det er gratis uden provisioner, abonnementer eller betalte samarbejder til fordel for udgiveren. Officiel kildekode og udgivelser: https://github.com/twister65/Nault; distribution via Ubuntu Snap Store og et Docker-image-repository planlægges separat; Docker-repositoriet er endnu ikke oprettet. Nault er ikke tilknyttet tredjepartsleverandører. Udgiverens juridiske identitet og offentlige kontaktoplysninger bekræftes inden udgivelsen."
+          "body": "Nault by Twister er et MIT-licenseret open source-projekt vedligeholdt af en uafhængig udvikler i Frankrig (Twister32). Det er gratis uden provisioner, abonnementer eller betalte samarbejder til fordel for udgiveren. Officiel kildekode og udgivelser: https://github.com/twister65/Nault; de eneste officielle distributionskanaler er GitHub og et Docker-image-repository. Nault er ikke tilknyttet tredjepartsleverandører. Udgiverens juridiske identitet og offentlige kontaktoplysninger bekræftes inden udgivelsen."
         },
         {
           "title": "Wallet og brugsvilkår",
@@ -294,7 +294,7 @@
       "sections": [
         {
           "title": "Utgiver og distribusjon",
-          "body": "Nault by Twister er et MIT-lisensiert åpen kildekode-prosjekt vedlikeholdt av en uavhengig utvikler i Frankrike (Twister32). Det er gratis, uten provisjoner, abonnementer eller betalte tilknytninger til fordel for utgiveren. Offisiell kildekode og utgivelser: https://github.com/twister65/Nault; distribusjon via Ubuntu Snap Store og et Docker-image-repositorium planlegges separat; Docker-repositoriet er ennå ikke opprettet. Nault er ikke tilknyttet tredjepartsleverandører. Utgiverens juridiske identitet og offentlige kontaktopplysninger bekreftes før publisering."
+          "body": "Nault by Twister er et MIT-lisensiert åpen kildekode-prosjekt vedlikeholdt av en uavhengig utvikler i Frankrike (Twister32). Det er gratis, uten provisjoner, abonnementer eller betalte tilknytninger til fordel for utgiveren. Offisiell kildekode og utgivelser: https://github.com/twister65/Nault; de eneste offisielle distribusjonskanalene er GitHub og et Docker-image-repositorium. Nault er ikke tilknyttet tredjepartsleverandører. Utgiverens juridiske identitet og offentlige kontaktopplysninger bekreftes før publisering."
         },
         {
           "title": "Lommebok og bruksvilkår",
@@ -331,7 +331,7 @@
       "sections": [
         {
           "title": "Uitgever en distributie",
-          "body": "Nault by Twister is een open-sourceproject onder de MIT-licentie, onderhouden door een onafhankelijke ontwikkelaar in Frankrijk (Twister32). Het is gratis, zonder commissies, abonnementen of betaalde affiliaties ten gunste van de uitgever. Officiële broncode en releases: https://github.com/twister65/Nault; distributie via Ubuntu Snap Store en een Docker-image-repository is apart gepland; de Docker-repository is nog niet aangemaakt. Nault is niet verbonden aan externe aanbieders. Wettelijke identiteit en openbare contactgegevens van de uitgever worden vóór publicatie bevestigd."
+          "body": "Nault by Twister is een open-sourceproject onder de MIT-licentie, onderhouden door een onafhankelijke ontwikkelaar in Frankrijk (Twister32). Het is gratis, zonder commissies, abonnementen of betaalde affiliaties ten gunste van de uitgever. Officiële broncode en releases: https://github.com/twister65/Nault; de enige officiële distributiekanalen zijn GitHub en een Docker-image-repository. Nault is niet verbonden aan externe aanbieders. Wettelijke identiteit en openbare contactgegevens van de uitgever worden vóór publicatie bevestigd."
         },
         {
           "title": "Wallet en gebruiksvoorwaarden",
@@ -368,7 +368,7 @@
       "sections": [
         {
           "title": "Julkaisija ja jakelu",
-          "body": "Nault by Twister on MIT-lisensoitu avoimen lähdekoodin projekti, jota ylläpitää itsenäinen kehittäjä Ranskassa (Twister32). Se on maksuton, eikä julkaisija saa provisioita, tilausmaksuja tai kumppanuuspalkkioita. Virallinen lähdekoodi ja julkaisut: https://github.com/twister65/Nault; jakelua Ubuntu Snap Store -kaupan ja Docker-levykuvarepositorion kautta suunnitellaan erikseen; Docker-repositoriota ei ole vielä luotu. Nault ei ole sidoksissa kolmansien osapuolten palveluntarjoajiin. Julkaisijan oikeudellinen henkilöllisyys ja julkiset yhteystiedot vahvistetaan ennen julkaisua."
+          "body": "Nault by Twister on MIT-lisensoitu avoimen lähdekoodin projekti, jota ylläpitää itsenäinen kehittäjä Ranskassa (Twister32). Se on maksuton, eikä julkaisija saa provisioita, tilausmaksuja tai kumppanuuspalkkioita. Virallinen lähdekoodi ja julkaisut: https://github.com/twister65/Nault; ainoat viralliset jakelukanavat ovat GitHub ja Docker-konttikuvarepositorio. Nault ei ole sidoksissa kolmansien osapuolten palveluntarjoajiin. Julkaisijan oikeudellinen henkilöllisyys ja julkiset yhteystiedot vahvistetaan ennen julkaisua."
         },
         {
           "title": "Lompakko ja käyttöehdot",
@@ -405,7 +405,7 @@
       "sections": [
         {
           "title": "発行者と配布",
-          "body": "Nault by Twister は、フランスの独立開発者（Twister32）が維持する MIT ライセンスのオープンソースプロジェクトです。無料であり、発行者に利益をもたらす手数料、購読料、有償アフィリエイトはありません。公式ソースとリリースは https://github.com/twister65/Nault で提供され、Ubuntu Snap Store および Docker イメージリポジトリでの配布は別途予定されています。Docker リポジトリはまだ作成されていません。Nault は外部事業者と提携していません。発行者の法的身元と公開連絡先は公開前に確認されます。"
+          "body": "Nault by Twister は、フランスの独立開発者（Twister32）が維持する MIT ライセンスのオープンソースプロジェクトです。無料であり、発行者に利益をもたらす手数料、購読料、有償アフィリエイトはありません。公式ソースとリリースは https://github.com/twister65/Nault で提供され、公式配布チャネルは GitHub と Docker イメージリポジトリのみです。Nault は外部事業者と提携していません。発行者の法的身元と公開連絡先は公開前に確認されます。"
         },
         {
           "title": "ウォレットと利用条件",
@@ -442,7 +442,7 @@
       "sections": [
         {
           "title": "배포자 및 배포",
-          "body": "Nault by Twister는 프랑스의 독립 개발자(Twister32)가 유지 관리하는 MIT 라이선스 오픈 소스 프로젝트입니다. 무료이며 배포자에게 이익이 되는 수수료, 구독료 또는 유료 제휴가 없습니다. 공식 소스 및 릴리스는 https://github.com/twister65/Nault 에서 제공되며 Ubuntu Snap Store와 Docker 이미지 저장소를 통한 배포는 별도로 계획되어 있으며 Docker 저장소는 아직 생성되지 않았습니다. Nault는 외부 제공업체와 제휴하지 않습니다. 배포자의 법적 신원과 공개 연락처는 공개 전에 확정됩니다."
+          "body": "Nault by Twister는 프랑스의 독립 개발자(Twister32)가 유지 관리하는 MIT 라이선스 오픈 소스 프로젝트입니다. 무료이며 배포자에게 이익이 되는 수수료, 구독료 또는 유료 제휴가 없습니다. 공식 소스 및 릴리스는 https://github.com/twister65/Nault 에서 제공되며 공식 배포 채널은 GitHub와 Docker 이미지 저장소로 한정됩니다. Nault는 외부 제공업체와 제휴하지 않습니다. 배포자의 법적 신원과 공개 연락처는 공개 전에 확정됩니다."
         },
         {
           "title": "지갑 및 이용 조건",
@@ -479,7 +479,7 @@
       "sections": [
         {
           "title": "发布者与分发",
-          "body": "Nault by Twister 是由法国独立开发者（Twister32）维护的 MIT 许可证开源项目。软件完全免费，发布者不收取佣金、订阅费或有偿推广收益。官方源码及版本见 https://github.com/twister65/Nault；另计划通过 Ubuntu Snap Store 和 Docker 镜像仓库分发；Docker 仓库尚未创建。Nault 与第三方服务提供商无隶属关系。发布者的法定身份和公开联系方式将在发布前确认。"
+          "body": "Nault by Twister 是由法国独立开发者（Twister32）维护的 MIT 许可证开源项目。软件完全免费，发布者不收取佣金、订阅费或有偿推广收益。官方源码及版本见 https://github.com/twister65/Nault；官方分发渠道仅限 GitHub 和 Docker 镜像仓库。Nault 与第三方服务提供商无隶属关系。发布者的法定身份和公开联系方式将在发布前确认。"
         },
         {
           "title": "钱包和使用条款",
@@ -516,7 +516,7 @@
       "sections": [
         {
           "title": "發佈者與分發",
-          "body": "Nault by Twister 是由法國獨立開發者（Twister32）維護的 MIT 授權開放源碼專案。軟件完全免費，發佈者不收取佣金、訂閱費或有償聯盟推廣收益。官方源碼及版本見 https://github.com/twister65/Nault；另計劃透過 Ubuntu Snap Store 及 Docker 映像檔儲存庫分發；Docker 儲存庫尚未建立。Nault 與第三方服務供應商並無隸屬關係。發佈者的法定身份及公開聯絡資料將於發佈前確認。"
+          "body": "Nault by Twister 是由法國獨立開發者（Twister32）維護的 MIT 授權開放源碼專案。軟件完全免費，發佈者不收取佣金、訂閱費或有償聯盟推廣收益。官方源碼及版本見 https://github.com/twister65/Nault；官方分發渠道僅限 GitHub 及 Docker 映像檔儲存庫。Nault 與第三方服務供應商並無隸屬關係。發佈者的法定身份及公開聯絡資料將於發佈前確認。"
         },
         {
           "title": "錢包及使用條款",

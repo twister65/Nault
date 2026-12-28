@@ -1,9 +1,9 @@
 # Desktop release compliance review — v2.0.0 (draft)
 
-Scope: Nault by Twister, Electron macOS and Windows; Linux packaging and a prospective
-Ubuntu Snap Store channel and planned Docker image distribution are included where notices are shared. The maintainer confirms:
+Scope: Nault by Twister, Electron macOS and Windows; Linux packaging and Docker image
+distribution are included where notices are shared. The maintainer confirms:
 free of charge, no commission, subscription or paid affiliation; individual publisher in
-France; distribution via GitHub, with Snap Store and a Docker image repository separately planned (Docker repository not yet created). No Mac App Store
+France; official distribution channels are limited to GitHub and a Docker image repository. No Mac App Store
 or Microsoft Store submission is planned. Do not publish this draft as a final policy.
 
 ## Publication blockers
@@ -26,13 +26,10 @@ or Microsoft Store submission is planned. Do not publish this draft as a final p
 - [ ] Review accessibility, privacy, permissions, diagnostics, update/signing and uninstall
   behavior on the actual Windows installer and signed/notarized macOS candidate. Verify
   the legal files and license notices are present in both final packages.
-- [ ] Confirm whether the proposed Snap Store channel is suitable, its publisher terms,
-  metadata, permissions, data use, review and packaging requirements. No Snap publication
-  is part of this PR.
 - [ ] Review the planned Docker distribution (PWA and, separately, self-hostable Web Push
   backend), image provenance, licenses and notices, SBOM, default network configuration
-  and documentation of operator responsibilities. The Docker repository is not yet created;
-  no Docker publication is part of this PR.
+  and documentation of operator responsibilities. Confirm the official Docker repository
+  before merging this PR. No Docker publication is part of this PR.
 - [ ] Approve the French and English source notices and review all 12 additional draft
   translations for semantic and legal equivalence before publication. Update every locale together.
   `src/assets/legal/notices.json`, clear the pending review list and only then approve it.
@@ -60,9 +57,11 @@ configuration changes on 27 December:
 No raw access log contents, addresses of individual clients or transaction identifiers
 are included in this review. The previous backup still contains historical copies;
 inventory was read-only and no voluntary purge was performed. The first scheduled run
-with the new exclusions reported success on 28 December 2026 (exit status 0). The short
-runtime warrants confirmation that the system backup actually ran rather than being
-skipped. A subsequent read-only inventory showed no backup log files modified after
+with the new exclusions completed successfully on 28 December 2026 (exit status 0).
+The incremental system sync processed 167,036 filesystem entries and transferred 48
+regular files (4,260,904 bytes). Wallet database backups, Web Push SQLite backups,
+EFI synchronization and final boot-configuration checks passed. This is not a physical
+boot test. A subsequent read-only inventory showed no backup log files modified after
 the exclusions were installed, while production logs had changed. Historical copies
 remain on the backup disk. All eight services were reported active.
 
@@ -73,9 +72,8 @@ Outstanding validation:
   detailed access/error log formats for sensitive data, without exporting raw logs.
 - [ ] Verify retention behavior, including the 14 archive rotation policy, effective
   age and size limits of journald, and completeness/delivery of minimized security events.
-- [ ] Confirm the first scheduled backup completed its system copy rather than a skip,
-  then determine an authorized
-  retention/deletion procedure for existing backup copies and older logs without
+- [x] Confirm the first scheduled backup completed its incremental system copy.
+- [ ] Determine an authorized retention/deletion procedure for existing backup copies and older logs without
   compromising recovery or needed security evidence.
 - [ ] Confirm service-specific data flows (RPC, WebSocket, PoW and Web Push), backup
   policies, access, hosting, recipients and legal basis before approving the notices.
@@ -114,7 +112,6 @@ notices, and platform-specific dependencies. In particular inspect:
 - [European Commission — CRA and open source](https://digital-strategy.ec.europa.eu/en/policies/cra-open-source)
 - [Apple Developer ID notarization](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 - [Windows code-signing options](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options)
-- [Snap Store documentation](https://snapcraft.io/docs/)
 - [Nano.to terms](https://rpc.nano.to/terms) and [privacy policy](https://rpc.nano.to/privacy)
 
 This is a technical/documentary review, not a legal opinion or a statement that all
