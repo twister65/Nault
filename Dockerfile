@@ -16,7 +16,8 @@ RUN node --test scripts/test-npm-install-policy.test.cjs \
     && npm ci --legacy-peer-deps --strict-allow-scripts --include=optional --no-audit --no-fund
 COPY . .
 # Preserve the existing build-only OpenSSL setting; it is not in the runtime image.
-RUN NODE_OPTIONS=--openssl-legacy-provider npm run wallet:build
+ARG GITHUB_SHA
+RUN GITHUB_SHA="$GITHUB_SHA" NODE_OPTIONS=--openssl-legacy-provider npm run wallet:build
 
 # Only the compiled web assets are included in the runtime image.
 FROM nginx:1.30.5-alpine
