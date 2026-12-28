@@ -55,15 +55,25 @@ configuration changes on 27 December:
 | Availability | All seven application services were reported active after Apache changes; journald and those services remained active after restarting journald. |
 
 No raw access log contents, addresses of individual clients or transaction identifiers
-are included in this review. The previous backup still contains historical copies;
-inventory was read-only and no voluntary purge was performed. The first scheduled run
-with the new exclusions completed successfully on 28 December 2026 (exit status 0).
+are included in this review. The first scheduled run with the new exclusions completed
+successfully on 28 December 2026 (exit status 0).
 The incremental system sync processed 167,036 filesystem entries and transferred 48
 regular files (4,260,904 bytes). Wallet database backups, Web Push SQLite backups,
 EFI synchronization and final boot-configuration checks passed. This is not a physical
 boot test. A subsequent read-only inventory showed no backup log files modified after
-the exclusions were installed, while production logs had changed. Historical copies
-remain on the backup disk. All eight services were reported active.
+the exclusions were installed, while production logs had changed.
+
+On 28 December, after the maintainer explicitly authorized removal of the historical
+backup copies, the Netac backup filesystem was identified by UUID and mounted separately.
+The scheduled backup timer was temporarily suspended. Regular files in the backup's
+Apache and persistent journal directories were deleted, leaving directories intact.
+The reported disk usage fell from 231 GiB to 228 GiB (rounded), and remaining regular
+file counts were zero in both directories. The Netac was unmounted successfully,
+the timer was reactivated and the next backup was scheduled for 29 December at 03:00
+local time. All eight production services remained active; the production Apache
+and system journal directories remained populated. This is logical file deletion,
+not verified physical erasure of SSD data. Other production log retention and
+backup data categories remain subject to review.
 
 Outstanding validation:
 
@@ -73,8 +83,10 @@ Outstanding validation:
 - [ ] Verify retention behavior, including the 14 archive rotation policy, effective
   age and size limits of journald, and completeness/delivery of minimized security events.
 - [x] Confirm the first scheduled backup completed its incremental system copy.
-- [ ] Determine an authorized retention/deletion procedure for existing backup copies and older logs without
-  compromising recovery or needed security evidence.
+- [x] Remove historical regular log files from the Netac backup after authorization
+  and verify zero remaining regular files, production service availability and timer restoration.
+- [ ] Review older production logs and any other copies for appropriate retention/deletion,
+  while preserving necessary security evidence.
 - [ ] Confirm service-specific data flows (RPC, WebSocket, PoW and Web Push), backup
   policies, access, hosting, recipients and legal basis before approving the notices.
 
