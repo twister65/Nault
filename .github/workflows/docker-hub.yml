@@ -42,6 +42,12 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
+      - name: Set up the verified release toolchain
+        if: env.PUBLISH_REQUESTED == 'true'
+        uses: ./.github/actions/setup-nault-toolchain
+        with:
+          cache: ''
+
       - name: Require an approved stable GitHub release
         if: env.PUBLISH_REQUESTED == 'true'
         env:
