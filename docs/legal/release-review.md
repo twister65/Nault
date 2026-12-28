@@ -93,6 +93,54 @@ Outstanding validation:
 The retention and processing blockers remain open. No legal notice is approved by
 these configuration changes alone.
 
+### Production log sampling and native RsNano configuration — 28 December 2026
+
+The maintainer ran bounded read-only samples locally and reported only counts, not
+raw log lines. The Apache access sample (8 files, 9,890 lines) contained 139 HTTP
+parameter markers and 4 authentication markers; neither is proof of secret
+exposure. The Apache error sample (7 files, 3,941 lines) contained none of the
+tested account/hash/authentication/secret/RPC markers. The ModSecurity sample
+(4 files, 23,010 lines) contained 9 Nano/Banano account markers and 2 HTTP
+parameter markers; it did not distinguish historical from post-change entries.
+These samples do not establish absence of personal data or secrets throughout
+production logs. Review the current access format and post-change H section
+separately.
+
+Service journal sampling identified representative account and peer address
+messages in RsNano and work-root identifiers in NanoWork. The latter are
+public-protocol work inputs, not private keys and not necessarily account
+addresses; their possible linkability and operational purpose remain relevant.
+The maintainer elected to retain NanoWork logging; no NanoWork code or runtime
+configuration was changed. Other service samples did not show the tested
+account/secret/RPC markers, but are not exhaustive.
+
+RsNano V3.1 production configuration was migrated to its native node/RPC
+configuration schema. Existing active settings, including voting, P2P port,
+loopback RPC/WebSocket bindings, CPU work generation and RPC control disabled,
+were preserved. RPC request logging was explicitly disabled; native Rust
+logging filters suppress informational and warning messages from the
+representative crawler and representative tiers modules while retaining errors.
+The old log configuration was archived for rollback. DynDNS configuration
+editing was tested with the native TOML schema, and its timer restored.
+
+Post-migration validation reported an active service with no automatic restarts,
+successful RPC/WebSocket listener recovery, progressing block confirmations,
+outbound telemetry and vote-generation counters, and independent receipt of
+the node's telemetry by external network observers. A sample of 866 new journal
+messages showed no representative discovery/update or tier messages. Twenty
+read-only RPC requests succeeded without request log messages in the test window.
+Transient startup handshake warnings subsided. The private monitoring dashboard
+reported all three endpoints reachable, no points of attention, and healthy
+application, Web Push, PoW, DynDNS and UPS indicators at 11:05 local time.
+No external observer's UI attribution behavior is required for local node
+availability; telemetry was independently received.
+
+Historical production journal files were not purged during this migration.
+Other log sources, including Banano's internal rotated log files, still require
+review, as do the exact hold periods and backup coverage for any additional log
+directories. These results are maintainer-reported technical evidence, not
+a legal compliance certification.
+
 ## Dependency and asset verification
 
 The generated SBOM is a conservative inventory of installed lockfile entries, including
