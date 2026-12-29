@@ -9,9 +9,11 @@ import { UtilService } from '../../services/util.service';
 import * as bip39 from 'bip39';
 import { parseWalletQr } from '../../services/wallet-qr-transfer';
 import { ZXingScannerComponent } from '@zxing/ngx-scanner';
+import { DeeplinkService } from '../../services/deeplink.service';
 import { stopQrCamera } from '../../services/qr-camera-stop';
+import { selectQrCamera } from '../../services/qr-camera-selection';
 
-export type QRType = 'account' | 'hash' | 'mnemonic' | 'generic' | 'walletTransfer';
+export type QRType = 'account' | 'hash' | 'mnemonic' | 'generic' | 'walletTransfer' | 'deeplink';
 
 @Component({
     selector: 'app-qr-modal',
@@ -21,6 +23,7 @@ export type QRType = 'account' | 'hash' | 'mnemonic' | 'generic' | 'walletTransf
     standalone: false
 })
 export class QrModalComponent implements OnInit, OnDestroy {
+  private readonly deeplink = inject(DeeplinkService);
   private readonly translocoService = inject(TranslocoService);
   @ViewChild(ZXingScannerComponent) scanner?: ZXingScannerComponent;
   private stopped = false;
@@ -34,6 +37,7 @@ export class QrModalComponent implements OnInit, OnDestroy {
   @Input() type!: QRType;
   availableDevices: MediaDeviceInfo[] = [];
   currentDevice: MediaDeviceInfo | null = null;
+  cameraReady = false;
   nano_scheme = /^(xrb|nano|nanorep|nanoseed|nanokey):.+$/g;
 
   formatsEnabled: BarcodeFormat[] = [
@@ -67,6 +71,20 @@ export class QrModalComponent implements OnInit, OnDestroy {
 
   onCodeResult(resultString: string) {
     if (this.stopped) return;
+    if (this.type === 'deeplink') {
+      // Preserve the entire payload (including payment amount and signing
+      // parameters). Field-specific QR parsing below must not strip it.
+      try {
+        if (this.deeplink.navigate(resultString)) {
+          this.finishScan('');
+          return;
+        }
+      } catch {
+        // Malformed URI; keep the scanner open for another attempt.
+      }
+      this.notifcationService.sendWarning(this.translocoService.translate('ui-notifications.qr-unrecognized'), { length: 5000, identifier: 'qr-not-recognized' });
+      return;
+    }
     if (this.type === 'walletTransfer') {
       try {
         parseWalletQr(resultString);
@@ -149,10 +167,18 @@ export class QrModalComponent implements OnInit, OnDestroy {
     this.stopCamera();
   }
 
-  onDeviceSelectChange(selected: string) {
-    if (this.stopped) return;
-    const device = this.availableDevices.find(x => x.deviceId === selected);
-    this.currentDevice = device || null;
+  onScannerDeviceChange(device: MediaDeviceInfo | null | undefined): void {
+    // The automatic camera is already active. Never bind it back to ZXing.
+    if (!this.stopped) this.currentDevice = device ?? null;
+  }
+
+  onScannerReady(): void {
+    if (!this.stopped) this.cameraReady = true;
+  }
+
+  onDeviceSelectChange(selected: string): void {
+    if (this.stopped || !this.cameraReady || !this.hasPermission || !this.scanner) return;
+    this.currentDevice = selectQrCamera(this.scanner, this.availableDevices, selected);
   }
 
   onHasPermission(has: boolean) {

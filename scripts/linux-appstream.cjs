@@ -1,7 +1,10 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { verifyDesktopPowTarget } = require('./check-remote-pow-build.cjs');
 
 module.exports = async ({ electronPlatformName, packager, outDir }) => {
+  // The actual packaging target, not the build host, is authoritative here.
+  verifyDesktopPowTarget(electronPlatformName, path.resolve(__dirname, '../dist'));
   if (electronPlatformName !== 'linux') return;
 
   const { version } = packager.appInfo;

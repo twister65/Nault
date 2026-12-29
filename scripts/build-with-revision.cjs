@@ -27,7 +27,7 @@ function resolveCommitSha(env = process.env, fallback = readGitCommit) {
   return isFullSha(gitSha) ? gitSha.toLowerCase() : null;
 }
 
-function angularBuildArgs(config, commit, angularCliPath, version = releaseVersion) {
+function angularBuildArgs(config, commit, angularCliPath, version = releaseVersion, remotePow = false) {
   if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
     throw new Error('Invalid release version in package.json.');
   }
@@ -35,7 +35,8 @@ function angularBuildArgs(config, commit, angularCliPath, version = releaseVersi
     throw new Error('Invalid build commit; expected a full Git SHA or null.');
   }
   const args = [angularCliPath, 'build'];
-  if (config) args.push('--configuration', config);
+  if (remotePow && config !== 'desktop') throw new Error('Remote-only PoW requires the desktop configuration');
+  if (config) args.push('--configuration', remotePow ? 'desktop,macos-remote-pow' : config);
   if (config === 'desktop') args.push('--base-href', '');
   // Pass the full quoted string literal to Angular esbuild. Never substitute
   // a moving GitHub branch HEAD at runtime or load a separate JSON asset.
@@ -44,20 +45,47 @@ function angularBuildArgs(config, commit, angularCliPath, version = releaseVersi
   return args;
 }
 
+function remotePowIndex(html) {
+  for (const script of ['startThreads.js', 'nano-webgl-pow.js']) {
+    const tag = `<script type="text/javascript" src="assets/lib/pow/${script}" async=""></script>`;
+    if (!html.includes(tag)) throw new Error('Missing local PoW script: ' + script);
+    html = html.replace(tag, '');
+  }
+  if (!html.includes('<meta charset="utf-8">')) throw new Error('Missing index charset');
+  return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n  <meta name="nault-pow-mode" content="remote-only">');
+}
+
+// Windows packages use the same compile-time remote-only profile as signed
+// macOS. An explicit opt-in supports a Windows target built on another host.
+function requiresRemotePow(config, platform = process.platform, env = process.env) {
+  return config === 'desktop' && (platform === 'win32' ||
+    env.NAULT_WINDOWS_REMOTE_POW === '1' ||
+    env.NAULT_MACOS_SIGNED === '1' || env.NAULT_MACOS_REMOTE_POW === '1');
+}
+
 function main() {
   const config = process.argv[2] || '';
   if (config && config !== 'production' && config !== 'desktop') {
     throw new Error('Unknown Angular build configuration: ' + config);
   }
+  // Also cover script-free/cached installs and existing local dependency trees.
+  require('./prepare-zxing-reader-compat.cjs').prepareZxingReaderCompat();
   const sha = resolveCommitSha();
   console.log('Nault embedded build commit:', sha ? sha.slice(0, 7) : 'unavailable');
   console.log('Nault embedded release version:', releaseVersion);
   const angularCli = require.resolve('@angular/cli/bin/ng.js');
-  const args = angularBuildArgs(config, sha, angularCli);
+  const remotePow = requiresRemotePow(config);
+  console.log('Nault PoW build mode:', remotePow ? 'remote-only' : 'local-capable');
+  const args = angularBuildArgs(config, sha, angularCli, releaseVersion, remotePow);
   let directory;
   let child;
   try {
-    if (config === 'production') {
+    if (remotePow) {
+      directory = fs.mkdtempSync(path.join(root, '.remote-pow-'));
+      const index = path.join(directory, 'index.html');
+      fs.writeFileSync(index, remotePowIndex(fs.readFileSync(path.join(root, 'src/index.html'), 'utf8')));
+      args.push('--index', path.relative(root, index));
+    } else if (config === 'production') {
       // Generate before Angular hashes the offline shell. Only HTTP headers
       // can enforce frame-ancestors, so omit that directive from the meta tag.
       const apache = fs.readFileSync(path.join(root, 'deploy/apache/nault-csp.conf'), 'utf8');
@@ -82,8 +110,11 @@ function main() {
     console.error('Angular build interrupted by', child.signal);
     process.exit(1);
   }
+  if (child.status === 0 && config === 'desktop') {
+    require('./generate-desktop-legal.cjs').generateDesktopLegal(root);
+  }
   process.exit(child.status === null ? 1 : child.status);
 }
 
 if (require.main === module) main();
-module.exports = { resolveCommitSha, angularBuildArgs };
+module.exports = { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow };

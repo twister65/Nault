@@ -16,7 +16,11 @@
       "ledger-pairing": "已配對，但連接失敗",
       "ledger-busy": "已有連接程序正在進行",
       "ledger-app-closed": "Nano 應用程式未開啟",
-      "ledger-reset-pairings": "重新配對仍然失敗"
+      "ledger-reset-pairings": "重新配對仍然失敗",
+      "pow-unavailable": "工作量證明（PoW）無法使用",
+      "pow-nano-to": "使用 Nano.to 作為後備方案",
+      "pow-still-unavailable": "PoW 仍然無法使用",
+      "pow-custom-server": "設定自訂 PoW 伺服器"
     },
     "reply": {
       "start": "您想做甚麼？",
@@ -31,7 +35,11 @@
       "ledger-pairing": "如果 Windows 顯示 Nano X 已配對，但 Nault 未能驗證身份，請先閱讀以下步驟。關閉 Nault 和其他 Ledger 應用程式。拔除 USB 線，解鎖 Nano X 並開啟藍牙。在 Windows 設定 > 藍牙與裝置中移除舊的 Nano X 配對，然後從 Ledger 主畫面重新配對。只在兩個畫面上的代碼相符時才確認。開啟 Nano 應用程式，重新啟動 Nault，並選擇透過藍牙重新連接。如果轉帳中斷，請先查閱紀錄再重新傳送。",
       "ledger-busy": "如已有連接程序正在進行，請完全關閉 Nault 及其他 Ledger 應用程式。關閉 Windows 藍牙約 10 秒，關掉 Nano X 電源，然後重新開啟藍牙和 Ledger。解鎖裝置、開啟 Nano 應用程式、重新啟動 Nault，並只嘗試一次重新連接。如仍失敗，請按配對步驟操作。",
       "ledger-app-closed": "解鎖 Ledger 並在裝置上開啟 Nano 應用程式。關閉本指南，在 Nault 選擇透過藍牙重新連接。如果轉帳中斷，請先查閱紀錄再重新傳送。如身份驗證失敗，請按配對步驟操作。",
-      "ledger-reset-pairings": "最後可嘗試 Nano X 控制中心 > 保安中的「Reset pairings」（重設配對）。這會忘記所有藍牙配對，包括其他電腦及手機，但不會清除錢包。切勿選擇「Reset device」（重設裝置），亦不要在電腦上輸入復原詞組。核對代碼後重新配對。如藍牙仍無法連接，請使用 USB。"
+      "ledger-reset-pairings": "最後可嘗試 Nano X 控制中心 > 保安中的「Reset pairings」（重設配對）。這會忘記所有藍牙配對，包括其他電腦及手機，但不會清除錢包。切勿選擇「Reset device」（重設裝置），亦不要在電腦上輸入復原詞組。核對代碼後重新配對。如藍牙仍無法連接，請使用 USB。",
+      "pow-unavailable": "請檢查互聯網連線。發布新的 Nano 區塊需要 PoW。在「最佳可用選項」模式下，如有已解鎖的有效 API 金鑰，Nault 會先嘗試 Nano.to，再嘗試公共供應商 Twister32。發行的 macOS 和 Windows 應用程式不支援本機 CPU/GPU PoW 後備方案。你可以設定 Nano.to 而毋須更改錢包 RPC 伺服器。 在 PWA 中，如瀏覽器支援，可以明確選擇本機 CPU 或 GPU/WebGL；在偵測到的流動平台上，自動 WebGL 後備方案已停用。",
+      "pow-nano-to": "關閉指南。開啟應用程式設定 > 錢包設定 > PoW 來源，選擇「外部 — Nano.to（API 金鑰）」。Nano.to 是獨立服務。請使用已在 Nault 以外取得的 API 金鑰。Nault 不銷售金鑰或額度。只將 API 金鑰輸入 Nault 的加密 PoW 保險庫並儲存，或解鎖現有保險庫並選擇有效金鑰。儲存錢包設定。切勿分享金鑰，亦不要將錢包種子或密碼用作 API 金鑰。",
+      "pow-still-unavailable": "檢查目前 PoW 供應商、連線、Nano.to 金鑰是否有效及可用額度。重啟後如有需要請解鎖 PoW 保險庫。不要猜測密碼：連續三次輸入錯誤會刪除 PoW 保險庫及已儲存的金鑰。如macOS 和 Windows 應用程式的所有遙距供應商均失敗，請等待服務恢復；不能使用本機 CPU/GPU PoW。再次發送中斷的交易前請查閱紀錄，以免重複發送。不要因 PoW 故障重設或還原錢包。",
+      "pow-custom-server": "關閉指南。開啟應用程式設定 > 錢包設定 > PoW 來源，選擇「外部 — 自訂伺服器」。在工作量證明伺服器輸入相容 Nano work_generate 的端點 HTTPS 網址（例如 https://pow.example.com/pow）。在 PWA 中，伺服器必須允許來自應用程式來源的請求（CORS）。不要在網址內包含憑證。更新錢包設定，並在發出工作請求後檢查目前 PoW 供應者。錢包 RPC 伺服器不變。如果所選 RPC 節點支援 PoW，也可選擇「外部 — 所選伺服器」。macOS 和 Windows 應用程式拒絕用於 PoW 的 localhost 及字面回送位址，但支援獨立的網絡伺服器。再次發送中斷交易前請查閱紀錄。"
     }
   },
   "diagnostic-report": {
@@ -79,6 +87,7 @@
     "failed": "裝置解鎖無法使用、已取消或逾時。請使用一般密碼。"
   },
   "about-nault": {
+    "legal-notices": "私隱及法律資訊",
     "status-latest": "最新穩定版本",
     "status-not-latest": "並非最新穩定版本",
     "status-unverified": "未能確認最新版本",
@@ -377,7 +386,7 @@
       "external-nano-to": "外部 — Nano.to（API 金鑰）"
     },
     "pow-source": "PoW 來源",
-    "pow-source-help": "系統會根據情況在背景自動選用最佳可用來源。建議預先建立 Nano.to API 金鑰，以便其他 PoW 來源無法使用時作後備。",
+    "pow-source-help": "系統會根據情況在背景自動選用最佳可用來源。如果其他 PoW 來源無法使用，可以使用現有的 Nano.to API 金鑰。",
     "pow-active-provider": "目前 PoW 供應者",
     "pow-api-vault": {
       "vault-access": "保險庫存取",

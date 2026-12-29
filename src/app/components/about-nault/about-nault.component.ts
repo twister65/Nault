@@ -1,5 +1,8 @@
-import { Component, computed, OnDestroy, OnInit, signal, VERSION } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal, VERSION } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoService } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
+import legalNotices from '../../../assets/legal/notices.json';
 import { buildDiagnosticReport, clearDiagnostics, DiagnosticReport, formatDiagnosticText, buildDiagnosticIssueUrl, GITHUB_DIAGNOSTIC_ISSUE_URL } from '../../services/diagnostic-report';
 
 // Validate an embedded build-time identifier before showing or linking to it.
@@ -89,6 +92,9 @@ export async function fetchLatestRelease(repository: ReleaseRepository, signal: 
   templateUrl: './about-nault.component.html',
   standalone: false,
   styles: [`
+    .legal-notices details { margin-top: 0.75rem; }
+    .legal-notices summary { cursor: pointer; font-weight: 600; }
+    .legal-notices p { overflow-wrap: anywhere; }
     .version-status {
       display: inline-block;
       width: 0.65em;
@@ -104,6 +110,13 @@ export async function fetchLatestRelease(repository: ReleaseRepository, signal: 
 })
 export class AboutNaultComponent implements OnInit, OnDestroy {
   readonly isDesktop = environment.desktop;
+  readonly legalNotices = legalNotices;
+  private readonly transloco = inject(TranslocoService);
+  private readonly legalLanguage = toSignal(this.transloco.langChanges$, {
+    initialValue: this.transloco.getActiveLang()
+  });
+  readonly legalNotice = computed(() => legalNotices.languages.find(notice =>
+    notice.lang === this.legalLanguage()) ?? legalNotices.languages.find(notice => notice.lang === 'en')!);
   readonly applicationTypeKey = this.isDesktop ? 'about-nault.platform-desktop' : 'about-nault.platform-pwa';
   readonly frameworkName = this.isDesktop ? 'Electron' : 'Angular';
   frameworkVersion: string | null = null;

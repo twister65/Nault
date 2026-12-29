@@ -100,5 +100,6 @@ test('Vercel retains master toolchain commands and routes API before SPA fallbac
     {source:'/((?!api/).*)', destination:'/index.html'},
   ]);
   assert.equal(require('../package.json').engines.node, '24.x');
-  assert.equal(require('node:fs').existsSync(require('node:path').join(__dirname, '../.npmrc')), false);
+  const rootNpmrc = require('node:fs').readFileSync(require('node:path').join(__dirname, '../.npmrc'), 'utf8');
+  assert.match(rootNpmrc, /^legacy-peer-deps=true$/m);
 });
