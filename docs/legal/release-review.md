@@ -62,11 +62,11 @@ boot test. A subsequent read-only inventory showed no backup log files modified 
 the exclusions were installed, while production logs had changed.
 
 On 28 December, after the maintainer explicitly authorized removal of the historical
-backup copies, the Netac backup filesystem was identified by UUID and mounted separately.
+backup copies, the USB backup filesystem was identified by UUID and mounted separately.
 The scheduled backup timer was temporarily suspended. Regular files in the backup's
 Apache and persistent journal directories were deleted, leaving directories intact.
 The reported disk usage fell from 231 GiB to 228 GiB (rounded), and remaining regular
-file counts were zero in both directories. The Netac was unmounted successfully,
+file counts were zero in both directories. The USB drive was unmounted successfully,
 the timer was reactivated and the next backup was scheduled for 29 December at 03:00
 local time. All eight production services remained active; the production Apache
 and system journal directories remained populated. This is logical file deletion,
@@ -81,7 +81,7 @@ Outstanding validation:
 - [ ] Verify retention behavior, including the 14 archive rotation policy, effective
   age and size limits of journald, and completeness/delivery of minimized security events.
 - [x] Confirm the first scheduled backup completed its incremental system copy.
-- [x] Remove historical regular log files from the Netac backup after authorization
+- [x] Remove historical regular log files from the USB backup after authorization
   and verify zero remaining regular files, production service availability and timer restoration.
 - [ ] Review older production logs and any other copies for appropriate retention/deletion,
   while preserving necessary security evidence.
@@ -153,8 +153,8 @@ a legal compliance certification.
   closed log files older than 14 days by modification time, excluding open
   files; its first scheduled execution on 29 December 2026 completed successfully (operator-reported systemd Result=success, ExecMainStatus=0). The initial manual run
   completed, and 18 historical backup log files (12,826,622 bytes) were
-  removed from Netac after authorization; the remaining count was zero.
-  Banano log contents are excluded from future Netac system syncs.
+  removed from the USB backup after authorization; the remaining count was zero.
+  Banano log contents are excluded from future USB system backups.
   Production historical logs were not indiscriminately erased.
 
 #### ModSecurity hybrid F
@@ -217,7 +217,7 @@ The maintainer reported successful installation and final production checks:
   its main PID with zero automatic restarts.
 - Twelve redaction markers were counted in a recent audit-log tail (not an
   isolated per-request confidentiality test).
-- Netac backup and Banano retention timers were scheduled for 29 December
+- USB backup and Banano retention timers were scheduled for 29 December
   at 03:00 and 04:30 local time respectively. Both scheduled services subsequently
   reported Result=success and ExecMainStatus=0.
 
@@ -293,7 +293,7 @@ The operator confirmed the PWA and Twister32 services are entirely free and not 
 | Optional PWA Web Push | Browser subscription endpoint and encryption keys, selected public accounts, preferences, management-token hash, notification and deduplication history; deliver chosen notifications. | Freely given, specific, informed and revocable consent; verify opt-in/withdrawal and deletion behavior. |
 | Privacy/security enquiries | Contact address and message content voluntarily submitted to the operator; respond to requests and investigate reports. | Determine appropriate basis and retention according to the purpose, including statutory obligations for rights requests. |
 
-Source review (separate [Web Push backend repository](https://github.com/twister65/nault-web-push-backend), `backend/subscriptions.py`, `backend/delivery.py`, `docs/schema.md`): subscription ciphertext is protected with AES-GCM; tokens are hashed; account associations and operational records are stored in SQLite. Revocation deletes subscriptions with foreign-key cascades. Expired push endpoints can be removed after provider responses. Delivery TTL is 86,400 seconds (24 hours), **not** a database retention limit. The current schema documentation explicitly identifies indefinite retention of seen hashes and historical outbox/deployment records. These records prevent duplicate delivery; establish a bounded deletion strategy that preserves deduplication, verify backup retention and deployed code before approval. Do not equate revocation with removal from all historical backups. No raw subscription data was inspected.
+Source review (separate [Web Push backend repository](https://github.com/twister65/nault-web-push-backend), `backend/subscriptions.py`, `backend/delivery.py`, `docs/schema.md`): subscription ciphertext is protected with AES-GCM; tokens are hashed; account associations and operational records are stored in SQLite. Revocation deletes subscriptions with foreign-key cascades. Expired push endpoints can be removed after provider responses. Delivery TTL is 86,400 seconds (24 hours), **not** a database retention limit. Schema v5 ([backend PR #9](https://github.com/twister65/nault-web-push-backend/pull/9)) was deployed and verified on 29 December 2026; the historical records now have a finite cutoff distinct from active consent and necessary deduplication state. See the acceptance evidence below. Do not equate revocation with removal from the preceding backup before replacement. No raw subscription data was inspected.
 
 ### External recipients and transfers
 
@@ -309,4 +309,52 @@ The Web Push backend explicitly allows Google FCM, Mozilla, Apple and Microsoft 
 
 The first scheduled cleanup/backup runs are verified. Final legal and retention approval remains open; draft translations were extended with the Web Push disclosure, pending human review. The release guard must not be bypassed.
 
-The operator approved the proposed legitimate-interest and revocable-consent policy on 29 December 2026. A documented balancing assessment and consent/withdrawal verification remain necessary. The operator believes Web Push history may be retained for 180 days but has not verified it; the journal's 180-day configuration is not evidence of SQLite retention. No 180-day Web Push limit is asserted until the deployed code, scheduled cleanup and backups are checked.
+The operator approved the proposed legitimate-interest and revocable-consent policy on 29 December 2026. A documented balancing assessment and consent/withdrawal verification remain necessary. ### Web Push SQLite retention — deployment acceptance, 29 December 2026
+
+The operator expressly approved the following service policy and its deployment.
+The 180-day period is a service-specific retention decision, not a statutory
+duration or a general GDPR compliance guarantee (see the [CNIL retention
+guide](https://www.cnil.fr/sites/cnil/files/atoms/files/guide_durees_de_conservation.pdf)
+and GDPR Articles 5 and 13).
+
+| Data | Retention / deletion mechanism |
+| --- | --- |
+| Notification history (`incoming_seen`, `transaction_outbox`, `release_outbox`) | 180-day cutoff; automatic purge at startup and every 60 seconds while running. Legacy incoming records of unknown age are compacted into necessary deduplication markers. |
+| Release deployment metadata (`release_deployments`) | Aged metadata is removed after its last outbox reference is removed; global release fingerprints prevent replay. |
+| Notification delivery | TTL 24 hours, unchanged. Pending notifications still within their delivery window are preserved. |
+| Active subscriptions and preferences | Until unsubscription/revocation or invalid subscription removal; associated records cascade on deletion. |
+| Minimal deduplication state | `incoming_current_seen` and `outgoing_current_seen` support duplicate suppression until technically unnecessary or the associated watch scope is removed. These markers may remain linkable to subscription state; do not treat them as anonymized. |
+| Global release fingerprints | No scheduled expiry; not linked to subscriptions. |
+| SQLite backup on the USB drive | Daily at 03:00 local time, consistent online copy with atomic replacement; the previous copy may retain data until the next successful backup (longer if a backup fails). |
+
+Technical acceptance evidence, reported by the maintainer:
+
+- Backend PR #9 merged, schema v5; GitHub CI passed for Python 3.12 and
+  3.13, both profiles. Debian 13 KVM validation (snapshots
+  `avant-retention-v5` and `retention-v5-validee`) included migration,
+  purge, deduplication and synthetic SQLite/WAL backup and atomic-replacement
+  tests on the physical USB SSD.
+- Both manually managed Debian-salon backends migrated from v4 to v5
+  after rehearsal on a copy of each real database. Local adaptations and
+  credentials were preserved. Production 8 subscriptions / 16 watch scopes;
+  test 10 subscriptions / 19 watch scopes. Integrity and foreign-key checks
+  passed, all watch scopes were ready and both services remained active.
+- Startup and periodic purge reported no errors. No records at or before the
+  180-day cutoff remained in the three checked history tables; normal Web Push
+  sending/receiving tests and absence of duplicate notifications were confirmed
+  on the test and production PWAs. No PWA redeployment was needed.
+- The operator authorized deletion of the two temporary SQLite v4 pre-deployment
+  copies; code-only rollback copies were retained. No raw data was exported.
+- The official system backup on the USB drive completed successfully at 12:21:46 CET
+  on 29 December 2026 (Result=success, ExecMainStatus=0). Read-only checks of
+  both actual SQLite backups confirmed schema v5, integrity, foreign keys and
+  no expired rows in the three checked history tables. The daily timer remained
+  configured. The previous database copies were logically replaced, not
+  certified physically erased from SSD media.
+
+The Web Push history and backup evidence is now verified within the tested
+scope. Monitor future backup and purge failures, review the necessity and
+lifetime of residual deduplication markers and any other copies, and periodically
+reassess the retention policy. The wider residual-log review, assessment of
+recipient roles and transfer safeguards, consent implementation, and final
+legal/translation review remain open; the draft/release gate stays in force.

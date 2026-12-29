@@ -81,3 +81,17 @@ test('release gate rejects draft, outstanding blockers or unconfirmed contact/re
   assert.throws(() => verifyLegalRelease({...valid, publisher:{...valid.publisher, contactVerified:false}}), /contact verification pending/);
   assert.throws(() => verifyLegalRelease({...valid, twister32:{...valid.twister32, retention:null}}), /Twister32 field missing/);
 });
+
+
+test('all localized notices disclose the verified Web Push retention policy', () => {
+  assert.match(notices.twister32.retention, /180-day historical notification cutoff/);
+  assert.match(notices.twister32.retention, /24-hour delivery TTL/);
+  assert.match(notices.twister32.retention, /no scheduled expiry/);
+  assert.match(notices.twister32.retention, /next successful backup/);
+  for (const locale of notices.languages) {
+    const section = locale.sections[4].body;
+    for (const token of ['180', '24', '60', 'USB']) {
+      assert.ok(section.includes(token), `Missing ${token} in ${locale.lang}`);
+    }
+  }
+});
