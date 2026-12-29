@@ -21,6 +21,9 @@ for (const [locale, heading] of [
       await legal.locator('summary').click();
       await expect(legal.getByRole('heading', { name: heading })).toBeVisible();
       await expect(legal.locator('h4')).toHaveCount(7);
+      const localizedNotice = legalNotices.languages.find(notice => notice.lang === locale)!;
+      await expect(legal.getByText(localizedNotice.sections[0].body, { exact: true })).toBeVisible();
+      await expect(legal.getByText(localizedNotice.sections[4].body, { exact: true })).toBeVisible();
       if (legalNotices.publisher.name) {
         await expect(legal.getByText(legalNotices.publisher.name, { exact: false })).toBeVisible();
       }

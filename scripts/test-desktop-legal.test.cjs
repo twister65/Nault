@@ -97,3 +97,21 @@ test('all localized notices disclose the verified Web Push retention policy', ()
     }
   }
 });
+
+
+test('all localized notices identify the fork and describe compatible Web Push browsers', () => {
+  for (const locale of notices.languages) {
+    const publisher = locale.sections[0].body;
+    assert.ok(publisher.startsWith('Nault by Twister'), locale.lang);
+    assert.match(publisher.replaceAll('Nault by Twister', '').replaceAll('https://github.com/twister65/Nault', ''), /Nault/, 'Original project must be identified: ' + locale.lang);
+    assert.ok(publisher.includes('https://github.com/twister65/Nault'), locale.lang);
+    for (const section of locale.sections.slice(1)) {
+      assert.doesNotMatch(section.body.replaceAll('Nault by Twister', ''), /Nault/, 'Use fork name: ' + locale.lang);
+    }
+    for (const browser of ['Chrome', 'Firefox', 'Edge', 'Safari', 'iOS/iPadOS 16.4']) {
+      assert.ok(locale.sections[4].body.includes(browser), 'Missing compatibility information: ' + locale.lang + ' ' + browser);
+    }
+  }
+  assert.match(notices.languages.find(x => x.lang === 'fr').sections[0].body, /concernent exclusivement cette version/);
+  assert.match(notices.languages.find(x => x.lang === 'en').sections[0].body, /do not apply to the original project/);
+});

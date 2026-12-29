@@ -1,12 +1,14 @@
 # Desktop release compliance review — v2.0.0 (draft)
 
-Scope: Nault by Twister, Electron macOS and Windows; Linux packaging and Docker image
-distribution are included where notices are shared. The maintainer confirms:
+Scope: Nault by Twister, the independently maintained MIT-licensed fork of the
+original [Nault project](https://github.com/Nault/Nault). This review covers the fork's
+PWA, Electron distributions, Docker images and services operated by its publisher.
+It neither applies to the original project nor makes a statement about its compliance. The maintainer confirms:
 free of charge, no commission, subscription or paid affiliation; individual publisher in
 France; official distribution channels are limited to GitHub and a Docker image repository. No Mac App Store
 or Microsoft Store submission is planned. Do not publish this draft as a final policy.
-Nault uses Nano; the independent Banano node hosted on the same server is outside
-Nault's processing and retention scope. Shared infrastructure audit results are
+Nault by Twister uses Nano; the independent Banano node hosted on the same server is outside
+Nault by Twister's processing and retention scope. Shared infrastructure audit results are
 contextual evidence, not a policy for that separate service.
 
 ## Publication blockers
@@ -304,10 +306,21 @@ policy on 29 December; the following documented assessment is submitted for revi
 These are purpose-limited assessments, not a blanket legal approval. There is no
 advertising or commercial reuse according to the operator. Public blockchain data
 is not automatically anonymous; public blockchain publication is not controlled
-exclusively by Nault. Reassess the balance when processing changes, when diagnostic
+exclusively by Nault by Twister. Reassess the balance when processing changes, when diagnostic
 data exceeds the documented purpose, or when objections or incidents reveal risks.
 Document any exceptional retention decision and review whether less intrusive
 alternatives can provide equivalent protection.
+
+### Web Push browser compatibility
+
+Web Push enrollment is restricted to an installed PWA with the required browser APIs and
+notification permission. Electron is outside this feature's scope. The
+[recorded device tests](../pwa-receivable-web-push-backend.md) cover Chrome, Firefox and Edge
+on specific configurations; an incoming notification was tested on iPhone. The
+[WebKit platform requirements](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)
+allow Home Screen web apps on iOS/iPadOS 16.4 or later, added using Safari or another browser
+that offers installation. This is eligibility, not proof of delivery: iPadOS and macOS
+remain unverified in the recorded tests. Browser and OS settings can affect delivery.
 
 ### External recipients and transfers — inventory and verification
 
@@ -357,9 +370,11 @@ does not itself establish that the latter is exempt. For each actual route recor
 See [CNIL guidance on identifying transfers](https://www.cnil.fr/fr/responsables-de-traitement-comment-identifier-et-traiter-des-transferts-de-donnees-hors-ue).
 No claim is made that data never leaves the EEA or that a transfer mechanism
 has already been established. The exact recipient roles, locations and contractual
-or other applicable safeguards remain a publication blocker; obtain operator
-confirmation about accounts/agreements, mail hosting and any other external
-infrastructure, and review the actual routes. Do not export subscription endpoints
+or other applicable safeguards remain a publication blocker. The backend uses standard
+browser-selected Web Push subscriptions and VAPID, with no separate provider account
+or API credential identified in the reviewed implementation. This does not establish
+whether any external agreement exists or what terms apply. Review mail hosting, other
+external infrastructure and the actual routes. Do not export subscription endpoints
 or raw personal data to perform this review.
 
 ### Preliminary regulatory scope
