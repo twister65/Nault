@@ -17,7 +17,7 @@ import type {QRType} from '../qr-modal/qr-modal.component';
 import { environment } from 'environments/environment';
 import { TranslocoService } from '@jsverse/transloco';
 import { HttpClient } from '@angular/common/http';
-import * as nanocurrency from 'nanocurrency';
+import { tools as nanoTools } from 'nanocurrency-web';
 
 const nacl = (window as unknown as {nacl: unknown}).nacl;
 
@@ -238,15 +238,14 @@ export class SendComponent implements OnInit {
 
       if (this.util.account.isValidAccount(url.pathname)) {
         const amountAsRaw = url.searchParams.get('amount');
+        if (amountAsRaw !== null && !this.util.account.isValidAmount(amountAsRaw)) {
+          this.notificationService.sendWarning(this.translocoService.translate('ui-notifications.send-amount-invalid'));
+          return;
+        }
 
         const amountAsNano = (
-            amountAsRaw
-          ? nanocurrency.convert(
-              amountAsRaw, {
-                from: nanocurrency.Unit.raw,
-                to: nanocurrency.Unit.NANO
-              }
-            ).toString()
+            amountAsRaw !== null
+          ? nanoTools.convert(amountAsRaw, 'RAW', 'NANO')
           : null
         );
 
