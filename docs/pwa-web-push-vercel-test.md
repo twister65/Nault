@@ -37,8 +37,21 @@ Vercel infrastructure may retain request metadata.
 
 The root build/install commands remain those of master. The API has no
 package dependencies and its own script-free npm settings. Automatic deployments
-of maintenance branches remain disabled. The master staging workflow stays
-unchanged. Apache/static desktop deployments do not execute this Vercel function.
+of maintenance branches remain disabled. Automatic Git-integration deployments
+of `master` are also disabled in `vercel.json`: a merge must not replace the
+selected Tablet or Android builds. The existing
+`.github/workflows/vercel-staging-production.yml` workflow remains enabled and
+explicitly deploys the exact master commit to Staging Production using the
+Vercel Deployments API. The rule only suppresses automatic Git integration
+deployments; authorized manual deployments and eligible non-master PR previews
+remain available. Apache/static desktop deployments do not execute this Vercel
+function.
+
+After merging a change to this policy, verify the Staging workflow succeeds,
+the Staging domain serves the merged commit, and neither Tablet nor Android
+starts a new deployment for that master commit. Confirm that a later eligible
+PR still produces its usual preview, then explicitly deploy the reviewed commit
+to the intended test project's stable domain to exercise Web Push.
 
 ## Testing a PR on Tablet
 
@@ -68,9 +81,8 @@ node --test scripts/test-vercel-web-push-proxy.test.cjs
 ```
 
 The CI Vercel PWA regression job also runs the proxy tests. They use mocked
-transport and synthetic credentials only. Before deleting the obsolete staging
-maintenance branch, verify the automatic master deployment serves the expected
-revision and Web Push works on the stable Staging domain. Existing Tablet and
+transport and synthetic credentials only. The obsolete Staging maintenance branch was removed after validation of the
+shared bridge on the stable Staging domain. Existing Tablet and
 Android maintenance branches may be kept; when synchronizing them after the
 integration, retain the shared proxy, routing, tests and documentation from
 master rather than their earlier single-host copies.

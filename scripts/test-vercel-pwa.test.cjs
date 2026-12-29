@@ -29,6 +29,26 @@ test('Vercel installs no third-party lifecycle scripts and verifies the PWA', ()
   assert.match(script, /node scripts\/prepare-nanocurrency-web-compat\.cjs\s+node --test scripts\/test-nanocurrency-web-compat\.test\.cjs\s+npm --ignore-scripts run wallet:build\s+node --test scripts\/test-service-worker-config\.test\.cjs/);
 });
 
+test('only the explicit staging workflow deploys master; Git previews remain selective', () => {
+  const policy = config.git.deploymentEnabled;
+  assert.equal(policy.master, false);
+  assert.equal(policy['maintenance/**'], false);
+  assert.equal(policy['gh-pages'], false);
+  assert.ok(!Object.hasOwn(policy, '*'));
+  assert.ok(!Object.hasOwn(policy, '**'));
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/vercel-staging-production.yml'), 'utf8');
+  assert.match(workflow, /push:\s*\n\s*branches:\s*\n\s*- master/);
+  assert.match(workflow, /if: github\.ref == 'refs\/heads\/master'/);
+  assert.match(workflow, /VERCEL_PROJECT_NAME: nault-wallet-staging\b/);
+  assert.match(workflow, /PRODUCTION_HOST: nault-wallet-staging\.vercel\.app\b/);
+  assert.doesNotMatch(workflow, /nault-(?:tablet-css|android)-test/);
+  assert.match(workflow, /target:"production"/);
+  assert.match(workflow, /ref:"master",sha:\$sha/);
+  assert.match(workflow, /--arg sha "\$GITHUB_SHA"/);
+  assert.match(workflow, /\/v13\/deployments\?teamId=\$VERCEL_TEAM_ID&forceNew=1/);
+  assert.match(workflow, /"\$actual_sha" == "\$GITHUB_SHA"/);
+});
+
 test('invalid build phase fails before an install is attempted', () => {
   const result = spawnSync('bash', ['scripts/vercel-pwa.sh', 'unknown'], {
     cwd: root, encoding: 'utf8'
