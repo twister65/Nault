@@ -656,8 +656,8 @@
     "a-secure-open-source-wallet-for-nano": "Ein sicheres Open-Source-Wallet für Nano",
     "advanced-security-features": {
       "1": "Unterstützung für die Hardware-Wallets Ledger Nano S / Nano X",
-      "2": "Möglichkeit, Multisignatur-Adressen zu erstellen, bei denen mehrere private Schlüssel nötig sind, um auf das Guthaben zuzugreifen oder es zu übertragen.",
-      "3": "Möglichkeit zur Fernsignierung von Transaktionen. So können Sie Transaktionen sicher ausführen, ohne dass Ihre geheimen Schlüssel Ihr Offline-Gerät verlassen.",
+      "2": "Optionales Entsperren der Software-Wallet über die Authentifizierung Ihres Geräts (Touch ID, Fingerabdruck, Gesichtserkennung oder PIN, sofern unterstützt).",
+      "3": "Ist diese Option aktiviert, wird das Passwort verschlüsselt (AES-256-GCM) in einem lokalen Tresor gespeichert, niemals im Klartext. Sie können weiterhin Ihr gewohntes Passwort verwenden.",
       "nault-includes": "Nault bietet mehrere Möglichkeiten für zusätzliche Sicherheit:",
       "title": "Erweiterte Sicherheitsfunktionen"
     },

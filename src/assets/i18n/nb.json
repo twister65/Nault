@@ -578,8 +578,8 @@
     "a-secure-open-source-wallet-for-nano": "En sikker lommebok med åpen kildekode for nano",
     "advanced-security-features": {
       "1": "Støtte for Ledger Nano S / Nano X maskinvare lommebøker",
-      "2": "Evne til å lage multisignaturadresser der flere private nøkler kreves for å få tilgang til og overføre midlene",
-      "3": "Evne til å signere transaksjoner eksternt, slik at du kan utføre transaksjoner sikkert uten noen gang å la dine hemmelige nøkler forlate enheten din uten nett",
+      "2": "Valgfri opplåsing av programvarelommeboken med enhetens autentisering (Touch ID, fingeravtrykk, ansiktsgjenkjenning eller PIN-kode, der dette støttes).",
+      "3": "Når funksjonen er aktivert, lagres passordet kryptert (AES-256-GCM) i et lokalt hvelv, aldri som klartekst. Du kan fortsatt bruke det vanlige passordet ditt.",
       "nault-includes": "Nault inkluderer flere alternativer for forbedret sikkerhet:",
       "title": "Avanserte sikkerhetsfunksjoner"
     },

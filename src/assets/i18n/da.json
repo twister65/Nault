@@ -578,8 +578,8 @@
     "a-secure-open-source-wallet-for-nano": "En sikker open source-pung til nano",
     "advanced-security-features": {
       "1": "Understøttelse af Ledger Nano S / Nano X hardware tegnebøger",
-      "2": "Mulighed for at oprette multisignaturadresser, hvor der kræves flere private nøgler for at få adgang til og overføre midlerne",
-      "3": "Mulighed for at underskrive transaktioner eksternt, så du kan udføre transaktioner sikkert uden nogensinde at tillade dine hemmelige nøgler at forlade din offline-enhed",
+      "2": "Valgfri oplåsning af software-tegnebogen med din enheds godkendelse (Touch ID, fingeraftryk, ansigtsgenkendelse eller PIN-kode, hvor det understøttes).",
+      "3": "Når funktionen er aktiveret, gemmes adgangskoden krypteret (AES-256-GCM) i en lokal boks, aldrig i klartekst. Du kan stadig bruge din almindelige adgangskode.",
       "nault-includes": "Nault indeholder flere muligheder for forbedret sikkerhed:",
       "title": "Avancerede sikkerhedsfunktioner"
     },

@@ -578,8 +578,8 @@
     "a-secure-open-source-wallet-for-nano": "Un portafoglio open source sicuro per nano",
     "advanced-security-features": {
       "1": "Supporto per portafogli hardware Ledger Nano S / Nano X",
-      "2": "Possibilità di creare indirizzi multi-firma in cui sono necessarie più chiavi private per accedere e trasferire i fondi",
-      "3": "Possibilità di firmare transazioni in remoto, consentendoti di condurre transazioni in modo sicuro senza mai consentire alle tue chiavi segrete di lasciare il tuo dispositivo offline",
+      "2": "Sblocco facoltativo del portafoglio software tramite l’autenticazione del dispositivo (Touch ID, impronta digitale, riconoscimento facciale o PIN, se supportati).",
+      "3": "Quando questa opzione è attiva, la password viene conservata cifrata (AES-256-GCM) in una cassaforte locale, mai in chiaro. Puoi continuare a usare la tua password abituale.",
       "nault-includes": "Nault include diverse opzioni per una maggiore sicurezza:",
       "title": "Funzionalità di sicurezza avanzate"
     },

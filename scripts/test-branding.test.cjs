@@ -246,3 +246,18 @@ test('navigation footer links to the official PWA with the shared transparent ic
   assert.ok(link[2].includes('src="' + icon + '"'));
   assert.match(link[2], /<img[^>]*alt=""[^>]*>\s*<span>Nault by Twister<\/span>/);
 });
+
+test('welcome security summary reflects optional device unlock in every locale', () => {
+  const dir = path.join(root, 'src/assets/i18n');
+  const files = fs.readdirSync(dir).filter(file => file.endsWith('.json'));
+  assert.equal(files.length, 14);
+  for (const file of files) {
+    const features = json('src/assets/i18n/' + file).welcome['advanced-security-features'];
+    assert.match(features['1'], /Ledger/);
+    assert.match(features['2'], /Touch ID/);
+    assert.match(features['3'], /AES-256-GCM/);
+  }
+  const fr = json('src/assets/i18n/fr.json').welcome['advanced-security-features'];
+  assert.match(fr['2'], /facultatif.*selon la compatibilité/);
+  assert.match(fr['3'], /coffre-fort local.*mot de passe habituel/);
+});
