@@ -151,7 +151,7 @@ a legal compliance certification.
   32 MiB maximum log size and 4 MiB rotation size. Restart, RPC, WebSocket
   and voting checks passed. A daily 04:30 local-time retention timer removes
   closed log files older than 14 days by modification time, excluding open
-  files; its first scheduled execution is pending. The initial manual run
+  files; its first scheduled execution on 29 December 2026 completed successfully (operator-reported systemd Result=success, ExecMainStatus=0). The initial manual run
   completed, and 18 historical backup log files (12,826,622 bytes) were
   removed from Netac after authorization; the remaining count was zero.
   Banano log contents are excluded from future Netac system syncs.
@@ -217,8 +217,9 @@ The maintainer reported successful installation and final production checks:
   its main PID with zero automatic restarts.
 - Twelve redaction markers were counted in a recent audit-log tail (not an
   isolated per-request confidentiality test).
-- Netac backup and Banano retention timers remain scheduled for 29 December
-  at 03:00 and 04:30 local time respectively.
+- Netac backup and Banano retention timers were scheduled for 29 December
+  at 03:00 and 04:30 local time respectively. Both scheduled services subsequently
+  reported Result=success and ExecMainStatus=0.
 
 The laboratory is shut down, with the snapshot and validation reports retained.
 A separate Observatoire integration is planned. The production deployment is
@@ -233,8 +234,8 @@ approval. This follow-up records the production audit in the localized notices
 and populates the factual log inventory and configured retention fields. These
 are observed settings, not a guarantee of effective deletion or comprehensive
 anonymization. The `twister32-log-inventory-and-retention` blocker remains open
-until the scheduled runs and residual categories (including application data)
-are checked. The publisher explicitly confirmed on 29 December 2026 the public identity Olivier LAVERRE, receiving and replying via the designated contact, exclusive hosting of Twister32 RPC/WebSocket/PoW/Web Push on Debian-salon in France, and sole access to Twister32 logs. Third-party recipient classification, transfer and legal-basis review remain open; they are not inferred from server output.
+until residual categories (including application data) and effective retention
+are checked. Both scheduled services succeeded on 29 December. The publisher explicitly confirmed on 29 December 2026 the public identity Olivier LAVERRE, receiving and replying via the designated contact, exclusive hosting of Twister32 RPC/WebSocket/PoW/Web Push on Debian-salon in France, and sole access to Twister32 logs. Third-party recipient classification, transfer and legal-basis review remain open; they are not inferred from server output.
 
 The publisher's confirmed name is displayed with the localized publisher label.
 The publisher identity/contact blocker is resolved. Approval requires confirmation of remaining processing facts, review of the final wording in all
@@ -278,3 +279,34 @@ notices, and platform-specific dependencies. In particular inspect:
 This is a technical/documentary review, not a legal opinion or a statement that all
 requirements are satisfied. Reassess the scope if monetization, custody, service
 operation or distribution channels change.
+
+## Processing and regulatory follow-up — 2026-12-29
+
+The operator confirmed the PWA and Twister32 services are entirely free and not monetized, with no advertising, sale of data, remuneration or transaction commission. Nano/Banano network transactions have no protocol transaction fee; optional independent third-party services may have their own charges. No claim is made that the entire ecosystem is free.
+
+### Processing inventory and proposed legal bases (not final approval)
+
+| Processing | Technical data and purpose | Proposed basis, subject to documented validation |
+| --- | --- | --- |
+| Twister32 RPC/WebSocket/PoW | Source connection metadata, requested public account addresses, block/hash/work inputs, published signed blocks; provide requested network functionality. | Legitimate interest in operating the requested free service, subject to necessity and balancing. |
+| Security and operations | Minimized HTTP metadata, source IP and security events; node and work diagnostics; prevent abuse, detect incidents, maintain availability. | Legitimate interest in network security, subject to proportionality and balancing; distinguish routine logs from incident evidence. |
+| Optional PWA Web Push | Browser subscription endpoint and encryption keys, selected public accounts, preferences, management-token hash, notification and deduplication history; deliver chosen notifications. | Freely given, specific, informed and revocable consent; verify opt-in/withdrawal and deletion behavior. |
+| Privacy/security enquiries | Contact address and message content voluntarily submitted to the operator; respond to requests and investigate reports. | Determine appropriate basis and retention according to the purpose, including statutory obligations for rights requests. |
+
+Source review (separate [Web Push backend repository](https://github.com/twister65/nault-web-push-backend), `backend/subscriptions.py`, `backend/delivery.py`, `docs/schema.md`): subscription ciphertext is protected with AES-GCM; tokens are hashed; account associations and operational records are stored in SQLite. Revocation deletes subscriptions with foreign-key cascades. Expired push endpoints can be removed after provider responses. Delivery TTL is 86,400 seconds (24 hours), **not** a database retention limit. The current schema documentation explicitly identifies indefinite retention of seen hashes and historical outbox/deployment records. These records prevent duplicate delivery; establish a bounded deletion strategy that preserves deduplication, verify backup retention and deployed code before approval. Do not equate revocation with removal from all historical backups. No raw subscription data was inspected.
+
+### External recipients and transfers
+
+The shipped Nano node catalog (`src/assets/nodes.json`) includes Rainstorm City, NanOslo, SomeNano, Twister32 RsNano and Nano.to. Random selection/failover and user-configured endpoints may send requests directly from the client to providers outside Twister32's infrastructure. Do not infer geographical processing location from domain names. Public provider notices: [Nano.to](https://rpc.nano.to/privacy) (identifies a US operator), [CoinGecko](https://www.coingecko.com/en/privacy), [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Representative directory, endpoint and provider privacy terms must be rechecked for the actual release. Unverified providers remain open review items.
+
+The Web Push backend explicitly allows Google FCM, Mozilla, Apple and Microsoft WNS endpoints. It sends encrypted notification content to the browser-selected service over HTTPS; the service necessarily receives delivery metadata and endpoint identifiers. See [Firebase privacy](https://firebase.google.com/support/privacy), [Firefox Web Push](https://support.mozilla.org/kb/push-notifications-firefox), [Apple privacy](https://www.apple.com/legal/privacy/) and [Microsoft privacy](https://privacy.microsoft.com/privacystatement). These links do not establish controller/processor roles, location, a contract, or the applicable international-transfer safeguards for this deployment. The operator's sole log access and French hosting do not rule out third-party processing. Document those roles and any GDPR Chapter V mechanism before approval. Check email/contact and infrastructure dependencies too.
+
+### Preliminary regulatory scope
+
+- CRA: [Regulation (EU) 2024/2847](https://eur-lex.europa.eu/eli/reg/2024/2847/oj), particularly Article 2 and recitals 15–19. The confirmed non-monetized MIT software distribution supports a preliminary assessment that supply outside commercial activity falls outside the ordinary manufacturer scope. Reassess if monetization or commercial stewardship arises. Continue security practices regardless.
+- MiCA: [Regulation (EU) 2023/1114](https://eur-lex.europa.eu/eli/reg/2023/1114/oj), particularly Articles 3 and 59. Local signing without custody, exchange, advice or commission supports a technical-software/infrastructure characterization, but the definition of transfers on behalf of clients merits review for publicly operated RPC publication services. No definitive exemption or authorization claim is made. Seek qualified advice where necessary.
+- GDPR: [CNIL GDPR text](https://www.cnil.fr/fr/reglement-europeen-protection-donnees), especially Articles 5, 6, 7, 13 and Chapter V. Document the purpose, legal basis, necessity, recipient/transfer arrangements, retention and rights for each processing category. No legal certification is asserted.
+
+The first scheduled cleanup/backup runs are verified. Final legal and retention approval remains open; draft translations were extended with the Web Push disclosure, pending human review. The release guard must not be bypassed.
+
+The operator approved the proposed legitimate-interest and revocable-consent policy on 29 December 2026. A documented balancing assessment and consent/withdrawal verification remain necessary. The operator believes Web Push history may be retained for 180 days but has not verified it; the journal's 180-day configuration is not evidence of SQLite retention. No 180-day Web Push limit is asserted until the deployed code, scheduled cleanup and backups are checked.
