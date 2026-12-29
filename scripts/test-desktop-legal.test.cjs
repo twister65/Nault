@@ -155,3 +155,14 @@ test('all localized notices identify the fork and describe compatible Web Push b
   assert.match(notices.languages.find(x => x.lang === 'fr').sections[0].body, /concernent exclusivement cette version/);
   assert.match(notices.languages.find(x => x.lang === 'en').sections[0].body, /do not apply to the original project/);
 });
+
+test('operator-approved legal bases are recorded', () => {
+  assert.match(notices.twister32.legalBasis, /Operator-approved purpose-specific policy and balancing assessment/);
+  for (const token of ['Article 6(1)(f)', 'Article 6(1)(a)', 'Article 6(1)(c)']) {
+    assert.ok(notices.twister32.legalBasis.includes(token));
+  }
+  const en = notices.languages.find(x => x.lang === 'en').sections[4].body;
+  const fr = notices.languages.find(x => x.lang === 'fr').sections[4].body;
+  assert.match(en, /legitimate interests.*revocable consent.*legal obligations/);
+  assert.match(fr, /intérêt légitime.*consentement révocable.*obligations légales/);
+});
