@@ -278,6 +278,56 @@ The records are build-time evidence, not proof of final packaged contents. Revie
 actual installed dependency reports and final package contents before release.
 Linux packaging checks now compare actual DEB legal resources against generated files and check RPM/Pacman legal-resource manifest entries. The actual AppImage content still requires review. Docker smoke validation now checks that the image serves the exact root and vendored license texts and a non-fallback Angular extracted license file. Docker CI remains validation-only; its build record is not an image SBOM or a license audit. Docker publication remains a separate validation.
 
+### Generated desktop license inventory — CI verification, 29 December 2026
+
+Inspected both downloadable inventory archives from [Electron App Release run 52557680165](https://github.com/twister65/Nault/actions/runs/52557680165) on commit `fa15ea7`.
+
+| Evidence | Windows 2022 | Ubuntu 24.04 |
+| --- | ---: | ---: |
+| Installed entries | 1,029 | 1,035 |
+| Dev-marked entries | 681 | 687 |
+| Absent lock entries | 150 | 144 |
+| Installed entries missing declared license | 0 | 0 |
+| No package-root notice found | 68 | 72 |
+| Of those, non-dev-marked entries | 27 | 27 |
+
+Both archives include the original MIT LICENSE (same content after CRLF normalization),
+CycloneDX inventory, review report, aggregated notices and identical Angular
+extracted license files. The added UIkit and font notice texts are present.
+The 277 earlier lockfile metadata gaps did not translate into undeclared licenses
+for installed entries in these builds. Missing package-root notices remain open;
+Angular's extracted list often contains a license identifier but no full notice
+for the affected packages. Non-dev entries include repeated Ledger errors and
+HID modules, as well as Transloco helpers, scanner and clipboard dependencies.
+These counts are lockfile paths rather than distinct shipped libraries.
+
+All applicable workflows on `fa15ea7` succeeded, including Linux and Windows
+package generation, native package installation/removal smokes on five Linux
+distributions, Merge gate, Linting, Angular 22 validation and validation-only
+Docker CI. Angular 21 and macOS release/notarization jobs were skipped. This
+does not establish licensing of the final installers, AppImage or Docker base image.
+
+**Material copyleft review — publication blocker.** The installed manifest and
+Angular extracted license list identify `nanocurrency@2.5.0` as GPL-3.0
+([npm registry](https://www.npmjs.com/package/nanocurrency/v/2.5.0)).
+By contrast, `nanocurrency-web@2.0.0` is reported MIT. The former is a direct
+dependency and is imported by `src/app/services/util.service.ts` for Nano data
+validation, including work validation. It is also referenced by `src/assets/lib/cpupow.js`.
+Disabling selected local PoW features does not establish that the dependency is
+absent from distributed renderer code. The GNU GPL text is included in the desktop
+aggregated notices, but that alone does not establish compliance with distribution
+conditions. Assess the actual combined work and corresponding source obligations
+under GPLv3 sections 1, 5 and 6 ([license text](https://gcc.gnu.org/onlinedocs/libstdc%2B%2B/manual/appendix_gpl.html)).
+Keep the inherited MIT copyright and license; do not claim that all combined
+distributions are MIT-only. Before any new release, establish a documented
+distribution approach consistent with applicable GPL terms and corresponding
+source, or evaluate replacement of the dependency with a compatible alternative
+through a separately tested cryptographic migration. Review earlier affected
+releases as well; do not silently relabel or delete them. No change of project
+license or cryptographic functionality is authorized by this audit.
+Other items include CC-BY-4.0 caniuse-lite and dev-marked MPL-2.0 lightningcss;
+check actual redistribution rather than inferring obligations solely from installation.
+
 ## Regulatory references (reviewed 2026-12-27)
 
 - [MIT license](https://opensource.org/license/mit)
