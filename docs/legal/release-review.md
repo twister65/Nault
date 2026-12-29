@@ -281,16 +281,86 @@ The operator confirmed the PWA and Twister32 services are entirely free and not 
 | --- | --- | --- |
 | Twister32 RPC/WebSocket/PoW | Source connection metadata, requested public account addresses, block/hash/work inputs, published signed blocks; provide requested network functionality. | Legitimate interest in operating the requested free service, subject to necessity and balancing. |
 | Security and operations | Minimized HTTP metadata, source IP and security events; node and work diagnostics; prevent abuse, detect incidents, maintain availability. | Legitimate interest in network security, subject to proportionality and balancing; distinguish routine logs from incident evidence. |
-| Optional PWA Web Push | Browser subscription endpoint and encryption keys, selected public accounts, preferences, management-token hash, notification and deduplication history; deliver chosen notifications. | Freely given, specific, informed and revocable consent; verify opt-in/withdrawal and deletion behavior. |
+| Optional PWA Web Push | Browser subscription endpoint and encryption keys, selected public accounts, preferences, management-token hash, notification and deduplication history; deliver chosen notifications. | Freely given, specific, informed and revocable consent; the maintainer confirmed the prior activation/withdrawal and SQLite deletion validation. Review the final consent wording. |
 | Privacy/security enquiries | Contact address and message content voluntarily submitted to the operator; respond to requests and investigate reports. | Determine appropriate basis and retention according to the purpose, including statutory obligations for rights requests. |
 
 Source review (separate [Web Push backend repository](https://github.com/twister65/nault-web-push-backend), `backend/subscriptions.py`, `backend/delivery.py`, `docs/schema.md`): subscription ciphertext is protected with AES-GCM; tokens are hashed; account associations and operational records are stored in SQLite. Revocation deletes subscriptions with foreign-key cascades. Expired push endpoints can be removed after provider responses. Delivery TTL is 86,400 seconds (24 hours), **not** a database retention limit. Schema v5 ([backend PR #9](https://github.com/twister65/nault-web-push-backend/pull/9)) was deployed and verified on 29 December 2026; the historical records now have a finite cutoff distinct from active consent and necessary deduplication state. See the acceptance evidence below. Do not equate revocation with removal from the preceding backup before replacement. No raw subscription data was inspected.
 
-### External recipients and transfers
+### Legitimate-interest assessment — 29 December 2026 (proposed for operator review)
 
-The shipped Nano node catalog (`src/assets/nodes.json`) includes Rainstorm City, NanOslo, SomeNano, Twister32 RsNano and Nano.to. Random selection/failover and user-configured endpoints may send requests directly from the client to providers outside Twister32's infrastructure. Do not infer geographical processing location from domain names. Public provider notices: [Nano.to](https://rpc.nano.to/privacy) (identifies a US operator), [CoinGecko](https://www.coingecko.com/en/privacy), [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Representative directory, endpoint and provider privacy terms must be rechecked for the actual release. Unverified providers remain open review items.
+Method: [CNIL legitimate interest guidance](https://www.cnil.fr/fr/les-bases-legales/interet-legitime)
+and GDPR Article 6(1)(f), recital 47. Assess purpose, necessity and the balance
+with individuals' rights for each processing activity; a legitimate purpose alone
+does not establish the legal basis. The operator approved the proposed legal-basis
+policy on 29 December; the following documented assessment is submitted for review.
 
-The Web Push backend allows a restricted set of browser push service endpoints. It sends encrypted notification content to the browser-selected service over HTTPS; the service necessarily receives delivery metadata and endpoint identifiers. The exact providers, their privacy terms, controller/processor roles, location, contracts and applicable international-transfer safeguards remain to be reviewed before approval. The operator's sole log access and French hosting do not rule out third-party processing. Document those roles and any GDPR Chapter V mechanism before approval. Check email/contact and infrastructure dependencies too.
+| Activity | Purpose and necessity | Effects on individuals, safeguards and proposed conclusion |
+| --- | --- | --- |
+| Twister32 RPC, WebSocket and PoW | Enable user-requested balance and blockchain queries, public block notifications, signed-block submission and work generation. Connection details and protocol inputs are needed to route or answer requests; persistent storage of routine request contents is not needed for this purpose. | Public account identifiers may become personal data when linked to a client IP or other identifiers. Users reasonably expect the requested network operation, not profiling or commercial reuse. Signing stays client-side; RPC request logging is disabled, ordinary HTTP log fields minimized, and diagnostic retention is limited by the configured policy. On these conditions the service interest is provisionally proportionate; avoid additional tracking, limit data collection to what each operation needs and respect objections under Article 21. |
+| Security and availability | Detect abuse, enforce HTTP and WAF protections, diagnose failures and investigate incidents; retaining limited IP, transaction and event metadata for security can be necessary even when routine request-body logging is not. | Risks include linking clients to transactions, residual sensitive diagnostic content and retention beyond necessity. Use restricted access (operator only), relevant-only audit parts, field minimization and masking, configured rotation and USB log exclusions; distinguish routine retention from specifically justified incident evidence. The proposed balance favours limited defensive processing, not blanket storage of requests or indefinite logs. Verify residual fields and actual deletion over time. |
+| Optional Web Push | Deliver only the notification types selected by the user. This is separate from operation of the wallet and is not necessary to use it. | Do not rely on the general service interest for optional notifications. Use revocable consent (Article 6(1)(a)), browser permission and application settings; the maintainer confirmed the prior SQLite unsubscribe/deletion validation on 29 December. Retention and deduplication are described below. Keep the ability to withdraw without affecting core wallet use. |
+| Privacy/security enquiries | Respond to voluntarily submitted reports and requests, using only the necessary contact and message details. | For statutory data-subject requests, assess the applicable legal obligation; for voluntary security reports, assess legitimate interest in incident handling. Restrict access, retain only as needed for response or justified evidence; the mailbox retention and provider arrangements still need confirmation. |
+
+These are purpose-limited assessments, not a blanket legal approval. There is no
+advertising or commercial reuse according to the operator. Public blockchain data
+is not automatically anonymous; public blockchain publication is not controlled
+exclusively by Nault. Reassess the balance when processing changes, when diagnostic
+data exceeds the documented purpose, or when objections or incidents reveal risks.
+Document any exceptional retention decision and review whether less intrusive
+alternatives can provide equivalent protection.
+
+### External recipients and transfers — inventory and verification
+
+The shipped Nano node catalog (`src/assets/nodes.json`, reviewed at the current PR head)
+includes Rainstorm City, NanOslo, SomeNano, Twister32 RsNano and Nano.to. Random
+selection and failover can send requests to different nodes. A configured custom
+endpoint may introduce further recipients. Distinguish requests from the user's
+client from server-side disclosures; do not infer geographical processing location
+from domain names or assume that a selectable node is the publisher's processor.
+
+| Flow / recipient category | Data and control | Status and remaining verification |
+| --- | --- | --- |
+| Twister32 services (Debian-salon, France) | Requested Nano RPC, WebSocket, PoW and Web Push registration; minimized security/diagnostic data, SQLite subscription state. The publisher confirms operation and sole log access. | Local hosting and USB backup confirmed. No external logging or backup provider reported. This does not establish that all outbound traffic stays in France. |
+| Public or custom Nano nodes and the Nano network | Client requests may contain source IP, public account/block identifiers and signed transactions. Broadcast blocks become public network data. | Independent operation is plausible but roles and terms must be verified, including automatic failover. The reviewed Nano.to privacy URL currently returns an RPC service overview, not a usable privacy policy; other external node operators' terms and processing locations are not established. |
+| Browser-selected push delivery service | Twister32 sends encrypted payloads over HTTPS using an opaque subscription endpoint. The recipient can handle delivery metadata, timestamps and endpoint identifiers even without plaintext notification content. | The backend allowlist in `backend/subscriptions.py` confirms four endpoint families; a permitted family is not evidence that it is currently used, nor proof of a contractual relationship. The browser/platform chooses the actual service. Verify controller/processor role and whether international transfers occur for each supported route. |
+| Other optional services / external distribution | Market-data lookups, representative directory, release delivery and independent hosting can involve client network metadata; email enquiries include the user's contact and message. | Check actual shipped endpoints, provider privacy terms, email hosting and distribution arrangements. Developer, CI and Vercel testing must not be confused with the Debian-salon production service. |
+
+Provider source review (29 December 2026): the public
+[cloud messaging privacy documentation](https://firebase.google.com/support/privacy)
+describes potentially global processing where no location option applies; the
+[browser Web Push help](https://support.mozilla.org/fr/kb/notifications-web-push-firefox)
+describes identifiers used for delivery, and on some platforms another messaging
+service is involved. General [platform privacy information](https://www.apple.com/legal/privacy/)
+and [desktop platform privacy information](https://privacy.microsoft.com/privacystatement)
+are starting points, not proof of the conditions of this particular Web Push
+deployment. The first platform policy required JavaScript to display its full text
+during review. [Market-data privacy](https://www.coingecko.com/en/privacy) and
+[release hosting privacy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
+are also relevant where these services are actually used. Do not list brands in the
+user-facing Web Push paragraph; it describes the browser's push service generically.
+The provider-specific inventory must still be maintained for accountability.
+
+**Transfer assessment.** Under the [EDPB Guidelines 05/2021](https://www.edpb.europa.eu/system/files/documents/2023-02/edpb_guidelines_05-2021_interplay_between_the_application_of_art3-chapter_v_of_the_gdpr_v2_en_0.pdf),
+a Chapter V transfer requires, among other conditions, an exporter subject to the
+GDPR making data available to another entity in a third country. Direct requests
+by a user and server-side disclosure must be assessed separately; browser selection
+does not itself establish that the latter is exempt. For each actual route record:
+
+- recipient and role (independent controller or processor; Article 28 arrangements
+  where applicable), data and purpose;
+- processing/support locations and onward disclosures;
+- where Chapter V applies, the relevant adequacy decision (Article 45), or
+  applicable Article 46 safeguards and any required transfer assessment and
+  supplementary measures; verify their actual applicability rather than assuming
+  that a public privacy policy or transport encryption establishes compliance.
+
+See [CNIL guidance on identifying transfers](https://www.cnil.fr/fr/responsables-de-traitement-comment-identifier-et-traiter-des-transferts-de-donnees-hors-ue).
+No claim is made that data never leaves the EEA or that a transfer mechanism
+has already been established. The exact recipient roles, locations and contractual
+or other applicable safeguards remain a publication blocker; obtain operator
+confirmation about accounts/agreements, mail hosting and any other external
+infrastructure, and review the actual routes. Do not export subscription endpoints
+or raw personal data to perform this review.
 
 ### Preliminary regulatory scope
 
@@ -300,7 +370,9 @@ The Web Push backend allows a restricted set of browser push service endpoints. 
 
 The first scheduled cleanup/backup runs are verified. Final legal and retention approval remains open; draft translations were extended with the Web Push disclosure, pending human review. The release guard must not be bypassed.
 
-The operator approved the proposed legitimate-interest and revocable-consent policy on 29 December 2026. A documented balancing assessment and consent/withdrawal verification remain necessary. ### Web Push SQLite retention — deployment acceptance, 29 December 2026
+The operator approved the proposed legitimate-interest and revocable-consent policy on 29 December 2026. The documented balancing assessment above is pending operator review. Prior consent/withdrawal and SQLite deletion validation was confirmed by the operator. Recipient roles and transfer safeguards remain open.
+
+### Web Push SQLite retention — deployment acceptance, 29 December 2026
 
 The operator expressly approved the following service policy and its deployment.
 The 180-day period is a service-specific retention decision, not a statutory
