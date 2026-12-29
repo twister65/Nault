@@ -235,3 +235,14 @@ test('versioned PWA icon URLs preserve identity and match the approved artwork',
       fs.readFileSync(path.join(directory, 'android-chrome-' + size + 'x' + size + '.png')));
   }
 });
+
+test('navigation footer links to the official PWA with the shared transparent icon', () => {
+  const shell = read('src/app/app.component.html');
+  const link = shell.match(/<a class="app-brand" href="([^"]+)" target="_blank" rel="noopener noreferrer">([\s\S]*?)<\/a>/);
+  assert.ok(link);
+  assert.equal(new URL(link[1]).href, 'https://twister32.changeip.org/');
+  const manifest = json('src/assets/favicon/site.webmanifest');
+  const icon = 'assets/favicon/' + manifest.icons.find(x => x.sizes === '192x192').src;
+  assert.ok(link[2].includes('src="' + icon + '"'));
+  assert.match(link[2], /<img[^>]*alt=""[^>]*>\s*<span>Nault by Twister<\/span>/);
+});
