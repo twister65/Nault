@@ -205,8 +205,12 @@ input[type=number] {
 			}
 
 			> .app-name {
-				font-size: 22px;
+				font-size: clamp(16px, 5vw, 22px);
 				font-weight: 600;
+				min-width: 0;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
 				margin-top: -1px;
 			}
 		}

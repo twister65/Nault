@@ -21,7 +21,7 @@ trap 'rm -rf "$tmp"' EXIT
 dpkg-deb -x "$deb" "$tmp/deb"
 desktop_file="$tmp/deb/usr/share/applications/cc.nault.desktop"
 test -s "$desktop_file"
-grep -qx 'Name=Nault' "$desktop_file"
+grep -qx 'Name=Nault by Twister' "$desktop_file"
 grep -Eq '^Exec=.*nault([[:space:]]|$)' "$desktop_file"
 grep -Eq '^Icon=[^[:space:]]+' "$desktop_file"
 grep -Eq '^Categories=.*Office' "$desktop_file"

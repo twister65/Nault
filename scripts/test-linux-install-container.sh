@@ -64,7 +64,7 @@ grep -Fq '<launchable type="desktop-id">cc.nault.desktop</launchable>' "$metainf
 desktop=/usr/share/applications/cc.nault.desktop
 test -s "$desktop"
 desktop-file-validate "$desktop"
-grep -qx 'Name=Nault' "$desktop"
+grep -qx 'Name=Nault by Twister' "$desktop"
 grep -Eq '^Exec=.*nault([[:space:]]|$)' "$desktop"
 grep -Eq '^Icon=[^[:space:]]+' "$desktop"
 grep -Eq '^Categories=.*Office' "$desktop"

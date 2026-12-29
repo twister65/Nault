@@ -10,7 +10,7 @@ test('Nault release includes distro-native Linux formats and menu metadata', () 
   assert.equal(p.desktopName, 'cc.nault.desktop');
   assert.equal(p.build.linux.syncDesktopName, true);
   assert.equal(p.build.linux.executableName, 'nault');
-  assert.equal(p.build.linux.desktop.entry.Name, 'Nault');
+  assert.equal(p.build.linux.desktop.entry.Name, 'Nault by Twister');
   assert.match(p.build.linux.category, /Office/);
   assert.ok(fs.statSync('desktop-app/assets/linux/256x256.png').size > 0);
 });
