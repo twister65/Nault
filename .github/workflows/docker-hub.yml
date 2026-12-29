@@ -50,6 +50,19 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:8080/configure-app \
             --output /tmp/nault-route.html
           cmp /tmp/nault-index.html /tmp/nault-route.html
+          # Verify the actual runtime image serves the original and vendored license files.
+          curl --fail --silent --show-error http://127.0.0.1:8080/assets/legal/LICENSE --output /tmp/nault-license
+          cmp LICENSE /tmp/nault-license
+          for file in VENDORED-NOTICES.txt UIkit-3.9.4-LICENSE.txt Montserrat-7.200-OFL.txt Apache-2.0.txt; do
+            curl --fail --silent --show-error "http://127.0.0.1:8080/assets/legal/third-party/$file" --output /tmp/nault-license
+            cmp "src/assets/legal/third-party/$file" /tmp/nault-license
+          done
+          curl --fail --silent --show-error http://127.0.0.1:8080/3rdpartylicenses.txt --output /tmp/nault-angular-licenses
+          test -s /tmp/nault-angular-licenses
+          if cmp -s /tmp/nault-index.html /tmp/nault-angular-licenses; then
+            echo "Missing Angular extracted license file (SPA fallback returned)"
+            exit 1
+          fi
           python3 - <<'PY'
           from html.parser import HTMLParser
           from urllib.request import urlopen

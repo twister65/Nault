@@ -27,6 +27,10 @@ test('collects installed package notices, preserves the root license and reports
   write('docs/legal/release-review.md', 'review');
   write('src/assets/lib/base/DOMPURIFY-LICENSE', 'DOMPurify notice');
   write('src/assets/nano-community-representatives-LICENSE.txt', 'Directory notice');
+  write('src/assets/legal/third-party/VENDORED-NOTICES.txt', 'Vendored attribution');
+  write('src/assets/legal/third-party/UIkit-3.9.4-LICENSE.txt', 'UIkit MIT');
+  write('src/assets/legal/third-party/Montserrat-7.200-OFL.txt', 'Montserrat OFL');
+  write('src/assets/legal/third-party/Apache-2.0.txt', 'Apache font license');
   write('dist/3rdpartylicenses.txt', 'Angular license');
   write('node_modules/example/package.json', {name:'example', version:'1.0.0', license:'MIT'});
   write('node_modules/example/LICENSE-MIT', 'preserve exact license');
@@ -39,7 +43,7 @@ test('collects installed package notices, preserves the root license and reports
   const read = file => fs.readFileSync(path.join(root, 'dist/legal', file), 'utf8');
   assert.equal(read('LICENSE'), 'original MIT copyright');
   const notice = read('THIRD-PARTY-NOTICES.txt');
-  for (const phrase of ['preserve exact license','preserve attribution','Angular license','DOMPurify notice','Directory notice']) {
+  for (const phrase of ['preserve exact license','preserve attribution','Angular license','DOMPurify notice','Directory notice','Vendored attribution','UIkit MIT','Montserrat OFL','Apache font license']) {
     assert.ok(notice.includes(phrase));
   }
   const sbom = JSON.parse(read('SBOM.cdx.json'));
@@ -174,4 +178,15 @@ test('contact correspondence retention is disclosed separately from Web Push his
   }
   assert.match(notices.languages.find(x => x.lang === 'fr').sections[4].body, /courriels.*180 jours après leur clôture.*obligation légale.*incident de sécurité non résolu/);
   assert.match(notices.languages.find(x => x.lang === 'en').sections[4].body, /Email correspondence.*180 days after closure.*legal obligation.*unresolved security incident/);
+});
+
+test('all production renderers include root and vendored legal assets', () => {
+  const project = require('../angular.json').projects.nault.architect.build;
+  for (const assets of [project.options.assets, project.configurations['macos-remote-pow'].assets]) {
+    assert.ok(assets.some(a => a && a.glob === 'LICENSE' && a.input === '.' && a.output === 'assets/legal'));
+    assert.ok(assets.some(a => a === 'src/assets' || (a.input === 'src/assets' && a.output === 'assets')));
+  }
+  for (const file of ['VENDORED-NOTICES.txt', 'UIkit-3.9.4-LICENSE.txt', 'Montserrat-7.200-OFL.txt', 'Apache-2.0.txt']) {
+    assert.ok(fs.readFileSync(path.join(__dirname, '../src/assets/legal/third-party', file), 'utf8').trim());
+  }
 });

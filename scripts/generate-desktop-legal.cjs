@@ -82,7 +82,14 @@ function generateDesktopLegal(projectRoot = root, dist = path.join(projectRoot, 
   fs.copyFileSync(path.join(projectRoot, 'LICENSE'), path.join(output, 'LICENSE'));
   fs.copyFileSync(path.join(projectRoot, 'src/assets/legal/notices.json'), path.join(output, 'notices.json'));
   fs.copyFileSync(path.join(projectRoot, 'docs/legal/release-review.md'), path.join(output, 'REVIEW.md'));
-  for (const asset of ['src/assets/lib/base/DOMPURIFY-LICENSE', 'src/assets/nano-community-representatives-LICENSE.txt']) {
+  for (const asset of [
+    'src/assets/lib/base/DOMPURIFY-LICENSE',
+    'src/assets/nano-community-representatives-LICENSE.txt',
+    'src/assets/legal/third-party/VENDORED-NOTICES.txt',
+    'src/assets/legal/third-party/UIkit-3.9.4-LICENSE.txt',
+    'src/assets/legal/third-party/Montserrat-7.200-OFL.txt',
+    'src/assets/legal/third-party/Apache-2.0.txt',
+  ]) {
     notices.push('\n=== Vendored asset notice: ' + asset + ' ===', fs.readFileSync(path.join(projectRoot, asset), 'utf8'));
   }
   const angularLicenses = path.join(dist, '3rdpartylicenses.txt');

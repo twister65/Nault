@@ -1,0 +1,32 @@
+Third-party asset notices — Nault by Twister
+These notices supplement, not replace, other notices in the application and its dependencies.
+
+UIkit 3.9.4
+Distributed JS/CSS headers: (c) 2014 - 2021 YOOtheme; MIT.
+Exact upstream tag license: UIkit-3.9.4-LICENSE.txt
+Source: https://github.com/uikit/uikit/blob/v3.9.4/LICENSE.md
+
+Montserrat (v15 file naming; embedded font version 7.200)
+Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
+SIL Open Font License 1.1: Montserrat-7.200-OFL.txt
+Source: https://github.com/JulietaUla/Montserrat/blob/v7.200/OFL.txt
+
+Open Sans (v20 file naming; embedded font version 1.10)
+Digitized data copyright © 2010-2011, Google Corporation.
+Apache License 2.0: Apache-2.0.txt
+
+Roboto Mono (v13 file naming; embedded font version 3.000)
+Copyright 2015 The Roboto Mono Project Authors (https://github.com/googlefonts/robotomono)
+Apache License 2.0: Apache-2.0.txt
+
+All seven TTF, seven WOFF and seven WOFF2 assets were inspected for embedded version,
+copyright and license URL. Historical Open Sans and Roboto Mono use Apache 2.0,
+not the license of a newer font release. EOT/SVG conversion provenance and any
+upstream NOTICE accompanying those particular font versions still require review.
+Apache text source: https://github.com/spdx/license-list-data/blob/v3.26.0/text/Apache-2.0.txt
+
+DOMPurify 3.4.17: see assets/lib/base/DOMPURIFY-LICENSE (verified identical
+to the upstream 3.4.17 LICENSE). Review bundled helper attributions separately.
+Representative alias dataset: see assets/nano-community-representatives-LICENSE.txt.
+
+These files do not establish complete licensing of all bundled components.

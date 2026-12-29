@@ -68,6 +68,18 @@ jobs:
         run: node scripts/test-build-dependencies.cjs
       - name: Build Desktop renderer and main process
         run: npm run desktop:build
+      - name: Preserve generated legal inventory for review
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-legal-inventory-${{ matrix.os }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            dist/legal/LICENSE
+            dist/legal/THIRD-PARTY-NOTICES.txt
+            dist/legal/SBOM.cdx.json
+            dist/legal/license-review.json
+            dist/3rdpartylicenses.txt
       - name: Verify Windows remote-only PoW renderer
         if: runner.os == 'Windows'
         run: node scripts/check-remote-pow-build.cjs dist

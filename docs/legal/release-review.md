@@ -249,15 +249,34 @@ notices, and platform-specific dependencies. In particular inspect:
 | Source | Evidence / action |
 | --- | --- |
 | Root Nault MIT | Preserve the original LICENSE and copyright unchanged. |
-| DOMPurify | Existing src/assets/lib/base/DOMPURIFY-LICENSE; check bundled version. |
+| DOMPurify | Bundled header identifies 3.4.17; existing src/assets/lib/base/DOMPURIFY-LICENSE byte-for-text matches upstream 3.4.17 LICENSE. Review separate bundled helper attributions. |
 | Nano community representative directory | Existing src/assets/nano-community-representatives-LICENSE.txt. |
-| UIkit 3.9.4 vendored JS/CSS | Header identifies YOOtheme and MIT; obtain exact license text. |
+| UIkit 3.9.4 vendored JS/CSS | Header identifies YOOtheme and MIT; exact upstream v3.9.4 LICENSE.md added. |
 | TweetNaCl vendored JS | Source header identifies public-domain port; check all modifications. |
 | BLAKE.js, nanoidenticons | Identify exact upstream/version and required notices. |
-| Montserrat v15, Open Sans v20, Roboto Mono v13 | Verify metadata and corresponding historical license texts of exact font binaries; do not assume current upstream license applies. |
+| Montserrat v15, Open Sans v20, Roboto Mono v13 | All 21 TTF/WOFF/WOFF2 files inspected: Montserrat embedded 7.200 (OFL 1.1), Open Sans 1.10 (Apache-2.0), Roboto Mono 3.000 (Apache-2.0). Exact Montserrat tag license and Apache 2.0 text included with embedded copyright notices. EOT/SVG derivatives and any additional historical NOTICE remain to review. |
 | PoW scripts/WASM and MuSig | Verify provenance and notices per build profile. Remote-only releases omit specified local PoW assets. |
 | Ledger/HID/USB and native Electron modules | Review bundled native library licenses and any redistribution/source obligations. |
 | Logos, icons, badges and other artwork | Review origin, license, attribution and trademark usage. |
+
+### License evidence — 29 December 2026
+
+At commit `c3a4838`, package-lock has 1,179 non-root entries:
+831 dev-marked, 347 neither dev-marked nor optional, and one optional-only.
+277 have no license field (83 dev, 193 non-dev/non-optional, one optional).
+This is a metadata gap, not evidence that these packages are unlicensed or all shipped.
+The installed manifests and license texts must be reviewed as well as native binaries.
+The root MIT license and original copyright remain unchanged.
+
+The UIkit tag license, Montserrat tag OFL text, Apache 2.0 text and matching
+historical font copyright notices are now included in `assets/legal/third-party`
+for both renderers, including the Docker PWA build; Angular also copies the root
+MIT license to `assets/legal/LICENSE`. The desktop generator aggregates these texts.
+The Windows/Linux package CI now retains the generated legal inventory as a separate
+review artifact, including Angular's extracted licenses and unresolved report.
+The records are build-time evidence, not proof of final packaged contents. Review
+actual installed dependency reports and final package contents before release.
+Linux packaging checks now compare actual DEB legal resources against generated files and check RPM/Pacman legal-resource manifest entries. The actual AppImage content still requires review. Docker smoke validation now checks that the image serves the exact root and vendored license texts and a non-fallback Angular extracted license file. Docker CI remains validation-only; its build record is not an image SBOM or a license audit. Docker publication remains a separate validation.
 
 ## Regulatory references (reviewed 2026-12-27)
 
