@@ -72,3 +72,26 @@ test('all supported locales display the new identity in About', () => {
   assert.equal(about.length, 14);
   for (const [, , label] of about) assert.ok(label.includes(brand), label);
 });
+
+
+test('wallet export labels and merchant branding reflect the display identity', () => {
+  const dir = path.join(root, 'src/assets/i18n');
+  for (const file of fs.readdirSync(dir).filter(file => file.endsWith('.json'))) {
+    const labels = json('src/assets/i18n/' + file);
+    const title = labels['ui-manage-wallet']['export-title'];
+    assert.ok(title.trim(), file);
+    assert.doesNotMatch(title, /Nault/i, file);
+  }
+  assert.equal(json('src/assets/i18n/fr.json')['ui-manage-wallet']['export-title'], 'Exporter le portefeuille');
+  assert.equal(json('src/assets/i18n/en.json')['ui-manage-wallet']['export-title'], 'Export wallet');
+  const merchant = read('src/app/components/receive/receive.component.html');
+  const manifest = json('src/assets/favicon/site.webmanifest');
+  const icon = 'assets/favicon/' + manifest.icons.find(x => x.sizes === '192x192').src;
+  assert.ok(merchant.includes('src="' + icon + '"'), 'Use the installed PWA icon in merchant mode');
+  assert.ok(read('src/index.html').includes('src="' + icon + '"'), 'Use the installed PWA icon on launch');
+  assert.match(merchant, /class="merchant-mode-logo" role="img" aria-label="Nault by Twister"/);
+  assert.match(merchant, /class="merchant-mode-brand-name">Nault<\/span>\s*<span class="merchant-mode-brand-subtitle">by Twister<\/span>/);
+  const styles = read('src/app/components/receive/receive.component.css');
+  assert.match(styles, /\.merchant-mode-wordmark\s*\{[^}]*flex-direction:\s*column/);
+  assert.doesNotMatch(read('src/less/components/dark-mode.less'), /\.merchant-mode-logo\s*\{[^}]*background:\s*url/);
+});

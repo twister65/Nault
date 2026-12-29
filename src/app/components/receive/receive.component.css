@@ -216,12 +216,40 @@
 }
 
 .merchant-mode-logo {
-    width: 200px;
-    height: 85px;
-    background: url('../../../assets/img/nault-logo.svg');
-    background-size: contain;
-    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 85px;
     flex-shrink: 0;
+    color: #1A202C;
+}
+
+.merchant-mode-logo-icon {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.merchant-mode-wordmark {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.merchant-mode-brand-name {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.01em;
+}
+
+.merchant-mode-brand-subtitle {
+    margin-top: 4px;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: #475569;
 }
 
 .merchant-mode-exit {

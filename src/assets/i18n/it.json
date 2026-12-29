@@ -25,7 +25,7 @@
     "reply": {
       "start": "Cosa vuoi fare?",
       "transfer": "Se hai ancora accesso, crea prima un backup. Altrimenti usa un backup esistente.",
-      "backup": "Chiudi la guida. Usa il codice QR per il trasferimento o il file per il backup offline. Entrambi sono cifrati con la password del portafoglio. Non condividerli. Gestisci Portafoglio → Esporta portafoglio Nault → Esporta come codice QR / Esporta come file",
+      "backup": "Chiudi la guida. Usa il codice QR per il trasferimento o il file per il backup offline. Entrambi sono cifrati con la password del portafoglio. Non condividerli. Gestisci Portafoglio → Esporta portafoglio → Esporta come codice QR / Esporta come file",
       "restore": "Prima di sostituire il portafoglio, assicurati di poterlo ripristinare. Quale backup hai?",
       "save": "Conserva il file cifrato offline e la password separatamente. Tieni il vecchio dispositivo finché non hai verificato gli indirizzi ripristinati.",
       "file": "Chiudi la guida. Nella configurazione del portafoglio importa il file e inserisci la password solo in Nault. Verifica gli indirizzi.",
@@ -985,7 +985,7 @@
     "backup-key": "Per eseguire il backup della chiave privata dell'account,",
     "click": "clicca qui",
     "copy-suffix": "per copiarlo negli appunti.",
-    "export-title": "Esporta portafoglio Nault",
+    "export-title": "Esporta portafoglio",
     "unlock-export": "Sblocca il portafoglio per utilizzare lo strumento di esportazione.",
     "export-intro": "Usa questo strumento per trasferire il tuo portafoglio su un altro dispositivo.",
     "export-encrypted": "I dati esportati vengono crittografati con la password del tuo portafoglio e possono essere importati in Nault su un altro dispositivo.",

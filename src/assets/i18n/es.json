@@ -25,7 +25,7 @@
     "reply": {
       "start": "¿Qué quieres hacer?",
       "transfer": "Si aún tienes acceso, crea una copia. Si no, usa una copia existente.",
-      "backup": "Cierra la guía. Usa el código QR para transferir la cartera o el archivo para guardarla sin conexión. Ambos se cifran con tu contraseña. No los compartas. Administrar cartera → Exportar cartera Nault → Exportar como código QR / Exportar como archivo",
+      "backup": "Cierra la guía. Usa el código QR para transferir la cartera o el archivo para guardarla sin conexión. Ambos se cifran con tu contraseña. No los compartas. Administrar cartera → Exportar cartera → Exportar como código QR / Exportar como archivo",
       "restore": "Antes de sustituir tu cartera, comprueba que puedes restaurarla. ¿Qué copia tienes?",
       "save": "Guarda el archivo cifrado sin conexión y la contraseña por separado. Conserva el dispositivo anterior hasta verificar las direcciones restauradas.",
       "file": "Cierra la guía. En Configurar cartera, importa el archivo e introduce su contraseña solo en Nault. Verifica las direcciones.",
@@ -931,7 +931,7 @@
     "backup-key": "Para guardar la clave privada de la cuenta,",
     "click": "haz clic aquí",
     "copy-suffix": "para copiarla al portapapeles.",
-    "export-title": "Exportar cartera Nault",
+    "export-title": "Exportar cartera",
     "unlock-export": "Desbloquea la cartera para usar la exportación.",
     "export-intro": "Usa esta herramienta para transferir la cartera a otro dispositivo.",
     "export-encrypted": "Los datos exportados se cifran con la contraseña de la cartera y se pueden importar en Nault desde otro dispositivo.",

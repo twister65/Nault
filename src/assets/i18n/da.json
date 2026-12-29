@@ -25,7 +25,7 @@
     "reply": {
       "start": "Hvad vil du gøre?",
       "transfer": "Har du stadig adgang, så lav en sikkerhedskopi først. Brug ellers en eksisterende kopi.",
-      "backup": "Luk guiden. Brug QR-koden til overførsel eller filen til en offline sikkerhedskopi. Begge er krypteret med tegnebogens adgangskode. Del dem ikke. Administrer tegnebog → Eksporter Nault tegnebog → Eksportér som QR-kode / Eksporter som fil",
+      "backup": "Luk guiden. Brug QR-koden til overførsel eller filen til en offline sikkerhedskopi. Begge er krypteret med tegnebogens adgangskode. Del dem ikke. Administrer tegnebog → Eksporter tegnebog → Eksportér som QR-kode / Eksporter som fil",
       "restore": "Kontrollér, at du kan gendanne tegnebogen, før du erstatter den. Hvilken kopi har du?",
       "save": "Gem den krypterede fil offline og adgangskoden separat. Behold den gamle enhed, indtil du har kontrolleret de gendannede adresser.",
       "file": "Luk guiden. Importér filen under opsætning af tegnebogen. Indtast kun adgangskoden i Nault. Kontrollér adresserne.",
@@ -985,7 +985,7 @@
     "backup-key": "For at sikkerhedskopiere kontoens private nøgle,",
     "click": "klik her",
     "copy-suffix": "for at kopiere det til udklipsholderen.",
-    "export-title": "Eksporter Nault tegnebog",
+    "export-title": "Eksporter tegnebog",
     "unlock-export": "Lås tegnebogen op for at bruge eksportværktøjet.",
     "export-intro": "Brug dette værktøj til at overføre din tegnebog til en anden enhed.",
     "export-encrypted": "De eksporterede data er krypteret med din tegnebogsadgangskode og kan importeres til Nault på en anden enhed.",

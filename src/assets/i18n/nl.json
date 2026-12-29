@@ -25,7 +25,7 @@
     "reply": {
       "start": "Wat wil je doen?",
       "transfer": "Maak eerst een back-up als je nog toegang hebt. Gebruik anders een bestaande back-up.",
-      "backup": "Sluit de gids. Gebruik de QR-code voor de overdracht of het bestand voor een offline back-up. Beide zijn versleuteld met je wachtwoord. Deel ze niet. Portemonnee beheren → Nault-portemonnee exporteren → Exporteren als QR-code / Exporteren als bestand",
+      "backup": "Sluit de gids. Gebruik de QR-code voor de overdracht of het bestand voor een offline back-up. Beide zijn versleuteld met je wachtwoord. Deel ze niet. Portemonnee beheren → Portemonnee exporteren → Exporteren als QR-code / Exporteren als bestand",
       "restore": "Controleer of je de huidige portemonnee kunt herstellen voordat je deze vervangt. Welke back-up heb je?",
       "save": "Bewaar het versleutelde bestand offline en het wachtwoord apart. Bewaar je oude apparaat tot je de herstelde adressen hebt gecontroleerd.",
       "file": "Sluit de gids. Importeer het bestand bij het instellen van de portemonnee en voer het wachtwoord alleen in Nault in. Controleer de adressen.",
@@ -985,7 +985,7 @@
     "backup-key": "Om een back-up te maken van de privésleutel van het account,",
     "click": "klik hier",
     "copy-suffix": "om het naar het klembord te kopiëren.",
-    "export-title": "Nault-portemonnee exporteren",
+    "export-title": "Portemonnee exporteren",
     "unlock-export": "Ontgrendel portemonnee om de exporttool te gebruiken.",
     "export-intro": "Gebruik deze tool om uw portemonnee naar een ander apparaat over te zetten.",
     "export-encrypted": "De geëxporteerde gegevens zijn gecodeerd met uw portemonneewachtwoord en kunnen op een ander apparaat in Nault worden geïmporteerd.",
