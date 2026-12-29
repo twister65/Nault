@@ -166,3 +166,12 @@ test('operator-approved legal bases are recorded', () => {
   assert.match(en, /legitimate interests.*revocable consent.*legal obligations/);
   assert.match(fr, /intérêt légitime.*consentement révocable.*obligations légales/);
 });
+
+test('contact correspondence retention is disclosed separately from Web Push history', () => {
+  assert.match(notices.twister32.retention, /maximum 180 days after request closure/);
+  for (const locale of notices.languages) {
+    assert.ok(locale.sections[4].body.split('180').length >= 4, locale.lang);
+  }
+  assert.match(notices.languages.find(x => x.lang === 'fr').sections[4].body, /courriels.*180 jours après leur clôture.*obligation légale.*incident de sécurité non résolu/);
+  assert.match(notices.languages.find(x => x.lang === 'en').sections[4].body, /Email correspondence.*180 days after closure.*legal obligation.*unresolved security incident/);
+});
