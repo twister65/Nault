@@ -184,24 +184,29 @@ The API contract must be implemented before activating any subscription: dedicat
 The browser chooses its push endpoint. The server must validate the HTTPS origin against an explicit provider allowlist at enrollment and again before delivery; retain path, key, DNS/public-address, TLS, port and redirect protections. For Apple, allow verified `*.push.apple.com` hosts using a DNS-label boundary (not substring matching); for Google retain `fcm.googleapis.com`; for Mozilla verify `updates.push.services.mozilla.com`; for Edge use a narrowly validated Microsoft WNS endpoint rule (observed in staging); review the exact production allowlist before promotion. Reject arbitrary hosts, private/reserved addresses, credentials, fragments and non-HTTPS/non-443 destinations. Compute the VAPID audience from the validated endpoint origin, never a fixed FCM audience, and sign independently per origin. Keep the same VAPID keypair and SQLite subscriptions. Use a fresh signed request when needed, never forward authorization across redirects. Test the provider allowlist, DNS checks, VAPID audiences, delivery status handling and iOS notification tap routing before rollout. Apple's guide: https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers . Existing Android notifications must be regression-tested. Staging delivery has been observed with FCM, Mozilla Autopush and Microsoft WNS. An incoming Apple Web Push alert was reported on a real iPhone on 30 November 2026; outgoing and release alerts on iPhone, iPadOS and iOS notification tap routing remain unverified. The maintainer confirmed macOS notification delivery on 29 December 2026; browser, specific notification categories and tap routing were not specified. A staging test is not proof that production has the same implementation.
 
 
-## Observed staging validation — 29 November 2026
+## Observed Web Push validation — 29 November to 29 December 2026
 
-| Platform / browser | Incoming | Outgoing | PWA update | Notes |
+The table combines the original staging observations with later maintainer confirmations.
+"Tested" records a test, not a guarantee of delivery in every configuration.
+"Not separately recorded" means the available records do not specify the individual
+notification category; it does not mean that no test was performed.
+
+| Platform / browser | Incoming | Outgoing | Update notification | Notes |
 | --- | --- | --- | --- | --- |
 | Android / Chrome | Tested | Tested | Tested | FCM; audible incoming alert while locked, visible after unlocking; no lock-screen visual alert observed |
 | Android / Firefox | Tested | Tested | Tested | Autopush; tap may open a browser tab |
 | ChromeOS / Chrome | Tested | Tested | Tested | FCM |
 | Ubuntu / Chrome | Tested | Tested | Tested | FCM |
 | Windows 11 / Edge | Tested | Tested | Tested | WNS; tap opens installed PWA |
-| Windows 11 / Firefox | Tested | Tested | Tested | Autopush; intermittent when PWA closed; opening it allows delivery; tap may open browser |
-| Windows 11 / Chrome | Tested | Not tested | Not tested | FCM |
-| iOS / iPhone | Tested | Not tested | Not tested | Audible incoming alert while locked; visible after unlocking. PWA update and setup guide observed separately; lock-screen visual alert and tap routing not verified |
-| iPadOS | Not tested | Not tested | Not tested | Real-device delivery unverified |
-| macOS | Not specified | Not specified | Not specified | Notification delivery confirmed by the maintainer on 29 December 2026; browser and individual categories not specified |
+| Windows 11 / Firefox | Tested | Tested | Tested | Autopush; intermittent delivery was observed earlier, and subsequent delivery with Firefox/PWA closed was confirmed; notifications remained in the Windows notification center; tap may open the browser |
+| Windows 11 / Chrome | Tested | Tested (maintainer confirmation) | Tested (maintainer confirmation) | FCM; maintainer confirmed the earlier Windows 11 Chrome validation on 29 December 2026; separate category-level outcomes were not recovered from the original records |
+| iOS / iPhone | Tested | Not separately recorded | Not separately recorded | Audible incoming alert while locked; visible after unlocking. PWA update and setup guide observed separately; lock-screen visual alert and tap routing not verified |
+| iPadOS | Not separately recorded | Not separately recorded | Not separately recorded | No real-device delivery confirmation in the available records |
+| macOS | Not separately recorded | Not separately recorded | Not separately recorded | Notification delivery confirmed by the maintainer on 29 December 2026; browser and individual categories not specified |
 
 The Android and iPhone observations dated 30 November 2026 distinguish background delivery from visual presentation: an incoming alert sounded while locked and was visible after unlocking, but no visual lock-screen alert was observed. OS/browser permissions, privacy settings and power management may affect presentation; Web Push cannot force screen wake or lock-screen display.
 
-These are observed functional results, not exhaustive acceptance or guaranteed delivery. Update alerts were observed to result in successful PWA updates after tapping. Do not rely on Web Push as the sole security alert mechanism. Keep Windows Firefox's closed-PWA limitation visible and do not generalize Chrome Windows incoming tests to other alert types.
+These are observed functional results, not exhaustive acceptance or guaranteed delivery. Update alerts were observed to result in successful PWA updates after tapping. Do not rely on Web Push as the sole security alert mechanism. The Windows Firefox closed-PWA limitation was an earlier observation, not a universal constraint. The maintainer subsequently confirmed delivery with the browser and PWA closed. Chrome on Windows 11 was also tested; do not infer missing individual logs or precise display behaviour from platform-level confirmation.
 
 The staging service reached its configured global subscription quota (5); increasing the staging-only systemd override to 20 permitted six simultaneous subscriptions (three FCM, two Autopush, one WNS). This is not a capacity benchmark or a recommendation to change production quotas blindly. Retain SQLite and measure contention, queue latency and delivery failures before changing storage.
 
