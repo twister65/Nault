@@ -99,12 +99,52 @@ test('all localized notices disclose the verified Web Push retention policy', ()
 });
 
 
+// Notices are prose: a URL may be followed by locale-specific punctuation.
+const noticeUrls = /https?:\/\/[^\s)；。]+/gu;
+
+function hasExpectedRepoUrl(publisher) {
+  return (publisher.match(noticeUrls) || []).some(candidate => {
+    try {
+      const parsed = new URL(candidate.replace(/;$/, ''));
+      const normalizedPath = parsed.pathname.endsWith('/') ? parsed.pathname.slice(0, -1) : parsed.pathname;
+      return parsed.protocol === 'https:' && parsed.hostname === 'github.com'
+        && parsed.port === '' && parsed.username === '' && parsed.password === ''
+        && parsed.search === '' && parsed.hash === ''
+        && normalizedPath === '/twister65/Nault';
+    } catch {
+      return false;
+    }
+  });
+}
+
+test('repository URL validation checks the actual protocol, host and path', () => {
+  for (const text of [
+    'https://github.com/twister65/Nault',
+    'https://github.com/twister65/Nault/;',
+    'https://github.com/twister65/Nault；官方分发渠道',
+  ]) {
+    assert.ok(hasExpectedRepoUrl(text), text);
+  }
+  for (const text of [
+    'https://example.invalid/https://github.com/twister65/Nault',
+    'https://github.com.example.invalid/twister65/Nault',
+    'https://github.com@evil.example/twister65/Nault',
+    'https://evil.example/?next=https://github.com/twister65/Nault',
+    'http://github.com/twister65/Nault',
+    'https://github.com:1234/twister65/Nault',
+    'https://github.com/twister65/Nault-other',
+    'https://github.com/twister65/Nault?next=evil',
+  ]) {
+    assert.equal(hasExpectedRepoUrl(text), false, text);
+  }
+});
+
 test('all localized notices identify the fork and describe compatible Web Push browsers', () => {
   for (const locale of notices.languages) {
     const publisher = locale.sections[0].body;
     assert.ok(publisher.startsWith('Nault by Twister'), locale.lang);
-    assert.match(publisher.replaceAll('Nault by Twister', '').replaceAll('https://github.com/twister65/Nault', ''), /Nault/, 'Original project must be identified: ' + locale.lang);
-    assert.ok(publisher.includes('https://github.com/twister65/Nault'), locale.lang);
+    assert.match(publisher.replaceAll('Nault by Twister', '').replace(noticeUrls, ''), /Nault/, 'Original project must be identified: ' + locale.lang);
+    assert.ok(hasExpectedRepoUrl(publisher), locale.lang);
     for (const section of locale.sections.slice(1)) {
       assert.doesNotMatch(section.body.replaceAll('Nault by Twister', ''), /Nault/, 'Use fork name: ' + locale.lang);
     }
