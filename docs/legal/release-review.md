@@ -357,6 +357,8 @@ are also relevant where these services are actually used. Do not list brands in 
 user-facing Web Push paragraph; it describes the browser's push service generically.
 The provider-specific inventory must still be maintained for accountability.
 
+Additional source checks (29 December 2026): [Apple Web Push developer documentation](https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers) explicitly confirms standards-based VAPID and encrypted notifications without Apple Developer Program membership, consistent with the operator's reported configuration. Mozilla's Web Push documentation describes randomized delivery identifiers, up to 90 days of source IP retention within its own service, and an additional messaging provider for Android Firefox. Firebase's general privacy documentation permits global processing where location selection is unavailable; it does not establish that Twister32 is a Firebase customer or that any particular terms apply to standard browser push delivery. These are provider disclosures, not measured Twister32 retention or verified service-specific processing locations.
+
 **Transfer assessment.** Under the [EDPB Guidelines 05/2021](https://www.edpb.europa.eu/system/files/documents/2023-02/edpb_guidelines_05-2021_interplay_between_the_application_of_art3-chapter_v_of_the_gdpr_v2_en_0.pdf),
 a Chapter V transfer requires, among other conditions, an exporter subject to the
 GDPR making data available to another entity in a third country. Direct requests
@@ -372,6 +374,7 @@ does not itself establish that the latter is exempt. For each actual route recor
   that a public privacy policy or transport encryption establishes compliance.
 
 See [CNIL guidance on identifying transfers](https://www.cnil.fr/fr/responsables-de-traitement-comment-identifier-et-traiter-des-transferts-de-donnees-hors-ue).
+For a potential transfer to a US entity, the [EDPB business FAQ on the EU–US Data Privacy Framework](https://www.edpb.europa.eu/system/files/documents/2024-07/edpb_dpf_faq-for-businesses_en.pdf) requires verification of the actual importing legal entity, current certification in the [official participant register](https://www.dataprivacyframework.gov/list), and coverage of the specific data. A brand name or browser family does not identify the importing entity; neither a provider's privacy notice nor VAPID authentication alone establishes a Chapter V mechanism. No active certification or its applicability to a specific Twister32 route is asserted. If these conditions cannot be established, consider other applicable safeguards or suspend the affected route pending assessment. The optional consent to receive notifications is not treated as blanket consent to international transfers.
 No claim is made that data never leaves the EEA or that a transfer mechanism
 has already been established. The exact recipient roles, locations and contractual
 or other applicable safeguards remain a publication blocker. The backend uses standard
