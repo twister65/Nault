@@ -1,0 +1,53 @@
+# Platform appearance and installed icon upgrade — validation plan
+
+This draft follows branding PR #201, and must be validated after legal PR #202.
+It changes presentation only, not the wallet, permissions, service worker
+registration, notification subscription, desktop identifiers or update feeds.
+
+## Initial appearance proposal
+
+- Electron Linux: neutral opaque navigation, rounded active rows and clear focus.
+  Preserve the user's native window decoration (GNOME, KDE, Xfce and others).
+- Electron Windows: cool neutral navigation and a compact active-row treatment.
+  Preserve native title bar and menus; this is CSS, not native Mica or Acrylic.
+- Android installed PWA on phones and tablets: softly rounded navigation rows,
+  48 CSS pixel touch targets, responsive drawer, light/dark palettes. Browser
+  tabs and other PWAs remain unchanged.
+- Keep the existing macOS native Vibrancy and Apple installed-PWA CSS unchanged.
+- Positive reduced-transparency, high/custom contrast or forced-colors settings
+  disable the new styles. No new animation or transparency; wallet cards,
+  passwords, seed phrases, amounts, dialogs and routed content are not restyled.
+
+These are initial design choices pending maintainer review, not native tests.
+
+## Existing installed icon upgrade
+
+The maintainer observed after #201 that Ubuntu Chrome kept the old icon until
+reinstallation and Android retained the prior Home Screen icon after update.
+The versioned 192/512 PNG resource names are an experiment to avoid reusing
+the old URL; existing names remain available. No change to the manifest URL,
+start URL, scope, implicit ID, short name, storage or subscription.
+Browser/launcher policies control whether and when installed icons refresh.
+The application cannot guarantee or force an OS icon refresh.
+
+Before starting, use a disposable wallet, record version, profile, browser,
+existing icon, wallet settings and push subscription; keep a safe offline backup.
+Deploy to the same test origin, update normally, restart and record elapsed time.
+Do not uninstall, reset service workers, delete site data or change origin merely
+to update an icon. If it stays stale, document it as such, do not claim a pass.
+
+| Platform | Required test | Result |
+| --- | --- | --- |
+| Ubuntu / Chromium PWA | In-place icon refresh, data and push intact | Pending |
+| Android phone and tablet / Chromium PWA | In-place icon refresh, touch/navigation, data and push intact | Pending |
+| ChromeOS and Windows PWA | In-place icon refresh and data continuity | Pending |
+| iOS/iPadOS and macOS PWA | Existing appearance, icon, data and push regression | Pending |
+| Linux Electron DEB/RPM/Pacman/AppImage | In-place upgrade, launchers, light/dark, window controls, Ledger, QR | Pending |
+| Windows 10/11 Electron NSIS | In-place upgrade, pinned shortcut, light/dark, accessibility, Ledger, QR | Pending |
+| macOS ARM64 Electron | Existing Vibrancy and native controls regression | Pending |
+
+Check representative UI, merchant mode, 360px phone and tablet viewports,
+keyboard focus, reduced transparency/contrast, forced colors, and opaque
+wallet controls. Repeat with actual packages and real devices. CI validates
+renderer CSS, platform selection and resource references, not OS icon caching.
+No production deployment or release until the maintainer approves.

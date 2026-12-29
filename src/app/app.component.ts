@@ -1,3 +1,4 @@
+import { PlatformAppearance, platformAppearance, platformAppearanceActive } from './services/platform-appearance';
 import { APPLE_PWA_ACCESSIBILITY_QUERIES, APPLE_PWA_VIBRANCY_KEY, applePwaVibrancyActive, isAppleStandalonePwa } from './services/ios-pwa-appearance';
 import { recordDiagnostic } from './services/diagnostic-report';
 import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject, signal} from '@angular/core';
@@ -143,6 +144,34 @@ export class AppComponent implements OnInit, OnDestroy {
       query.addEventListener('change', this.refreshPwaVibrancy);
     }
     this.refreshPwaVibrancy();
+  }
+
+  private platformAppearanceClass: PlatformAppearance | null = null;
+  private platformAppearancePreferences: MediaQueryList[] = [];
+
+  private readonly refreshPlatformAppearance = (): void => {
+    const appearance = this.platformAppearanceClass;
+    if (!appearance) return;
+    if (platformAppearanceActive(this.platformAppearancePreferences.map(query => query.matches))) {
+      this.renderer.addClass(document.documentElement, appearance);
+    } else {
+      this.renderer.removeClass(document.documentElement, appearance);
+    }
+  };
+
+  private initPlatformAppearance(): void {
+    this.platformAppearanceClass = platformAppearance(
+      window.naultDesktop?.platform, navigator.userAgent,
+      window.matchMedia?.('(display-mode: standalone)').matches ?? false,
+      environment.desktop || Boolean(window.naultDesktop));
+    if (!this.platformAppearanceClass) return;
+    this.platformAppearancePreferences = window.matchMedia
+      ? APPLE_PWA_ACCESSIBILITY_QUERIES.map(query => window.matchMedia(query))
+      : [];
+    for (const query of this.platformAppearancePreferences) {
+      query.addEventListener('change', this.refreshPlatformAppearance);
+    }
+    this.refreshPlatformAppearance();
   }
 
   async toggleMacVibrantFullscreen(): Promise<void> {
@@ -348,6 +377,12 @@ export class AppComponent implements OnInit, OnDestroy {
       query.removeEventListener('change', this.refreshPwaVibrancy);
     }
     this.renderer.removeClass(document.documentElement, 'apple-pwa-vibrancy');
+    for (const query of this.platformAppearancePreferences) {
+      query.removeEventListener('change', this.refreshPlatformAppearance);
+    }
+    if (this.platformAppearanceClass) {
+      this.renderer.removeClass(document.documentElement, this.platformAppearanceClass);
+    }
     this.stopMacFullscreen?.();
     this.qrCamera.stop();
     if (this.nativeNetworkTimer !== null) {
@@ -481,6 +516,7 @@ export class AppComponent implements OnInit, OnDestroy {
   async ngOnInit() {
     // Cosmetic only, independent of wallet capabilities and permissions.
     this.initPwaVibrancy();
+    this.initPlatformAppearance();
     // Subscribe before any asynchronous wallet/network initialization can delay us.
     this.startPwaUpdateMonitor();
     const fullscreen = window.naultDesktop?.macVibrantFullscreen;

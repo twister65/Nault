@@ -222,3 +222,16 @@ test('ordinary application icons have transparent backgrounds; only maskable ico
     assert.doesNotMatch(read(file), /<rect\b/, file);
   }
 });
+
+test('versioned PWA icon URLs preserve identity and match the approved artwork', () => {
+  const manifest = json('src/assets/favicon/site.webmanifest');
+  const alternate = json('src/manifest.webmanifest');
+  for (const size of [192, 512]) {
+    const name = 'nault-twister-v2-' + size + 'x' + size + '.png';
+    assert.equal(manifest.icons.find(icon => icon.sizes === size + 'x' + size).src, name);
+    assert.ok(alternate.icons.some(icon => icon.purpose === 'any' && icon.src === 'assets/favicon/' + name));
+    const directory = path.join(root, 'src/assets/favicon');
+    assert.deepEqual(fs.readFileSync(path.join(directory, name)),
+      fs.readFileSync(path.join(directory, 'android-chrome-' + size + 'x' + size + '.png')));
+  }
+});

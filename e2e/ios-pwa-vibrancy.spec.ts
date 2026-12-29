@@ -76,7 +76,7 @@ test('installed iOS PWA uses decorative glass only in the navigation shell', asy
 for (const [name, device] of [
   ['iPhone browser tab', { ...iphone, standalone: false }],
   ['macOS browser tab', { ...mac, standalone: false }],
-  ['Android installed PWA', { userAgent: 'Mozilla/5.0 (Linux; Android 16)', platform: 'Linux armv8l', maxTouchPoints: 5, standalone: true }],
+  ['Android browser tab', { userAgent: 'Mozilla/5.0 (Linux; Android 16)', platform: 'Linux armv8l', maxTouchPoints: 5, standalone: false }],
 ] as const) {
   test(name + ' retains the ordinary web appearance', async ({ page }) => {
     await page.addInitScript(device => {

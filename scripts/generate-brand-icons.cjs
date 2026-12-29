@@ -51,7 +51,13 @@ const png = (p, size, maskable = false) => {
 };
 
 for (const size of [16, 32]) png('src/assets/favicon/favicon-' + size + 'x' + size + '.png', size);
-for (const size of [192, 512]) png('src/assets/favicon/android-chrome-' + size + 'x' + size + '.png', size);
+for (const size of [192, 512]) {
+  const legacy = 'src/assets/favicon/android-chrome-' + size + 'x' + size + '.png';
+  png(legacy, size);
+  // New URL allows installed browsers to distinguish the new branding asset
+  // from previously cached artwork. Keep old paths for older installations.
+  fs.copyFileSync(path.join(root, legacy), dest('src/assets/favicon/nault-twister-v2-' + size + 'x' + size + '.png'));
+}
 png('src/assets/favicon/apple-touch-icon.png', 180);
 png('src/assets/favicon/mstile-150x150.png', 150);
 magick(transparent, '-strip', '-define', 'icon:auto-resize=256,128,64,48,32,16', dest('src/assets/favicon/favicon.ico'));
