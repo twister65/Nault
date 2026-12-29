@@ -580,6 +580,7 @@
       "1": "Understøttelse af Ledger Nano S / Nano X hardware tegnebøger",
       "2": "Valgfri oplåsning af software-tegnebogen med din enheds godkendelse (Touch ID, fingeraftryk, ansigtsgenkendelse eller PIN-kode, hvor det understøttes).",
       "3": "Når funktionen er aktiveret, gemmes adgangskoden krypteret (AES-256-GCM) i en lokal boks, aldrig i klartekst. Du kan stadig bruge din almindelige adgangskode.",
+      "4": "Planlagt: obligatorisk godkendelse ved åbning af en konfigureret tegnebog, med eller uden Ledger.",
       "nault-includes": "Nault indeholder flere muligheder for forbedret sikkerhed:",
       "title": "Avancerede sikkerhedsfunktioner"
     },

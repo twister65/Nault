@@ -526,6 +526,7 @@
       "1": "Compatibilidad con carteras físicas Ledger Nano S / Nano X",
       "2": "Desbloqueo opcional de la cartera de software mediante la autenticación de tu dispositivo (Touch ID, huella dactilar, reconocimiento facial o PIN, cuando sea compatible).",
       "3": "Al activar esta opción, la contraseña se almacena cifrada (AES-256-GCM) en una caja fuerte local, nunca en texto claro. Puedes seguir utilizando tu contraseña habitual.",
+      "4": "Previsto: autenticación obligatoria al abrir una cartera configurada, con o sin Ledger.",
       "nault-includes": "Nault incluye varias opciones de seguridad avanzada:",
       "title": "Funciones de seguridad avanzadas"
     },

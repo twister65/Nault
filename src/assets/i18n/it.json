@@ -580,6 +580,7 @@
       "1": "Supporto per portafogli hardware Ledger Nano S / Nano X",
       "2": "Sblocco facoltativo del portafoglio software tramite l’autenticazione del dispositivo (Touch ID, impronta digitale, riconoscimento facciale o PIN, se supportati).",
       "3": "Quando questa opzione è attiva, la password viene conservata cifrata (AES-256-GCM) in una cassaforte locale, mai in chiaro. Puoi continuare a usare la tua password abituale.",
+      "4": "In programma: autenticazione obbligatoria all’apertura di un portafoglio configurato, con o senza Ledger.",
       "nault-includes": "Nault include diverse opzioni per una maggiore sicurezza:",
       "title": "Funzionalità di sicurezza avanzate"
     },

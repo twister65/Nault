@@ -526,6 +526,7 @@
       "1": "Prise en charge des portefeuilles matériels Ledger Nano S / Nano X",
       "2": "Déverrouillage facultatif du portefeuille logiciel par l’authentification de votre appareil (Touch ID, empreinte digitale, reconnaissance faciale ou code PIN, selon la compatibilité).",
       "3": "Lorsque cette option est activée, le mot de passe est conservé dans un coffre-fort local sous forme chiffrée (AES-256-GCM), jamais en clair. Vous pouvez toujours utiliser votre mot de passe habituel.",
+      "4": "À venir : authentification obligatoire à l’ouverture d’un portefeuille configuré, avec ou sans Ledger.",
       "nault-includes": "Nault propose plusieurs fonctions de sécurité renforcée :",
       "title": "Fonctions de sécurité avancées"
     },

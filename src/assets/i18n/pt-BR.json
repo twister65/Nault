@@ -580,6 +580,7 @@
       "1": "Suporte para carteiras de hardware Ledger Nano S / Nano X",
       "2": "Desbloqueio opcional da carteira de software por meio da autenticação do dispositivo (Touch ID, impressão digital, reconhecimento facial ou PIN, quando compatível).",
       "3": "Quando essa opção é ativada, a senha é armazenada de forma criptografada (AES-256-GCM) em um cofre local, nunca em texto simples. Você pode continuar usando sua senha habitual.",
+      "4": "Planejado: autenticação obrigatória ao abrir uma carteira configurada, com ou sem Ledger.",
       "nault-includes": "Nault inclui diversas opções para maior segurança:",
       "title": "Recursos avançados de segurança"
     },

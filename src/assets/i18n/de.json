@@ -658,6 +658,7 @@
       "1": "Unterstützung für die Hardware-Wallets Ledger Nano S / Nano X",
       "2": "Optionales Entsperren der Software-Wallet über die Authentifizierung Ihres Geräts (Touch ID, Fingerabdruck, Gesichtserkennung oder PIN, sofern unterstützt).",
       "3": "Ist diese Option aktiviert, wird das Passwort verschlüsselt (AES-256-GCM) in einem lokalen Tresor gespeichert, niemals im Klartext. Sie können weiterhin Ihr gewohntes Passwort verwenden.",
+      "4": "Geplant: verpflichtende Authentifizierung beim Öffnen einer eingerichteten Wallet, mit oder ohne Ledger.",
       "nault-includes": "Nault bietet mehrere Möglichkeiten für zusätzliche Sicherheit:",
       "title": "Erweiterte Sicherheitsfunktionen"
     },

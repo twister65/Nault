@@ -526,6 +526,7 @@
       "1": "Support for Ledger Nano S / Nano X hardware wallets",
       "2": "Optional software wallet unlock using your device’s authentication (Touch ID, fingerprint, facial recognition or PIN, where supported).",
       "3": "When enabled, the password is stored in a local vault in encrypted form (AES-256-GCM), never in plaintext. You can still use your regular password.",
+      "4": "Planned: mandatory authentication when opening a configured wallet, with or without Ledger.",
       "nault-includes": "Nault includes several options for enhanced security:",
       "title": "Advanced Security Features"
     },

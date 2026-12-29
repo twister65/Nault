@@ -256,8 +256,12 @@ test('welcome security summary reflects optional device unlock in every locale',
     assert.match(features['1'], /Ledger/);
     assert.match(features['2'], /Touch ID/);
     assert.match(features['3'], /AES-256-GCM/);
+    assert.match(features['4'], /Ledger/);
   }
   const fr = json('src/assets/i18n/fr.json').welcome['advanced-security-features'];
   assert.match(fr['2'], /facultatif.*selon la compatibilité/);
   assert.match(fr['3'], /coffre-fort local.*mot de passe habituel/);
+  assert.match(fr['4'], /^À venir :/);
+  assert.match(json('src/assets/i18n/en.json').welcome['advanced-security-features']['4'], /^Planned:/);
+  assert.match(read('src/app/welcome/welcome.component.html'), /welcome\.advanced-security-features\.4/);
 });

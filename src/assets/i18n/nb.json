@@ -580,6 +580,7 @@
       "1": "Støtte for Ledger Nano S / Nano X maskinvare lommebøker",
       "2": "Valgfri opplåsing av programvarelommeboken med enhetens autentisering (Touch ID, fingeravtrykk, ansiktsgjenkjenning eller PIN-kode, der dette støttes).",
       "3": "Når funksjonen er aktivert, lagres passordet kryptert (AES-256-GCM) i et lokalt hvelv, aldri som klartekst. Du kan fortsatt bruke det vanlige passordet ditt.",
+      "4": "Planlagt: obligatorisk autentisering ved åpning av en konfigurert lommebok, med eller uten Ledger.",
       "nault-includes": "Nault inkluderer flere alternativer for forbedret sikkerhet:",
       "title": "Avanserte sikkerhetsfunksjoner"
     },

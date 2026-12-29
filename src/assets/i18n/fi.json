@@ -580,6 +580,7 @@
       "1": "Tuki Ledger Nano S / Nano X laitteistolompakeille",
       "2": "Ohjelmistolompakon valinnainen lukituksen avaus laitteen tunnistautumisella (Touch ID, sormenjälki, kasvojentunnistus tai PIN-koodi, jos tuettu).",
       "3": "Kun toiminto on käytössä, salasana tallennetaan paikalliseen holviin salattuna (AES-256-GCM), ei koskaan selväkielisenä. Voit edelleen käyttää tavallista salasanaasi.",
+      "4": "Suunnitteilla: pakollinen tunnistautuminen avattaessa määritetty lompakko, Ledgerin kanssa tai ilman.",
       "nault-includes": "Nault sisältää useita vaihtoehtoja turvallisuuden parantamiseksi:",
       "title": "Lisäsuojausominaisuudet"
     },
