@@ -127,7 +127,7 @@ test('removed GPL nanocurrency from both lockfile representations and the instal
   assert.throws(() => require.resolve('nanocurrency'), {code: 'MODULE_NOT_FOUND'});
 });
 
-test('Nault validators, legacy keys, state hashes and independent CPU work verification', async () => {
+test('Nault validators, legacy keys, state hashes and independent CPU work verification', async (t) => {
   const fs = require('node:fs');
   const path = require('node:path');
   const root = path.resolve(__dirname, '..');
@@ -216,6 +216,29 @@ test('Nault validators, legacy keys, state hashes and independent CPU work verif
       const work = generateNanoWork(seed, 'fff0000000000000', i, 3, digest);
       assert.equal(BigInt('0x' + work) % 4n, BigInt(i));
       assert.equal(validateNanoWork(seed, 'fff0000000000000', work), true);
+    }
+    // A fixed entropy fixture isolates partition assignment from hashing:
+    // check every stride boundary, preserve all high bits, and force uint64 wrap.
+    const randomBytes = t.mock.method(global.crypto, 'getRandomValues', array => array.fill(0xff));
+    try {
+      for (const workerCount of [1, 2, 3, 255, 256, 257, 32768, 32769, 65536]) {
+        const stride = BigInt(2 ** Math.ceil(Math.log2(workerCount)));
+        for (const workerIndex of new Set([0, workerCount - 1])) {
+          const index = BigInt(workerIndex);
+          const initial = (1n << 64n) - stride + index;
+          const rootBytes = Buffer.from(seed, 'hex');
+          const starts = [];
+          const work = generateNanoWork(seed, '0000000000000001', workerIndex, workerCount, input => {
+            starts.push(Buffer.from(input.subarray(0, 8)).readBigUInt64LE());
+            assert.deepEqual(Buffer.from(input.subarray(8)), rootBytes);
+            return new Uint8Array(8).fill(starts.length === 1 ? 0 : 255);
+          });
+          assert.deepEqual(starts, [initial, index], 'partition must survive uint64 wrap');
+          assert.equal(BigInt('0x' + work), index);
+        }
+      }
+    } finally {
+      randomBytes.mock.restore();
     }
   } finally {
     global.window = originalWindow;

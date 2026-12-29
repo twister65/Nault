@@ -44,8 +44,10 @@ export function generateNanoWork(root: string, threshold: string, workerIndex: n
   // A power-of-two stride divides the 64-bit search space exactly, including wraparound.
   const stride = 2 ** Math.ceil(Math.log2(workerCount));
   const nonce = crypto.getRandomValues(new Uint8Array(8));
-  let low = nonce[0] + nonce[1] * 256;
-  low = low - low % stride + workerIndex;
+  // Reserve exactly log2(stride) low bits for the worker id. The remaining
+  // random bits are unchanged, so the start is uniform within each partition.
+  const partitionMask = stride - 1;
+  const low = ((nonce[0] | (nonce[1] << 8)) & ~partitionMask) | workerIndex;
   nonce[0] = low & 255;
   nonce[1] = low >>> 8;
   const input = new Uint8Array(40);
