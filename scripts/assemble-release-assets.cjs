@@ -137,7 +137,7 @@ function main() {
     'The [installable Nault PWA in Google Chrome](https://twister32.changeip.org/) remains the recommended option for all Macs.',
     ...(hasMac ? [
       '',
-      '**Experimental Apple Silicon (ARM64) Desktop only — ad-hoc signed, not notarized.** Gatekeeper may reject downloaded packages. Do not disable macOS security protections; use the PWA or [compile locally](https://github.com/twister65/Nault/blob/master/docs/ledger-usb-macos.md#local-apple-silicon-desktop-build).',
+      tag ? '**Apple Silicon (ARM64) Desktop — Developer ID signed and notarized.**' : '**Experimental Apple Silicon (ARM64) Desktop only — ad-hoc signed, not notarized.** Gatekeeper may reject downloaded packages. Do not disable macOS security protections; use the PWA or [compile locally](https://github.com/twister65/Nault/blob/master/docs/ledger-usb-macos.md#local-apple-silicon-desktop-build).',
       link(macNames[0], 'Apple Silicon (ARM64) DMG — manual installation'),
       link(macNames[1], 'Apple Silicon (ARM64) ZIP — manual installation'),
       'No Intel (x64) Desktop package and no automatic macOS updates. Check releases manually.'

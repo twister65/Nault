@@ -2,6 +2,7 @@ import { expect, type Mock, vi } from "vitest";
 import { ComponentTestModule, isolateConstructorIO } from '../../../testing/component-test.module';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 
+import { environment } from '../../../environments/environment';
 import { ConfigureAppComponent } from './configure-app.component';
 import { PoWVaultUnlockError } from '../../services/pow-api-key-vault.service';
 import { WebsocketService } from '../../services/websocket.service';
@@ -25,6 +26,17 @@ describe('ConfigureAppComponent', () => {
         fixture = TestBed.createComponent(ConfigureAppComponent);
         component = fixture.componentInstance;
         // Constructor smoke test; lifecycle scenarios supply explicit inputs and I/O mocks.
+    });
+
+    it('offers only remote PoW sources in the remote-only profile', () => {
+        const original = environment.localPow;
+        environment.localPow = false;
+        try {
+            const remote = TestBed.createComponent(ConfigureAppComponent);
+            expect(remote.componentInstance.powOptions.map(option => option.value)).toEqual(['best', 'nanoTo', 'server', 'custom']);
+        } finally {
+            environment.localPow = original;
+        }
     });
 
     // Angular can capture ngOnInit before the instance spy is installed.
@@ -202,6 +214,13 @@ describe('ConfigureAppComponent', () => {
         expect(termsLink).toBeTruthy();
         expect(privacyLink.rel).toContain('noopener');
         expect(termsLink.rel).toContain('noreferrer');
+        // Browser users retain the existing external link. Signed desktop
+        // users can still enter an existing key, but never see acquisition.
+        expect(fixture.nativeElement.querySelector('a[href="https://rpc.nano.to/account/api-keys"]')).toBeTruthy();
+        Object.defineProperty(component, 'showPowKeyAcquisitionLink', { value: false });
+        fixture.detectChanges();
+        expect(fixture.nativeElement.querySelector('a[href="https://rpc.nano.to/account/api-keys"]')).toBeNull();
+        expect(fixture.nativeElement.querySelector('#pow-vault-help')).toBeTruthy();
         // Legal notice and links belong to the disclosure, not under the key fields.
         expect(fixture.nativeElement.querySelectorAll('a[href="https://rpc.nano.to/privacy"]').length).toBe(1);
         summary.click();

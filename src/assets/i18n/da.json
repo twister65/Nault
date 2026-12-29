@@ -16,7 +16,11 @@
       "ledger-pairing": "Allerede parret, men forbindelsen mislykkes",
       "ledger-busy": "En forbindelse er allerede i gang",
       "ledger-app-closed": "Nano-appen er lukket",
-      "ledger-reset-pairings": "Parringen mislykkes stadig"
+      "ledger-reset-pairings": "Parringen mislykkes stadig",
+      "pow-unavailable": "Proof of work (PoW) er ikke tilgængelig",
+      "pow-nano-to": "Brug Nano.to som alternativ",
+      "pow-still-unavailable": "PoW er stadig ikke tilgængelig",
+      "pow-custom-server": "Konfigurer en brugerdefineret PoW-server"
     },
     "reply": {
       "start": "Hvad vil du gøre?",
@@ -31,7 +35,11 @@
       "ledger-pairing": "Hvis Windows viser, at Nano X er parret, men Nault ikke kan godkende den, så læs først disse trin. Luk Nault og andre Ledger-apps. Frakobl USB-kablet, lås Nano X op og aktiver Bluetooth. Fjern den gamle Nano X-parring i Windows-indstillinger > Bluetooth og enheder, og par den igen fra Ledgerens startskærm. Bekræft kun, hvis koderne på begge skærme stemmer overens. Åbn Nano-appen, genstart Nault og vælg at oprette forbindelse igen via Bluetooth. Hvis en overførsel blev afbrudt, så kontrollér historikken, før du sender igen.",
       "ledger-busy": "Hvis en forbindelse allerede er i gang, så luk Nault helt og luk andre Ledger-apps. Slå Bluetooth fra i Windows i cirka 10 sekunder, sluk Nano X, og tænd derefter Bluetooth og Ledger igen. Lås Ledger op, åbn Nano-appen, genstart Nault og prøv at oprette forbindelse igen én gang. Hvis det mislykkes, følg parringstrinnene.",
       "ledger-app-closed": "Lås Ledger op og åbn Nano-appen på den. Luk denne guide, og vælg at oprette forbindelse igen via Bluetooth i Nault. Kontrollér historikken før et nyt forsøg, hvis en overførsel blev afbrudt. Hvis godkendelsen mislykkes, følg parringstrinnene.",
-      "ledger-reset-pairings": "Som sidste udvej kan du bruge “Reset pairings” (nulstil parringer) i Nano X’ kontrolcenter > Sikkerhed. Det fjerner ALLE Bluetooth-parringer, også med andre computere og telefoner, uden at slette tegnebogen. Vælg ikke “Reset device” (nulstil enhed), og indtast ikke din gendannelsessætning på computeren. Par igen med matchende koder. Brug USB, hvis Bluetooth stadig ikke virker."
+      "ledger-reset-pairings": "Som sidste udvej kan du bruge “Reset pairings” (nulstil parringer) i Nano X’ kontrolcenter > Sikkerhed. Det fjerner ALLE Bluetooth-parringer, også med andre computere og telefoner, uden at slette tegnebogen. Vælg ikke “Reset device” (nulstil enhed), og indtast ikke din gendannelsessætning på computeren. Par igen med matchende koder. Brug USB, hvis Bluetooth stadig ikke virker.",
+      "pow-unavailable": "Kontrollér internetforbindelsen. PoW er nødvendig for at publicere en ny Nano-blok. Med den bedste valgmulighed prøver Nault først Nano.to, hvis en aktiv API-nøgle er låst op, derefter den offentlige udbyder Twister32. De distribuerede macOS- og Windows-apps har ingen lokal CPU/GPU-PoW som alternativ. Du kan konfigurere Nano.to uden at ændre tegnebogens RPC-server. I PWA’en kan lokal CPU eller GPU/WebGL vælges manuelt, hvis browseren understøtter det; automatisk WebGL-alternativ er deaktiveret på registrerede mobilplatforme.",
+      "pow-nano-to": "Luk guiden. Åbn Appindstillinger > tegnebogsindstillinger > PoW-kilde og vælg «Ekstern - Nano.to (API-nøgle)». Nano.to er en uafhængig tjeneste. Brug en API-nøgle, som du allerede har fået uden for Nault. Nault sælger hverken nøgler eller kreditter. Indtast kun API-nøglen i Naults krypterede PoW-boks og gem den, eller lås den eksisterende boks op og vælg en aktiv nøgle. Gem tegnebogsindstillingerne. Del aldrig nøglen, og brug ikke tegnebogens seed eller adgangskode som API-nøgle.",
+      "pow-still-unavailable": "Kontrollér den aktive PoW-udbyder, forbindelsen, Nano.to-nøglens gyldighed og tilgængelig kredit. Lås om nødvendigt PoW-boksen op efter genstart. Gæt ikke adgangskoden: tre forkerte forsøg i træk sletter PoW-boksen og dens nøgler. Hvis alle eksterne udbydere fejler i macOS- og Windows-apps, må du vente; lokal CPU/GPU-PoW er ikke tilgængelig. Kontrollér historikken før et afbrudt beløb sendes igen. Nulstil eller gendan ikke tegnebogen på grund af en PoW-fejl.",
+      "pow-custom-server": "Luk guiden. Åbn Appindstillinger > Indstillinger for tegnebog > PoW-kilde og vælg «Ekstern - Brugerdefineret server». Indtast HTTPS-URL’en for et Nano-endepunkt med work_generate i Arbejdsserver (f.eks. https://pow.example.com/pow). I PWA’en skal serveren tillade forespørgsler fra appens oprindelse (CORS). Angiv ikke legitimationsoplysninger i URL’en. Opdater tegnebogsindstillingerne, og kontrollér den aktive PoW-udbyder efter en arbejdsforespørgsel. Tegnebogens RPC-server ændres ikke. Vælg evt. «Ekstern - Valgt server», hvis RPC-noden understøtter PoW. macOS- og Windows-apps afviser localhost og bogstavelige loopback-adresser til PoW; en separat netværksserver understøttes. Kontrollér historikken før en afbrudt overførsel gentages."
     }
   },
   "diagnostic-report": {
@@ -79,6 +87,7 @@
     "failed": "Enhedsoplåsning er utilgængelig, annulleret eller udløbet. Brug den normale adgangskode."
   },
   "about-nault": {
+    "legal-notices": "Privatliv og juridiske oplysninger",
     "status-latest": "Seneste stabile version",
     "status-not-latest": "Ikke seneste stabile version",
     "status-unverified": "Seneste version ikke bekræftet",
@@ -377,7 +386,7 @@
       "external-nano-to": "Ekstern - Nano.to (API-nøgle)"
     },
     "pow-source": "PoW-kilde",
-    "pow-source-help": "Den bedst tilgængelige mulighed kører automatisk i baggrunden baseret på konteksten. Det er tilrådeligt at oprette en Nano.to API-nøgle, hvis en anden PoW-kilde bliver utilgængelig.",
+    "pow-source-help": "Den bedst tilgængelige mulighed kører automatisk i baggrunden baseret på konteksten. Hvis en anden PoW-kilde ikke er tilgængelig, kan du bruge en eksisterende Nano.to API-nøgle.",
     "pow-active-provider": "Aktiv PoW-udbyder",
     "pow-api-vault": {
       "vault-access": "Vault-adgang",

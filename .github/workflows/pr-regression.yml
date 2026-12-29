@@ -58,7 +58,10 @@ jobs:
         run: npm run test:electron-updater-security
 
       - name: Verify Linux release packaging policy
-        run: node --test scripts/test-linux-packaging.test.cjs
+        run: node --test scripts/test-linux-packaging.test.cjs scripts/test-desktop-legal.test.cjs
+
+      - name: Verify remote-only PoW build configuration
+        run: npm run test:build-info
 
       - name: Verify native Desktop menu localization and updater fork feed
         run: node --test scripts/test-desktop-locale.test.cjs
@@ -97,6 +100,13 @@ jobs:
           echo "CHROME_BIN=$CHROME_BIN" >> "$GITHUB_ENV"
           "$CHROME_BIN" --version
 
+      - name: Build and verify remote-only renderer without Apple credentials
+        env:
+          NAULT_MACOS_REMOTE_POW: '1'
+        run: |
+          npm run wallet:build-desktop
+          node scripts/check-remote-pow-build.cjs dist
+
       - name: Build Angular desktop renderer
         run: npm run wallet:build-desktop
 
@@ -108,8 +118,11 @@ jobs:
       - name: Typecheck and compile Electron main/preload
         run: npm run desktop:compile
 
+      - name: Verify ZXing reader handles normal decode failures without warning
+        run: node --test scripts/test-zxing-reader-compat.test.cjs
+
       - name: Verify Desktop QR camera permission isolation
-        run: node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop-webhid.test.cjs
+        run: node --test scripts/test-desktop-camera-permission.test.cjs scripts/test-desktop-webhid.test.cjs scripts/test-qr-camera-selection.test.cjs
       - name: Electron 45 compatibility and sandbox contract checks
         run: node --test scripts/test-electron45-compat.test.cjs
 

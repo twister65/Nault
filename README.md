@@ -26,9 +26,20 @@ HTTPS Authorization header for `work_generate` requests to
 ordinary wallet RPC request, URL, QR backup or log. Other Nano RPC/PoW options
 continue to work without a paid provider key.
 
-See [Nano.to API key management](https://rpc.nano.to/account/api-keys) and the
-[PoW vault security design](docs/security/pow-api-key-vault.md). Use dedicated,
-revocable API keys and review Nano.to's own service terms before enabling them.
+Nault does not sell API keys or PoW credits. The macOS and Windows apps accept
+only previously obtained Nano.to keys; they contain no key-acquisition link or
+checkout. The PWA and Linux desktop retain a link to the independent service.
+Use dedicated, revocable keys and review the provider's terms. See the
+[PoW vault security design](docs/security/pow-api-key-vault.md).
+
+## Legal and privacy information
+
+Draft privacy and legal notices for v2.0.0 are available in all 14 supported languages; the selected application language is displayed in the About
+screen and [source](src/assets/legal/notices.json). The
+[release review checklist](docs/legal/release-review.md) records outstanding
+publisher, data-processing, license and regulatory checks. Desktop builds
+generate a third-party notice file and CycloneDX dependency inventory in
+`dist/legal`; release packages include these files and the original MIT license.
 
 ## How To Use
 Nault comes in different flavors to suit your needs.

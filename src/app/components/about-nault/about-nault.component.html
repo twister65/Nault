@@ -61,6 +61,29 @@
       <p class="uk-text-meta">{{ 'about-nault.description' | transloco }}</p>
     </div>
   </div>
+  <div class="uk-card uk-card-default uk-margin legal-notices">
+    <div class="uk-card-body">
+      @if (legalNotice(); as notice) {
+        <details [attr.lang]="notice.lang">
+          <summary class="uk-card-title">{{ 'about-nault.legal-notices' | transloco }}</summary>
+          @if (legalNotices.status !== 'approved') {
+            <p class="uk-alert-warning uk-padding-small" role="note">{{ notice.draftNotice }}</p>
+          }
+          @if (legalNotices.publisher.contact) {
+            <p><strong>{{ notice.contactLabel }} :</strong> {{ legalNotices.publisher.contact }}
+              @if (!legalNotices.publisher.contactVerified) {
+                <span class="uk-text-meta"> — {{ notice.contactPendingNotice }}</span>
+              }
+            </p>
+          }
+          @for (section of notice.sections; track section.title) {
+            <h4>{{ section.title }}</h4>
+            <p>{{ section.body }}</p>
+          }
+        </details>
+      }
+    </div>
+  </div>
   <div class="uk-card uk-card-default uk-margin">
     <div class="uk-card-body">
       <h3 class="uk-card-title">{{ 'diagnostic-report.title' | transloco }}</h3>
