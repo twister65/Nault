@@ -59,6 +59,7 @@ verify_bundle() {
   printf '%s' '{"action":"available"}' | "$helper" | grep -Eq '"available":"(yes|no)"'
   plist="$bundle/Contents/Info.plist"
   test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = cc.nault
+  test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$plist")" = 'Nault by Twister'
   test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" = "$version"
   local bundle_version
   bundle_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")"

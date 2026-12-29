@@ -91,7 +91,7 @@
     "status-latest": "最新の安定版",
     "status-not-latest": "最新の安定版ではありません",
     "status-unverified": "最新バージョンを確認できません",
-    "title": "Nault について",
+    "title": "Nault by Twister について",
     "platform": "アプリケーションの種類",
     "platform-pwa": "PWA（ウェブ）",
     "platform-desktop": "デスクトップ (Electron)",

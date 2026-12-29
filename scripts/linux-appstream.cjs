@@ -15,13 +15,13 @@ module.exports = async ({ electronPlatformName, packager, outDir }) => {
   <id>cc.nault.Nault</id>
   <metadata_license>MIT</metadata_license>
   <project_license>MIT</project_license>
-  <name>Nault</name>
+  <name>Nault by Twister</name>
   <summary>Manage your Nano cryptocurrency wallet</summary>
   <developer id="com.github.twister65">
     <name>Twister32</name>
   </developer>
   <description>
-    <p>Send and receive Nano, manage accounts and review transactions with Nault.
+    <p>Send and receive Nano, manage accounts and review transactions with Nault by Twister.
     Connect a Ledger hardware wallet over USB or Bluetooth to sign transactions.</p>
   </description>
   <launchable type="desktop-id">cc.nault.desktop</launchable>

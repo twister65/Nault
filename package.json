@@ -2,7 +2,7 @@
   "name": "nault",
   "version": "1.20.5",
   "license": "MIT",
-  "description": "Wallet for interacting with nano",
+  "description": "Nault by Twister — Nano cryptocurrency wallet",
   "author": "The Nano Community / Andrew Steele",
   "main": "desktop-app/dist/desktop-app.js",
   "scripts": {
@@ -158,6 +158,8 @@
       "app": "./"
     },
     "nsis": {
+      "shortcutName": "Nault by Twister",
+      "uninstallDisplayName": "Nault by Twister ${version}",
       "artifactName": "Nault-Windows-Setup-${version}.${ext}"
     },
     "extraResources": [
@@ -171,7 +173,8 @@
       ],
       "category": "public.app-category.finance",
       "extendInfo": {
-        "NSCameraUsageDescription": "Scan QR codes in Nault when you open the QR scanner.",
+        "CFBundleDisplayName": "Nault by Twister",
+        "NSCameraUsageDescription": "Scan QR codes in Nault by Twister when you open the QR scanner.",
         "CFBundleURLTypes": [
           {
             "CFBundleURLName": "nano",
@@ -195,11 +198,11 @@
       "executableName": "nault",
       "category": "Office;Finance;",
       "synopsis": "Nano cryptocurrency wallet",
-      "description": "Nault desktop wallet for Nano with Ledger USB and Bluetooth support",
+      "description": "Nault by Twister desktop wallet for Nano with Ledger USB and Bluetooth support",
       "syncDesktopName": true,
       "desktop": {
         "entry": {
-          "Name": "Nault",
+          "Name": "Nault by Twister",
           "GenericName": "Nano wallet",
           "Comment": "Nano cryptocurrency wallet",
           "Keywords": "Nano;Ӿ;Ledger;Wallet;",

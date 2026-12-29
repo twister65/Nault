@@ -57,6 +57,9 @@ jobs:
       - name: Verify patched electron-updater dependency chain
         run: npm run test:electron-updater-security
 
+      - name: Verify display branding and stable application identity
+        run: node --test scripts/test-branding.test.cjs
+
       - name: Verify Linux release packaging policy
         run: node --test scripts/test-linux-packaging.test.cjs scripts/test-desktop-legal.test.cjs
 
