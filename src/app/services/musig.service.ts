@@ -3,7 +3,6 @@ import {UtilService} from './util.service';
 import { NotificationService } from './notification.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import * as nanocurrency from 'nanocurrency';
 import base32 from 'nano-base32';
 import { environment } from 'environments/environment';
 
@@ -171,7 +170,7 @@ export class MusigService {
     let addresses: string[] = [];
     if (runWithPubkeys && this.savedPublicKeys?.length > 1) {
       for (const pubKey of this.savedPublicKeys) {
-        addresses.push(nanocurrency.deriveAddress(pubKey, {useNanoPrefix: true}));
+        addresses.push(this.util.account.deriveAddress(pubKey));
       }
     } else {
       if (!Array.isArray(storedAccounts)) {
@@ -311,7 +310,7 @@ export class MusigService {
           this.savedPublicKeys.push(input.substring(66, 130).toLowerCase());
         }
         // Add the public key from self
-        const pub = nanocurrency.derivePublicKey(privateKey);
+        const pub = this.util.account.derivePublicKey(privateKey);
         if (this.savedPublicKeys.includes(pub.toLowerCase())) {
           throw new Error('You must use different private keys for each participant!');
         }

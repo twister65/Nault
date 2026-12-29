@@ -117,6 +117,7 @@ jobs:
         run: |
           npm run wallet:build
           node --test scripts/test-service-worker-config.test.cjs
+          node scripts/test-cpu-pow-build.cjs
 
       - name: Typecheck and compile Electron main/preload
         run: npm run desktop:compile
