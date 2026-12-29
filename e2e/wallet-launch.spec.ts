@@ -1,10 +1,10 @@
 import { createOfflineWallet } from './test-wallet';
 import { test, expect } from '@playwright/test';
-test('Nault boots into its actual wallet shell, not its loading placeholder', async ({ page }) => {
+test('Nault by Twister boots into its actual wallet shell, not its loading placeholder', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('app-root .app-grid')).toBeVisible();
-  await expect(page.locator('app-root')).not.toContainText('Loading Nault...');
-  await expect(page).toHaveTitle('Nault');
+  await expect(page.locator('app-root')).not.toContainText('Loading Nault by Twister...');
+  await expect(page).toHaveTitle('Nault by Twister');
 });
 
 test('New software wallet advances from password to 24 BIP39 recovery words under Vite', async ({ page }) => {
