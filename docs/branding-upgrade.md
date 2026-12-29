@@ -12,6 +12,21 @@ notices, and does not change wallet formats, protocols or network endpoints.
 - Windows NSIS shortcut and uninstall display labels.
 - macOS main bundle display name (not its bundle filename or helper identity).
 
+## Logo source and generated assets
+
+The maintainer approved the open cobalt shield and tornado on 29 December 2026.
+The PNG master is `branding/nault-by-twister.png`; the SVG is a simplified
+vector adaptation of the same symbol. Regenerate the favicon, PWA, Electron,
+Linux and SVG variants with `node scripts/generate-brand-icons.cjs` (Node.js
+and ImageMagick 7). The committed assets do not require ImageMagick at build time.
+Maskable icons include additional clearance to prevent clipping. Historical
+upstream artwork in `src/assets/logo_source` is preserved, not used as the
+application's active brand. Nano currency and merchant acceptance marks are unchanged.
+
+Installed icons may update only after the operating system or browser refreshes
+its icon cache. Do not clear application data or reinstall merely to refresh
+the icon.
+
 ## Stable technical identifiers
 
 Keep the npm package name `nault`, Electron Builder product name `Nault`,

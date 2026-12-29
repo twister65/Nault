@@ -95,3 +95,55 @@ test('wallet export labels and merchant branding reflect the display identity', 
   assert.match(styles, /\.merchant-mode-wordmark\s*\{[^}]*flex-direction:\s*column/);
   assert.doesNotMatch(read('src/less/components/dark-mode.less'), /\.merchant-mode-logo\s*\{[^}]*background:\s*url/);
 });
+
+test('all supported icon sizes derive from the approved shield and tornado', () => {
+  const bytes = file => fs.readFileSync(path.join(root, file));
+  const png = (file, size) => {
+    const data = bytes(file);
+    assert.equal(data.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', file);
+    assert.equal(data.readUInt32BE(16), size, file);
+    assert.equal(data.readUInt32BE(20), size, file);
+    return data;
+  };
+  png('branding/nault-by-twister.png', 1254);
+  png('desktop-app/assets/icon.png', 1024);
+  for (const [file, prefix] of [
+    ['src/assets/favicon/site.webmanifest', 'src/assets/favicon/'],
+    ['src/manifest.webmanifest', 'src/'],
+  ]) {
+    for (const icon of json(file).icons) {
+      png(prefix + icon.src, Number(icon.sizes.split('x')[0]));
+    }
+  }
+  for (const size of [16, 24, 32, 48, 64, 128, 256, 512]) {
+    png('desktop-app/assets/linux/' + size + 'x' + size + '.png', size);
+  }
+  for (const [file, size] of [
+    ['favicon-16x16.png', 16], ['favicon-32x32.png', 32],
+    ['apple-touch-icon.png', 180], ['mstile-150x150.png', 150],
+  ]) png('src/assets/favicon/' + file, size);
+  assert.deepEqual(bytes('desktop-app/assets/linux/512x512.png'), bytes('src/assets/favicon/android-chrome-512x512.png'));
+  const ico = bytes('src/assets/favicon/favicon.ico');
+  assert.equal(ico.readUInt16LE(0), 0);
+  assert.equal(ico.readUInt16LE(2), 1);
+  assert.equal(ico.readUInt16LE(4), 6);
+  const sizes = Array.from({ length: 6 }, (_, index) => {
+    const offset = 6 + 16 * index;
+    assert.equal(ico[offset], ico[offset + 1]);
+    return ico[offset] || 256;
+  }).sort((a, b) => a - b);
+  assert.deepEqual(sizes, [16, 32, 48, 64, 128, 256]);
+  const outline = file => {
+    const match = read(file).match(/fill-rule="evenodd" d="([^"]+)"/);
+    assert.ok(match, file);
+    return match[1];
+  };
+  const expected = outline('branding/nault-by-twister.svg');
+  for (const file of [
+    'src/assets/favicon/safari-pinned-tab.svg',
+    'src/assets/img/nault-logo-solo.svg',
+    'src/assets/img/nault-logo-solo-simple.svg',
+    'src/assets/img/nault-logo.svg',
+    'src/assets/img/nault-logo-night-mode.svg',
+  ]) assert.equal(outline(file), expected, file);
+});
