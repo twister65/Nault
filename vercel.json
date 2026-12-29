@@ -56,7 +56,19 @@
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/api/push/config",
+      "destination": "/api/nault-push-proxy?route=config"
+    },
+    {
+      "source": "/api/push/subscriptions",
+      "destination": "/api/nault-push-proxy?route=subscriptions"
+    },
+    {
+      "source": "/api/push/subscriptions/:id",
+      "destination": "/api/nault-push-proxy?route=subscriptions&id=:id"
+    },
+    {
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ],
