@@ -74,17 +74,21 @@ npm run desktop:macos:arm64 -- --no-launch
 
 Move any DMG or ZIP artifacts from older versions out of `desktop-app/build-macos-arm64/` before running the command again. The script does not delete old archives. It never publishes artifacts.
 
-### Remote-only PoW preview and Developer ID distribution
+### Local PoW, remote-only preview and Developer ID distribution
 
-Developer ID signed ARM64 builds always use the remote-only renderer: CPU and WebGL selection, execution and automatic fallback are disabled. Existing local PoW preferences are migrated to Best; an unlocked Nano.to key is preferred and Twister32 is the public fallback. Selected and custom external servers remain supported, but literal loopback work endpoints are rejected. Work validation and the cached work pool remain available. If no external provider responds, generation fails rather than falling back locally. Wallet RPC selection remains independent.
+Direct GitHub distributions use the same local-capable renderer on macOS, Windows, Linux and PWA. CPU PoW uses the shared MIT BLAKE2b-64 WebAssembly worker; GPU/WebGL is available where supported. Existing external sources, cached work and optional Nano.to credentials remain usable. This work is for Nano transaction validation and spam resistance, not cryptocurrency mining or a reward-generating operation; see the [Nano work generation guide](https://docs.nano.org/integration-guides/work-generation/).
 
-The unsigned PR preview also exercises this profile. To test it locally without contacting Apple:
+Code signing, hardened runtime, entitlements, the Apple notarization submission and ticket checks are unchanged. A signed local-capable candidate must pass notarization before distribution. The [Apple notarization documentation](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) distinguishes notarization from App Review; no Mac App Store submission is planned, and approval is not presumed.
+
+The explicitly restricted renderer is still supported for future requirements and tested in CI. To compile it locally:
 
 ```sh
 NAULT_MACOS_REMOTE_POW=1 npm run desktop:macos:arm64
 ```
 
-Normal local builds and other platforms keep their existing local PoW options. The signed release verifier checks the remote-only renderer and camera entitlement. No microphone entitlement is requested. Before a new Apple submission, test remote-only PoW, camera (on the signed build), Touch ID, Ledger USB/BLE, provider outages and restored settings. This profile alone does not establish Mac App Store eligibility.
+With this explicit flag, local CPU/GPU selection and fallback are disabled, old local preferences migrate to Best, literal loopback PoW endpoints are rejected, and verification checks that local PoW assets are absent. Otherwise the verifier requires the compiled Wasm worker and WebGL assets. Wallet RPC selection remains independent. No API-key purchase link is enabled in macOS or Windows applications.
+
+Before a new Apple submission, test the local CPU/WebGL and remote providers, cancellation, restored preferences, camera, Touch ID and Ledger USB/BLE on the signed candidate. No microphone entitlement is requested. Keep the candidate private until notarization and ticket verification pass.
 
 ### Manual equivalent
 

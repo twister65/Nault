@@ -63,7 +63,7 @@ jobs:
       - name: Verify Linux release packaging policy
         run: node --test scripts/test-linux-packaging.test.cjs scripts/test-desktop-legal.test.cjs
 
-      - name: Verify remote-only PoW build configuration
+      - name: Verify local-capable and opt-in remote-only PoW build configuration
         run: npm run test:build-info
 
       - name: Verify native Desktop menu localization and updater fork feed
@@ -110,8 +110,10 @@ jobs:
           npm run wallet:build-desktop
           node scripts/check-remote-pow-build.cjs dist
 
-      - name: Build Angular desktop renderer
-        run: npm run wallet:build-desktop
+      - name: Build and verify local-capable Angular desktop renderer
+        run: |
+          npm run wallet:build-desktop
+          node scripts/check-remote-pow-build.cjs dist --local
 
       - name: Validate production Web service worker and offline shell
         run: |
