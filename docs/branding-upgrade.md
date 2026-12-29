@@ -15,11 +15,16 @@ notices, and does not change wallet formats, protocols or network endpoints.
 ## Logo source and generated assets
 
 The maintainer approved the open cobalt shield and tornado on 29 December 2026.
-The PNG master is `branding/nault-by-twister.png`; the SVG is a simplified
-vector adaptation of the same symbol. Regenerate the favicon, PWA, Electron,
+The original approved artwork is `branding/nault-by-twister.png`. The generator
+removes its presentation background to produce `branding/nault-by-twister-transparent.png`
+and a simplified transparent SVG adaptation of the same symbol. Regenerate the favicon, PWA, Electron,
 Linux and SVG variants with `node scripts/generate-brand-icons.cjs` (Node.js
 and ImageMagick 7). The committed assets do not require ImageMagick at build time.
-Maskable icons include additional clearance to prevent clipping. Historical
+Ordinary application icons (including merchant mode, launch screen, Electron,
+Linux and favicons) have true alpha transparency; SVG variants have no background.
+Only the dedicated maskable icons have an opaque backing and additional clearance
+to prevent clipping. The alternate manifest distinguishes ordinary and maskable
+icons. Operating systems may apply their own background or mask. Historical
 upstream artwork in `src/assets/logo_source` is preserved, not used as the
 application's active brand. Nano currency and merchant acceptance marks are unchanged.
 

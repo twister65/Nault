@@ -147,3 +147,78 @@ test('all supported icon sizes derive from the approved shield and tornado', () 
     'src/assets/img/nault-logo-night-mode.svg',
   ]) assert.equal(outline(file), expected, file);
 });
+
+test('ordinary application icons have transparent backgrounds; only maskable icons are opaque', () => {
+  const { inflateSync } = require('node:zlib');
+  const transparent = file => {
+    const data = fs.readFileSync(path.join(root, file));
+    assert.equal(data[24], 8, file);
+    assert.equal(data[25], 6, file + ': RGBA PNG required');
+    assert.equal(data[28], 0, file + ': non-interlaced PNG required');
+    const width = data.readUInt32BE(16);
+    const height = data.readUInt32BE(20);
+    const chunks = [];
+    for (let offset = 8; offset < data.length;) {
+      const len = data.readUInt32BE(offset);
+      if (data.toString('ascii', offset + 4, offset + 8) === 'IDAT') {
+        chunks.push(data.subarray(offset + 8, offset + 8 + len));
+      }
+      offset += len + 12;
+    }
+    const raw = inflateSync(Buffer.concat(chunks));
+    const stride = 4 * width;
+    assert.equal(raw.length, (stride + 1) * height, file);
+    let previous = Buffer.alloc(stride);
+    let opaque = 0;
+    let clear = 0;
+    const paeth = (a, b, c) => {
+      const p = a + b - c;
+      const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+    };
+    for (let y = 0; y < height; y++) {
+      const offset = y * (stride + 1);
+      const filter = raw[offset];
+      assert.ok(filter <= 4, file);
+      const row = Buffer.from(raw.subarray(offset + 1, offset + 1 + stride));
+      for (let x = 0; x < stride; x++) {
+        const a = x >= 4 ? row[x - 4] : 0;
+        const b = previous[x];
+        const c = x >= 4 ? previous[x - 4] : 0;
+        row[x] += [0, a, b, Math.floor((a + b) / 2), paeth(a, b, c)][filter];
+      }
+      if (y === 0 || y === height - 1) {
+        assert.equal(row[3], 0, file + ': left corner');
+        assert.equal(row[stride - 1], 0, file + ': right corner');
+      }
+      for (let x = 3; x < stride; x += 4) {
+        if (row[x] === 255) opaque++;
+        if (row[x] === 0) clear++;
+      }
+      previous = row;
+    }
+    assert.ok(opaque > 0 && clear > width * height / 3, file);
+  };
+  transparent('branding/nault-by-twister-transparent.png');
+  transparent('desktop-app/assets/icon.png');
+  for (const size of [16, 24, 32, 48, 64, 128, 256, 512]) {
+    transparent('desktop-app/assets/linux/' + size + 'x' + size + '.png');
+  }
+  for (const file of fs.readdirSync(path.join(root, 'src/assets/favicon')).filter(x => x.endsWith('.png'))) {
+    transparent('src/assets/favicon/' + file);
+  }
+  const manifest = json('src/manifest.webmanifest');
+  assert.equal(manifest.icons.filter(icon => icon.purpose === 'any').length, 2);
+  for (const icon of manifest.icons) {
+    if (icon.purpose === 'any') transparent('src/' + icon.src);
+    else {
+      assert.equal(icon.purpose, 'maskable');
+      assert.equal(fs.readFileSync(path.join(root, 'src', icon.src))[25], 2, icon.src);
+    }
+  }
+  for (const file of ['branding/nault-by-twister.svg', ...[
+    'nault-logo.svg', 'nault-logo-night-mode.svg', 'nault-logo-solo.svg', 'nault-logo-solo-simple.svg',
+  ].map(name => 'src/assets/img/' + name)]) {
+    assert.doesNotMatch(read(file), /<rect\b/, file);
+  }
+});
