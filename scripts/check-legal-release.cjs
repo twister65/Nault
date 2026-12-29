@@ -10,7 +10,7 @@ function verifyLegalLocales(notice, expected = fs.readdirSync(path.join(__dirnam
   assert.deepEqual(notice.languages.map(entry => entry.lang).sort(), [...expected].sort(),
     'Legal notice languages must match application languages exactly');
   for (const locale of notice.languages) {
-    for (const key of ['label', 'draftNotice', 'contactLabel', 'contactPendingNotice']) {
+    for (const key of ['label', 'draftNotice', 'publisherLabel', 'contactLabel', 'contactPendingNotice']) {
       assert.ok(typeof locale[key] === 'string' && locale[key].trim(), 'Missing ' + key + ': ' + locale.lang);
     }
     assert.equal(locale.sections.length, 7, 'Incomplete legal sections: ' + locale.lang);

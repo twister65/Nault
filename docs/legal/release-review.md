@@ -8,10 +8,7 @@ or Microsoft Store submission is planned. Do not publish this draft as a final p
 
 ## Publication blockers
 
-- [ ] Confirm the publisher's civil name, public contact address and private vulnerability
-  reporting route. The maintainer designated `twister32@orange.fr` for privacy, compliance
-  and security; verify receipt and reply from that mailbox before setting `contactVerified`.
-  Keep private GitHub vulnerability reporting as an alternative where available.
+- [x] Publisher identity and designated contact verified by the maintainer on 29 December 2026: Olivier LAVERRE, `twister32@orange.fr` (receipt and reply confirmed). Keep private GitHub vulnerability reporting as an alternative where available.
 - [ ] Document Twister32's actual RPC, WebSocket and PoW logging, retention, access,
   rotation/deletion, backups, hosting/subprocessors and applicable legal bases.
 - [ ] Confirm actual egress, recipient roles and international transfers; review the privacy
@@ -228,6 +225,22 @@ A separate Observatoire integration is planned. The production deployment is
 technically validated within the tested scope; final retention behavior, complete
 processing disclosures, legal notices, dependency review and final distribution
 artifacts remain publication blockers.
+
+## Completion review — 2026-12-29
+
+The prior merge integrated the review framework and release gate, not final
+approval. This follow-up records the production audit in the localized notices
+and populates the factual log inventory and configured retention fields. These
+are observed settings, not a guarantee of effective deletion or comprehensive
+anonymization. The `twister32-log-inventory-and-retention` blocker remains open
+until the scheduled runs and residual categories (including application data)
+are checked. The publisher explicitly confirmed on 29 December 2026 the public identity Olivier LAVERRE, receiving and replying via the designated contact, exclusive hosting of Twister32 RPC/WebSocket/PoW/Web Push on Debian-salon in France, and sole access to Twister32 logs. Third-party recipient classification, transfer and legal-basis review remain open; they are not inferred from server output.
+
+The publisher's confirmed name is displayed with the localized publisher label.
+The publisher identity/contact blocker is resolved. Approval requires confirmation of remaining processing facts, review of the final wording in all
+14 languages, and resolution of the outstanding license, trademark and
+regulatory review items. The draft banner and release gate remain in force;
+a successful merge does not by itself approve these notices.
 
 ## Dependency and asset verification
 

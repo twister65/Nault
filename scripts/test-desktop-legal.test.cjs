@@ -57,6 +57,9 @@ test('all application languages have seven complete localized legal sections', (
   assert.doesNotThrow(() => verifyLegalLocales(notices));
   assert.throws(() => verifyLegalLocales({...notices, languages: notices.languages.slice(1)}), /must match/);
   assert.throws(() => verifyLegalLocales({...notices, languages: [...notices.languages, notices.languages[0]]}), /must match/);
+  const missingPublisherLabel = structuredClone(notices);
+  delete missingPublisherLabel.languages[0].publisherLabel;
+  assert.throws(() => verifyLegalLocales(missingPublisherLabel), /Missing publisherLabel/);
   const missingContactLabel = structuredClone(notices);
   delete missingContactLabel.languages[0].contactLabel;
   assert.throws(() => verifyLegalLocales(missingContactLabel), /Missing contactLabel/);

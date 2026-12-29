@@ -69,6 +69,9 @@
           @if (legalNotices.status !== 'approved') {
             <p class="uk-alert-warning uk-padding-small" role="note">{{ notice.draftNotice }}</p>
           }
+          @if (legalNotices.publisher.name) {
+            <p><strong>{{ notice.publisherLabel }} :</strong> {{ legalNotices.publisher.name }}</p>
+          }
           @if (legalNotices.publisher.contact) {
             <p><strong>{{ notice.contactLabel }} :</strong> {{ legalNotices.publisher.contact }}
               @if (!legalNotices.publisher.contactVerified) {

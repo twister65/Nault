@@ -1,23 +1,22 @@
 {
   "status": "draft",
-  "lastReviewed": "2026-12-27",
+  "lastReviewed": "2026-12-29",
   "publisher": {
-    "name": null,
+    "name": "Olivier LAVERRE",
     "contact": "twister32@orange.fr",
     "securityContact": "twister32@orange.fr",
     "country": "FR",
     "type": "individual",
-    "contactVerified": false
+    "contactVerified": true
   },
   "twister32": {
-    "retention": null,
-    "logFields": null,
-    "hosting": null,
+    "retention": "Reported configuration: Apache daily rotation with 14 archives (not a strict maximum age); journald MaxRetentionSec=180day, MaxFileSec=1day; daily Banano closed-log deletion by mtime >14 days, open files excluded. Apache, persistent journal and Banano log contents excluded from Netac system sync; historical copies logically deleted after authorization. First subsequent scheduled retention/backup execution and effective retention still require verification. Application data retention is not established by these settings.",
+    "logFields": "Apache minimized access logs: vhost, timestamp, method, status, bytes and duration; Web Push access logs: timestamp, status and duration. Security events: vhost, source IP, status, transaction ID and WAF indicator. ModSecurity audit A/H/Z; matched-data redaction in adapted fields does not guarantee anonymization. RsNano/Banano RPC request logging disabled in reported production configuration; node diagnostics and NanoWork work-root identifiers may remain. See docs/legal/release-review.md for scope and residual diagnostics.",
+    "hosting": "Operator-confirmed on 2026-12-29: Twister32 RPC, WebSocket, PoW and Web Push are hosted exclusively on Debian-salon in France. Separately selected external providers and notification delivery services are not covered by this statement.",
     "legalBasis": null,
-    "recipients": null
+    "recipients": "Operator confirms sole access to Twister32 logs (2026-12-29); no other person or logging subcontractor has access according to the operator. Recipient roles for third-party services, including Web Push delivery and international transfers, remain under review."
   },
   "pending": [
-    "publisher-identity-and-contact",
     "twister32-log-inventory-and-retention",
     "third-party-and-cross-border-data-review",
     "license-and-binary-notice-review",
@@ -29,13 +28,13 @@
     {
       "lang": "fr",
       "label": "Français",
-      "draftNotice": "PROJET — informations à compléter et à valider avant publication de la v2.0.0. Les coordonnées de l’éditeur, les durées de conservation et les modalités des traitements Twister32 ne sont pas encore confirmées.",
+      "draftNotice": "PROJET — les informations restantes doivent être validées avant publication de la v2.0.0.",
       "contactLabel": "Contact confidentialité, conformité et sécurité",
       "contactPendingNotice": "Fonctionnement de la boîte mail à confirmer avant publication.",
       "sections": [
         {
           "title": "Éditeur et distribution",
-          "body": "Nault by Twister est un projet de logiciel libre sous licence MIT, maintenu par un développeur indépendant en France (Twister32). Il est gratuit, sans commission, abonnement ni affiliation rémunérée au bénéfice de l’éditeur. Le dépôt officiel et ses versions sont disponibles sur https://github.com/twister65/Nault ; les seuls canaux de distribution officiels sont GitHub et un dépôt d’images Docker. Nault n’est pas affilié aux fournisseurs tiers. L’identité civile et les coordonnées publiques de l’éditeur seront confirmées avant publication."
+          "body": "Nault by Twister est un projet de logiciel libre sous licence MIT, maintenu par un développeur indépendant en France (Twister32). Il est gratuit, sans commission, abonnement ni affiliation rémunérée au bénéfice de l’éditeur. Le dépôt officiel et ses versions sont disponibles sur https://github.com/twister65/Nault ; les seuls canaux de distribution officiels sont GitHub et un dépôt d’images Docker. Nault n’est pas affilié aux fournisseurs tiers."
         },
         {
           "title": "Portefeuille et conditions d’utilisation",
@@ -51,7 +50,7 @@
         },
         {
           "title": "Services Twister32 et protection des données",
-          "body": "Les services Twister32 sont proposés pour le fonctionnement RPC, WebSocket et PoW. Les champs réellement journalisés, les destinataires, les éventuels transferts, les bases légales et les durées de conservation restent à documenter après audit des serveurs. Ce projet de notice ne suppose ni absence de journaux ni durée arbitraire. Lorsque le RGPD s’applique, vous pouvez exercer les droits d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité dans les conditions prévues par ce règlement, et saisir la CNIL. Les données déjà publiées sur le réseau Nano ne sont pas sous le contrôle exclusif de Nault. Les coordonnées de contact seront indiquées après validation."
+          "body": "Les services RPC, WebSocket, PoW et Web Push de Twister32 sont hébergés sur Debian-salon en France. Seul l’éditeur a accès aux journaux Twister32. Twister32 propose des services RPC, WebSocket et PoW. Les journaux d’accès Apache sont minimisés ; les événements de sécurité peuvent inclure l’adresse IP, le statut HTTP et un identifiant de transaction. ModSecurity masque les valeurs correspondantes dans les champs adaptés, sans garantir l’anonymisation. La rotation Apache est quotidienne (14 archives), journald est configuré pour 180 jours et la suppression des journaux Banano fermés âgés de plus de 14 jours est planifiée. Les journaux concernés sont exclus de la sauvegarde système Netac. Les durées effectives, les destinataires, les éventuels transferts et les bases légales restent à confirmer. Lorsque le RGPD s’applique, vous pouvez exercer les droits d’accès, de rectification, d’effacement, de limitation, d’opposition et de portabilité dans les conditions prévues par ce règlement, et saisir la CNIL. Les données déjà publiées sur le réseau Nano ne sont pas sous le contrôle exclusif de Nault."
         },
         {
           "title": "Rapports de diagnostic et sécurité",
@@ -61,18 +60,19 @@
           "title": "Licence et composants tiers",
           "body": "Licence du projet : MIT, copyright original The Nano Community (2020). Les composants tiers restent soumis à leurs propres licences ; consultez les fichiers LICENSE, THIRD-PARTY-NOTICES.txt et SBOM.cdx.json livrés avec les paquets Electron. L’inventaire généré décrit les dépendances installées et ne garantit pas à lui seul l’exhaustivité des composants effectivement distribués. Les notices des ressources graphiques, polices et bibliothèques natives doivent être vérifiées avant publication."
         }
-      ]
+      ],
+      "publisherLabel": "Éditeur"
     },
     {
       "lang": "en",
       "label": "English",
-      "draftNotice": "DRAFT — information must be completed and reviewed before v2.0.0 is published. The publisher's contact details, retention periods and Twister32 processing arrangements have not yet been confirmed.",
+      "draftNotice": "DRAFT — remaining information must be reviewed before v2.0.0 is published.",
       "contactLabel": "Privacy, compliance and security contact",
       "contactPendingNotice": "Mailbox operation must be verified before publication.",
       "sections": [
         {
           "title": "Publisher and distribution",
-          "body": "Nault by Twister is an MIT-licensed open-source project maintained by an independent developer in France (Twister32). It is free of charge, without commissions, subscriptions or paid affiliations benefiting the publisher. The official source and releases are available at https://github.com/twister65/Nault; the only official distribution channels are GitHub and a Docker image repository. Nault is not affiliated with third-party providers. The publisher’s legal identity and public contact details will be confirmed before publication."
+          "body": "Nault by Twister is an MIT-licensed open-source project maintained by an independent developer in France (Twister32). It is free of charge, without commissions, subscriptions or paid affiliations benefiting the publisher. The official source and releases are available at https://github.com/twister65/Nault; the only official distribution channels are GitHub and a Docker image repository. Nault is not affiliated with third-party providers."
         },
         {
           "title": "Wallet and terms of use",
@@ -88,7 +88,7 @@
         },
         {
           "title": "Twister32 services and data protection",
-          "body": "Twister32 services are offered for RPC, WebSocket and PoW functions. Actual log fields, recipients, possible transfers, legal bases and retention periods must be documented following a server audit. This draft assumes neither zero logging nor an arbitrary retention period. Where the GDPR applies, you may exercise rights of access, rectification, erasure, restriction, objection and portability subject to its conditions, and lodge a complaint with the CNIL. Data already published to the Nano network is not under Nault's exclusive control. Contact details will be supplied after review."
+          "body": "Twister32 RPC, WebSocket, PoW and Web Push services are hosted on Debian-salon in France. Only the publisher has access to Twister32 logs. Twister32 provides RPC, WebSocket and PoW services. Apache access logs are minimized; security events may include the source IP, HTTP status and a transaction identifier. ModSecurity redacts matched values in adapted fields without guaranteeing anonymization. Apache rotates logs daily (14 archives), journald is configured for 180 days, and deletion of closed Banano log files older than 14 days is scheduled. These log directories are excluded from the Netac system backup. Effective retention, recipients, possible transfers and legal bases remain to be confirmed. Where the GDPR applies, you may exercise rights of access, rectification, erasure, restriction, objection and portability subject to its conditions, and lodge a complaint with the CNIL. Data already published to the Nano network is not under Nault's exclusive control."
         },
         {
           "title": "Diagnostics and security",
@@ -98,18 +98,19 @@
           "title": "License and third-party components",
           "body": "Project license: MIT, original copyright The Nano Community (2020). Third-party components retain their own licenses; see LICENSE, THIRD-PARTY-NOTICES.txt and SBOM.cdx.json supplied with Electron packages. The generated inventory describes installed dependencies, not a guarantee of every component actually distributed. Notices for artwork, fonts and native libraries must be verified before publication."
         }
-      ]
+      ],
+      "publisherLabel": "Publisher"
     },
     {
       "lang": "de",
       "label": "Deutsch",
-      "draftNotice": "ENTWURF — vor Veröffentlichung von v2.0.0 zu vervollständigen und zu prüfen. Kontaktdaten des Herausgebers, Aufbewahrungsfristen und die Datenverarbeitung durch Twister32 sind noch nicht bestätigt.",
+      "draftNotice": "ENTWURF — verbleibende Angaben sind vor Veröffentlichung von v2.0.0 zu prüfen.",
       "contactLabel": "Kontakt für Datenschutz, Konformität und Sicherheit",
       "contactPendingNotice": "Die Funktionsfähigkeit des Postfachs muss vor der Veröffentlichung bestätigt werden.",
       "sections": [
         {
           "title": "Herausgeber und Vertrieb",
-          "body": "Nault by Twister ist ein MIT-lizenziertes Open-Source-Projekt eines unabhängigen Entwicklers in Frankreich (Twister32). Es ist kostenlos, ohne Provisionen, Abonnements oder vergütete Partnerschaften zugunsten des Herausgebers. Offizieller Quellcode und Veröffentlichungen: https://github.com/twister65/Nault; die einzigen offiziellen Vertriebswege sind GitHub und ein Docker-Image-Repository. Nault ist nicht mit Drittanbietern verbunden. Bürgerlicher Name und öffentliche Kontaktdaten werden vor Veröffentlichung bestätigt."
+          "body": "Nault by Twister ist ein MIT-lizenziertes Open-Source-Projekt eines unabhängigen Entwicklers in Frankreich (Twister32). Es ist kostenlos, ohne Provisionen, Abonnements oder vergütete Partnerschaften zugunsten des Herausgebers. Offizieller Quellcode und Veröffentlichungen: https://github.com/twister65/Nault; die einzigen offiziellen Vertriebswege sind GitHub und ein Docker-Image-Repository. Nault ist nicht mit Drittanbietern verbunden."
         },
         {
           "title": "Wallet und Nutzungsbedingungen",
@@ -125,7 +126,7 @@
         },
         {
           "title": "Twister32-Dienste und Datenschutz",
-          "body": "Twister32 bietet RPC-, WebSocket- und PoW-Dienste an. Tatsächliche Protokollfelder, Empfänger, mögliche Übermittlungen, Rechtsgrundlagen und Aufbewahrungsfristen sind nach Serverprüfung zu dokumentieren. Dieser Entwurf unterstellt weder fehlende Protokolle noch willkürliche Fristen. Soweit die DSGVO gilt, können Sie unter ihren Voraussetzungen Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Datenübertragbarkeit verlangen und Beschwerde bei der CNIL einlegen. Im Nano-Netzwerk veröffentlichte Daten unterliegen nicht allein Naults Kontrolle. Kontaktdaten folgen nach Prüfung."
+          "body": "Die RPC-, WebSocket-, PoW- und Web-Push-Dienste von Twister32 werden auf Debian-salon in Frankreich gehostet. Nur der Herausgeber hat Zugriff auf die Twister32-Protokolle. Twister32 bietet RPC-, WebSocket- und PoW-Dienste an. Apache-Zugriffsprotokolle sind minimiert; Sicherheitsereignisse können Quell-IP, HTTP-Status und Transaktionskennung enthalten. ModSecurity maskiert Trefferwerte in angepassten Feldern, ohne Anonymisierung zu garantieren. Apache rotiert täglich (14 Archive), journald ist auf 180 Tage eingestellt und die Löschung geschlossener Banano-Protokolle, die älter als 14 Tage sind, ist geplant. Diese Protokollverzeichnisse sind vom Netac-Systembackup ausgeschlossen. Tatsächliche Aufbewahrung, Empfänger, mögliche Übermittlungen und Rechtsgrundlagen sind noch zu bestätigen. Soweit die DSGVO gilt, können Sie unter ihren Voraussetzungen Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch und Datenübertragbarkeit verlangen und Beschwerde bei der CNIL einlegen. Im Nano-Netzwerk veröffentlichte Daten unterliegen nicht allein Naults Kontrolle."
         },
         {
           "title": "Diagnose und Sicherheit",
@@ -135,18 +136,19 @@
           "title": "Lizenz und Drittkomponenten",
           "body": "Projektlizenz: MIT, ursprüngliches Copyright The Nano Community (2020). Drittkomponenten behalten ihre Lizenzen; siehe LICENSE, THIRD-PARTY-NOTICES.txt und SBOM.cdx.json in den Electron-Paketen. Das Inventar beschreibt installierte Abhängigkeiten und garantiert keine Vollständigkeit ausgelieferter Komponenten. Hinweise zu Grafiken, Schriften und nativen Bibliotheken sind vor Veröffentlichung zu prüfen."
         }
-      ]
+      ],
+      "publisherLabel": "Herausgeber"
     },
     {
       "lang": "es",
       "label": "Español",
-      "draftNotice": "BORRADOR — debe completarse y revisarse antes de publicar v2.0.0. Los datos de contacto del editor, los plazos de conservación y el tratamiento de Twister32 aún no están confirmados.",
+      "draftNotice": "BORRADOR — la información pendiente debe revisarse antes de publicar v2.0.0.",
       "contactLabel": "Contacto de privacidad, cumplimiento y seguridad",
       "contactPendingNotice": "Se debe verificar el funcionamiento del buzón antes de la publicación.",
       "sections": [
         {
           "title": "Editor y distribución",
-          "body": "Nault by Twister es un proyecto de código abierto con licencia MIT mantenido por un desarrollador independiente en Francia (Twister32). Es gratuito, sin comisiones, suscripciones ni afiliaciones remuneradas en beneficio del editor. Código y versiones oficiales: https://github.com/twister65/Nault; los únicos canales oficiales de distribución son GitHub y un repositorio de imágenes Docker. Nault no está afiliado a proveedores externos. La identidad legal y los datos públicos de contacto del editor se confirmarán antes de publicar."
+          "body": "Nault by Twister es un proyecto de código abierto con licencia MIT mantenido por un desarrollador independiente en Francia (Twister32). Es gratuito, sin comisiones, suscripciones ni afiliaciones remuneradas en beneficio del editor. Código y versiones oficiales: https://github.com/twister65/Nault; los únicos canales oficiales de distribución son GitHub y un repositorio de imágenes Docker. Nault no está afiliado a proveedores externos."
         },
         {
           "title": "Monedero y condiciones de uso",
@@ -162,7 +164,7 @@
         },
         {
           "title": "Servicios Twister32 y protección de datos",
-          "body": "Twister32 ofrece servicios RPC, WebSocket y PoW. Los campos registrados, destinatarios, posibles transferencias, bases jurídicas y plazos de conservación deben documentarse tras auditar los servidores. Este borrador no presupone ausencia de registros ni plazos arbitrarios. Cuando sea aplicable el RGPD, podrá ejercer los derechos de acceso, rectificación, supresión, limitación, oposición y portabilidad según sus condiciones y reclamar ante la CNIL. Los datos publicados en la red Nano no están bajo el control exclusivo de Nault. Se facilitarán los contactos tras la revisión."
+          "body": "Los servicios RPC, WebSocket, PoW y Web Push de Twister32 se alojan en Debian-salon, en Francia. Solo el editor tiene acceso a los registros de Twister32. Twister32 ofrece servicios RPC, WebSocket y PoW. Los registros de acceso de Apache están minimizados; los eventos de seguridad pueden incluir IP de origen, estado HTTP e identificador de transacción. ModSecurity oculta valores coincidentes en los campos adaptados sin garantizar el anonimato. Apache rota los registros a diario (14 archivos), journald está configurado para 180 días y se ha programado la eliminación de registros cerrados de Banano de más de 14 días. Estos directorios se excluyen de la copia de seguridad del sistema Netac. Deben confirmarse la conservación efectiva, los destinatarios, las posibles transferencias y las bases jurídicas. Cuando sea aplicable el RGPD, podrá ejercer los derechos de acceso, rectificación, supresión, limitación, oposición y portabilidad según sus condiciones y reclamar ante la CNIL. Los datos publicados en la red Nano no están bajo el control exclusivo de Nault."
         },
         {
           "title": "Diagnóstico y seguridad",
@@ -172,18 +174,19 @@
           "title": "Licencia y componentes externos",
           "body": "Licencia del proyecto: MIT, copyright original The Nano Community (2020). Los componentes externos conservan sus licencias; consulte LICENSE, THIRD-PARTY-NOTICES.txt y SBOM.cdx.json incluidos en los paquetes Electron. El inventario describe dependencias instaladas, sin garantizar todos los componentes distribuidos. Los avisos de gráficos, fuentes y bibliotecas nativas deben verificarse antes de publicar."
         }
-      ]
+      ],
+      "publisherLabel": "Editor"
     },
     {
       "lang": "it",
       "label": "Italiano",
-      "draftNotice": "BOZZA — da completare e verificare prima della pubblicazione di v2.0.0. I recapiti dell’editore, i periodi di conservazione e le modalità di trattamento Twister32 non sono ancora confermati.",
+      "draftNotice": "BOZZA — le informazioni rimanenti devono essere verificate prima di pubblicare v2.0.0.",
       "contactLabel": "Contatto per privacy, conformità e sicurezza",
       "contactPendingNotice": "Il funzionamento della casella di posta deve essere verificato prima della pubblicazione.",
       "sections": [
         {
           "title": "Editore e distribuzione",
-          "body": "Nault by Twister è un progetto open source con licenza MIT mantenuto da uno sviluppatore indipendente in Francia (Twister32). È gratuito, senza commissioni, abbonamenti o affiliazioni remunerate a favore dell’editore. Sorgenti e versioni ufficiali: https://github.com/twister65/Nault; gli unici canali ufficiali di distribuzione sono GitHub e un repository di immagini Docker. Nault non è affiliato ai fornitori terzi. Identità legale e recapiti pubblici dell’editore saranno confermati prima della pubblicazione."
+          "body": "Nault by Twister è un progetto open source con licenza MIT mantenuto da uno sviluppatore indipendente in Francia (Twister32). È gratuito, senza commissioni, abbonamenti o affiliazioni remunerate a favore dell’editore. Sorgenti e versioni ufficiali: https://github.com/twister65/Nault; gli unici canali ufficiali di distribuzione sono GitHub e un repository di immagini Docker. Nault non è affiliato ai fornitori terzi."
         },
         {
           "title": "Portafoglio e condizioni d’uso",
@@ -199,7 +202,7 @@
         },
         {
           "title": "Servizi Twister32 e protezione dei dati",
-          "body": "Twister32 offre funzioni RPC, WebSocket e PoW. Campi effettivamente registrati, destinatari, eventuali trasferimenti, basi giuridiche e periodi di conservazione saranno documentati dopo la verifica dei server. La bozza non presume assenza di registri né periodi arbitrari. Quando si applica il GDPR, si possono esercitare i diritti di accesso, rettifica, cancellazione, limitazione, opposizione e portabilità alle condizioni previste e presentare reclamo alla CNIL. I dati pubblicati sulla rete Nano non sono sotto il controllo esclusivo di Nault. I recapiti saranno forniti dopo la verifica."
+          "body": "I servizi RPC, WebSocket, PoW e Web Push di Twister32 sono ospitati su Debian-salon in Francia. Solo l’editore ha accesso ai log di Twister32. Twister32 offre servizi RPC, WebSocket e PoW. I log di accesso Apache sono minimizzati; gli eventi di sicurezza possono includere IP di origine, stato HTTP e identificativo di transazione. ModSecurity oscura i valori corrispondenti nei campi adattati senza garantire l’anonimizzazione. Apache ruota i log ogni giorno (14 archivi), journald è configurato per 180 giorni ed è pianificata la cancellazione dei log Banano chiusi più vecchi di 14 giorni. Queste directory sono escluse dal backup di sistema Netac. Conservazione effettiva, destinatari, eventuali trasferimenti e basi giuridiche restano da confermare. Quando si applica il GDPR, si possono esercitare i diritti di accesso, rettifica, cancellazione, limitazione, opposizione e portabilità alle condizioni previste e presentare reclamo alla CNIL. I dati pubblicati sulla rete Nano non sono sotto il controllo esclusivo di Nault."
         },
         {
           "title": "Diagnostica e sicurezza",
@@ -209,18 +212,19 @@
           "title": "Licenza e componenti di terzi",
           "body": "Licenza del progetto: MIT, copyright originale The Nano Community (2020). I componenti di terzi mantengono le proprie licenze; vedere LICENSE, THIRD-PARTY-NOTICES.txt e SBOM.cdx.json nei pacchetti Electron. L’inventario descrive le dipendenze installate, senza garantire tutti i componenti distribuiti. Le informazioni su grafica, font e librerie native devono essere verificate prima della pubblicazione."
         }
-      ]
+      ],
+      "publisherLabel": "Editore"
     },
     {
       "lang": "pt-BR",
       "label": "Português (Brasil)",
-      "draftNotice": "RASCUNHO — deve ser completado e revisado antes da publicação da v2.0.0. Os contatos do editor, os prazos de retenção e o tratamento de dados da Twister32 ainda não foram confirmados.",
+      "draftNotice": "RASCUNHO — as informações restantes devem ser revisadas antes da publicação da v2.0.0.",
       "contactLabel": "Contato para privacidade, conformidade e segurança",
       "contactPendingNotice": "O funcionamento da caixa de e-mail deve ser verificado antes da publicação.",
       "sections": [
         {
           "title": "Editor e distribuição",
-          "body": "Nault by Twister é um projeto de código aberto sob licença MIT, mantido por um desenvolvedor independente na França (Twister32). É gratuito, sem comissões, assinaturas ou afiliações remuneradas em benefício do editor. Código e versões oficiais: https://github.com/twister65/Nault; os únicos canais oficiais de distribuição são o GitHub e um repositório de imagens Docker. Nault não é afiliado aos provedores terceiros. A identidade legal e os contatos públicos do editor serão confirmados antes da publicação."
+          "body": "Nault by Twister é um projeto de código aberto sob licença MIT, mantido por um desenvolvedor independente na França (Twister32). É gratuito, sem comissões, assinaturas ou afiliações remuneradas em benefício do editor. Código e versões oficiais: https://github.com/twister65/Nault; os únicos canais oficiais de distribuição são o GitHub e um repositório de imagens Docker. Nault não é afiliado aos provedores terceiros."
         },
         {
           "title": "Carteira e termos de uso",
@@ -236,7 +240,7 @@
         },
         {
           "title": "Serviços Twister32 e proteção de dados",
-          "body": "Twister32 oferece funções RPC, WebSocket e PoW. Campos realmente registrados, destinatários, possíveis transferências, bases legais e prazos de retenção devem ser documentados após auditoria dos servidores. Este rascunho não presume ausência de logs nem prazos arbitrários. Quando aplicável o RGPD (GDPR), pode exercer direitos de acesso, retificação, apagamento, limitação, oposição e portabilidade conforme suas condições, e reclamar à CNIL. Dados publicados na rede Nano não estão sob controle exclusivo de Nault. Contatos serão fornecidos após revisão."
+          "body": "Os serviços RPC, WebSocket, PoW e Web Push da Twister32 são hospedados no Debian-salon, na França. Apenas o editor tem acesso aos logs da Twister32. Twister32 oferece serviços RPC, WebSocket e PoW. Os logs de acesso Apache são minimizados; eventos de segurança podem incluir IP de origem, status HTTP e identificador de transação. ModSecurity oculta valores correspondentes nos campos adaptados sem garantir anonimização. Apache faz rotação diária (14 arquivos), journald está configurado para 180 dias e a exclusão de logs fechados de Banano com mais de 14 dias está programada. Esses diretórios estão excluídos do backup de sistema Netac. Retenção efetiva, destinatários, possíveis transferências e bases legais ainda devem ser confirmados. Quando aplicável o RGPD (GDPR), pode exercer direitos de acesso, retificação, apagamento, limitação, oposição e portabilidade conforme suas condições, e reclamar à CNIL. Dados publicados na rede Nano não estão sob controle exclusivo de Nault."
         },
         {
           "title": "Diagnósticos e segurança",
@@ -246,18 +250,19 @@
           "title": "Licença e componentes de terceiros",
           "body": "Licença do projeto: MIT, copyright original The Nano Community (2020). Componentes de terceiros mantêm suas licenças; veja LICENSE, THIRD-PARTY-NOTICES.txt e SBOM.cdx.json incluídos nos pacotes Electron. O inventário descreve dependências instaladas, sem garantir todos os componentes distribuídos. Avisos de arte, fontes e bibliotecas nativas devem ser verificados antes da publicação."
         }
-      ]
+      ],
+      "publisherLabel": "Editor"
     },
     {
       "lang": "da",
       "label": "Dansk",
-      "draftNotice": "UDKAST — skal færdiggøres og gennemgås inden udgivelse af v2.0.0. Udgiverens kontaktoplysninger, opbevaringsperioder og Twister32s databehandling er endnu ikke bekræftet.",
+      "draftNotice": "UDKAST — resterende oplysninger skal gennemgås inden udgivelse af v2.0.0.",
       "contactLabel": "Kontakt vedrørende privatliv, overholdelse og sikkerhed",
       "contactPendingNotice": "Postkassens funktion skal bekræftes inden udgivelse.",
       "sections": [
         {
           "title": "Udgiver og distribution",
-          "body": "Nault by Twister er et MIT-licenseret open source-projekt vedligeholdt af en uafhængig udvikler i Frankrig (Twister32). Det er gratis uden provisioner, abonnementer eller betalte samarbejder til fordel for udgiveren. Officiel kildekode og udgivelser: https://github.com/twister65/Nault; de eneste officielle distributionskanaler er GitHub og et Docker-image-repository. Nault er ikke tilknyttet tredjepartsleverandører. Udgiverens juridiske identitet og offentlige kontaktoplysninger bekræftes inden udgivelsen."
+          "body": "Nault by Twister er et MIT-licenseret open source-projekt vedligeholdt af en uafhængig udvikler i Frankrig (Twister32). Det er gratis uden provisioner, abonnementer eller betalte samarbejder til fordel for udgiveren. Officiel kildekode og udgivelser: https://github.com/twister65/Nault; de eneste officielle distributionskanaler er GitHub og et Docker-image-repository. Nault er ikke tilknyttet tredjepartsleverandører."
         },
         {
           "title": "Wallet og brugsvilkår",
@@ -273,7 +278,7 @@
         },
         {
           "title": "Twister32-tjenester og databeskyttelse",
-          "body": "Twister32 tilbyder RPC-, WebSocket- og PoW-funktioner. Faktiske logfelter, modtagere, mulige overførsler, retsgrundlag og opbevaringsperioder skal dokumenteres efter servergennemgang. Udkastet antager hverken ingen logning eller vilkårlige frister. Hvor GDPR gælder, kan du efter betingelserne udøve ret til indsigt, berigtigelse, sletning, begrænsning, indsigelse og dataportabilitet og klage til CNIL. Data offentliggjort på Nano-netværket er ikke alene under Naults kontrol. Kontaktoplysninger gives efter gennemgang."
+          "body": "Twister32s RPC-, WebSocket-, PoW- og Web Push-tjenester hostes på Debian-salon i Frankrig. Kun udgiveren har adgang til Twister32-loggene. Twister32 tilbyder RPC-, WebSocket- og PoW-tjenester. Apache-adgangslogning er minimeret; sikkerhedshændelser kan omfatte kilde-IP, HTTP-status og transaktions-id. ModSecurity maskerer matchende værdier i tilpassede felter uden at garantere anonymisering. Apache roterer logfiler dagligt (14 arkiver), journald er konfigureret til 180 dage, og sletning af lukkede Banano-logfiler over 14 dage er planlagt. Disse logmapper er udeladt fra Netac-systembackup. Faktisk opbevaring, modtagere, mulige overførsler og retsgrundlag skal stadig bekræftes. Hvor GDPR gælder, kan du efter betingelserne udøve ret til indsigt, berigtigelse, sletning, begrænsning, indsigelse og dataportabilitet og klage til CNIL. Data offentliggjort på Nano-netværket er ikke alene under Naults kontrol."
         },
         {
           "title": "Diagnostik og sikkerhed",
@@ -283,18 +288,19 @@
           "title": "Licens og tredjepartskomponenter",
           "body": "Projektlicens: MIT, oprindelig ophavsret The Nano Community (2020). Tredjepartskomponenter beholder egne licenser; se LICENSE, THIRD-PARTY-NOTICES.txt og SBOM.cdx.json i Electron-pakkerne. Inventaret beskriver installerede afhængigheder, ikke en garanti for alle distribuerede komponenter. Meddelelser om grafik, skrifttyper og native biblioteker skal kontrolleres før udgivelse."
         }
-      ]
+      ],
+      "publisherLabel": "Udgiver"
     },
     {
       "lang": "nb",
       "label": "Norsk bokmål",
-      "draftNotice": "UTKAST — må fullføres og gjennomgås før v2.0.0 publiseres. Utgiverens kontaktopplysninger, lagringsperioder og Twister32s behandling av data er ennå ikke bekreftet.",
+      "draftNotice": "UTKAST — resterende opplysninger må gjennomgås før v2.0.0 publiseres.",
       "contactLabel": "Kontakt for personvern, etterlevelse og sikkerhet",
       "contactPendingNotice": "Det må bekreftes at postkassen fungerer før publisering.",
       "sections": [
         {
           "title": "Utgiver og distribusjon",
-          "body": "Nault by Twister er et MIT-lisensiert åpen kildekode-prosjekt vedlikeholdt av en uavhengig utvikler i Frankrike (Twister32). Det er gratis, uten provisjoner, abonnementer eller betalte tilknytninger til fordel for utgiveren. Offisiell kildekode og utgivelser: https://github.com/twister65/Nault; de eneste offisielle distribusjonskanalene er GitHub og et Docker-image-repositorium. Nault er ikke tilknyttet tredjepartsleverandører. Utgiverens juridiske identitet og offentlige kontaktopplysninger bekreftes før publisering."
+          "body": "Nault by Twister er et MIT-lisensiert åpen kildekode-prosjekt vedlikeholdt av en uavhengig utvikler i Frankrike (Twister32). Det er gratis, uten provisjoner, abonnementer eller betalte tilknytninger til fordel for utgiveren. Offisiell kildekode og utgivelser: https://github.com/twister65/Nault; de eneste offisielle distribusjonskanalene er GitHub og et Docker-image-repositorium. Nault er ikke tilknyttet tredjepartsleverandører."
         },
         {
           "title": "Lommebok og bruksvilkår",
@@ -310,7 +316,7 @@
         },
         {
           "title": "Twister32-tjenester og personvern",
-          "body": "Twister32 tilbyr RPC-, WebSocket- og PoW-funksjoner. Faktiske loggfelter, mottakere, mulige overføringer, rettslige grunnlag og lagringsperioder må dokumenteres etter servergjennomgang. Utkastet forutsetter verken fravær av logging eller vilkårlig lagringstid. Der GDPR gjelder, kan du etter vilkårene utøve rett til innsyn, retting, sletting, begrensning, innsigelse og dataportabilitet samt klage til CNIL. Data publisert på Nano-nettverket er ikke utelukkende under Naults kontroll. Kontaktopplysninger oppgis etter gjennomgang."
+          "body": "Twister32s RPC-, WebSocket-, PoW- og Web Push-tjenester driftes på Debian-salon i Frankrike. Bare utgiveren har tilgang til Twister32-loggene. Twister32 tilbyr RPC-, WebSocket- og PoW-tjenester. Apache-tilgangslogger er minimert; sikkerhetshendelser kan omfatte kilde-IP, HTTP-status og transaksjons-ID. ModSecurity maskerer treffverdier i tilpassede felter uten å garantere anonymisering. Apache roterer logger daglig (14 arkiver), journald er konfigurert for 180 dager, og sletting av lukkede Banano-logger eldre enn 14 dager er planlagt. Disse loggmappene er utelatt fra Netac-systembackup. Faktisk lagring, mottakere, mulige overføringer og rettslige grunnlag må fortsatt bekreftes. Der GDPR gjelder, kan du etter vilkårene utøve rett til innsyn, retting, sletting, begrensning, innsigelse og dataportabilitet samt klage til CNIL. Data publisert på Nano-nettverket er ikke utelukkende under Naults kontroll."
         },
         {
           "title": "Diagnostikk og sikkerhet",
@@ -320,18 +326,19 @@
           "title": "Lisens og tredjepartskomponenter",
           "body": "Prosjektlisens: MIT, opprinnelig opphavsrett The Nano Community (2020). Tredjepartskomponenter beholder egne lisenser; se LICENSE, THIRD-PARTY-NOTICES.txt og SBOM.cdx.json i Electron-pakkene. Inventaret beskriver installerte avhengigheter og garanterer ikke alle distribuerte komponenter. Merknader for grafikk, skrifter og native biblioteker må kontrolleres før publisering."
         }
-      ]
+      ],
+      "publisherLabel": "Utgiver"
     },
     {
       "lang": "nl",
       "label": "Nederlands",
-      "draftNotice": "CONCEPT — vóór publicatie van v2.0.0 te voltooien en te beoordelen. Contactgegevens van de uitgever, bewaartermijnen en de gegevensverwerking door Twister32 zijn nog niet bevestigd.",
+      "draftNotice": "CONCEPT — resterende informatie moet vóór publicatie van v2.0.0 worden beoordeeld.",
       "contactLabel": "Contact voor privacy, naleving en beveiliging",
       "contactPendingNotice": "De werking van de mailbox moet vóór publicatie worden bevestigd.",
       "sections": [
         {
           "title": "Uitgever en distributie",
-          "body": "Nault by Twister is een open-sourceproject onder de MIT-licentie, onderhouden door een onafhankelijke ontwikkelaar in Frankrijk (Twister32). Het is gratis, zonder commissies, abonnementen of betaalde affiliaties ten gunste van de uitgever. Officiële broncode en releases: https://github.com/twister65/Nault; de enige officiële distributiekanalen zijn GitHub en een Docker-image-repository. Nault is niet verbonden aan externe aanbieders. Wettelijke identiteit en openbare contactgegevens van de uitgever worden vóór publicatie bevestigd."
+          "body": "Nault by Twister is een open-sourceproject onder de MIT-licentie, onderhouden door een onafhankelijke ontwikkelaar in Frankrijk (Twister32). Het is gratis, zonder commissies, abonnementen of betaalde affiliaties ten gunste van de uitgever. Officiële broncode en releases: https://github.com/twister65/Nault; de enige officiële distributiekanalen zijn GitHub en een Docker-image-repository. Nault is niet verbonden aan externe aanbieders."
         },
         {
           "title": "Wallet en gebruiksvoorwaarden",
@@ -347,7 +354,7 @@
         },
         {
           "title": "Twister32-diensten en gegevensbescherming",
-          "body": "Twister32 biedt RPC-, WebSocket- en PoW-functies. Werkelijke logvelden, ontvangers, mogelijke doorgiften, rechtsgrondslagen en bewaartermijnen moeten na serveronderzoek worden vastgelegd. Dit concept veronderstelt geen afwezigheid van logging of willekeurige termijnen. Waar de AVG geldt, kunt u onder haar voorwaarden inzage, rectificatie, wissing, beperking, bezwaar en overdraagbaarheid uitoefenen en een klacht indienen bij de CNIL. Op het Nano-netwerk gepubliceerde gegevens staan niet uitsluitend onder controle van Nault. Contactgegevens volgen na beoordeling."
+          "body": "De RPC-, WebSocket-, PoW- en Web Push-diensten van Twister32 worden gehost op Debian-salon in Frankrijk. Alleen de uitgever heeft toegang tot de Twister32-logs. Twister32 biedt RPC-, WebSocket- en PoW-diensten. Apache-toegangslogs zijn geminimaliseerd; beveiligingsgebeurtenissen kunnen bron-IP, HTTP-status en transactie-ID bevatten. ModSecurity maskeert overeenkomende waarden in aangepaste velden zonder anonimisering te garanderen. Apache roteert dagelijks (14 archieven), journald is ingesteld op 180 dagen en verwijdering van gesloten Banano-logs ouder dan 14 dagen is gepland. Deze logmappen zijn uitgesloten van de Netac-systeemback-up. Werkelijke bewaartermijnen, ontvangers, mogelijke doorgiften en rechtsgrondslagen moeten nog worden bevestigd. Waar de AVG geldt, kunt u onder haar voorwaarden inzage, rectificatie, wissing, beperking, bezwaar en overdraagbaarheid uitoefenen en een klacht indienen bij de CNIL. Op het Nano-netwerk gepubliceerde gegevens staan niet uitsluitend onder controle van Nault."
         },
         {
           "title": "Diagnostiek en beveiliging",
@@ -357,18 +364,19 @@
           "title": "Licentie en externe componenten",
           "body": "Projectlicentie: MIT, oorspronkelijk copyright The Nano Community (2020). Externe componenten behouden hun licenties; zie LICENSE, THIRD-PARTY-NOTICES.txt en SBOM.cdx.json bij Electron-pakketten. De inventaris beschrijft geïnstalleerde afhankelijkheden, zonder garantie voor alle geleverde componenten. Kennisgevingen voor beeldmateriaal, lettertypen en native bibliotheken moeten vóór publicatie worden gecontroleerd."
         }
-      ]
+      ],
+      "publisherLabel": "Uitgever"
     },
     {
       "lang": "fi",
       "label": "Suomi",
-      "draftNotice": "LUONNOS — täydennettävä ja tarkistettava ennen version v2.0.0 julkaisemista. Julkaisijan yhteystietoja, säilytysaikoja ja Twister32:n tietojenkäsittelyä ei ole vielä vahvistettu.",
+      "draftNotice": "LUONNOS — jäljellä olevat tiedot on tarkistettava ennen version v2.0.0 julkaisemista.",
       "contactLabel": "Tietosuoja-, vaatimustenmukaisuus- ja turvallisuusyhteyshenkilö",
       "contactPendingNotice": "Sähköpostilaatikon toimivuus on varmistettava ennen julkaisua.",
       "sections": [
         {
           "title": "Julkaisija ja jakelu",
-          "body": "Nault by Twister on MIT-lisensoitu avoimen lähdekoodin projekti, jota ylläpitää itsenäinen kehittäjä Ranskassa (Twister32). Se on maksuton, eikä julkaisija saa provisioita, tilausmaksuja tai kumppanuuspalkkioita. Virallinen lähdekoodi ja julkaisut: https://github.com/twister65/Nault; ainoat viralliset jakelukanavat ovat GitHub ja Docker-konttikuvarepositorio. Nault ei ole sidoksissa kolmansien osapuolten palveluntarjoajiin. Julkaisijan oikeudellinen henkilöllisyys ja julkiset yhteystiedot vahvistetaan ennen julkaisua."
+          "body": "Nault by Twister on MIT-lisensoitu avoimen lähdekoodin projekti, jota ylläpitää itsenäinen kehittäjä Ranskassa (Twister32). Se on maksuton, eikä julkaisija saa provisioita, tilausmaksuja tai kumppanuuspalkkioita. Virallinen lähdekoodi ja julkaisut: https://github.com/twister65/Nault; ainoat viralliset jakelukanavat ovat GitHub ja Docker-konttikuvarepositorio. Nault ei ole sidoksissa kolmansien osapuolten palveluntarjoajiin."
         },
         {
           "title": "Lompakko ja käyttöehdot",
@@ -384,7 +392,7 @@
         },
         {
           "title": "Twister32-palvelut ja tietosuoja",
-          "body": "Twister32 tarjoaa RPC-, WebSocket- ja PoW-toimintoja. Todelliset lokikentät, vastaanottajat, mahdolliset siirrot, oikeusperusteet ja säilytysajat on dokumentoitava palvelintarkastuksen jälkeen. Luonnos ei oleta lokien puuttumista eikä mielivaltaisia säilytysaikoja. GDPR:n soveltuessa voit sen ehtojen mukaisesti käyttää oikeutta tarkastaa, oikaista, poistaa, rajoittaa, vastustaa ja siirtää tietoja sekä valittaa CNIL:lle. Nano-verkkoon julkaistut tiedot eivät ole yksin Naultin hallinnassa. Yhteystiedot annetaan tarkistuksen jälkeen."
+          "body": "Twister32:n RPC-, WebSocket-, PoW- ja Web Push -palvelut sijaitsevat Debian-salon-palvelimella Ranskassa. Vain julkaisijalla on pääsy Twister32:n lokeihin. Twister32 tarjoaa RPC-, WebSocket- ja PoW-palveluja. Apachen käyttölokit on minimoitu; tietoturvatapahtumat voivat sisältää lähde-IP-osoitteen, HTTP-tilan ja tapahtumatunnisteen. ModSecurity peittää osuma-arvoja mukautetuissa kentissä takaamatta anonymisointia. Apache kierrättää lokeja päivittäin (14 arkistoa), journald on määritetty 180 päivälle ja yli 14 päivää vanhojen suljettujen Banano-lokien poisto on ajastettu. Nämä lokihakemistot on jätetty Netac-järjestelmävarmuuskopion ulkopuolelle. Toteutunut säilytys, vastaanottajat, mahdolliset siirrot ja oikeusperusteet on vielä vahvistettava. GDPR:n soveltuessa voit sen ehtojen mukaisesti käyttää oikeutta tarkastaa, oikaista, poistaa, rajoittaa, vastustaa ja siirtää tietoja sekä valittaa CNIL:lle. Nano-verkkoon julkaistut tiedot eivät ole yksin Naultin hallinnassa."
         },
         {
           "title": "Diagnostiikka ja turvallisuus",
@@ -394,18 +402,19 @@
           "title": "Lisenssi ja kolmannen osapuolen komponentit",
           "body": "Projektin lisenssi: MIT, alkuperäinen tekijänoikeus The Nano Community (2020). Ulkoisilla komponenteilla on omat lisenssinsä; katso Electron-pakettien LICENSE, THIRD-PARTY-NOTICES.txt ja SBOM.cdx.json. Luettelo kuvaa asennettuja riippuvuuksia, eikä takaa kaikkien jaeltujen komponenttien kattavuutta. Grafiikan, fonttien ja natiivikirjastojen ilmoitukset on tarkistettava ennen julkaisua."
         }
-      ]
+      ],
+      "publisherLabel": "Julkaisija"
     },
     {
       "lang": "ja",
       "label": "日本語",
-      "draftNotice": "草案 — v2.0.0 の公開前に内容の補完と確認が必要です。発行者の連絡先、保存期間、Twister32 のデータ処理方法はまだ確定していません。",
+      "draftNotice": "草案 — v2.0.0 の公開前に残りの情報を確認する必要があります。",
       "contactLabel": "プライバシー、法令遵守およびセキュリティの連絡先",
       "contactPendingNotice": "公開前にメールボックスが正常に機能することを確認する必要があります。",
       "sections": [
         {
           "title": "発行者と配布",
-          "body": "Nault by Twister は、フランスの独立開発者（Twister32）が維持する MIT ライセンスのオープンソースプロジェクトです。無料であり、発行者に利益をもたらす手数料、購読料、有償アフィリエイトはありません。公式ソースとリリースは https://github.com/twister65/Nault で提供され、公式配布チャネルは GitHub と Docker イメージリポジトリのみです。Nault は外部事業者と提携していません。発行者の法的身元と公開連絡先は公開前に確認されます。"
+          "body": "Nault by Twister は、フランスの独立開発者（Twister32）が維持する MIT ライセンスのオープンソースプロジェクトです。無料であり、発行者に利益をもたらす手数料、購読料、有償アフィリエイトはありません。公式ソースとリリースは https://github.com/twister65/Nault で提供され、公式配布チャネルは GitHub と Docker イメージリポジトリのみです。Nault は外部事業者と提携していません。"
         },
         {
           "title": "ウォレットと利用条件",
@@ -421,7 +430,7 @@
         },
         {
           "title": "Twister32 サービスとデータ保護",
-          "body": "Twister32 は RPC、WebSocket、PoW 機能を提供します。実際のログ項目、受領者、移転の可能性、法的根拠、保存期間はサーバー監査後に文書化する必要があります。本草案はログがないことや任意の保存期間を前提としません。GDPR が適用される場合、その条件に従いアクセス、訂正、消去、制限、異議申立て、データポータビリティの権利を行使し、CNIL に苦情を申し立てることができます。Nano ネットワークに公開済みのデータは Nault の排他的管理下にはありません。連絡先は確認後に提示します。"
+          "body": "Twister32 の RPC、WebSocket、PoW、Web Push サービスはフランスの Debian-salon でホストされています。Twister32 のログにアクセスできるのは発行者のみです。 Twister32 は RPC、WebSocket、PoW サービスを提供します。Apache のアクセスログは最小化されており、セキュリティイベントには送信元 IP、HTTP ステータス、トランザクション識別子が含まれる場合があります。ModSecurity は変更対象の項目で一致した値をマスクしますが、匿名化を保証するものではありません。Apache は毎日ログをローテーションし（14 アーカイブ）、journald は 180 日に設定され、14 日より古い閉じられた Banano ログの削除が予定されています。これらのログディレクトリは Netac のシステムバックアップから除外されています。実際の保存期間、受領者、移転の可能性、法的根拠は確認が必要です。 GDPR が適用される場合、その条件に従いアクセス、訂正、消去、制限、異議申立て、データポータビリティの権利を行使し、CNIL に苦情を申し立てることができます。Nano ネットワークに公開済みのデータは Nault の排他的管理下にはありません。"
         },
         {
           "title": "診断とセキュリティ",
@@ -431,18 +440,19 @@
           "title": "ライセンスと外部コンポーネント",
           "body": "プロジェクトのライセンスは MIT、元の著作権は The Nano Community (2020) です。外部コンポーネントにはそれぞれのライセンスが適用されます。Electron パッケージ付属の LICENSE、THIRD-PARTY-NOTICES.txt、SBOM.cdx.json を参照してください。生成された一覧はインストール済み依存関係を記述するもので、実際に配布される全コンポーネントの網羅性を保証しません。画像素材、フォント、ネイティブライブラリの通知は公開前に確認が必要です。"
         }
-      ]
+      ],
+      "publisherLabel": "発行者"
     },
     {
       "lang": "ko",
       "label": "한국어",
-      "draftNotice": "초안 — v2.0.0 공개 전에 내용을 보완하고 검토해야 합니다. 배포자의 연락처, 보관 기간 및 Twister32의 데이터 처리 방식은 아직 확정되지 않았습니다.",
+      "draftNotice": "초안 — v2.0.0 공개 전에 남은 정보를 검토해야 합니다.",
       "contactLabel": "개인정보 보호, 규정 준수 및 보안 연락처",
       "contactPendingNotice": "공개 전에 메일함이 정상적으로 작동하는지 확인해야 합니다.",
       "sections": [
         {
           "title": "배포자 및 배포",
-          "body": "Nault by Twister는 프랑스의 독립 개발자(Twister32)가 유지 관리하는 MIT 라이선스 오픈 소스 프로젝트입니다. 무료이며 배포자에게 이익이 되는 수수료, 구독료 또는 유료 제휴가 없습니다. 공식 소스 및 릴리스는 https://github.com/twister65/Nault 에서 제공되며 공식 배포 채널은 GitHub와 Docker 이미지 저장소로 한정됩니다. Nault는 외부 제공업체와 제휴하지 않습니다. 배포자의 법적 신원과 공개 연락처는 공개 전에 확정됩니다."
+          "body": "Nault by Twister는 프랑스의 독립 개발자(Twister32)가 유지 관리하는 MIT 라이선스 오픈 소스 프로젝트입니다. 무료이며 배포자에게 이익이 되는 수수료, 구독료 또는 유료 제휴가 없습니다. 공식 소스 및 릴리스는 https://github.com/twister65/Nault 에서 제공되며 공식 배포 채널은 GitHub와 Docker 이미지 저장소로 한정됩니다. Nault는 외부 제공업체와 제휴하지 않습니다."
         },
         {
           "title": "지갑 및 이용 조건",
@@ -458,7 +468,7 @@
         },
         {
           "title": "Twister32 서비스 및 개인정보 보호",
-          "body": "Twister32는 RPC, WebSocket 및 PoW 기능을 제공합니다. 실제 로그 항목, 수신자, 가능한 이전, 법적 근거 및 보관 기간은 서버 감사 후 문서화해야 합니다. 이 초안은 로그가 없거나 임의의 보관 기간이 있다고 가정하지 않습니다. GDPR이 적용되는 경우 해당 조건에 따라 접근, 정정, 삭제, 제한, 이의 제기 및 데이터 이동 권리를 행사하고 CNIL에 불만을 제기할 수 있습니다. Nano 네트워크에 공개된 데이터는 Nault가 독점적으로 통제하지 않습니다. 연락처는 검토 후 제공됩니다."
+          "body": "Twister32의 RPC, WebSocket, PoW 및 Web Push 서비스는 프랑스의 Debian-salon에서 호스팅됩니다. Twister32 로그에는 배포자만 접근할 수 있습니다. Twister32는 RPC, WebSocket 및 PoW 서비스를 제공합니다. Apache 접근 로그는 최소화되며 보안 이벤트에는 출발지 IP, HTTP 상태 및 트랜잭션 식별자가 포함될 수 있습니다. ModSecurity는 수정 대상 필드에서 일치한 값을 가리지만 익명화를 보장하지 않습니다. Apache는 매일 로그를 순환하며(14개 보관 파일), journald는 180일로 설정되어 있고 14일이 지난 닫힌 Banano 로그의 삭제가 예약되어 있습니다. 이러한 로그 디렉터리는 Netac 시스템 백업에서 제외됩니다. 실제 보관 기간, 수신자, 가능한 이전 및 법적 근거는 추가 확인이 필요합니다. GDPR이 적용되는 경우 해당 조건에 따라 접근, 정정, 삭제, 제한, 이의 제기 및 데이터 이동 권리를 행사하고 CNIL에 불만을 제기할 수 있습니다. Nano 네트워크에 공개된 데이터는 Nault가 독점적으로 통제하지 않습니다."
         },
         {
           "title": "진단 및 보안",
@@ -468,18 +478,19 @@
           "title": "라이선스 및 타사 구성 요소",
           "body": "프로젝트 라이선스: MIT, 원저작권 The Nano Community (2020). 타사 구성 요소는 자체 라이선스가 적용됩니다. Electron 패키지에 포함된 LICENSE, THIRD-PARTY-NOTICES.txt 및 SBOM.cdx.json을 참조하십시오. 생성된 목록은 설치된 의존성을 설명하며 실제 배포된 모든 구성 요소의 완전성을 보장하지 않습니다. 그래픽, 글꼴 및 네이티브 라이브러리의 고지는 공개 전에 확인해야 합니다."
         }
-      ]
+      ],
+      "publisherLabel": "배포자"
     },
     {
       "lang": "zh-CN",
       "label": "简体中文",
-      "draftNotice": "草案 — 必须在 v2.0.0 发布前补充并审核。发布者的联系方式、数据保留期限及 Twister32 的数据处理安排尚未确认。",
+      "draftNotice": "草案 — 必须在 v2.0.0 发布前审核剩余信息。",
       "contactLabel": "隐私、合规与安全联系方式",
       "contactPendingNotice": "发布前须确认邮箱可正常使用。",
       "sections": [
         {
           "title": "发布者与分发",
-          "body": "Nault by Twister 是由法国独立开发者（Twister32）维护的 MIT 许可证开源项目。软件完全免费，发布者不收取佣金、订阅费或有偿推广收益。官方源码及版本见 https://github.com/twister65/Nault；官方分发渠道仅限 GitHub 和 Docker 镜像仓库。Nault 与第三方服务提供商无隶属关系。发布者的法定身份和公开联系方式将在发布前确认。"
+          "body": "Nault by Twister 是由法国独立开发者（Twister32）维护的 MIT 许可证开源项目。软件完全免费，发布者不收取佣金、订阅费或有偿推广收益。官方源码及版本见 https://github.com/twister65/Nault；官方分发渠道仅限 GitHub 和 Docker 镜像仓库。Nault 与第三方服务提供商无隶属关系。"
         },
         {
           "title": "钱包和使用条款",
@@ -495,7 +506,7 @@
         },
         {
           "title": "Twister32 服务与数据保护",
-          "body": "Twister32 提供 RPC、WebSocket 和 PoW 功能。实际日志字段、接收方、可能的传输、法律依据和保存期限须在服务器审计后记录。本草案既不假定无日志，也不假定任意期限。在 GDPR 适用时，您可按其条件行使访问、更正、删除、限制处理、反对及数据可携带权，并向 CNIL 投诉。已发布到 Nano 网络的数据不由 Nault 独家控制。联系方式将在审核后提供。"
+          "body": "Twister32 的 RPC、WebSocket、PoW 和 Web Push 服务托管于法国的 Debian-salon。只有发布者可以访问 Twister32 日志。 Twister32 提供 RPC、WebSocket 和 PoW 服务。Apache 访问日志已最小化；安全事件可能包含来源 IP、HTTP 状态和事务标识符。ModSecurity 会遮盖已调整字段中的匹配值，但不保证匿名化。Apache 每日轮转日志（保留 14 个归档），journald 配置为 180 天，并已安排删除超过 14 天的已关闭 Banano 日志。这些日志目录不纳入 Netac 系统备份。实际保留期限、接收方、可能的传输及法律依据仍需确认。 在 GDPR 适用时，您可按其条件行使访问、更正、删除、限制处理、反对及数据可携带权，并向 CNIL 投诉。已发布到 Nano 网络的数据不由 Nault 独家控制。"
         },
         {
           "title": "诊断与安全",
@@ -505,18 +516,19 @@
           "title": "许可证与第三方组件",
           "body": "项目许可证：MIT，原始版权 The Nano Community (2020)。第三方组件保留各自的许可证；请参阅 Electron 软件包提供的 LICENSE、THIRD-PARTY-NOTICES.txt 和 SBOM.cdx.json。生成的清单描述已安装依赖项，不保证覆盖实际分发的所有组件。图形素材、字体和原生库的声明须在发布前核实。"
         }
-      ]
+      ],
+      "publisherLabel": "发布者"
     },
     {
       "lang": "zh-HK",
       "label": "繁體中文（香港）",
-      "draftNotice": "草稿 — 必須於 v2.0.0 發佈前補充及審閱。發佈者的聯絡資料、資料保留期限及 Twister32 的資料處理安排尚未確認。",
+      "draftNotice": "草稿 — 必須於 v2.0.0 發佈前審閱剩餘資料。",
       "contactLabel": "私隱、合規及保安聯絡方式",
       "contactPendingNotice": "發佈前須確認郵箱可正常運作。",
       "sections": [
         {
           "title": "發佈者與分發",
-          "body": "Nault by Twister 是由法國獨立開發者（Twister32）維護的 MIT 授權開放源碼專案。軟件完全免費，發佈者不收取佣金、訂閱費或有償聯盟推廣收益。官方源碼及版本見 https://github.com/twister65/Nault；官方分發渠道僅限 GitHub 及 Docker 映像檔儲存庫。Nault 與第三方服務供應商並無隸屬關係。發佈者的法定身份及公開聯絡資料將於發佈前確認。"
+          "body": "Nault by Twister 是由法國獨立開發者（Twister32）維護的 MIT 授權開放源碼專案。軟件完全免費，發佈者不收取佣金、訂閱費或有償聯盟推廣收益。官方源碼及版本見 https://github.com/twister65/Nault；官方分發渠道僅限 GitHub 及 Docker 映像檔儲存庫。Nault 與第三方服務供應商並無隸屬關係。"
         },
         {
           "title": "錢包及使用條款",
@@ -532,7 +544,7 @@
         },
         {
           "title": "Twister32 服務及資料保障",
-          "body": "Twister32 提供 RPC、WebSocket 及 PoW 功能。實際記錄欄位、接收方、可能的傳輸、法律依據及保留期限，須在伺服器審計後記錄。本草稿既不假定沒有日誌，亦不假定任何任意期限。在 GDPR 適用時，可按其條件行使存取、更正、刪除、限制處理、反對及資料可攜權，並向 CNIL 投訴。已發佈到 Nano 網絡的資料並非由 Nault 獨家控制。聯絡資料將在審閱後提供。"
+          "body": "Twister32 的 RPC、WebSocket、PoW 及 Web Push 服務託管於法國的 Debian-salon。只有發佈者可存取 Twister32 日誌。 Twister32 提供 RPC、WebSocket 及 PoW 服務。Apache 存取日誌已最小化；保安事件可能包含來源 IP、HTTP 狀態及交易識別碼。ModSecurity 遮蓋已調整欄位中的配對值，但不保證匿名化。Apache 每日輪替日誌（保留 14 個封存檔），journald 設定為 180 日，並已安排刪除超過 14 日的已關閉 Banano 日誌。這些日誌目錄不納入 Netac 系統備份。實際保留期限、接收方、可能的轉移及法律依據仍需確認。 在 GDPR 適用時，可按其條件行使存取、更正、刪除、限制處理、反對及資料可攜權，並向 CNIL 投訴。已發佈到 Nano 網絡的資料並非由 Nault 獨家控制。"
         },
         {
           "title": "診斷及保安",
@@ -542,7 +554,8 @@
           "title": "授權及第三方組件",
           "body": "專案授權：MIT，原始版權 The Nano Community (2020)。第三方組件保留各自授權；請參閱 Electron 套件附帶的 LICENSE、THIRD-PARTY-NOTICES.txt 及 SBOM.cdx.json。生成的清單描述已安裝的依賴項，不保證涵蓋實際分發的所有組件。圖像素材、字型及原生程式庫的聲明須於發佈前核實。"
         }
-      ]
+      ],
+      "publisherLabel": "發佈者"
     }
   ]
 }

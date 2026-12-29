@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import legalNotices from '../src/assets/legal/notices.json';
 
 for (const [locale, heading] of [
   ['en', 'Wallet and terms of use'],
@@ -20,7 +21,14 @@ for (const [locale, heading] of [
       await legal.locator('summary').click();
       await expect(legal.getByRole('heading', { name: heading })).toBeVisible();
       await expect(legal.locator('h4')).toHaveCount(7);
-      await expect(legal.locator('[role="note"]')).toBeVisible();
+      if (legalNotices.publisher.name) {
+        await expect(legal.getByText(legalNotices.publisher.name, { exact: false })).toBeVisible();
+      }
+      if (legalNotices.status === 'approved') {
+        await expect(legal.locator('[role="note"]')).toHaveCount(0);
+      } else {
+        await expect(legal.locator('[role="note"]')).toBeVisible();
+      }
       await expect(legal.locator('input,textarea,[contenteditable]')).toHaveCount(0);
     } finally {
       await context.setOffline(false);
