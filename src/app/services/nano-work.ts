@@ -2,6 +2,7 @@
 // Uses the existing MIT-licensed blakejs, not a new cryptographic primitive.
 // https://docs.nano.org/integration-guides/work-generation/
 import { blake2b } from 'blakejs';
+import type { NanoWorkSearch } from './nano-pow-wasm';
 
 const NON_HEX = /[^0-9a-fA-F]/;
 export function isFixedHex(value: unknown, length: number): value is string {
@@ -35,7 +36,7 @@ export function validateNanoWork(root: string, threshold: string, work: string):
 }
 
 /** CPU workers search separate nonce partitions; terminating the worker cancels the search. */
-export function generateNanoWork(root: string, threshold: string, workerIndex: number, workerCount: number, digest: (input: Uint8Array) => Uint8Array): string {
+export function generateNanoWork(root: string, threshold: string, workerIndex: number, workerCount: number, search: NanoWorkSearch): string {
   if (!isFixedHex(root, 64) || !isFixedHex(threshold, 16)) throw new Error('Invalid PoW parameters');
   if (!Number.isSafeInteger(workerCount) || workerCount < 1 || workerCount > 65536 ||
       !Number.isSafeInteger(workerIndex) || workerIndex < 0 || workerIndex >= workerCount) {
@@ -50,17 +51,18 @@ export function generateNanoWork(root: string, threshold: string, workerIndex: n
   const low = ((nonce[0] | (nonce[1] << 8)) & ~partitionMask) | workerIndex;
   nonce[0] = low & 255;
   nonce[1] = low >>> 8;
-  const input = new Uint8Array(40);
-  input.set(nonce);
-  input.set(bytes(root), 8);
-  const target = bytes(threshold).reverse();
-  while (!meetsThreshold(digest(input), target)) {
-    let carry = stride;
-    for (let i = 0; i < 8 && carry; i++) {
-      const sum = input[i] + carry;
-      input[i] = sum & 255;
-      carry = sum >>> 8;
-    }
+  // The candidate loop stays inside Wasm: no JS allocation or hashing call per nonce.
+  const rootBytes = bytes(root);
+  const words = new DataView(rootBytes.buffer, rootBytes.byteOffset, rootBytes.byteLength);
+  const root1 = words.getBigUint64(0, true);
+  const root2 = words.getBigUint64(8, true);
+  const root3 = words.getBigUint64(16, true);
+  const root4 = words.getBigUint64(24, true);
+  const target = BigInt('0x' + threshold);
+  let candidate = new DataView(nonce.buffer, nonce.byteOffset, nonce.byteLength).getBigUint64(0, true);
+  for (;;) {
+    const [next, found] = search(root1, root2, root3, root4, candidate, BigInt(stride), target, 262144);
+    candidate = BigInt.asUintN(64, next);
+    if (found) return candidate.toString(16).padStart(16, '0');
   }
-  return Array.from(input.subarray(0, 8).reverse(), byte => byte.toString(16).padStart(2, '0')).join('');
 }
