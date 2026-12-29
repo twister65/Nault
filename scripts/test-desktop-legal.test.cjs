@@ -84,12 +84,14 @@ test('release gate rejects draft, outstanding blockers or unconfirmed contact/re
 
 
 test('all localized notices disclose the verified Web Push retention policy', () => {
+  assert.doesNotMatch(JSON.stringify(notices), /Banano/i, 'Unrelated co-hosted services must not be included in Nault legal notices');
   assert.match(notices.twister32.retention, /180-day historical notification cutoff/);
   assert.match(notices.twister32.retention, /24-hour delivery TTL/);
   assert.match(notices.twister32.retention, /no scheduled expiry/);
   assert.match(notices.twister32.retention, /next successful backup/);
   for (const locale of notices.languages) {
     const section = locale.sections[4].body;
+    assert.doesNotMatch(section, /Google|Mozilla|Apple|Microsoft/i, `Use generic browser push service wording in ${locale.lang}`);
     for (const token of ['180', '24', '60', 'USB']) {
       assert.ok(section.includes(token), `Missing ${token} in ${locale.lang}`);
     }

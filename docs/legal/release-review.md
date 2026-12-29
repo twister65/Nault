@@ -5,6 +5,9 @@ distribution are included where notices are shared. The maintainer confirms:
 free of charge, no commission, subscription or paid affiliation; individual publisher in
 France; official distribution channels are limited to GitHub and a Docker image repository. No Mac App Store
 or Microsoft Store submission is planned. Do not publish this draft as a final policy.
+Nault uses Nano; the independent Banano node hosted on the same server is outside
+Nault's processing and retention scope. Shared infrastructure audit results are
+contextual evidence, not a policy for that separate service.
 
 ## Publication blockers
 
@@ -98,8 +101,9 @@ raw log lines. The Apache access sample (8 files, 9,890 lines) contained 139 HTT
 parameter markers and 4 authentication markers; neither is proof of secret
 exposure. The Apache error sample (7 files, 3,941 lines) contained none of the
 tested account/hash/authentication/secret/RPC markers. The ModSecurity sample
-(4 files, 23,010 lines) contained 9 Nano/Banano account markers and 2 HTTP
-parameter markers; it did not distinguish historical from post-change entries.
+(4 files, 23,010 lines) contained 9 account markers and 2 HTTP parameter markers
+across the shared node infrastructure; the sample did not attribute those counts to
+Nault or distinguish historical from post-change entries.
 These samples do not establish absence of personal data or secrets throughout
 production logs. Review the current access format and post-change H section
 separately.
@@ -134,8 +138,7 @@ No external observer's UI attribution behavior is required for local node
 availability; telemetry was independently received.
 
 Historical production journal files were not purged during this migration.
-Banano's internal rotated logs were subsequently reviewed and minimized as described
-below. Effective retention and processing policies remain subject to review. These results are maintainer-reported technical evidence, not
+Effective retention and processing policies remain subject to review. These results are maintainer-reported technical evidence, not
 a legal compliance certification.
 
 
@@ -145,17 +148,6 @@ a legal compliance certification.
   format: `push %t %>s %D`. New sample records omit URLs, queries, referrers
   and user agents. Conditional HTTP security events still retain source IP,
   transaction ID, vhost, status and WAF marker in journald.
-- Banano V26.1 was retained. A bounded internal log sample found representative
-  and other account markers. Native configuration was adjusted: RPC logging off,
-  representative crawler and vote logging off, network logging retained,
-  32 MiB maximum log size and 4 MiB rotation size. Restart, RPC, WebSocket
-  and voting checks passed. A daily 04:30 local-time retention timer removes
-  closed log files older than 14 days by modification time, excluding open
-  files; its first scheduled execution on 29 December 2026 completed successfully (operator-reported systemd Result=success, ExecMainStatus=0). The initial manual run
-  completed, and 18 historical backup log files (12,826,622 bytes) were
-  removed from the USB backup after authorization; the remaining count was zero.
-  Banano log contents are excluded from future USB system backups.
-  Production historical logs were not indiscriminately erased.
 
 #### ModSecurity hybrid F
 
@@ -173,7 +165,7 @@ ModSecurity 2.9.11-1+deb13u1 and CRS 3.3.7-1+deb13u2.
 | Test | Result |
 | --- | --- |
 | Standard and targeted HTTP | 16/16 expected responses; identical rule IDs and scores; 33/33 examined matched-data fields masked |
-| Application regression (B2/F/restored B2) | Identical PWA HTTP, simulated Nano/Banano RPC, secure WebSockets and PoW, Web Push maintenance health and internal-route protection |
+| Application regression (B2/F/restored B2) | Identical PWA HTTP, simulated Nano RPC (plus independent co-hosted node checks), secure WebSockets and PoW, Web Push maintenance health and internal-route protection |
 | HTTPS security corpus | 4/4 normal requests accepted; 14/14 suspicious requests blocked; identical rule IDs and score distributions; 14 audited transactions with A/H/Z only |
 | HTTPS log confidentiality | 60/60 examined data fields masked with F vs 12/60 with B2; zero searched synthetic payload markers in F |
 | Integrity | Original Web Push SQLite, PWA vhost and packaged CRS preserved; rollback validated |
@@ -217,8 +209,7 @@ The maintainer reported successful installation and final production checks:
   its main PID with zero automatic restarts.
 - Twelve redaction markers were counted in a recent audit-log tail (not an
   isolated per-request confidentiality test).
-- USB backup and Banano retention timers were scheduled for 29 December
-  at 03:00 and 04:30 local time respectively. Both scheduled services subsequently
+- The scheduled USB system backup on 29 December at 03:00 local time
   reported Result=success and ExecMainStatus=0.
 
 The laboratory is shut down, with the snapshot and validation reports retained.
@@ -235,7 +226,7 @@ and populates the factual log inventory and configured retention fields. These
 are observed settings, not a guarantee of effective deletion or comprehensive
 anonymization. The `twister32-log-inventory-and-retention` blocker remains open
 until residual categories (including application data) and effective retention
-are checked. Both scheduled services succeeded on 29 December. The publisher explicitly confirmed on 29 December 2026 the public identity Olivier LAVERRE, receiving and replying via the designated contact, exclusive hosting of Twister32 RPC/WebSocket/PoW/Web Push on Debian-salon in France, and sole access to Twister32 logs. Third-party recipient classification, transfer and legal-basis review remain open; they are not inferred from server output.
+are checked. The scheduled USB system backup succeeded on 29 December. The publisher explicitly confirmed on 29 December 2026 the public identity Olivier LAVERRE, receiving and replying via the designated contact, exclusive hosting of Twister32 RPC/WebSocket/PoW/Web Push on Debian-salon in France, and sole access to Twister32 logs. Third-party recipient classification, transfer and legal-basis review remain open; they are not inferred from server output.
 
 The publisher's confirmed name is displayed with the localized publisher label.
 The publisher identity/contact blocker is resolved. Approval requires confirmation of remaining processing facts, review of the final wording in all
@@ -282,7 +273,7 @@ operation or distribution channels change.
 
 ## Processing and regulatory follow-up — 2026-12-29
 
-The operator confirmed the PWA and Twister32 services are entirely free and not monetized, with no advertising, sale of data, remuneration or transaction commission. Nano/Banano network transactions have no protocol transaction fee; optional independent third-party services may have their own charges. No claim is made that the entire ecosystem is free.
+The operator confirmed the PWA and Twister32 services are entirely free and not monetized, with no advertising, sale of data, remuneration or transaction commission. Nano network transactions have no protocol transaction fee; optional independent third-party services may have their own charges. No claim is made that the entire ecosystem is free.
 
 ### Processing inventory and proposed legal bases (not final approval)
 
@@ -299,7 +290,7 @@ Source review (separate [Web Push backend repository](https://github.com/twister
 
 The shipped Nano node catalog (`src/assets/nodes.json`) includes Rainstorm City, NanOslo, SomeNano, Twister32 RsNano and Nano.to. Random selection/failover and user-configured endpoints may send requests directly from the client to providers outside Twister32's infrastructure. Do not infer geographical processing location from domain names. Public provider notices: [Nano.to](https://rpc.nano.to/privacy) (identifies a US operator), [CoinGecko](https://www.coingecko.com/en/privacy), [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Representative directory, endpoint and provider privacy terms must be rechecked for the actual release. Unverified providers remain open review items.
 
-The Web Push backend explicitly allows Google FCM, Mozilla, Apple and Microsoft WNS endpoints. It sends encrypted notification content to the browser-selected service over HTTPS; the service necessarily receives delivery metadata and endpoint identifiers. See [Firebase privacy](https://firebase.google.com/support/privacy), [Firefox Web Push](https://support.mozilla.org/kb/push-notifications-firefox), [Apple privacy](https://www.apple.com/legal/privacy/) and [Microsoft privacy](https://privacy.microsoft.com/privacystatement). These links do not establish controller/processor roles, location, a contract, or the applicable international-transfer safeguards for this deployment. The operator's sole log access and French hosting do not rule out third-party processing. Document those roles and any GDPR Chapter V mechanism before approval. Check email/contact and infrastructure dependencies too.
+The Web Push backend allows a restricted set of browser push service endpoints. It sends encrypted notification content to the browser-selected service over HTTPS; the service necessarily receives delivery metadata and endpoint identifiers. The exact providers, their privacy terms, controller/processor roles, location, contracts and applicable international-transfer safeguards remain to be reviewed before approval. The operator's sole log access and French hosting do not rule out third-party processing. Document those roles and any GDPR Chapter V mechanism before approval. Check email/contact and infrastructure dependencies too.
 
 ### Preliminary regulatory scope
 
