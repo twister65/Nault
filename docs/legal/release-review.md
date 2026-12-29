@@ -316,11 +316,13 @@ alternatives can provide equivalent protection.
 Web Push enrollment is restricted to an installed PWA with the required browser APIs and
 notification permission. Electron is outside this feature's scope. The
 [recorded device tests](../pwa-receivable-web-push-backend.md) cover Chrome, Firefox and Edge
-on specific configurations; an incoming notification was tested on iPhone. The
+on specific configurations; an incoming notification was tested on iPhone. The maintainer
+confirmed notification delivery on macOS on 29 December 2026 (browser and notification
+categories not specified). The
 [WebKit platform requirements](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)
 allow Home Screen web apps on iOS/iPadOS 16.4 or later, added using Safari or another browser
-that offers installation. This is eligibility, not proof of delivery: iPadOS and macOS
-remain unverified in the recorded tests. Browser and OS settings can affect delivery.
+that offers installation. This is eligibility, not proof of delivery: iPadOS
+remains unverified in the recorded tests. Browser and OS settings can affect delivery.
 
 ### External recipients and transfers — inventory and verification
 
