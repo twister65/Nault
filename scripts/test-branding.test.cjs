@@ -1,0 +1,224 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const json = file => JSON.parse(read(file));
+const brand = 'Nault by Twister';
+
+test('desktop display branding does not change the existing installed identity', () => {
+  const pkg = json('package.json');
+  const build = pkg.build;
+  assert.equal(pkg.name, 'nault');
+  assert.equal(pkg.productName, undefined, 'Do not change the name Electron uses for default userData');
+  assert.equal(build.productName, 'Nault');
+  assert.equal(build.appId, 'cc.nault');
+  assert.equal(pkg.desktopName, 'cc.nault.desktop');
+  assert.equal(build.linux.executableName, 'nault');
+  assert.equal(build.linux.desktop.entry.Name, brand);
+  assert.equal(build.nsis.shortcutName, brand);
+  assert.equal(build.nsis.uninstallDisplayName, brand + ' ${version}');
+  assert.equal(build.nsis.artifactName, 'Nault-Windows-Setup-${version}.${ext}');
+  assert.equal(build.mac.extendInfo.CFBundleDisplayName, brand);
+  assert.deepEqual(build.publish, { provider: 'github', owner: 'twister65', repo: 'Nault' });
+  assert.deepEqual(build.protocols.schemes, ['nano', 'nanorep', 'nanoseed', 'nanokey', 'nanosign', 'nanoprocess']);
+  const main = read('desktop-app/src/desktop-app.ts');
+  assert.match(main, /const displayName = 'Nault by Twister'/);
+  assert.match(main, /setWalletTitle\(currentWindow, `\$\{displayName\}/);
+  assert.doesNotMatch(main, /app\.(?:setName|setPath)\(/);
+  const metadata = read('scripts/linux-appstream.cjs');
+  assert.ok(metadata.includes('<id>cc.nault.Nault</id>'));
+  assert.ok(metadata.includes('<name>' + brand + '</name>'));
+  assert.ok(metadata.includes('<launchable type="desktop-id">cc.nault.desktop</launchable>'));
+});
+
+test('web display name changes but the installed PWA identity stays the same', () => {
+  const main = json('src/assets/favicon/site.webmanifest');
+  const alternate = json('src/manifest.webmanifest');
+  for (const manifest of [main, alternate]) {
+    assert.equal(manifest.name, brand);
+    assert.equal(manifest.short_name, 'Nault');
+    assert.equal(manifest.display, 'standalone');
+    assert.equal(manifest.id, undefined, 'Retain the existing implicit manifest identity');
+  }
+  assert.equal(main.start_url, '/');
+  assert.equal(main.scope, undefined);
+  assert.equal(alternate.start_url, './');
+  assert.equal(alternate.scope, './');
+  const html = read('src/index.html');
+  assert.ok(html.includes('<title>' + brand + '</title>'));
+  assert.ok(html.includes('href="assets/favicon/site.webmanifest"'));
+  for (const attr of ['property="og:title"', 'property="og:site_name"', 'name="apple-mobile-web-app-title"', 'name="application-name"']) {
+    assert.ok(html.includes(attr + ' content="' + brand + '"'));
+  }
+  const shell = read('src/app/app.component.html');
+  assert.ok(shell.includes('class="app-name">' + brand + '</span>'));
+  assert.ok(shell.includes('href="https://github.com/Nault/Nault"'), 'Keep upstream attribution');
+});
+
+test('all supported locales display the new identity in About', () => {
+  const dir = path.join(root, 'src/assets/i18n');
+  const files = fs.readdirSync(dir).filter(file => file.endsWith('.json'));
+  assert.equal(files.length, 14);
+  for (const file of files) {
+    const labels = json('src/assets/i18n/' + file);
+    assert.ok(labels['about-nault'].title.includes(brand), file);
+  }
+  const native = read('desktop-app/src/lib/desktop-locale.ts');
+  const about = [...native.matchAll(/\babout:\s*(['"])(.*?)\1/g)];
+  assert.equal(about.length, 14);
+  for (const [, , label] of about) assert.ok(label.includes(brand), label);
+});
+
+
+test('wallet export labels and merchant branding reflect the display identity', () => {
+  const dir = path.join(root, 'src/assets/i18n');
+  for (const file of fs.readdirSync(dir).filter(file => file.endsWith('.json'))) {
+    const labels = json('src/assets/i18n/' + file);
+    const title = labels['ui-manage-wallet']['export-title'];
+    assert.ok(title.trim(), file);
+    assert.doesNotMatch(title, /Nault/i, file);
+  }
+  assert.equal(json('src/assets/i18n/fr.json')['ui-manage-wallet']['export-title'], 'Exporter le portefeuille');
+  assert.equal(json('src/assets/i18n/en.json')['ui-manage-wallet']['export-title'], 'Export wallet');
+  const merchant = read('src/app/components/receive/receive.component.html');
+  const manifest = json('src/assets/favicon/site.webmanifest');
+  const icon = 'assets/favicon/' + manifest.icons.find(x => x.sizes === '192x192').src;
+  assert.ok(merchant.includes('src="' + icon + '"'), 'Use the installed PWA icon in merchant mode');
+  assert.ok(read('src/index.html').includes('src="' + icon + '"'), 'Use the installed PWA icon on launch');
+  assert.match(merchant, /class="merchant-mode-logo" role="img" aria-label="Nault by Twister"/);
+  assert.match(merchant, /class="merchant-mode-brand-name">Nault<\/span>\s*<span class="merchant-mode-brand-subtitle">by Twister<\/span>/);
+  const styles = read('src/app/components/receive/receive.component.css');
+  assert.match(styles, /\.merchant-mode-wordmark\s*\{[^}]*flex-direction:\s*column/);
+  assert.doesNotMatch(read('src/less/components/dark-mode.less'), /\.merchant-mode-logo\s*\{[^}]*background:\s*url/);
+});
+
+test('all supported icon sizes derive from the approved shield and tornado', () => {
+  const bytes = file => fs.readFileSync(path.join(root, file));
+  const png = (file, size) => {
+    const data = bytes(file);
+    assert.equal(data.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', file);
+    assert.equal(data.readUInt32BE(16), size, file);
+    assert.equal(data.readUInt32BE(20), size, file);
+    return data;
+  };
+  png('branding/nault-by-twister.png', 1254);
+  png('desktop-app/assets/icon.png', 1024);
+  for (const [file, prefix] of [
+    ['src/assets/favicon/site.webmanifest', 'src/assets/favicon/'],
+    ['src/manifest.webmanifest', 'src/'],
+  ]) {
+    for (const icon of json(file).icons) {
+      png(prefix + icon.src, Number(icon.sizes.split('x')[0]));
+    }
+  }
+  for (const size of [16, 24, 32, 48, 64, 128, 256, 512]) {
+    png('desktop-app/assets/linux/' + size + 'x' + size + '.png', size);
+  }
+  for (const [file, size] of [
+    ['favicon-16x16.png', 16], ['favicon-32x32.png', 32],
+    ['apple-touch-icon.png', 180], ['mstile-150x150.png', 150],
+  ]) png('src/assets/favicon/' + file, size);
+  assert.deepEqual(bytes('desktop-app/assets/linux/512x512.png'), bytes('src/assets/favicon/android-chrome-512x512.png'));
+  const ico = bytes('src/assets/favicon/favicon.ico');
+  assert.equal(ico.readUInt16LE(0), 0);
+  assert.equal(ico.readUInt16LE(2), 1);
+  assert.equal(ico.readUInt16LE(4), 6);
+  const sizes = Array.from({ length: 6 }, (_, index) => {
+    const offset = 6 + 16 * index;
+    assert.equal(ico[offset], ico[offset + 1]);
+    return ico[offset] || 256;
+  }).sort((a, b) => a - b);
+  assert.deepEqual(sizes, [16, 32, 48, 64, 128, 256]);
+  const outline = file => {
+    const match = read(file).match(/fill-rule="evenodd" d="([^"]+)"/);
+    assert.ok(match, file);
+    return match[1];
+  };
+  const expected = outline('branding/nault-by-twister.svg');
+  for (const file of [
+    'src/assets/favicon/safari-pinned-tab.svg',
+    'src/assets/img/nault-logo-solo.svg',
+    'src/assets/img/nault-logo-solo-simple.svg',
+    'src/assets/img/nault-logo.svg',
+    'src/assets/img/nault-logo-night-mode.svg',
+  ]) assert.equal(outline(file), expected, file);
+});
+
+test('ordinary application icons have transparent backgrounds; only maskable icons are opaque', () => {
+  const { inflateSync } = require('node:zlib');
+  const transparent = file => {
+    const data = fs.readFileSync(path.join(root, file));
+    assert.equal(data[24], 8, file);
+    assert.equal(data[25], 6, file + ': RGBA PNG required');
+    assert.equal(data[28], 0, file + ': non-interlaced PNG required');
+    const width = data.readUInt32BE(16);
+    const height = data.readUInt32BE(20);
+    const chunks = [];
+    for (let offset = 8; offset < data.length;) {
+      const len = data.readUInt32BE(offset);
+      if (data.toString('ascii', offset + 4, offset + 8) === 'IDAT') {
+        chunks.push(data.subarray(offset + 8, offset + 8 + len));
+      }
+      offset += len + 12;
+    }
+    const raw = inflateSync(Buffer.concat(chunks));
+    const stride = 4 * width;
+    assert.equal(raw.length, (stride + 1) * height, file);
+    let previous = Buffer.alloc(stride);
+    let opaque = 0;
+    let clear = 0;
+    const paeth = (a, b, c) => {
+      const p = a + b - c;
+      const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+    };
+    for (let y = 0; y < height; y++) {
+      const offset = y * (stride + 1);
+      const filter = raw[offset];
+      assert.ok(filter <= 4, file);
+      const row = Buffer.from(raw.subarray(offset + 1, offset + 1 + stride));
+      for (let x = 0; x < stride; x++) {
+        const a = x >= 4 ? row[x - 4] : 0;
+        const b = previous[x];
+        const c = x >= 4 ? previous[x - 4] : 0;
+        row[x] += [0, a, b, Math.floor((a + b) / 2), paeth(a, b, c)][filter];
+      }
+      if (y === 0 || y === height - 1) {
+        assert.equal(row[3], 0, file + ': left corner');
+        assert.equal(row[stride - 1], 0, file + ': right corner');
+      }
+      for (let x = 3; x < stride; x += 4) {
+        if (row[x] === 255) opaque++;
+        if (row[x] === 0) clear++;
+      }
+      previous = row;
+    }
+    assert.ok(opaque > 0 && clear > width * height / 3, file);
+  };
+  transparent('branding/nault-by-twister-transparent.png');
+  transparent('desktop-app/assets/icon.png');
+  for (const size of [16, 24, 32, 48, 64, 128, 256, 512]) {
+    transparent('desktop-app/assets/linux/' + size + 'x' + size + '.png');
+  }
+  for (const file of fs.readdirSync(path.join(root, 'src/assets/favicon')).filter(x => x.endsWith('.png'))) {
+    transparent('src/assets/favicon/' + file);
+  }
+  const manifest = json('src/manifest.webmanifest');
+  assert.equal(manifest.icons.filter(icon => icon.purpose === 'any').length, 2);
+  for (const icon of manifest.icons) {
+    if (icon.purpose === 'any') transparent('src/' + icon.src);
+    else {
+      assert.equal(icon.purpose, 'maskable');
+      assert.equal(fs.readFileSync(path.join(root, 'src', icon.src))[25], 2, icon.src);
+    }
+  }
+  for (const file of ['branding/nault-by-twister.svg', ...[
+    'nault-logo.svg', 'nault-logo-night-mode.svg', 'nault-logo-solo.svg', 'nault-logo-solo-simple.svg',
+  ].map(name => 'src/assets/img/' + name)]) {
+    assert.doesNotMatch(read(file), /<rect\b/, file);
+  }
+});

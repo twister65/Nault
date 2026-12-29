@@ -36,6 +36,8 @@ let updatePromptOpen = false;
 let saveTimeout: ReturnType<typeof setTimeout> | null = null;
 let isDownloading = false;
 let takeBluetoothChooserCancellation: () => number | null = () => null;
+// Display branding only; do not change app.getName() or Electron storage paths.
+const displayName = 'Nault by Twister';
 const nano_schemes = ['nano', 'nanorep', 'nanoseed', 'nanokey', 'nanosign', 'nanoprocess'];
 
 /**
@@ -192,7 +194,7 @@ class AppUpdater {
       if (isNativeLinuxPackage && !hasGraphicalElevation()) {
         log.warn('Native Linux update requires a graphical privilege helper (pkexec).');
         showUpdateErrors = false;
-        setWalletTitle(mainWindow, `Nault - ${autoUpdater.currentVersion}`);
+        setWalletTitle(mainWindow, `${displayName} - ${autoUpdater.currentVersion}`);
         const t = desktopLabels(applicationMenuLocale ?? app.getLocale());
         void dialog.showMessageBox({
           type: 'error', buttons: [t.ok], title: t.updateError,
@@ -214,7 +216,7 @@ class AppUpdater {
       manualUpdateCheck = false;
       showUpdateErrors = false;
       updatePromptOpen = false;
-      setWalletTitle(mainWindow, `Nault - ${autoUpdater.currentVersion}`);
+      setWalletTitle(mainWindow, `${displayName} - ${autoUpdater.currentVersion}`);
       if (!shouldNotify) return; // Keep automatic checks silent on network errors.
       const t = desktopLabels(applicationMenuLocale ?? app.getLocale());
       void dialog.showMessageBox({
@@ -404,7 +406,7 @@ function showMacAboutWindow(): void {
   refresh();
   const icon = nativeImage.createFromPath(path.resolve(path.dirname(trustedIndexPath),
     'assets/favicon/android-chrome-192x192.png'));
-  const name = app.getName() === 'nault' ? 'Nault' : app.getName();
+  const name = ['nault', 'Nault'].includes(app.getName()) ? displayName : app.getName();
   const html = macAboutDocument(name, app.getVersion(), process.versions.electron,
     title, icon.isEmpty() ? '' : icon.toDataURL());
   win.once('ready-to-show', () => {
@@ -617,7 +619,7 @@ function createWindow () {
   });
 
   currentWindow.webContents.on('did-finish-load', function () {
-    setWalletTitle(currentWindow, `Nault - ${autoUpdater.currentVersion}`);
+    setWalletTitle(currentWindow, `${displayName} - ${autoUpdater.currentVersion}`);
   });
 
   const menuTemplate = getApplicationMenu();
@@ -635,7 +637,7 @@ function sendStatusToWindow(progressObj: { bytesPerSecond: number; percent: numb
   // sending message to ipcRenderer can be done as well but not sure where and how to display it
   // using the title bar instead
   // mainWindow.webContents.send('downloading', Math.round(progressObj.percent));
-  setWalletTitle(mainWindow, `Nault - ${autoUpdater.currentVersion} - Downloading Update: ${Math.round(progressObj.percent)} %`);
+  setWalletTitle(mainWindow, `${displayName} - ${autoUpdater.currentVersion} - Downloading Update: ${Math.round(progressObj.percent)} %`);
 }
 
 // run only one app
@@ -810,7 +812,7 @@ function getApplicationMenu() {
 
   if (process.platform === 'darwin') {
     template.unshift({
-      label: 'Nault',
+      label: displayName,
       submenu: [
         {label: t.about, click: showMacAboutWindow},
         {type: 'separator'},
