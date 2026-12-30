@@ -53,9 +53,11 @@ test('patched API keeps ordinary brace expansions and tmp creation working',()=>
   assert.deepEqual(expand('a{1,2}b'),['a1b','a2b']);
   const tmp=require('tmp');
   const file=tmp.fileSync({prefix:'nault-ci-',postfix:'.tmp'});
-  assert.ok(file.name.startsWith(os.tmpdir()+path.sep));
-  assert.ok(fs.existsSync(file.name));
-  file.removeCallback();
+  try{
+    // tmp 0.2.7 canonicalizes the temporary directory (e.g. /var -> /private/var on macOS).
+    assert.equal(fs.realpathSync(path.dirname(file.name)),fs.realpathSync(os.tmpdir()));
+    assert.ok(fs.statSync(file.name).isFile());
+  }finally{file.removeCallback();}
   assert.equal(fs.existsSync(file.name),false);
 });
 
