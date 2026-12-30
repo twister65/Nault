@@ -96,13 +96,37 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
       await expect(balanceCard).toHaveCSS('background-color', light ? 'rgb(239, 246, 254)' : 'rgb(47, 50, 65)');
       await expect(page.locator('body')).toHaveCSS('background-color', wallet);
     }
+    // The renderer now follows the OS automatically. Wait until the media
+    // change has been applied before asserting the matched native material.
+    const body = page.locator('body');
     await media(false, false, !light);
+    await expect(body).toHaveClass(light ? /dark-mode/ : /light-mode/);
+    await expect(body).not.toHaveClass(light ? /light-mode/ : /dark-mode/);
+    await expect(sidebar).toHaveCSS('background-color', tint);
+    await expect(titlebar).toHaveCSS('background-color', tint);
+    await expect(scanner).toHaveCSS('background-color', light ? 'rgba(31, 31, 36, 0.72)' : 'rgba(245, 245, 247, 0.78)');
+    await expect(scanner).toHaveCSS('backdrop-filter', 'blur(28px)');
+
+    // Explicitly simulate a stale renderer palette after the media query has
+    // settled. This fixture preserves deterministic coverage of the transient
+    // mismatch fallback without racing the automatic change listener.
+    await body.evaluate((el, staleLight) => {
+      el.classList.toggle('light-mode', staleLight);
+      el.classList.toggle('dark-mode', !staleLight);
+    }, light);
     await expect(sidebar).toHaveCSS('background-color', solid);
     await expect(titlebar).toHaveCSS('background-color', solid);
     await expect(scanner).toHaveCSS('background-color', solid);
     await expect(scanner).toHaveCSS('backdrop-filter', 'none');
+
+    // Restore the actual system media preference and verify transparent
+    // material resumes, with the wallet's content still opaque.
     await media(false, false, light);
+    await expect(body).toHaveClass(light ? /light-mode/ : /dark-mode/);
     await expect(sidebar).toHaveCSS('background-color', tint);
+    await expect(titlebar).toHaveCSS('background-color', tint);
+    await expect(scanner).toHaveCSS('backdrop-filter', 'blur(28px)');
+    await expect(content).toHaveCSS('background-color', wallet);
   }
   await page.setViewportSize({ width: 850, height: 720 });
   await expect(toolbar).toHaveCSS('top', '36px');
