@@ -10,23 +10,46 @@ function verifyRemotePowBuild(root) {
   for (const asset of ['assets/lib/pow', 'assets/lib/cpupow.js', 'pow.wasm']) {
     assert.ok(!fs.existsSync(path.join(root, asset)), 'Unexpected local PoW asset: ' + asset);
   }
+  const workers = fs.readdirSync(root).filter(name => /^worker-[A-Z0-9]+\.js$/.test(name));
+  assert.ok(!workers.some(name => fs.readFileSync(path.join(root, name), 'utf8').includes('workerIndex')),
+    'Unexpected bundled CPU PoW worker');
   console.log('Remote-only PoW renderer verified');
 }
 
-// Prevent accidentally packaging a local-capable renderer for Windows or a
-// remote-only renderer for Linux, including cross-compilation and stale dist.
-function verifyDesktopPowTarget(platform, root) {
-  if (platform === 'win32') {
+// Verify actual bundled worker as well as copied WebGL assets. Signing and
+// notarization are independent of this renderer choice.
+function verifyLocalPowBuild(root) {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /name=["']nault-pow-mode["']\s+content=["']remote-only["']/,
+    'Local-capable PoW renderer required');
+  for (const script of ['startThreads.js', 'nano-webgl-pow.js']) {
+    assert.ok(html.includes('assets/lib/pow/' + script), 'Missing local PoW script: ' + script);
+  }
+  for (const asset of ['assets/lib/pow/startThreads.js', 'assets/lib/pow/nano-webgl-pow.js', 'assets/lib/cpupow.js', 'pow.wasm']) {
+    assert.ok(fs.existsSync(path.join(root, asset)), 'Missing local PoW asset: ' + asset);
+  }
+  const workers = fs.readdirSync(root).filter(name => /^worker-[A-Z0-9]+\.js$/.test(name));
+  assert.ok(workers.some(name => {
+    const source = fs.readFileSync(path.join(root, name), 'utf8');
+    return source.includes('workerIndex') && source.includes('WebAssembly.instantiate');
+  }), 'Missing bundled CPU PoW Wasm worker');
+  console.log('Local-capable CPU/WebGL PoW renderer verified');
+}
+
+// The explicit build policy must match the renderer, even for cross-builds.
+function verifyDesktopPowTarget(platform, root, env = process.env) {
+  if (!['win32', 'linux', 'darwin'].includes(platform)) return;
+  if (env.NAULT_WINDOWS_REMOTE_POW === '1' || env.NAULT_MACOS_REMOTE_POW === '1') {
     verifyRemotePowBuild(root);
-  } else if (platform === 'linux') {
-    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-    assert.doesNotMatch(html, /name=["']nault-pow-mode["']\s+content=["']remote-only["']/,
-      'Linux must use its local-capable renderer; build each target separately');
-    for (const asset of ['assets/lib/pow/startThreads.js', 'assets/lib/pow/nano-webgl-pow.js', 'assets/lib/cpupow.js', 'pow.wasm']) {
-      assert.ok(fs.existsSync(path.join(root, asset)), 'Missing Linux local PoW asset: ' + asset);
-    }
+  } else {
+    verifyLocalPowBuild(root);
   }
 }
 
-if (require.main === module) verifyRemotePowBuild(process.argv[2] || 'dist');
-module.exports = { verifyRemotePowBuild, verifyDesktopPowTarget };
+if (require.main === module) {
+  const [root = 'dist', mode = '--remote'] = process.argv.slice(2);
+  if (mode === '--local') verifyLocalPowBuild(root);
+  else if (mode === '--remote') verifyRemotePowBuild(root);
+  else throw new Error('Expected --local or --remote');
+}
+module.exports = { verifyRemotePowBuild, verifyLocalPowBuild, verifyDesktopPowTarget };

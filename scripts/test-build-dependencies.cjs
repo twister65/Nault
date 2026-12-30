@@ -19,7 +19,7 @@ async function main() {
     for (const consumer of ['node-gyp', '@electron/rebuild', 'app-builder-lib']) {
       const consumerRequire = createRequire(require.resolve(consumer));
       const tar = consumerRequire('tar');
-      assert.equal(consumerRequire('tar/package.json').version, '8.1.8', consumer);
+      assert.equal(consumerRequire('tar/package.json').version, '8.2.3', consumer);
       for (const mode of ['file', 'stream']) {
         const destination = path.join(root, consumer.replace('/', '-') + '-' + mode);
         await fs.mkdir(destination);

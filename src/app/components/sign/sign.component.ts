@@ -17,7 +17,6 @@ import * as bip39Wallet from 'nanocurrency-web';
 import { QrModalService } from '../../services/qr-modal.service';
 import type {QRType} from '../qr-modal/qr-modal.component';
 import hermes from 'hermes-channel';
-import * as nanocurrency from 'nanocurrency';
 import { MusigService } from '../../services/musig.service';
 import { environment } from 'environments/environment';
 
@@ -1118,7 +1117,7 @@ export class SignComponent implements OnInit {
       console.log('Started multisig using block hash: ' + this.blockHash);
       // Combine output with public key
       const output = this.activeStep + ':' + this.util.hex.fromUint8(result.outbuf.subarray(33)) +
-        nanocurrency.derivePublicKey(this.privateKey);
+        this.util.account.derivePublicKey(this.privateKey);
       this.activeStep = this.activeStep + 1;
       this.outputMultisigData = output.toUpperCase();
       this.generateOutputQR();

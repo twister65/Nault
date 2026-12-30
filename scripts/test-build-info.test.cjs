@@ -71,25 +71,25 @@ test('remote-only desktop profile drops PoW scripts and copied assets; other pro
 });
 
 
-test('Windows desktop is remote-only by default; Linux and PWA retain local PoW', () => {
+test('all direct desktop builds use local PoW independently of signing; restricted mode is explicit', () => {
   for (const platform of ['win32', 'linux', 'darwin']) {
     assert.equal(requiresRemotePow('production', platform, {}), false);
     assert.equal(requiresRemotePow('production', platform, { NAULT_WINDOWS_REMOTE_POW: '1' }), false);
+    assert.equal(requiresRemotePow('desktop', platform, {}), false);
+    assert.equal(requiresRemotePow('desktop', platform, { NAULT_WINDOWS_REMOTE_POW: '0' }), false);
+    assert.equal(requiresRemotePow('desktop', platform, { NAULT_MACOS_SIGNED: '1' }), false);
+    assert.equal(requiresRemotePow('desktop', platform, { NAULT_MACOS_REMOTE_POW: '1' }), true);
+    assert.equal(requiresRemotePow('desktop', platform, { NAULT_WINDOWS_REMOTE_POW: '1' }), true);
   }
-  assert.equal(requiresRemotePow('desktop', 'win32', {}), true);
-  assert.equal(requiresRemotePow('desktop', 'win32', { NAULT_WINDOWS_REMOTE_POW: '0' }), true);
-  assert.equal(requiresRemotePow('desktop', 'linux', {}), false);
-  assert.equal(requiresRemotePow('desktop', 'darwin', {}), false);
-  assert.equal(requiresRemotePow('desktop', 'darwin', { NAULT_MACOS_SIGNED: '1' }), true);
-  assert.equal(requiresRemotePow('desktop', 'darwin', { NAULT_MACOS_REMOTE_POW: '1' }), true);
-  assert.equal(requiresRemotePow('desktop', 'linux', { NAULT_WINDOWS_REMOTE_POW: '1' }), true);
 });
 
-test('packaging rejects a renderer with the wrong PoW policy for Windows or Linux', () => {
+test('packaging verifies the actual local CPU worker and rejects a mismatched renderer on every desktop', () => {
   const fs = require('node:fs');
   const os = require('node:os');
   const path = require('node:path');
   const { verifyDesktopPowTarget } = require('./check-remote-pow-build.cjs');
+  const platforms = ['win32', 'linux', 'darwin'];
+  const restricted = { NAULT_MACOS_REMOTE_POW: '1' };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nault-pow-policy-'));
   try {
     const html = fs.readFileSync('src/index.html', 'utf8');
@@ -99,15 +99,24 @@ test('packaging rejects a renderer with the wrong PoW policy for Windows or Linu
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, '');
     }
-    assert.doesNotThrow(() => verifyDesktopPowTarget('linux', dir));
-    assert.throws(() => verifyDesktopPowTarget('win32', dir));
+    for (const platform of platforms) {
+      assert.throws(() => verifyDesktopPowTarget(platform, dir, {}), /Missing bundled CPU PoW Wasm worker/);
+    }
+    const worker = path.join(dir, 'worker-ABC123.js');
+    fs.writeFileSync(worker, 'workerIndex; WebAssembly.instantiate;');
+    for (const platform of platforms) {
+      assert.doesNotThrow(() => verifyDesktopPowTarget(platform, dir, {}));
+      assert.throws(() => verifyDesktopPowTarget(platform, dir, restricted));
+    }
     fs.writeFileSync(path.join(dir, 'index.html'), remotePowIndex(html));
-    assert.throws(() => verifyDesktopPowTarget('win32', dir), /Unexpected local PoW asset/);
+    assert.throws(() => verifyDesktopPowTarget('darwin', dir, restricted), /Unexpected local PoW asset/);
     fs.rmSync(path.join(dir, 'assets'), { recursive: true });
     fs.rmSync(path.join(dir, 'pow.wasm'));
-    assert.doesNotThrow(() => verifyDesktopPowTarget('win32', dir));
-    assert.throws(() => verifyDesktopPowTarget('linux', dir), /Linux must use its local-capable renderer/);
-    assert.doesNotThrow(() => verifyDesktopPowTarget('darwin', dir));
+    fs.rmSync(worker);
+    for (const platform of platforms) {
+      assert.doesNotThrow(() => verifyDesktopPowTarget(platform, dir, restricted));
+      assert.throws(() => verifyDesktopPowTarget(platform, dir, {}), /Local-capable PoW renderer required/);
+    }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
