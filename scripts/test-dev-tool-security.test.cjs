@@ -20,7 +20,7 @@ function resolve(from,name){
 }
 test('all brace-expansion versions are patched within their respective major',()=>{
   assert.equal(pkg.devDependencies['brace-expansion'],'1.1.21');
-  const min={1:[1,1,21],2:[2,1,7],3:[3,0,9],5:[5,0,12]};
+  const min={1:[1,1,21],2:[2,1,7],3:[3,0,9],5:[5,1,6]};
   const copies=Object.entries(pk).filter(([name])=>
     name==='node_modules/brace-expansion'||name.endsWith('/node_modules/brace-expansion'));
   assert.ok(copies.length>0);
@@ -53,9 +53,11 @@ test('patched API keeps ordinary brace expansions and tmp creation working',()=>
   assert.deepEqual(expand('a{1,2}b'),['a1b','a2b']);
   const tmp=require('tmp');
   const file=tmp.fileSync({prefix:'nault-ci-',postfix:'.tmp'});
-  assert.ok(file.name.startsWith(os.tmpdir()+path.sep));
-  assert.ok(fs.existsSync(file.name));
-  file.removeCallback();
+  try{
+    // tmp 0.2.7 canonicalizes the temporary directory (e.g. /var -> /private/var on macOS).
+    assert.equal(fs.realpathSync(path.dirname(file.name)),fs.realpathSync(os.tmpdir()));
+    assert.ok(fs.statSync(file.name).isFile());
+  }finally{file.removeCallback();}
   assert.equal(fs.existsSync(file.name),false);
 });
 
@@ -92,30 +94,34 @@ test('retired HTTP proxy and body-parser dependencies cannot return',()=>{
 });
 
 test('affected minimatch 10.x and Electron universal consumers use patched v11, legacy APIs remain',()=>{
-  assert.equal(pkg.overrides['minimatch@^10.0.0'],'11.0.13');
-  assert.equal(pkg.overrides['minimatch@^9.0.3'],'11.0.13');
+  assert.equal(pkg.overrides['minimatch@^10.0.0'],'11.0.31');
+  assert.equal(pkg.overrides['minimatch@^9.0.3'],'11.0.31');
   for(const parent of [
     'node_modules/@eslint/config-array',
     'node_modules/@typescript-eslint/typescript-estree',
     'node_modules/app-builder-lib',
-    'node_modules/eslint'
+    'node_modules/eslint',
+    'node_modules/glob',
+    'node_modules/@electron/universal'
   ]){
     const dependency=resolve(parent,'minimatch');
     assert.ok(dependency,parent+' needs minimatch');
-    assert.equal(dependency.entry.version,'11.0.13',parent);
+    assert.equal(dependency.entry.version,'11.0.31',parent);
     assert.equal(dependency.entry.dev,true,parent);
     assert.match(dependency.entry.integrity||'',/^sha512-/);
-    assert.equal(dependency.entry.dependencies?.['@isaacs/nonrecursive-glob-match'],'^1.1.0');
+    assert.equal(dependency.entry.dependencies?.['@isaacs/nonrecursive-glob-match'],'^1.1.14');
+    assert.equal(resolve(dependency.path,'@isaacs/nonrecursive-glob-match')?.entry.version,'1.1.14');
+    assert.equal(resolve(dependency.path,'brace-expansion')?.entry.version,'5.1.6');
   }
   const copies=Object.entries(pk).filter(([key])=>key.endsWith('/minimatch'));
   assert.ok(copies.length>0,'minimatch consumers must remain covered');
   for(const [name,entry] of copies)
-    assert.ok(['3.1.5','5.1.9','11.0.13'].includes(entry.version),name+' remains flagged by Dependabot: '+entry.version);
-  assert.equal(resolve('node_modules/@electron/universal','minimatch')?.entry.version,'11.0.13');
+    assert.ok(['3.1.5','5.1.9','11.0.31'].includes(entry.version),name+' remains flagged by Dependabot: '+entry.version);
+  assert.equal(resolve('node_modules/@electron/universal','minimatch')?.entry.version,'11.0.31');
   assert.equal(resolve('node_modules/@electron/asar','minimatch')?.entry.version,'3.1.5');
   assert.equal(resolve('node_modules/dir-compare','minimatch')?.entry.version,'3.1.5');
   assert.equal(resolve('node_modules/filelist','minimatch')?.entry.version,'5.1.9');
-  assert.equal(pk['node_modules/@isaacs/nonrecursive-glob-match']?.version,'1.1.0');
+  assert.equal(pk['node_modules/@isaacs/nonrecursive-glob-match']?.version,'1.1.14');
 });
 
 test('Electron universal resolves minimatch v11 with matchBase patterns',()=>{
@@ -129,22 +135,22 @@ test('Electron universal resolves minimatch v11 with matchBase patterns',()=>{
 });
 
 test('all node-tar copies are patched and Electron rebuild uses the compatible node-gyp major',()=>{
-  assert.equal(pkg.overrides.tar,'8.1.8');
+  assert.equal(pkg.overrides.tar,'8.2.3');
   assert.equal(pkg.overrides['@electron/rebuild']['node-gyp'],'13.2.0');
   const copies=Object.entries(pk).filter(([key])=>key.endsWith('/node_modules/tar')||key==='node_modules/tar');
   assert.ok(copies.length>0);
   for(const [key,entry] of copies){
-    assert.equal(entry.version,'8.1.8',key);
+    assert.equal(entry.version,'8.2.3',key);
     assert.equal(entry.dev,true,key);
     assert.match(entry.integrity||'',/^sha512-/);
-    assert.equal(entry.resolved,'https://registry.npmjs.org/tar/-/tar-8.1.8.tgz');
+    assert.equal(entry.resolved,'https://registry.npmjs.org/tar/-/tar-8.2.3.tgz');
   }
   const gyp=resolve('node_modules/@electron/rebuild','node-gyp');
   assert.equal(gyp?.entry.version,'13.2.0');
-  assert.equal(resolve(gyp.path,'tar')?.entry.version,'8.1.8');
-  assert.equal(resolve('node_modules/app-builder-lib','tar')?.entry.version,'8.1.8');
+  assert.equal(resolve(gyp.path,'tar')?.entry.version,'8.2.3');
+  assert.equal(resolve('node_modules/app-builder-lib','tar')?.entry.version,'8.2.3');
   assert.equal(resolve(gyp.path,'undici')?.entry.version,'8.14.1');
-  assert.equal(lock.dependencies.tar.version,'8.1.8');
+  assert.equal(lock.dependencies.tar.version,'8.2.3');
   assert.equal(lock.dependencies['node-gyp'].version,'13.2.0');
 });
 
@@ -221,7 +227,7 @@ test('both undici consumers can download and read a local HTTP response',async()
 
 test('minimatch patched modern consumers preserve literal escaping and ordinary glob matching',()=>{
   const {createRequire}=require('node:module');
-  for(const parent of ['@electron/universal','@eslint/config-array','@typescript-eslint/typescript-estree','app-builder-lib','eslint']){
+  for(const parent of ['@electron/universal','@eslint/config-array','@typescript-eslint/typescript-estree','app-builder-lib','eslint','glob']){
     const req=createRequire(path.resolve(__dirname,'../node_modules',parent,'package.json'));
     const mm=req('minimatch');
     assert.equal(typeof mm.escape,'function',parent);
@@ -285,7 +291,7 @@ test('all glob consumers resolve the patched 14.x release',()=>{
   for(const parent of ['node_modules/@electron/asar']){
     assert.equal(resolve(parent,'glob')?.entry.version,'14.0.9',parent);
   }
-  assert.equal(resolve('node_modules/glob','minimatch')?.entry.version,'11.0.13');
+  assert.equal(resolve('node_modules/glob','minimatch')?.entry.version,'11.0.31');
   assert.equal(resolve('node_modules/glob','path-scurry')?.entry.version,'3.0.1');
   assert.equal(resolve('node_modules/glob','minipass')?.entry.version,'7.1.3');
   assert.equal(lock.dependencies.glob.version,'14.0.9');
