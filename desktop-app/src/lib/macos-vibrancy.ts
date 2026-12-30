@@ -27,13 +27,23 @@ export function macVibrancyWindowOptions(platform: string) {
 }
 
 /**
- * macOS 27 exposes its own visible Full Screen command (Globe+F) in View
- * alongside Electron's togglefullscreen role (Control+Command+F).
- * Hide the redundant role on affected systems, retaining its accelerator.
- * Keep the existing explicit command on older/unknown macOS and other OSes.
+ * Keep the native role visible. macOS 27 can show both its Globe+F command
+ * and Electron's Control+Command+F equivalent. An explicit empty accelerator
+ * suppresses Electron's role-default shortcut without hiding the native role.
+ * Older/unknown systems retain the default accelerator.
  */
-export function showElectronFullscreenMenuItem(platform: string, systemVersion: string): boolean {
-  if (platform !== 'darwin') return true;
+export function nativeFullscreenAccelerator(platform: string, systemVersion: string): string | undefined {
   const major = /^(\d+)(?:\.|$)/.exec(systemVersion);
-  return !major || Number(major[1]) < 27;
+  return platform === 'darwin' && major && Number(major[1]) >= 27 ? '' : undefined;
+}
+
+/** Simple fullscreen hides the macOS menu bar; leave it before disabling Vibrancy. */
+export function exitVibrancyFullscreen(
+  platform: string, profile: string,
+  win: { isDestroyed(): boolean; isSimpleFullScreen(): boolean; setSimpleFullScreen(value: boolean): void } | null
+): boolean {
+  if (platform !== 'darwin' || profile !== 'electron' || !win ||
+      win.isDestroyed() || !win.isSimpleFullScreen()) return false;
+  win.setSimpleFullScreen(false);
+  return true;
 }

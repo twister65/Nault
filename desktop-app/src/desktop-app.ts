@@ -1,7 +1,7 @@
 import { runDeviceUnlock } from './device-unlock';
 import { macAboutDocument, macAboutWindowOptions } from './lib/macos-about';
 import { DesktopAppearance, resolveDesktopAppearance, validDesktopAppearance } from './lib/desktop-appearance';
-import { allowsMacVibrancy, macVibrancyWindowOptions, showElectronFullscreenMenuItem } from './lib/macos-vibrancy';
+import { allowsMacVibrancy, macVibrancyWindowOptions, nativeFullscreenAccelerator, exitVibrancyFullscreen } from './lib/macos-vibrancy';
 import 'core-js/stable';
 
 import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent, nativeTheme, systemPreferences, nativeImage } from 'electron';
@@ -364,9 +364,16 @@ ipcMain.handle('app-appearance-set', (event, value: unknown) => {
   } catch {
     return false;
   }
+  const changed = desktopAppearance !== value;
   desktopAppearance = value;
+  if (exitVibrancyFullscreen(process.platform, value, mainWindow) && mainWindow) {
+    sendMacTitlebarState(mainWindow);
+  }
   refreshMacWalletAppearance?.();
   refreshMacAboutAppearance?.();
+  if (changed && process.platform === 'darwin') {
+    Menu.setApplicationMenu(Menu.buildFromTemplate(getApplicationMenu()));
+  }
   return true;
 });
 
@@ -462,6 +469,7 @@ function toggleMacVibrantFullscreen(): boolean {
   if (process.platform !== 'darwin' || !mainWindow || mainWindow.isDestroyed()) return false;
   const win = mainWindow;
   if (win.isFullScreen()) return false; // Leave the native Space before using this mode.
+  if (desktopAppearance !== 'vibrancy' && !win.isSimpleFullScreen()) return false;
   win.setSimpleFullScreen(!win.isSimpleFullScreen());
   sendMacTitlebarState(win);
   return true;
@@ -780,9 +788,7 @@ function getApplicationMenu() {
         {type: 'separator'},
         {
           role: 'togglefullscreen', label: t.toggleFullScreen,
-          visible: showElectronFullscreenMenuItem(process.platform, process.getSystemVersion()),
-          // Keep the legacy shortcut working while macOS presents Globe+F.
-          acceleratorWorksWhenHidden: true
+          accelerator: nativeFullscreenAccelerator(process.platform, process.getSystemVersion())
         }
       ]
     },
@@ -859,7 +865,8 @@ function getApplicationMenu() {
     template[2].submenu.push({
       label: `${t.toggleFullScreen} · Vibrancy`,
       accelerator: 'Command+Shift+F',
-      click: toggleMacVibrantFullscreen
+      click: toggleMacVibrantFullscreen,
+      enabled: desktopAppearance === 'vibrancy'
     });
 
     // Edit menu

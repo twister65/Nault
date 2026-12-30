@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { allowsMacVibrancy, macVibrancyWindowOptions, showElectronFullscreenMenuItem } = require('../desktop-app/src/lib/macos-vibrancy.ts');
+const { allowsMacVibrancy, macVibrancyWindowOptions, nativeFullscreenAccelerator, exitVibrancyFullscreen } = require('../desktop-app/src/lib/macos-vibrancy.ts');
 
 test('macOS material is enabled only with both accessibility settings off', () => {
   assert.equal(allowsMacVibrancy('darwin', false, false), true);
@@ -72,21 +72,42 @@ test('macOS Vibrancy fullscreen is opt-in and does not replace native fullscreen
   const source = fs.readFileSync(path.join(__dirname, '../desktop-app/src/desktop-app.ts'), 'utf8');
   assert.match(source, /win\.setSimpleFullScreen\(!win\.isSimpleFullScreen\(\)\)/);
   assert.match(source, /fullscreen: win\.isFullScreen\(\) \|\| win\.isSimpleFullScreen\(\)/);
-  assert.match(source, /role: 'togglefullscreen', label: t\.toggleFullScreen,\s+visible: showElectronFullscreenMenuItem\(process\.platform, process\.getSystemVersion\(\)\),[\s\S]*?acceleratorWorksWhenHidden: true/);
+  assert.match(source, /role: 'togglefullscreen', label: t\.toggleFullScreen,\s+accelerator: nativeFullscreenAccelerator\(process\.platform, process\.getSystemVersion\(\)\)\s*\}/);
   assert.match(source, /click: toggleMacVibrantFullscreen/);
   assert.match(source, /trackedWindow\.isFullScreen\(\) \|\| trackedWindow\.isSimpleFullScreen\(\)/);
 });
 
-test('hide the redundant Electron fullscreen item only on affected macOS versions', () => {
+test('suppress the redundant role accelerator without hiding the standard item', () => {
   for (const version of ['27', '27.0', '27.3.1', '28.0']) {
-    assert.equal(showElectronFullscreenMenuItem('darwin', version), false);
+    assert.equal(nativeFullscreenAccelerator('darwin', version), '');
   }
   for (const version of ['26.9.1', '15.7', '14.8', 'unknown', '']) {
-    assert.equal(showElectronFullscreenMenuItem('darwin', version), true);
+    assert.equal(nativeFullscreenAccelerator('darwin', version), undefined);
   }
   for (const platform of ['linux', 'win32', 'freebsd']) {
-    assert.equal(showElectronFullscreenMenuItem(platform, '27.3.1'), true);
+    assert.equal(nativeFullscreenAccelerator(platform, '27.3.1'), undefined);
   }
+});
+
+test('switching to Electron exits simple fullscreen only, restoring the menu bar', () => {
+  for (const [platform, profile, simple, destroyed, expected] of [
+    ['darwin', 'electron', true, false, true],
+    ['darwin', 'electron', false, false, false],
+    ['darwin', 'vibrancy', true, false, false],
+    ['darwin', 'electron', true, true, false],
+    ['linux', 'electron', true, false, false],
+    ['win32', 'electron', true, false, false],
+  ]) {
+    const calls = [];
+    const win = {
+      isDestroyed: () => destroyed,
+      isSimpleFullScreen: () => simple,
+      setSimpleFullScreen: value => calls.push(value),
+    };
+    assert.equal(exitVibrancyFullscreen(platform, profile, win), expected);
+    assert.deepEqual(calls, expected ? [false] : []);
+  }
+  assert.equal(exitVibrancyFullscreen('darwin', 'electron', null), false);
 });
 
 test('fullscreen remains native-menu-only and appearance IPC is validated', () => {
@@ -102,7 +123,9 @@ test('fullscreen remains native-menu-only and appearance IPC is validated', () =
   assert.match(main, /settings.setSync\(desktopAppearanceKey, value\)/);
   assert.match(main, /desktopAppearance !== 'vibrancy'/);
   assert.match(preload, /appearance: process.isMainFrame/);
-  assert.match(main, /click: toggleMacVibrantFullscreen/);
+  assert.match(main, /click: toggleMacVibrantFullscreen,\s+enabled: desktopAppearance === 'vibrancy'/);
+  assert.match(main, /exitVibrancyFullscreen\(process\.platform, value, mainWindow\)/);
+  assert.match(main, /changed && process\.platform === 'darwin'\) \{\s+Menu\.setApplicationMenu/);
 });
 
 const { platformAppearanceProfile, validDesktopAppearance, resolveDesktopAppearance } = require('../desktop-app/src/lib/desktop-appearance.ts');
