@@ -7,7 +7,6 @@ import {UtilService, TxType} from '../../services/util.service';
 import {WorkPoolService} from '../../services/work-pool.service';
 import {AppSettingsService} from '../../services/app-settings.service';
 import {NanoBlockService} from '../../services/nano-block.service';
-import * as nanocurrency from 'nanocurrency';
 import { wallet } from 'nanocurrency-web';
 import * as bip39 from 'bip39';
 import {Router} from '@angular/router';
@@ -146,7 +145,7 @@ export class SweeperComponent implements OnInit {
   }
 
   destinationChange(address: string) {
-    if (nanocurrency.checkAddress(address)) {
+    if (this.util.account.isValidAccount(address)) {
       this.validDestination = true;
     } else {
       this.validDestination = false;
@@ -157,7 +156,7 @@ export class SweeperComponent implements OnInit {
     let invalid = false;
     if (this.util.string.isNumeric(index) && Number(index) % 1 === 0) {
       const parsedIndex = parseInt(index, 10);
-      if (!nanocurrency.checkIndex(parsedIndex)) {
+      if (!this.util.nano.isValidIndex(parsedIndex)) {
         invalid = true;
       }
       if (parsedIndex > INDEX_MAX) {
@@ -183,7 +182,7 @@ export class SweeperComponent implements OnInit {
     let invalid = false;
     if (this.util.string.isNumeric(index) && Number(index) % 1 === 0) {
       const parsedIndex = parseInt(index, 10);
-      if (!nanocurrency.checkIndex(parsedIndex)) {
+      if (!this.util.nano.isValidIndex(parsedIndex)) {
         invalid = true;
       }
       if (parsedIndex > INDEX_MAX) {
@@ -224,7 +223,7 @@ export class SweeperComponent implements OnInit {
   checkMasterKey(key: string) {
     // validate nano seed or private key
     if (key.length === 64) {
-      if (nanocurrency.checkSeed(key)) {
+      if (this.util.nano.isValidSeed(key)) {
         return 'nano_seed';
       }
     }
@@ -255,6 +254,12 @@ export class SweeperComponent implements OnInit {
     }
   }
 
+  private createSweepBlock(privateKey: string, balance: string, previous: string | null, link: string, work: string) {
+    const {hash, block, keyPair} = this.util.nano.prepareSweepBlock(privateKey, balance, previous, this.representative, link, work);
+    this.nanoBlock.signStateBlock({keyPair}, block);
+    return {hash, block};
+  }
+
   // Process final send block
   async processSend(privKey: string, previous: string | null, sendCallback: () => void) {
     if (!previous) {
@@ -262,11 +267,11 @@ export class SweeperComponent implements OnInit {
       this.sweeping = false;
       return;
     }
-    const pubKey = nanocurrency.derivePublicKey(privKey);
-    const address = nanocurrency.deriveAddress(pubKey, {useNanoPrefix: true});
+    const pubKey = this.util.account.derivePublicKey(privKey);
+    const address = this.util.account.deriveAddress(pubKey);
 
     // make an extra check on valid destination
-    if (this.validDestination && nanocurrency.checkAddress(this.destinationAccount)) {
+    if (this.validDestination && this.util.account.isValidAccount(this.destinationAccount)) {
       this.appendLog('Transfer started: ' + address);
       const work = await this.workPool.getWork(previous, 1); // send threshold
       if (work === null) {
@@ -275,11 +280,7 @@ export class SweeperComponent implements OnInit {
         return;
       }
       // create the block with the work found
-      const block = nanocurrency.createBlock(privKey, {balance: '0', representative: this.representative,
-      work: work, link: this.destinationAccount, previous: previous});
-      // replace xrb with nano (old library)
-      block.block.account = block.block.account.replace('xrb', 'nano');
-      block.block.link_as_account = block.block.link_as_account.replace('xrb', 'nano');
+      const block = this.createSweepBlock(privKey, '0', previous, this.util.account.getAccountPublicKey(this.destinationAccount), work);
 
       // publish block for each iteration
       const data = await this.api.process(block.block, TxType.send);
@@ -327,11 +328,7 @@ export class SweeperComponent implements OnInit {
         throw new Error('Proof of work was cancelled or failed');
       }
       // create the block with the work found
-      const block = nanocurrency.createBlock(this.privKey, {balance: this.adjustedBalance, representative: this.representative,
-      work: work, link: key, previous: this.previous});
-      // replace xrb with nano (old library)
-      block.block.account = block.block.account.replace('xrb', 'nano');
-      block.block.link_as_account = block.block.link_as_account.replace('xrb', 'nano');
+      const block = this.createSweepBlock(this.privKey, this.adjustedBalance, this.previous, key, work);
       // new previous
       this.previous = block.hash;
 
@@ -431,8 +428,8 @@ export class SweeperComponent implements OnInit {
       return;
     }
 
-    this.pubKey = nanocurrency.derivePublicKey(privKey);
-    const address = nanocurrency.deriveAddress(this.pubKey, {useNanoPrefix: true});
+    this.pubKey = this.util.account.derivePublicKey(privKey);
+    const address = this.util.account.deriveAddress(this.pubKey);
 
     // get account info required to build the block
     let balance: number | string = 0; // balance will be 0 if open block
@@ -531,7 +528,7 @@ export class SweeperComponent implements OnInit {
           // start with blake2b derivation (but not if the mnemonic is anything other than 24 words)
           if (keyType !== 'bip39_seed' && seed.length === 64) {
             for (let i = parseInt(this.startIndex, 10); i <= parseInt(this.endIndex, 10); i++) {
-              privKey = nanocurrency.deriveSecretKey(seed, i);
+              privKey = this.util.account.deriveSecretKey(seed, i);
               privKeys.push([privKey, 'blake2b', i]);
             }
           }

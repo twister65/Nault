@@ -10,7 +10,7 @@ test('Nault release includes distro-native Linux formats and menu metadata', () 
   assert.equal(p.desktopName, 'cc.nault.desktop');
   assert.equal(p.build.linux.syncDesktopName, true);
   assert.equal(p.build.linux.executableName, 'nault');
-  assert.equal(p.build.linux.desktop.entry.Name, 'Nault');
+  assert.equal(p.build.linux.desktop.entry.Name, 'Nault by Twister');
   assert.match(p.build.linux.category, /Office/);
   assert.ok(fs.statSync('desktop-app/assets/linux/256x256.png').size > 0);
 });
@@ -328,7 +328,7 @@ test('release assembler verifies experimental ARM64 packages and rejects missing
   } finally { fs.rmSync(root, {recursive: true, force: true}); }
 });
 
-test('Developer ID packages require a SHA-1 signer, camera entitlement, no microphone, and remote-only PoW', async (t) => {
+test('Developer ID packages require a SHA-1 signer, camera entitlement, no microphone, and explicit PoW policy', async (t) => {
   const configPath = require.resolve('../desktop-app/macos-arm64-release.cjs');
   const saved = process.env.NAULT_MACOS_SIGNED;
   try {
@@ -351,7 +351,9 @@ test('Developer ID packages require a SHA-1 signer, camera entitlement, no micro
     assert.doesNotMatch(plist, /com\.apple\.security\.device\.(microphone|audio-input)/);
     const verifier = fs.readFileSync('scripts/verify-macos-arm64-release.sh', 'utf8');
     assert.match(verifier, /Print :com\.apple\.security\.device\.camera/);
-    assert.match(verifier, /Remote-only PoW index required/);
+    assert.match(verifier, /verifier\.verifyLocalPowBuild/);
+    assert.match(verifier, /verifier\.verifyRemotePowBuild/);
+    assert.doesNotMatch(verifier, /NAULT_MACOS_SIGNED.*NAULT_MACOS_REMOTE_POW/);
   } finally {
     if (saved === undefined) delete process.env.NAULT_MACOS_SIGNED;
     else process.env.NAULT_MACOS_SIGNED = saved;

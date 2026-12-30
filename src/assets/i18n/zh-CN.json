@@ -25,7 +25,7 @@
     "reply": {
       "start": "您想做什么？",
       "transfer": "如果仍能访问钱包，请先备份。否则请使用已有的备份。",
-      "backup": "关闭指南。使用二维码直接转移钱包，或导出文件进行离线备份。两者都使用钱包密码加密，请勿分享。 管理钱包 → 导出Nault钱包 → 导出为二维码 / 导出为文件",
+      "backup": "关闭指南。使用二维码直接转移钱包，或导出文件进行离线备份。两者都使用钱包密码加密，请勿分享。 管理钱包 → 导出钱包 → 导出为二维码 / 导出为文件",
       "restore": "替换钱包之前，请确保可以恢复当前钱包。您有什么类型的备份？",
       "save": "请离线保存加密文件，并单独保管密码。核对恢复的地址之前，请保留旧设备上的数据。",
       "file": "关闭指南，在钱包配置中导入文件。仅在 Nault 中输入密码，然后核对地址。",
@@ -36,10 +36,10 @@
       "ledger-busy": "如果已有连接操作正在进行，请完全关闭 Nault 及其他 Ledger 应用。关闭 Windows 蓝牙约 10 秒，关闭 Nano X 电源，然后重新开启蓝牙和 Ledger。解锁设备、打开 Nano 应用、重启 Nault，并仅尝试一次重新连接。如果仍失败，请按照配对步骤操作。",
       "ledger-app-closed": "解锁 Ledger 并在设备上打开 Nano 应用。关闭本指南，在 Nault 中选择通过蓝牙重新连接。如果转账中断，请先查看历史记录再重新发送。如果身份验证失败，请按照配对步骤操作。",
       "ledger-reset-pairings": "最后可尝试 Nano X 控制中心 > 安全中的“Reset pairings”（重置配对）。此操作会忘记所有蓝牙配对，包括其他电脑和手机，但不会清除钱包。切勿选择“Reset device”（重置设备），也不要在电脑上输入恢复短语。核对代码后重新配对。如果蓝牙仍无法连接，请使用 USB。",
-      "pow-unavailable": "请检查互联网连接。发布新的 Nano 区块需要 PoW。在“可用的最佳选择”模式下，如果有已解锁的有效 API 密钥，Nault 会先尝试 Nano.to，然后尝试公共提供商 Twister32。发行的 macOS 和 Windows 应用不支持回退到本地 CPU/GPU PoW。您可以配置 Nano.to 而无需更改钱包 RPC 服务器。 在 PWA 中，如果浏览器支持，可显式选择本地 CPU 或 GPU/WebGL；在检测到的移动平台上，自动 WebGL 回退已禁用。",
+      "pow-unavailable": "请检查互联网连接。发布新的 Nano 区块需要 PoW。在“可用的最佳选择”模式下，如果有已解锁的有效 API 密钥，Nault 会先尝试 Nano.to，然后尝试公共提供商 Twister32。仅支持远程 PoW 的版本不支持回退到本地 CPU/GPU PoW。您可以配置 Nano.to 而无需更改钱包 RPC 服务器。 在 PWA 和兼容的桌面应用中，可显式选择本地 CPU 或 GPU/WebGL；在检测到的移动平台上，自动 WebGL 回退已禁用。",
       "pow-nano-to": "关闭指南。打开应用程序设置 > 钱包设置 > PoW 来源，选择“外部 - Nano.to（API 密钥）”。Nano.to 是独立服务。请使用已在 Nault 之外获得的 API 密钥。Nault 不销售密钥或额度。仅将 API 密钥输入 Nault 的加密 PoW 保险库并保存，或解锁现有保险库并选择有效密钥。保存钱包设置。切勿分享密钥，也不要将钱包种子或密码用作 API 密钥。",
-      "pow-still-unavailable": "检查当前 PoW 提供商、网络连接、Nano.to 密钥是否有效以及可用额度。必要时在重启后解锁 PoW 保险库。不要猜测密码：连续三次错误会删除 PoW 保险库及保存的密钥。如果macOS 和 Windows 应用中所有远程提供商都失败，请等待恢复；不能使用本地 CPU/GPU PoW。重新发送中断的交易前先查看历史记录，避免重复发送。不要因 PoW 故障重置或恢复钱包。",
-      "pow-custom-server": "关闭指南。打开应用程序设置 > 钱包设置 > PoW 来源，选择“外部 - 自定义服务器”。在工作服务器中输入兼容 Nano work_generate 的端点 HTTPS 地址（例如 https://pow.example.com/pow）。在 PWA 中，服务器必须允许来自应用来源的请求（CORS）。不要在 URL 中包含凭据。更新钱包设置，并在发送工作请求后检查活跃 PoW 提供商。钱包 RPC 服务器不会改变。如果所选 RPC 节点支持 PoW，也可选择“外部 - 选定的服务器”。macOS 和 Windows 应用拒绝用于 PoW 的 localhost 和字面回环地址，但支持独立的网络服务器。重新发送中断的交易前请查看历史记录。"
+      "pow-still-unavailable": "检查当前 PoW 提供商、网络连接、Nano.to 密钥是否有效以及可用额度。必要时在重启后解锁 PoW 保险库。不要猜测密码：连续三次错误会删除 PoW 保险库及保存的密钥。如果所有远程提供商都失败，请在可用时选择本地 CPU/GPU PoW，否则等待提供商恢复。重新发送中断的交易前先查看历史记录，避免重复发送。不要因 PoW 故障重置或恢复钱包。",
+      "pow-custom-server": "关闭指南。打开应用程序设置 > 钱包设置 > PoW 来源，选择“外部 - 自定义服务器”。在工作服务器中输入兼容 Nano work_generate 的端点 HTTPS 地址（例如 https://pow.example.com/pow）。在 PWA 中，服务器必须允许来自应用来源的请求（CORS）。不要在 URL 中包含凭据。更新钱包设置，并在发送工作请求后检查活跃 PoW 提供商。钱包 RPC 服务器不会改变。如果所选 RPC 节点支持 PoW，也可选择“外部 - 选定的服务器”。仅支持远程 PoW 的版本拒绝用于 PoW 的 localhost 和字面回环地址，但支持独立的网络服务器。重新发送中断的交易前请查看历史记录。"
     }
   },
   "diagnostic-report": {
@@ -87,10 +87,11 @@
     "failed": "设备解锁不可用、已取消或已过期。使用普通密码。"
   },
   "about-nault": {
+    "legal-notices": "隐私与法律信息",
     "status-latest": "最新稳定版本",
     "status-not-latest": "并非最新稳定版本",
     "status-unverified": "未能确认最新版本",
-    "title": "关于Nault",
+    "title": "关于Nault by Twister",
     "platform": "应用类型",
     "platform-pwa": "PWA（网页）",
     "platform-desktop": "桌面 (Electron)",
@@ -984,7 +985,7 @@
     "backup-key": "备份账户私钥，",
     "click": "点击这里",
     "copy-suffix": "将其复制到剪贴板。",
-    "export-title": "导出Nault钱包",
+    "export-title": "导出钱包",
     "unlock-export": "解锁钱包以使用导出工具。",
     "export-intro": "使用此工具将您的钱包转移到另一台设备。",
     "export-encrypted": "导出的数据使用您的钱包密码加密，可以导入到其他设备上的 Nault 中。",

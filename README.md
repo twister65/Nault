@@ -1,9 +1,9 @@
-# Nault
+# Nault by Twister
 
 ![GitHub release (latest by date)](https://img.shields.io/github/v/release/twister65/Nault)
 [![GitHub All Releases](https://img.shields.io/github/downloads/twister65/Nault/total)](https://github.com/twister65/Nault/releases/latest).
 
-This fork aims to improve Nault's stability, security, and portability across operating systems and Nano/RsNano nodes. It also maintains and tests hardware wallet compatibility with Ledger Nano S Plus and Nano X devices.
+Nault by Twister is an independently maintained fork of [Nault](https://github.com/Nault/Nault). This fork aims to improve Nault's stability, security, and portability across operating systems and Nano/RsNano nodes. It also maintains and tests hardware wallet compatibility with Ledger Nano S Plus and Nano X devices.
 
 It's a fully client-side signing wallet for sending and receiving [nano](https://github.com/nanocurrency/nano-node/) either directly in your browser at [twister32.changeip.org](https://twister32.changeip.org/) or with the Windows/Linux [desktop app](https://github.com/twister65/Nault/releases/latest).
 
@@ -31,6 +31,15 @@ only previously obtained Nano.to keys; they contain no key-acquisition link or
 checkout. The PWA and Linux desktop retain a link to the independent service.
 Use dedicated, revocable keys and review the provider's terms. See the
 [PoW vault security design](docs/security/pow-api-key-vault.md).
+
+## Legal and privacy information
+
+Draft privacy and legal notices for v2.0.0 are available in all 14 supported languages; the selected application language is displayed in the About
+screen and [source](src/assets/legal/notices.json). The
+[release review checklist](docs/legal/release-review.md) records outstanding
+publisher, data-processing, license and regulatory checks. Desktop builds
+generate a third-party notice file and CycloneDX dependency inventory in
+`dist/legal`; release packages include these files and the original MIT license.
 
 ## How To Use
 Nault comes in different flavors to suit your needs.

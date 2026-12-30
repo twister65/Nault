@@ -55,12 +55,11 @@ function remotePowIndex(html) {
   return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n  <meta name="nault-pow-mode" content="remote-only">');
 }
 
-// Windows packages use the same compile-time remote-only profile as signed
-// macOS. An explicit opt-in supports a Windows target built on another host.
+// Direct GitHub distributions use local-capable renderers on all platforms.
+// The old flags remain explicit opt-ins for a future restricted distribution.
 function requiresRemotePow(config, platform = process.platform, env = process.env) {
-  return config === 'desktop' && (platform === 'win32' ||
-    env.NAULT_WINDOWS_REMOTE_POW === '1' ||
-    env.NAULT_MACOS_SIGNED === '1' || env.NAULT_MACOS_REMOTE_POW === '1');
+  return config === 'desktop' && (env.NAULT_WINDOWS_REMOTE_POW === '1' ||
+    env.NAULT_MACOS_REMOTE_POW === '1');
 }
 
 function main() {
@@ -109,6 +108,9 @@ function main() {
   if (child.signal) {
     console.error('Angular build interrupted by', child.signal);
     process.exit(1);
+  }
+  if (child.status === 0 && config === 'desktop') {
+    require('./generate-desktop-legal.cjs').generateDesktopLegal(root);
   }
   process.exit(child.status === null ? 1 : child.status);
 }

@@ -25,7 +25,7 @@
     "reply": {
       "start": "¿Qué quieres hacer?",
       "transfer": "Si aún tienes acceso, crea una copia. Si no, usa una copia existente.",
-      "backup": "Cierra la guía. Usa el código QR para transferir la cartera o el archivo para guardarla sin conexión. Ambos se cifran con tu contraseña. No los compartas. Administrar cartera → Exportar cartera Nault → Exportar como código QR / Exportar como archivo",
+      "backup": "Cierra la guía. Usa el código QR para transferir la cartera o el archivo para guardarla sin conexión. Ambos se cifran con tu contraseña. No los compartas. Administrar cartera → Exportar cartera → Exportar como código QR / Exportar como archivo",
       "restore": "Antes de sustituir tu cartera, comprueba que puedes restaurarla. ¿Qué copia tienes?",
       "save": "Guarda el archivo cifrado sin conexión y la contraseña por separado. Conserva el dispositivo anterior hasta verificar las direcciones restauradas.",
       "file": "Cierra la guía. En Configurar cartera, importa el archivo e introduce su contraseña solo en Nault. Verifica las direcciones.",
@@ -36,10 +36,10 @@
       "ledger-busy": "Si ya hay una conexión en curso, cierra Nault por completo y las demás aplicaciones de Ledger. Desactiva Bluetooth en Windows durante unos 10 segundos, apaga Nano X y vuelve a activar Bluetooth y encender Ledger. Desbloquéalo, abre la aplicación Nano, reinicia Nault e intenta reconectar una sola vez. Si falla, sigue los pasos de emparejamiento.",
       "ledger-app-closed": "Desbloquea Ledger y abre la aplicación Nano en él. Cierra esta guía y selecciona reconectar por Bluetooth en Nault. Si se interrumpió un envío, consulta el historial antes de repetirlo. Si falla la autenticación, sigue los pasos de emparejamiento.",
       "ledger-reset-pairings": "Como último recurso, usa «Reset pairings» (restablecer emparejamientos) en el centro de control de Nano X > Seguridad. Esto olvida TODOS los emparejamientos Bluetooth, incluidos otros ordenadores y teléfonos, sin borrar la cartera. No selecciones «Reset device» (restablecer dispositivo) ni introduzcas tu frase de recuperación en el ordenador. Vuelve a emparejar verificando los códigos. Si Bluetooth sigue fallando, usa USB.",
-      "pow-unavailable": "Comprueba la conexión a Internet. Se necesita PoW para publicar un bloque Nano nuevo. Con «Mejor opción disponible», Nault prueba primero Nano.to si hay una clave API activa y desbloqueada, y después el proveedor público Twister32. Las aplicaciones distribuidas para macOS y Windows no permiten recurrir a CPU/GPU locales. Puedes configurar Nano.to sin cambiar el servidor RPC de la cartera. En la PWA puedes seleccionar explícitamente CPU o GPU/WebGL local si el navegador lo admite; la alternativa automática WebGL está desactivada en plataformas móviles detectadas.",
+      "pow-unavailable": "Comprueba la conexión a Internet. Se necesita PoW para publicar un bloque Nano nuevo. Con «Mejor opción disponible», Nault prueba primero Nano.to si hay una clave API activa y desbloqueada, y después el proveedor público Twister32. Las versiones limitadas a PoW remoto no permiten recurrir a CPU/GPU locales. Puedes configurar Nano.to sin cambiar el servidor RPC de la cartera. En la PWA y las aplicaciones de escritorio compatibles puedes seleccionar explícitamente CPU o GPU/WebGL local; la alternativa automática WebGL está desactivada en plataformas móviles detectadas.",
       "pow-nano-to": "Cierra la guía. Abre Ajustes de la aplicación > ajustes de la cartera > Fuente de PoW y selecciona «Externo — Nano.to (clave API)». Nano.to es un servicio independiente. Usa una clave API que ya hayas obtenido fuera de Nault. Nault no vende claves ni créditos. Introduce solo la clave API en la bóveda PoW cifrada de Nault y guárdala, o desbloquea la bóveda existente y selecciona una clave activa. Guarda los ajustes de la cartera. No compartas la clave ni uses la semilla o contraseña de la cartera como clave API.",
-      "pow-still-unavailable": "Comprueba el proveedor PoW activo, la conexión, la validez de la clave Nano.to y los créditos disponibles. Desbloquea la bóveda PoW tras reiniciar si es necesario. No adivines la contraseña: tres errores consecutivos borran la bóveda PoW y sus claves. Si fallan todos los proveedores remotos en las aplicaciones para macOS y Windows, espera a que vuelva uno; no hay PoW local de CPU/GPU. Antes de repetir un envío interrumpido, revisa el historial para evitar duplicarlo. No restablezcas ni restaures la cartera por un fallo de PoW.",
-      "pow-custom-server": "Cierra la guía. Abre Ajustes de la aplicación > Configuración de la cartera > Fuente de PoW y selecciona «Externo — servidor personalizado». En Servidor de PoW introduce la URL HTTPS de un servicio Nano compatible con work_generate (por ejemplo, https://pow.example.com/pow). En la PWA el servidor debe permitir solicitudes desde el origen de la aplicación (CORS). No incluyas credenciales en la URL. Pulsa Actualizar cartera y comprueba el proveedor PoW activo tras solicitar trabajo. El servidor RPC de la cartera no cambia. También puedes elegir «Externo — servidor seleccionado» si el nodo RPC admite PoW. Las aplicaciones para macOS y Windows rechazan localhost y direcciones de bucle invertido literales para PoW; admite un servidor independiente en la red. Revisa el historial antes de repetir un envío interrumpido."
+      "pow-still-unavailable": "Comprueba el proveedor PoW activo, la conexión, la validez de la clave Nano.to y los créditos disponibles. Desbloquea la bóveda PoW tras reiniciar si es necesario. No adivines la contraseña: tres errores consecutivos borran la bóveda PoW y sus claves. Si fallan todos los proveedores remotos, selecciona PoW local de CPU/GPU si está disponible; si no, espera a que vuelva un proveedor. Antes de repetir un envío interrumpido, revisa el historial para evitar duplicarlo. No restablezcas ni restaures la cartera por un fallo de PoW.",
+      "pow-custom-server": "Cierra la guía. Abre Ajustes de la aplicación > Configuración de la cartera > Fuente de PoW y selecciona «Externo — servidor personalizado». En Servidor de PoW introduce la URL HTTPS de un servicio Nano compatible con work_generate (por ejemplo, https://pow.example.com/pow). En la PWA el servidor debe permitir solicitudes desde el origen de la aplicación (CORS). No incluyas credenciales en la URL. Pulsa Actualizar cartera y comprueba el proveedor PoW activo tras solicitar trabajo. El servidor RPC de la cartera no cambia. También puedes elegir «Externo — servidor seleccionado» si el nodo RPC admite PoW. Las versiones limitadas a PoW remoto rechazan localhost y direcciones de bucle invertido literales para PoW; admite un servidor independiente en la red. Revisa el historial antes de repetir un envío interrumpido."
     }
   },
   "diagnostic-report": {
@@ -88,10 +88,11 @@
       "failed": "Desbloqueo con dispositivo no disponible o cancelado. Use la contraseña."
     },
   "about-nault": {
+    "legal-notices": "Privacidad e información legal",
     "status-latest": "Última versión estable",
     "status-not-latest": "No es la última versión estable",
     "status-unverified": "Última versión sin verificar",
-    "title": "Acerca de Nault",
+    "title": "Acerca de Nault by Twister",
     "platform": "Tipo de aplicación",
     "platform-pwa": "PWA (Web)",
     "platform-desktop": "Escritorio (Electron)",
@@ -930,7 +931,7 @@
     "backup-key": "Para guardar la clave privada de la cuenta,",
     "click": "haz clic aquí",
     "copy-suffix": "para copiarla al portapapeles.",
-    "export-title": "Exportar cartera Nault",
+    "export-title": "Exportar cartera",
     "unlock-export": "Desbloquea la cartera para usar la exportación.",
     "export-intro": "Usa esta herramienta para transferir la cartera a otro dispositivo.",
     "export-encrypted": "Los datos exportados se cifran con la contraseña de la cartera y se pueden importar en Nault desde otro dispositivo.",

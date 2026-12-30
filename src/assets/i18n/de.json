@@ -25,7 +25,7 @@
     "reply": {
       "start": "Was möchtest du tun?",
       "transfer": "Wenn du noch Zugriff hast, sichere zuerst deine Wallet. Verwende sonst eine vorhandene Sicherung.",
-      "backup": "Schließe die Hilfe. Übertrage die Wallet per QR-Code oder sichere sie als Datei. Beide Exporte sind mit dem Wallet-Passwort verschlüsselt. Halte sie geheim. Wallet verwalten → Nault-Wallet exportieren → Als QR-Code exportieren / Als Datei exportieren",
+      "backup": "Schließe die Hilfe. Übertrage die Wallet per QR-Code oder sichere sie als Datei. Beide Exporte sind mit dem Wallet-Passwort verschlüsselt. Halte sie geheim. Wallet verwalten → Wallet exportieren → Als QR-Code exportieren / Als Datei exportieren",
       "restore": "Prüfe vor dem Ersetzen, ob du deine Wallet wiederherstellen kannst. Welche Sicherung hast du?",
       "save": "Bewahre die verschlüsselte Datei offline und das Passwort separat auf. Behalte das alte Gerät, bis du die wiederhergestellten Adressen geprüft hast.",
       "file": "Schließe die Hilfe. Importiere die Datei in der Wallet-Einrichtung. Gib das Passwort nur in Nault ein. Prüfe die Adressen.",
@@ -36,10 +36,10 @@
       "ledger-busy": "Wenn bereits eine Verbindung hergestellt wird, schließen Sie Nault vollständig sowie andere Ledger-Apps. Deaktivieren Sie Bluetooth in Windows etwa 10 Sekunden lang, schalten Sie den Nano X aus und danach Bluetooth und den Ledger wieder ein. Entsperren Sie ihn, öffnen Sie die Nano-App, starten Sie Nault erneut und versuchen Sie einmal, die Verbindung wiederherzustellen. Falls dies fehlschlägt, folgen Sie den Kopplungsschritten.",
       "ledger-app-closed": "Entsperren Sie den Ledger und öffnen Sie darauf die Nano-App. Schließen Sie diese Hilfe und wählen Sie in Nault die Bluetooth-Wiederverbindung. Prüfen Sie nach einer unterbrochenen Überweisung den Verlauf, bevor Sie erneut senden. Wenn die Authentifizierung fehlschlägt, folgen Sie den Kopplungsschritten.",
       "ledger-reset-pairings": "Wählen Sie als letzten Ausweg „Reset pairings“ (Kopplungen zurücksetzen) im Kontrollzentrum des Nano X > Sicherheit. Dadurch werden ALLE Bluetooth-Kopplungen, auch mit anderen Computern und Telefonen, vergessen, ohne die Wallet zu löschen. Wählen Sie nicht „Reset device“ (Gerät zurücksetzen) und geben Sie Ihre Wiederherstellungsphrase nicht am Computer ein. Koppeln Sie erneut mit übereinstimmenden Codes. Falls Bluetooth weiterhin fehlschlägt, verwenden Sie USB.",
-      "pow-unavailable": "Prüfen Sie die Internetverbindung. PoW ist nötig, um einen neuen Nano-Block zu veröffentlichen. Bei „Beste verfügbare Option“ versucht Nault zuerst Nano.to mit einem aktiven, entsperrten API-Schlüssel, danach den öffentlichen Anbieter Twister32. Die veröffentlichten macOS- und Windows-Anwendungen unterstützen kein lokales CPU/GPU-PoW als Ausweichlösung. Bei einem Ausfall können Sie Nano.to konfigurieren, ohne den Wallet-RPC-Server zu wechseln. In der PWA lässt sich lokales CPU- oder GPU/WebGL-PoW ausdrücklich wählen, sofern der Browser es unterstützt; die automatische WebGL-Ausweichlösung ist auf erkannten Mobilplattformen deaktiviert.",
+      "pow-unavailable": "Prüfen Sie die Internetverbindung. PoW ist nötig, um einen neuen Nano-Block zu veröffentlichen. Bei „Beste verfügbare Option“ versucht Nault zuerst Nano.to mit einem aktiven, entsperrten API-Schlüssel, danach den öffentlichen Anbieter Twister32. Builds mit ausschließlich externem PoW unterstützen kein lokales CPU/GPU-PoW als Ausweichlösung. Bei einem Ausfall können Sie Nano.to konfigurieren, ohne den Wallet-RPC-Server zu wechseln. In der PWA und kompatiblen Desktop-Anwendungen lässt sich lokales CPU- oder GPU/WebGL-PoW ausdrücklich wählen; die automatische WebGL-Ausweichlösung ist auf erkannten Mobilplattformen deaktiviert.",
       "pow-nano-to": "Schließen Sie den Assistenten. Öffnen Sie App-Einstellungen > Wallet-Einstellungen > PoW-Quelle und wählen Sie „Extern – Nano.to (API-Schlüssel)“. Nano.to ist ein unabhängiger Dienst. Verwenden Sie einen API-Schlüssel, den Sie bereits außerhalb von Nault erhalten haben. Nault verkauft weder Schlüssel noch Guthaben. Speichern Sie nur den API-Schlüssel verschlüsselt im PoW-Tresor von Nault oder entsperren Sie den vorhandenen Tresor und wählen Sie einen aktiven Schlüssel. Speichern Sie die Wallet-Einstellungen. Teilen Sie den Schlüssel niemals und verwenden Sie weder den Seed noch das Wallet-Passwort als API-Schlüssel.",
-      "pow-still-unavailable": "Prüfen Sie den aktiven PoW-Anbieter, Internetverbindung, Gültigkeit des Nano.to-Schlüssels und Guthaben. Entsperren Sie den PoW-Tresor bei Bedarf nach dem Neustart. Raten Sie das Passwort nicht: Drei falsche Versuche in Folge löschen den PoW-Tresor und seine Schlüssel. Wenn alle externen Anbieter in den macOS- und Windows-Anwendungen ausfallen, warten Sie; lokales CPU/GPU-PoW ist nicht verfügbar. Prüfen Sie vor dem Wiederholen einer unterbrochenen Überweisung den Verlauf. Setzen Sie das Wallet wegen eines PoW-Fehlers nicht zurück und stellen Sie es nicht wieder her.",
-      "pow-custom-server": "Schließen Sie den Assistenten. Öffnen Sie App-Einstellungen > Wallet-Einstellungen > PoW-Quelle und wählen Sie „Extern – benutzerdefinierter Server“. Geben Sie unter Work-Server die HTTPS-URL eines kompatiblen Nano-work_generate-Endpunkts ein (z. B. https://pow.example.com/pow). In einer PWA muss der Server Anfragen vom Ursprung der App erlauben (CORS). Geben Sie keine Zugangsdaten in der URL an. Aktualisieren Sie die Wallet-Einstellungen und prüfen Sie nach einer PoW-Anfrage den aktiven Anbieter. Der Wallet-RPC-Server bleibt unverändert. Alternativ wählen Sie „Extern – ausgewählter Server“, wenn der RPC-Knoten PoW unterstützt. Die macOS- und Windows-Anwendungen lehnen localhost und wörtliche Loopback-Adressen für PoW ab; ein separater Netzwerkserver wird unterstützt. Prüfen Sie vor dem Wiederholen einer unterbrochenen Überweisung den Verlauf."
+      "pow-still-unavailable": "Prüfen Sie den aktiven PoW-Anbieter, Internetverbindung, Gültigkeit des Nano.to-Schlüssels und Guthaben. Entsperren Sie den PoW-Tresor bei Bedarf nach dem Neustart. Raten Sie das Passwort nicht: Drei falsche Versuche in Folge löschen den PoW-Tresor und seine Schlüssel. Wenn alle externen Anbieter ausfallen, wählen Sie nach Möglichkeit lokales CPU/GPU-PoW; andernfalls warten Sie auf einen verfügbaren Anbieter. Prüfen Sie vor dem Wiederholen einer unterbrochenen Überweisung den Verlauf. Setzen Sie das Wallet wegen eines PoW-Fehlers nicht zurück und stellen Sie es nicht wieder her.",
+      "pow-custom-server": "Schließen Sie den Assistenten. Öffnen Sie App-Einstellungen > Wallet-Einstellungen > PoW-Quelle und wählen Sie „Extern – benutzerdefinierter Server“. Geben Sie unter Work-Server die HTTPS-URL eines kompatiblen Nano-work_generate-Endpunkts ein (z. B. https://pow.example.com/pow). In einer PWA muss der Server Anfragen vom Ursprung der App erlauben (CORS). Geben Sie keine Zugangsdaten in der URL an. Aktualisieren Sie die Wallet-Einstellungen und prüfen Sie nach einer PoW-Anfrage den aktiven Anbieter. Der Wallet-RPC-Server bleibt unverändert. Alternativ wählen Sie „Extern – ausgewählter Server“, wenn der RPC-Knoten PoW unterstützt. Builds mit ausschließlich externem PoW lehnen localhost und wörtliche Loopback-Adressen für PoW ab; ein separater Netzwerkserver wird unterstützt. Prüfen Sie vor dem Wiederholen einer unterbrochenen Überweisung den Verlauf."
     }
   },
   "diagnostic-report": {
@@ -492,10 +492,11 @@
     "yes": "Ja"
   },
   "about-nault": {
+    "legal-notices": "Datenschutz und rechtliche Informationen",
     "status-latest": "Neueste stabile Version",
     "status-not-latest": "Nicht die neueste stabile Version",
     "status-unverified": "Neueste Version nicht überprüft",
-    "title": "Über Nault",
+    "title": "Über Nault by Twister",
     "platform": "Anwendungstyp",
     "platform-pwa": "PWA (Web)",
     "platform-desktop": "Desktop (Electron)",
@@ -1062,7 +1063,7 @@
     "backup-key": "Um den privaten Kontoschlüssel zu sichern,",
     "click": "hier klicken",
     "copy-suffix": "um ihn in die Zwischenablage zu kopieren.",
-    "export-title": "Nault-Wallet exportieren",
+    "export-title": "Wallet exportieren",
     "unlock-export": "Wallet entsperren, um den Export zu nutzen.",
     "export-intro": "Mit diesem Werkzeug können Sie Ihr Wallet auf ein anderes Gerät übertragen.",
     "export-encrypted": "Die exportierten Daten sind mit Ihrem Wallet-Passwort verschlüsselt und können auf einem anderen Gerät in Nault importiert werden.",

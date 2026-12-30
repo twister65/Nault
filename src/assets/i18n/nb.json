@@ -25,7 +25,7 @@
     "reply": {
       "start": "Hva vil du gjøre?",
       "transfer": "Hvis du fortsatt har tilgang, lag en sikkerhetskopi først. Bruk ellers en eksisterende kopi.",
-      "backup": "Lukk veiledningen. Bruk QR-koden for overføring eller filen for sikkerhetskopiering uten nett. Begge er kryptert med lommebokpassordet. Ikke del dem. Administrer lommebok → Eksporter Nault-lommebok → Eksporter som QR-kode / Eksporter som fil",
+      "backup": "Lukk veiledningen. Bruk QR-koden for overføring eller filen for sikkerhetskopiering uten nett. Begge er kryptert med lommebokpassordet. Ikke del dem. Administrer lommebok → Eksporter lommebok → Eksporter som QR-kode / Eksporter som fil",
       "restore": "Sjekk at du kan gjenopprette lommeboken før du erstatter den. Hva slags kopi har du?",
       "save": "Oppbevar den krypterte filen frakoblet og passordet separat. Behold den gamle enheten til du har sjekket de gjenopprettede adressene.",
       "file": "Lukk veiledningen. Importer filen under oppsett av lommeboken. Skriv passordet bare i Nault. Sjekk adressene.",
@@ -36,10 +36,10 @@
       "ledger-busy": "Hvis en tilkobling allerede pågår, lukk Nault helt og lukk andre Ledger-apper. Slå av Bluetooth i Windows i omtrent 10 sekunder, slå av Nano X og slå deretter på Bluetooth og Ledger igjen. Lås opp Ledger, åpne Nano-appen, start Nault på nytt og prøv å koble til én gang. Hvis det mislykkes, følg paringstrinnene.",
       "ledger-app-closed": "Lås opp Ledger og åpne Nano-appen på den. Lukk veiledningen og velg å koble til igjen via Bluetooth i Nault. Hvis en overføring ble avbrutt, sjekk historikken før du sender på nytt. Hvis autentiseringen mislykkes, følg paringstrinnene.",
       "ledger-reset-pairings": "Som siste utvei kan du bruke «Reset pairings» (tilbakestill paringer) i kontrollsenteret på Nano X > Sikkerhet. Dette fjerner ALLE Bluetooth-paringer, også med andre datamaskiner og telefoner, uten å slette lommeboken. Ikke velg «Reset device» (tilbakestill enhet) eller skriv inn gjenopprettingsfrasen på datamaskinen. Par på nytt med samsvarende koder. Bruk USB hvis Bluetooth fortsatt ikke virker.",
-      "pow-unavailable": "Kontroller Internett-forbindelsen. PoW trengs for å publisere en ny Nano-blokk. Med beste tilgjengelige alternativ prøver Nault først Nano.to hvis en aktiv API-nøkkel er låst opp, deretter den offentlige leverandøren Twister32. De distribuerte macOS- og Windows-appene har ingen lokal CPU/GPU-PoW som reserve. Du kan konfigurere Nano.to uten å endre lommebokens RPC-server. I PWA-en kan lokal CPU eller GPU/WebGL velges eksplisitt hvis nettleseren støtter det; automatisk WebGL-reserve er deaktivert på registrerte mobilplattformer.",
+      "pow-unavailable": "Kontroller Internett-forbindelsen. PoW trengs for å publisere en ny Nano-blokk. Med beste tilgjengelige alternativ prøver Nault først Nano.to hvis en aktiv API-nøkkel er låst opp, deretter den offentlige leverandøren Twister32. Versjoner med kun ekstern PoW har ingen lokal CPU/GPU-PoW som reserve. Du kan konfigurere Nano.to uten å endre lommebokens RPC-server. I PWA-en og kompatible skrivebordsapper kan lokal CPU eller GPU/WebGL velges eksplisitt; automatisk WebGL-reserve er deaktivert på registrerte mobilplattformer.",
       "pow-nano-to": "Lukk veiledningen. Åpne Appinnstillinger > lommebokinnstillinger > PoW-kilde og velg «Ekstern - Nano.to (API-nøkkel)». Nano.to er en uavhengig tjeneste. Bruk en API-nøkkel du allerede har fått utenfor Nault. Nault selger verken nøkler eller kreditter. Legg bare API-nøkkelen i Naults krypterte PoW-hvelv og lagre den, eller lås opp eksisterende hvelv og velg en aktiv nøkkel. Lagre lommebokinnstillingene. Del aldri nøkkelen eller bruk lommebokens seed eller passord som API-nøkkel.",
-      "pow-still-unavailable": "Kontroller aktiv PoW-leverandør, tilkobling, Nano.to-nøkkelens gyldighet og tilgjengelig kreditt. Lås opp PoW-hvelvet etter omstart om nødvendig. Ikke gjett passordet: tre feil på rad sletter PoW-hvelvet og nøklene. Hvis alle eksterne leverandører feiler i macOS- og Windows-appene, vent; lokal CPU/GPU-PoW er ikke tilgjengelig. Sjekk historikken før du gjentar en avbrutt overføring. Ikke tilbakestill eller gjenopprett lommeboken ved en PoW-feil.",
-      "pow-custom-server": "Lukk veiledningen. Åpne Appinnstillinger > Lommebokinnstillinger > PoW-kilde og velg «Ekstern - tilpasset server». Skriv inn HTTPS-URL-en til et Nano-endepunkt med work_generate i Arbeidsserver (f.eks. https://pow.example.com/pow). I PWA-en må serveren tillate forespørsler fra appens opprinnelse (CORS). Ikke legg inn påloggingsopplysninger i URL-en. Oppdater lommebokinnstillingene og kontroller aktiv PoW-leverandør etter en arbeidsforespørsel. Lommebokens RPC-server endres ikke. Velg eventuelt «Ekstern - valgt server» hvis RPC-noden støtter PoW. macOS- og Windows-appene avviser localhost og bokstavelige loopback-adresser for PoW; en separat nettverksserver støttes. Sjekk historikken før du gjentar en avbrutt overføring."
+      "pow-still-unavailable": "Kontroller aktiv PoW-leverandør, tilkobling, Nano.to-nøkkelens gyldighet og tilgjengelig kreditt. Lås opp PoW-hvelvet etter omstart om nødvendig. Ikke gjett passordet: tre feil på rad sletter PoW-hvelvet og nøklene. Hvis alle eksterne leverandører feiler, velg lokal CPU/GPU-PoW hvis tilgjengelig; ellers vent på en leverandør. Sjekk historikken før du gjentar en avbrutt overføring. Ikke tilbakestill eller gjenopprett lommeboken ved en PoW-feil.",
+      "pow-custom-server": "Lukk veiledningen. Åpne Appinnstillinger > Lommebokinnstillinger > PoW-kilde og velg «Ekstern - tilpasset server». Skriv inn HTTPS-URL-en til et Nano-endepunkt med work_generate i Arbeidsserver (f.eks. https://pow.example.com/pow). I PWA-en må serveren tillate forespørsler fra appens opprinnelse (CORS). Ikke legg inn påloggingsopplysninger i URL-en. Oppdater lommebokinnstillingene og kontroller aktiv PoW-leverandør etter en arbeidsforespørsel. Lommebokens RPC-server endres ikke. Velg eventuelt «Ekstern - valgt server» hvis RPC-noden støtter PoW. Versjoner med kun ekstern PoW avviser localhost og bokstavelige loopback-adresser for PoW; en separat nettverksserver støttes. Sjekk historikken før du gjentar en avbrutt overføring."
     }
   },
   "diagnostic-report": {
@@ -87,10 +87,11 @@
     "failed": "Enhetsopplåsing utilgjengelig, kansellert eller utløpt. Bruk det vanlige passordet."
   },
   "about-nault": {
+    "legal-notices": "Personvern og juridisk informasjon",
     "status-latest": "Nyeste stabile versjon",
     "status-not-latest": "Ikke nyeste stabile versjon",
     "status-unverified": "Nyeste versjon ikke bekreftet",
-    "title": "Om Nault",
+    "title": "Om Nault by Twister",
     "platform": "Søknadstype",
     "platform-pwa": "PWA (nett)",
     "platform-desktop": "Desktop (Electron)",
@@ -984,7 +985,7 @@
     "backup-key": "For å sikkerhetskopiere kontoens private nøkkel,",
     "click": "klikk her",
     "copy-suffix": "for å kopiere den til utklippstavlen.",
-    "export-title": "Eksporter Nault-lommebok",
+    "export-title": "Eksporter lommebok",
     "unlock-export": "Lås opp lommebok for å bruke eksportverktøyet.",
     "export-intro": "Bruk dette verktøyet til å overføre lommeboken til en annen enhet.",
     "export-encrypted": "De eksporterte dataene er kryptert med lommebokpassordet ditt og kan importeres til Nault på en annen enhet.",
