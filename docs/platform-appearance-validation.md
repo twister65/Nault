@@ -12,13 +12,30 @@ registration, notification subscription, desktop identifiers or update feeds.
   Preserve native title bar and menus; this is CSS, not native Mica or Acrylic.
 - Android installed PWA on phones and tablets: softly rounded navigation rows,
   48 CSS pixel touch targets, responsive drawer, light/dark palettes. Browser
-  tabs and other PWAs remain unchanged.
-- Keep the existing macOS native Vibrancy and Apple installed-PWA CSS unchanged.
+  tabs and other PWAs keep their existing platform-specific styling.
+- Keep the existing macOS native Vibrancy and Apple installed-PWA styling.
 - Positive reduced-transparency, high/custom contrast or forced-colors settings
   disable the new styles. No new animation or transparency; wallet cards,
   passwords, seed phrases, amounts, dialogs and routed content are not restyled.
 
 These are initial design choices pending maintainer review, not native tests.
+
+## Automatic system color scheme
+
+All Electron builds (Windows, macOS and Linux) use Electron's native system
+theme. The shared renderer and PWA follow the browser's
+`prefers-color-scheme` query, including changes while running. The sidebar
+toggle and appearance preference are removed; the obsolete saved value is
+discarded without modifying other preferences. Vibrancy and fullscreen
+controls remain.
+
+Start in both system themes, switch light/dark twice without restarting,
+verify the logo, wallet surfaces, native menus and accessibility settings,
+then reload and check that other saved preferences are preserved. For PWA,
+repeat in installed and browser modes on supported platforms. The browser
+may override the OS preference; browser/launcher-owned splash screens and
+window chrome are not controlled by the app. Linux desktop environment
+integration also requires a real-device check.
 
 ## Existing installed icon upgrade
 

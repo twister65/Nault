@@ -14,12 +14,14 @@ test('installed iOS PWA uses decorative glass only in the navigation shell', asy
     }
   }, { ...iphone, standalone: true });
   const cdp = await page.context().newCDPSession(page);
+  let lightAppearance = false;
   const accessibility = async (reduced = false, contrast = false, forced = false) => {
     await cdp.send('Emulation.setEmulatedMedia', {
       features: [
         { name: 'prefers-reduced-transparency', value: reduced ? 'reduce' : 'no-preference' },
         { name: 'prefers-contrast', value: contrast ? 'more' : 'no-preference' },
-        { name: 'forced-colors', value: forced ? 'active' : 'none' }
+        { name: 'forced-colors', value: forced ? 'active' : 'none' },
+        { name: 'prefers-color-scheme', value: lightAppearance ? 'light' : 'dark' }
       ]
     });
   };
@@ -40,11 +42,9 @@ test('installed iOS PWA uses decorative glass only in the navigation shell', asy
   await expect(sidebar).toHaveClass(/nav-open/);
 
   for (const light of [false, true]) {
+    lightAppearance = light;
     await accessibility();
-    await page.locator('body').evaluate((body, lightMode) => {
-      body.classList.toggle('light-mode', lightMode);
-      body.classList.toggle('dark-mode', !lightMode);
-    }, light);
+    await expect(page.locator('body')).toHaveClass(light ? /light-mode/ : /dark-mode/);
     const base = light ? 'rgb(245, 247, 251)' : 'rgb(31, 31, 36)';
     const wallet = light ? 'rgb(255, 255, 255)' : 'rgb(25, 25, 27)';
     await expect(sidebar).toHaveCSS('background-color', base);

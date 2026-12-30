@@ -830,84 +830,17 @@
 		}
 	}
 
-	.dark-mode-column {
+	.appearance-controls {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-
-		> .dark-mode-click-area {
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			justify-content: center;
-			cursor: pointer;
-			padding: 6px 8px;
-
-			&:hover {
-				> .dark-mode-area > .dark-mode-switch {
-					background: #8F8F92;
-				}
-
-				> .section-caption {
-					border-bottom-color: #8F8F92;
-				}
-			}
-
-			&.enabled {
-				&:hover {
-					> .dark-mode-area > .dark-mode-switch {
-						background: @global-primary-background;
-					}
-
-					> .section-caption {
-						border-bottom-color: @global-primary-background;
-					}
-				}
-
-				> .dark-mode-area {
-					border-color: @global-primary-background;
-
-					> .dark-mode-switch {
-						border-color: @global-primary-background;
-						left: 25px;
-					}
-				}
-
-				> .section-caption {
-					color: @global-primary-background;
-				}
-			}
-
-			> .dark-mode-area {
-				width: 51px;
-				height: 28px;
-				border-radius: 28px;
-				position: relative;
-				border: 2px solid #8F8F92;
-				transition: border-color 100ms ease-in-out;
-
-				> .dark-mode-switch {
-					border: 2px solid #8F8F92;
-					width: 20px;
-					height: 20px;
-					display: flex;
-					align-items: center;
-					justify-content: center;
-					border-radius: 100%;
-					position: absolute;
-					top: 2px;
-					left: 2px;
-					transition: left 100ms ease-in-out;
-				}
-			}
-		}
 	}
 }
 
 
 // The sidebar used to remain dark regardless of the selected theme.
 // Keep the existing dark palette as the default and apply a matching light
-// palette only when Night Mode is disabled.
+// palette when the system/browser selects light appearance.
 .light-mode {
   .nav-container {
     background: #F4FAFF;

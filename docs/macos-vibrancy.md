@@ -9,8 +9,8 @@ No dependencies, wallet logic, permission grants or signing changes.
 Only the title strip, shell navigation and narrow-window toolbar reveal material. The wallet
 view, cards, account/address picker, search and confirmations retain solid
 surfaces. Standard editable-field context menus use native roles and omit
-Writing Tools and AutoFill. The existing Nault light/night theme is retained;
-macOS controls native appearance. No system-theme option is added.
+Writing Tools and AutoFill. The Nault light/dark palette follows the system appearance automatically,
+including live changes. There is no manual theme override.
 
 Reduce Transparency or Increase Contrast disables material; an unknown
 preference also disables it. Changes are checked on native theme updates and
@@ -77,7 +77,7 @@ The normal macOS fullscreen command remains available. A separate **Vibrancy**
 fullscreen command in View (Command+Shift+F) uses Electron's simple fullscreen
 mode, keeping the window on the current desktop and auto-hiding the menu bar
 and Dock. Invoke it from windowed mode, then invoke it again to return.
-A macOS-only icon button next to the theme switch toggles the same simple
+A macOS-only icon button in the sidebar footer toggles the same simple
 fullscreen mode. It displays outward or inward corners according to the
 current state (including the keyboard shortcut); its localized label remains
 available to assistive technology and on hover. The
@@ -89,21 +89,21 @@ confirmed on the physical Mac; this is not a screenshot or wallpaper workaround.
 
 ## Light and dark appearance synchronization
 
-The wallet's existing saved light/night mode now drives Electron's native
-application appearance on macOS, through a two-value IPC from the isolated
-preload. This includes the native material, titlebar, menus and floating About
-panel; macOS system-wide appearance is not changed. The native material remains
-unveiled when the theme matches. During an appearance mismatch, the sidebar
-and titlebar temporarily use their opaque theme palette to preserve legibility.
-Reduced transparency and increased contrast still take precedence.
+Electron uses `nativeTheme.themeSource = 'system'` on every desktop platform.
+The renderer follows Chromium's `prefers-color-scheme` media query, including
+live changes. On macOS this keeps the native material, titlebar, menus and
+floating About panel synchronized with the wallet. No renderer-to-native
+theme IPC or saved manual theme is needed. During a transient appearance
+mismatch the sidebar and titlebar use their opaque palette. Reduced
+transparency and increased contrast still take precedence.
 
 ## Validation before merge
 
 - Run `node --test scripts/test-macos-vibrancy.test.cjs` and the normal desktop
   compile and Angular tests.
 - From the MacBook ARM64: `npm run desktop:macos:arm64`.
-- Check both Nault themes with light/dark system appearance, active/inactive
-  windows, Reduce Transparency and Increase Contrast toggled while running.
+- Check startup in both system appearances and switch light/dark while Nault
+  is running, with active/inactive windows and accessibility settings toggled.
 - Check normal/maximized/fullscreen windows and widths around 940px, keyboard
   focus, native title controls, title drag/double-click, update progress text, sidebar
   and context editing menus. Verify the title strip hides in fullscreen.

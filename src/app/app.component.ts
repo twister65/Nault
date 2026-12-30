@@ -102,7 +102,12 @@ export class AppComponent implements OnInit, OnDestroy {
   navExpanded = false;
   navAnimating = false;
   showAccountsDropdown = false;
-  canToggleLightMode = true;
+  private systemThemeQuery?: MediaQueryList;
+  private readonly refreshSystemTheme = (): void => {
+    const dark = this.systemThemeQuery?.matches ?? false;
+    document.body.classList.toggle('dark-mode', dark);
+    document.body.classList.toggle('light-mode', !dark);
+  };
   readonly macFullscreenState = signal<NaultMacFullscreenState | null>(null);
   readonly macFullscreenBusy = signal(false);
   private stopMacFullscreen?: () => void;
@@ -372,6 +377,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.systemThemeQuery?.removeEventListener('change', this.refreshSystemTheme);
     this.stopPwaUpdateMonitor();
     for (const query of this.pwaVibrancyPreferences) {
       query.removeEventListener('change', this.refreshPwaVibrancy);
@@ -514,6 +520,10 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
+    // Electron nativeTheme follows the OS; the same media query also works in a PWA.
+    this.systemThemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+    this.systemThemeQuery?.addEventListener('change', this.refreshSystemTheme);
+    this.refreshSystemTheme();
     // Cosmetic only, independent of wallet capabilities and permissions.
     this.initPwaVibrancy();
     this.initPlatformAppearance();
@@ -548,8 +558,6 @@ export class AppComponent implements OnInit, OnDestroy {
     // The PWA uses browser online/offline events; only the Electron renderer
     // has an OS locale and the trusted native connectivity bridge.
     if (nativeLocale !== null) this.startNativeNetworkMonitor();
-
-    this.updateAppTheme();
 
     // New for v19: Patch saved xrb_ prefixes to nano_
     await this.patchXrbToNanoPrefixData();
@@ -885,28 +893,6 @@ export class AppComponent implements OnInit, OnDestroy {
   onNavExpandedChange() {
     this.navAnimating = true;
     setTimeout(() => { this.navAnimating = false; }, 350);
-  }
-
-  toggleLightMode() {
-    if (this.canToggleLightMode === false) {
-      return;
-    }
-
-    this.canToggleLightMode = false;
-    setTimeout(() => { this.canToggleLightMode = true; }, 300);
-
-    this.settings.setAppSetting('lightModeEnabled', !this.settings.settings.lightModeEnabled);
-    this.updateAppTheme();
-  }
-
-  updateAppTheme() {
-    if (this.settings.settings.lightModeEnabled) {
-      this.renderer.addClass(document.body, 'light-mode');
-      this.renderer.removeClass(document.body, 'dark-mode');
-    } else {
-      this.renderer.addClass(document.body, 'dark-mode');
-      this.renderer.removeClass(document.body, 'light-mode');
-    }
   }
 
   toggleAccountsDropdown() {

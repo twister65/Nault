@@ -344,17 +344,6 @@ function macVibrancyEnabled(): boolean {
   }
 }
 
-// Sync only this app's appearance with the wallet's saved light/dark theme.
-// No system-wide preference changes or renderer-selected arbitrary values.
-ipcMain.handle('app-mac-theme', (event, theme: unknown) => {
-  if (process.platform !== 'darwin' || !isTrustedLedgerSender(event)) {
-    throw new Error('Untrusted macOS theme request');
-  }
-  if (theme !== 'light' && theme !== 'dark') throw new Error('Unsupported macOS theme');
-  if (nativeTheme.themeSource !== theme) nativeTheme.themeSource = theme;
-  return true;
-});
-
 // Read-only preference; the same trusted local main-frame check as other IPC.
 ipcMain.handle('app-mac-vibrancy', event => {
   if (!isTrustedLedgerSender(event)) throw new Error('Untrusted appearance request');
@@ -647,6 +636,7 @@ if (!appLock) {
   app.quit();
 } else {
   app.on('ready', () => {
+    nativeTheme.themeSource = 'system';
     // Once the app is ready, launch the wallet window
     createWindow();
 

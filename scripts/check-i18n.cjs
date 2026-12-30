@@ -245,12 +245,8 @@ for (const [version, summaries] of Object.entries(releaseNotes.releases)) {
 }
 console.log('Localized release notes validated for ' + currentRelease);
 
-// The theme switch caption describes the active theme, not the next action.
-assert.ok(sidebarMarkup.includes("{{ (settings.settings.lightModeEnabled ? 'ui-shell.light-mode' : 'ui-shell.night-mode') | transloco }}"),
-  'The theme switch caption must follow the actual light-mode setting');
-for (const language of ['en', ...languages]) {
-  const shell = read(language)['ui-shell'];
-  assert.notEqual(shell['light-mode'], shell['night-mode'], language + ': distinguish the active themes');
-}
-assert.equal(read('fr')['ui-shell']['light-mode'], 'Mode clair');
-assert.equal(read('fr')['ui-shell']['night-mode'], 'Mode sombre');
+// Automatic system appearance has no manual control in either shared template.
+assert.doesNotMatch(sidebarMarkup, /toggleLightMode|dark-mode-click-area|ui-shell\.(light-mode|night-mode)/);
+const displaySettingsMarkup = fs.readFileSync(path.join(__dirname, '../src/app/components/configure-app/configure-app.component.html'), 'utf8');
+assert.doesNotMatch(displaySettingsMarkup, /selectedNightModeOption|configure-app\.night-mode/);
+console.log('Manual light/dark controls removed from sidebar and display settings');

@@ -49,23 +49,6 @@
             <div class="uk-form-horizontal">
 
               <div class="uk-margin">
-                <label class="uk-form-label" for="form-horizontal-select">{{ 'configure-app.night-mode' | transloco }}</label>
-                <div class="uk-form-controls">
-                  <select class="uk-select" [(ngModel)]="selectedNightModeOption" id="form-horizontal-select">
-                    @for (nightModeOption of nightModeOptions; track nightModeOption) {
-                      <option [value]="nightModeOption.value">{{ t(nightModeOption.name) }}</option>
-                    }
-                  </select>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          <div class="uk-width-1-1">
-            <div class="uk-form-horizontal">
-
-              <div class="uk-margin">
                 <label class="uk-form-label" for="form-horizontal-select">{{ 'configure-app.identicons' | transloco }}</label>
                 <div class="uk-form-controls">
                   <select class="uk-select" [(ngModel)]="selectedIdenticonOption" id="form-horizontal-select">

@@ -108,7 +108,7 @@ html.mac-native-vibrancy body .nav-container::-webkit-scrollbar-thumb {
 html.mac-native-vibrancy body .nav-container::-webkit-scrollbar-thumb:hover {
   background-color: var(--mac-scroll-hover);
 }
-html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control {
+html.mac-native-titlebar .appearance-controls > .mac-vibrancy-fullscreen-control {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
@@ -124,22 +124,22 @@ html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control {
   background: transparent;
   cursor: pointer;
 }
-html.mac-native-titlebar body.light-mode .dark-mode-column > .mac-vibrancy-fullscreen-control {
+html.mac-native-titlebar body.light-mode .appearance-controls > .mac-vibrancy-fullscreen-control {
   color: #303034;
 }
-html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control[aria-pressed="true"],
-html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control:hover:not(:disabled) {
+html.mac-native-titlebar .appearance-controls > .mac-vibrancy-fullscreen-control[aria-pressed="true"],
+html.mac-native-titlebar .appearance-controls > .mac-vibrancy-fullscreen-control:hover:not(:disabled) {
   color: #4A90E2;
 }
-html.mac-native-titlebar body.light-mode .dark-mode-column > .mac-vibrancy-fullscreen-control[aria-pressed="true"],
-html.mac-native-titlebar body.light-mode .dark-mode-column > .mac-vibrancy-fullscreen-control:hover:not(:disabled) {
+html.mac-native-titlebar body.light-mode .appearance-controls > .mac-vibrancy-fullscreen-control[aria-pressed="true"],
+html.mac-native-titlebar body.light-mode .appearance-controls > .mac-vibrancy-fullscreen-control:hover:not(:disabled) {
   color: #0056B3;
 }
-html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control:focus-visible {
+html.mac-native-titlebar .appearance-controls > .mac-vibrancy-fullscreen-control:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
-html.mac-native-titlebar .dark-mode-column > .mac-vibrancy-fullscreen-control:disabled {
+html.mac-native-titlebar .appearance-controls > .mac-vibrancy-fullscreen-control:disabled {
   opacity: .5;
   cursor: default;
 }
@@ -362,14 +362,6 @@ html.mac-native-titlebar body.light-mode .nav-container {
     .section-caption, &.footer-attribution > .attribution { color: var(--mac-light-secondary); }
     &.footer-actions::after { background: var(--mac-light-separator); }
     &.footer-attribution > .attribution > a { color: var(--mac-light-accent); }
-    .dark-mode-column .dark-mode-area,
-    .dark-mode-column .dark-mode-area > .dark-mode-switch {
-      border-color: var(--mac-light-secondary);
-    }
-    .dark-mode-column .dark-mode-area > .dark-mode-switch svg g {
-      fill: var(--mac-light-secondary);
-      stroke: var(--mac-light-secondary);
-    }
   }
 }
 html.mac-native-titlebar:not(.mac-native-vibrancy) body.light-mode .nav-container {

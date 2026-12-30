@@ -55,7 +55,6 @@ export interface AppSettings {
   serverAuth: string | null;
   minimumReceive: string | null;
   walletVersion: number | null;
-  lightModeEnabled: boolean;
   identiconsStyle: string;
 }
 
@@ -89,7 +88,6 @@ export class AppSettingsService {
     serverAuth: null,
     minimumReceive: '0.000001',
     walletVersion: 1,
-    lightModeEnabled: false,
     identiconsStyle: 'nanoidenticons',
   };
 
@@ -261,13 +259,16 @@ export class AppSettingsService {
     let settings: AppSettings = this.settings;
     const settingsStore = localStorage.getItem(this.storeKey);
     let legacyCustomAuthRequired = false;
+    let legacyThemeStored = false;
     if (settingsStore) {
-      const stored = JSON.parse(settingsStore) as AppSettings;
+      const stored = JSON.parse(settingsStore) as AppSettings & { lightModeEnabled?: unknown };
+      legacyThemeStored = Object.prototype.hasOwnProperty.call(stored, 'lightModeEnabled');
       legacyCustomAuthRequired = typeof stored.serverAuth === 'string' &&
         !!stored.serverAuth.trim();
       // Never restore a persisted RPC credential. Preserve only the current
       // tab's in-memory credential until loadServerSettings selects its node.
-      const { serverAuth: _discardedCredential, ...safeSettings } = stored;
+      // A legacy manual appearance preference must not override the OS.
+      const { serverAuth: _discardedCredential, lightModeEnabled: _legacyTheme, ...safeSettings } = stored;
       settings = { ...this.settings, ...safeSettings };
     }
     this.settings = Object.assign(this.settings, settings);
@@ -278,7 +279,7 @@ export class AppSettingsService {
     }
     // Migrate old cleartext preferences only AFTER applying their saved
     // non-secret fields. Never overwrite the user's selected RPC with defaults.
-    if (legacyCustomAuthRequired) this.saveAppSettings();
+    if (legacyCustomAuthRequired || legacyThemeStored) this.saveAppSettings();
     // Older saved settings predate explicit node pinning. Never treat a legacy
     // missing field as an instruction to pin or to override a user preference.
     this.settings.serverPinned = this.settings.serverPinned === true;
@@ -502,7 +503,6 @@ export class AppSettingsService {
       serverAuth: null,
       minimumReceive: '0.000001',
       walletVersion: 1,
-      lightModeEnabled: false,
       identiconsStyle: 'nanoidenticons',
     };
   }

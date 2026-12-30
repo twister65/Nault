@@ -1,7 +1,7 @@
 import { secureEndpoint } from '../../services/endpoint-policy';
 import { allowsPowKeyAcquisitionLink } from '../../services/pow-purchase-policy';
 import { environment } from '../../../environments/environment';
-import { Component, OnInit, OnDestroy, Renderer2, ChangeDetectionStrategy, inject, afterEveryRender, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, afterEveryRender, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DeviceUnlockService } from '../../services/device-unlock.service';
 import { ReceivablePushService } from '../../services/receivable-push.service';
@@ -57,7 +57,6 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     private node: NodeService,
     private util: UtilService,
     private price: PriceService,
-    private renderer: Renderer2,
     private qrModalService: QrModalService,
     private translocoService: TranslocoService,
     private desktop: DesktopService,
@@ -135,12 +134,6 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     { name: 'ZAR - South African Rand', value: 'ZAR' },
   ];
   selectedCurrency = this.currencies[0].value;
-
-  nightModeOptions = [
-    { name: 'configure-app.night-mode-options.enabled', value: 'enabled' },
-    { name: 'configure-app.night-mode-options.disabled', value: 'disabled' },
-  ];
-  selectedNightModeOption = this.nightModeOptions[0].value;
 
   identiconOptions = [
     { name: 'configure-app.identicon-options.none', value: 'none' },
@@ -541,10 +534,6 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
     const matchingCurrency = this.currencies.find(d => d.value === settings.displayCurrency);
     this.selectedCurrency = matchingCurrency?.value || this.currencies[0].value;
 
-    const nightModeOptionString = (settings.lightModeEnabled === true) ? 'disabled' : 'enabled';
-    const matchingNightModeOption = this.nightModeOptions.find(d => d.value === nightModeOptionString);
-    this.selectedNightModeOption = matchingNightModeOption?.value || this.nightModeOptions[0].value;
-
     const matchingIdenticonOptions = this.identiconOptions.find(d => d.value === settings.identiconsStyle);
     this.selectedIdenticonOption = matchingIdenticonOptions?.value || this.identiconOptions[0].value;
 
@@ -588,16 +577,6 @@ export class ConfigureAppComponent implements OnInit, OnDestroy {
   }
 
   async updateDisplaySettings() {
-    if (this.selectedNightModeOption === 'disabled') {
-      this.renderer.addClass(document.body, 'light-mode');
-      this.renderer.removeClass(document.body, 'dark-mode');
-      this.appSettings.setAppSetting('lightModeEnabled', true);
-    } else {
-      this.renderer.addClass(document.body, 'dark-mode');
-      this.renderer.removeClass(document.body, 'light-mode');
-      this.appSettings.setAppSetting('lightModeEnabled', false);
-    }
-
     this.appSettings.setAppSetting('identiconsStyle', this.selectedIdenticonOption);
 
     const newCurrency = this.selectedCurrency;

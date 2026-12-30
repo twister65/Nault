@@ -63,7 +63,7 @@ test('About displays release, Electron and MIT credit without stale build number
   assert.doesNotMatch(hostile, /<script>|https:\/\/example/i);
   const build = require('../package.json').build;
   assert.equal('buildVersion' in build, false);
-  assert.ok(build.mac.extraResources.some(resource => resource.from === 'LICENSE' && resource.to === 'LICENSE'));
+  assert.ok(build.extraResources.some(resource => resource.from === 'LICENSE' && resource.to === 'LICENSE'));
 });
 
 test('macOS Vibrancy fullscreen is opt-in and does not replace native fullscreen', () => {
@@ -94,19 +94,19 @@ test('fullscreen control is scoped to the trusted macOS wallet and uses native s
   assert.match(markup, /\(click\)="toggleMacVibrantFullscreen\(\)"/);
 });
 
-test('native theme follows the wallet classes with trusted two-value IPC only', () => {
+test('all Electron platforms follow native system appearance without renderer theme IPC', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   const main = read('desktop-app/src/desktop-app.ts');
   const preload = read('desktop-app/src/preload.ts');
-  assert.match(main, /ipcMain\.handle\('app-mac-theme', \(event, theme: unknown\) => \{\s+if \(process\.platform !== 'darwin' \|\| !isTrustedLedgerSender\(event\)\)/);
-  assert.match(main, /if \(theme !== 'light' && theme !== 'dark'\) throw/);
-  assert.match(main, /nativeTheme\.themeSource = theme/);
-  assert.match(preload, /document\.body\.classList\.contains\('light-mode'\)/);
-  assert.match(preload, /document\.body\.classList\.contains\('dark-mode'\)/);
-  assert.match(preload, /ipcRenderer\.invoke\('app-mac-theme', mode\)/);
-  assert.match(preload, /attributeFilter: \['class'\]/);
+  const renderer = read('src/app/app.component.ts');
+  assert.match(main, /app\.on\('ready', \(\) => \{\s+nativeTheme\.themeSource = 'system';/);
+  assert.equal((main.match(/nativeTheme\.themeSource\s*=/g) || []).length, 1);
+  assert.doesNotMatch(main + preload, /app-mac-theme/);
+  assert.match(renderer, /matchMedia\?\.\('\(prefers-color-scheme: dark\)'\)/);
+  assert.match(renderer, /systemThemeQuery\?\.addEventListener\('change', this\.refreshSystemTheme\)/);
+  assert.match(renderer, /systemThemeQuery\?\.removeEventListener\('change', this\.refreshSystemTheme\)/);
   assert.match(main, /previousDark !== dark/);
 });
 

@@ -44,10 +44,7 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
   await expect(titlebar).toBeVisible();
   for (const light of [false, true]) {
     await media(false, false, light);
-    await page.locator('body').evaluate((el, lightMode) => {
-      el.classList.toggle('light-mode', lightMode);
-      el.classList.toggle('dark-mode', !lightMode);
-    }, light);
+    await expect(page.locator('body')).toHaveClass(light ? /light-mode/ : /dark-mode/);
     const tint = 'rgba(0, 0, 0, 0)';
     const solid = light ? 'rgb(245, 245, 247)' : 'rgb(31, 31, 36)';
     const wallet = light ? 'rgb(255, 255, 255)' : 'rgb(25, 25, 27)';
@@ -163,7 +160,7 @@ test('macOS Vibrancy control follows native state and toggles both ways', async 
     });
   });
   await page.goto('/');
-  const button = page.locator('.dark-mode-column').getByRole('button', { name: 'Fullscreen · Vibrancy' });
+  const button = page.locator('.appearance-controls').getByRole('button', { name: 'Fullscreen · Vibrancy' });
   await expect(button).toHaveText('');
   await expect(button).toHaveAttribute('aria-pressed', 'false');
   await expect(button.locator('[data-fullscreen-icon="enter"]')).toBeVisible();

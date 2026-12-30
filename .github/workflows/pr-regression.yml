@@ -57,8 +57,8 @@ jobs:
       - name: Verify patched electron-updater dependency chain
         run: npm run test:electron-updater-security
 
-      - name: Verify display branding and stable application identity
-        run: node --test scripts/test-branding.test.cjs
+      - name: Verify branding, stable application identity and system appearance
+        run: node --test scripts/test-branding.test.cjs scripts/test-macos-vibrancy.test.cjs
 
       - name: Verify Linux release packaging policy
         run: node --test scripts/test-linux-packaging.test.cjs scripts/test-desktop-legal.test.cjs
@@ -143,6 +143,9 @@ jobs:
 
       - name: Run focused Nano / RsNano RPC tests
         run: npm test -- --include=src/app/services/api.service.spec.ts --include=src/app/services/wallet.service.spec.ts --include=src/app/services/websocket.service.spec.ts --include=src/app/services/rpc-transport.service.spec.ts --include=src/app/services/endpoint-policy.service.spec.ts --watch=false --browsers=chromiumHeadless --progress=false
+
+      - name: Verify live system theme and platform appearance in Chromium
+        run: npm run e2e -- e2e/system-theme.spec.ts e2e/platform-appearance.spec.ts e2e/macos-vibrancy.spec.ts e2e/ios-pwa-vibrancy.spec.ts
 
       - name: Run all Angular tests
         run: |

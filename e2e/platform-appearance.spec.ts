@@ -15,10 +15,8 @@ test('installed Android PWA uses an opaque touch-friendly shell and accessibilit
   await page.locator('.mobile-top-bar .nav-button').click();
   await expect(sidebar).toHaveClass(/nav-open/);
   for (const light of [false, true]) {
-    await page.locator('body').evaluate((body, enabled) => {
-      body.classList.toggle('light-mode', enabled);
-      body.classList.toggle('dark-mode', !enabled);
-    }, light);
+    await page.emulateMedia({ colorScheme: light ? 'light' : 'dark' });
+    await expect(page.locator('body')).toHaveClass(light ? /light-mode/ : /dark-mode/);
     await expect(sidebar).toHaveCSS('background-color', light ? 'rgb(239, 244, 251)' : 'rgb(36, 40, 50)');
     await expect(page.locator('.content-container')).toHaveCSS('background-color', light ? 'rgb(255, 255, 255)' : 'rgb(25, 25, 27)');
     await expect(sidebar.locator('.left-nav > li > a:not(.wallet-action-disabled)').first()).toHaveCSS('min-height', '48px');
@@ -42,10 +40,8 @@ for (const [platform, dark, light] of [
     await expect(root).not.toHaveClass(/linux-desktop-appearance|windows-desktop-appearance/);
     await root.evaluate((el, name) => el.classList.add(name + '-desktop-appearance'), platform);
     for (const isLight of [false, true]) {
-      await page.locator('body').evaluate((body, enabled) => {
-        body.classList.toggle('light-mode', enabled);
-        body.classList.toggle('dark-mode', !enabled);
-      }, isLight);
+      await page.emulateMedia({ colorScheme: isLight ? 'light' : 'dark' });
+      await expect(page.locator('body')).toHaveClass(isLight ? /light-mode/ : /dark-mode/);
       await expect(page.locator('.nav-container')).toHaveCSS('background-color', isLight ? light : dark);
       await expect(page.locator('.content-container')).toHaveCSS('background-color', isLight ? 'rgb(255, 255, 255)' : 'rgb(25, 25, 27)');
       await expect(page.locator('.content-container')).toHaveCSS('backdrop-filter', 'none');
