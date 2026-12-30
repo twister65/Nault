@@ -14,7 +14,6 @@ import * as QRCode from 'qrcode';
 import BigNumber from 'bignumber.js';
 import {RepresentativeService, FullRepresentativeOverview, StoredRepresentative} from '../../services/representative.service';
 import {BehaviorSubject, Subscription} from 'rxjs';
-import * as nanocurrency from 'nanocurrency';
 import { RepresentativeMonitorService } from '../../services/representative-monitor.service';
 import { getDirectoryRepresentatives, getDirectoryRepresentativeName } from '../../services/representative-directory';
 import { QrModalService } from '../../services/qr-modal.service';
@@ -1099,7 +1098,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
       balance: remainingDecimal,
       link: this.util.account.getAccountPublicKey(this.toAccountID),
     };
-    this.blockHash = nanocurrency.hashBlock({
+    this.blockHash = this.util.nano.hashStateBlockHex({
       account: blockData.account,
       link: blockData.link,
       previous: blockData.previous,
@@ -1158,7 +1157,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
       link: pendingHash,
     };
 
-    this.blockHashReceive = nanocurrency.hashBlock({
+    this.blockHashReceive = this.util.nano.hashStateBlockHex({
       account: blockData.account,
       link: blockData.link,
       previous: blockData.previous,
@@ -1223,7 +1222,7 @@ export class AccountDetailsComponent implements OnInit, OnDestroy {
       link: this.zeroHash,
     };
 
-    this.blockHash = nanocurrency.hashBlock({
+    this.blockHash = this.util.nano.hashStateBlockHex({
       account: blockData.account,
       link: blockData.link,
       previous: blockData.previous,
