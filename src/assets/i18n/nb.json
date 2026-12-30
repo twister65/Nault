@@ -313,6 +313,8 @@
     "default-representative-is-not-a-valid-account": "Standardrepresentant er ikke en gyldig konto",
     "delete-all-data": "Slett ALLE data",
     "delete-wallet-data": "Slett lommebokdata",
+    "appearance-theme": "Tema",
+    "appearance-failed": "Kunne ikke endre temaet. Prøv igjen.",
     "display-settings": "Skjerminnstillinger",
     "fiat-currency": "FIAT-valuta",
     "for-example-using-basic-auth": "For eksempel ved å bruke grunnleggende autentisering: Grunnleggende xyz",

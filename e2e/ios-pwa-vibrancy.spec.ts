@@ -58,14 +58,14 @@ test('installed iOS PWA uses decorative glass only in the navigation shell', asy
       await accessibility(reduced, contrast);
       await expect(sidebar).toHaveCSS('background-image', 'none');
       await expect(toolbar).toHaveCSS('background-image', 'none');
-      await expect(page.getByRole('checkbox', { name: 'Vibrancy' })).toBeDisabled();
+      await expect(page.getByRole('checkbox', { name: 'Vibrancy' })).toHaveCount(0);
       await expect(content).toHaveCSS('background-color', wallet);
     }
     await accessibility(false, false, true);
     await expect(sidebar).toHaveCSS('background-image', 'none');
-    await expect(page.getByRole('checkbox', { name: 'Vibrancy' })).toBeDisabled();
+    await expect(page.getByRole('checkbox', { name: 'Vibrancy' })).toHaveCount(0);
     await accessibility();
-    await expect(page.getByRole('checkbox', { name: 'Vibrancy' })).toBeEnabled();
+    await expect(page.getByRole('checkbox', { name: 'Vibrancy' })).toHaveCount(0);
   }
   await page.setViewportSize({ width: 1024, height: 768 });
   await expect(sidebar).toBeVisible();
@@ -97,7 +97,7 @@ for (const [name, device] of [
   ['iPhone installed WebKit PWA', iphone],
   ['desktop-class iPad installed WebKit PWA', { ...mac, maxTouchPoints: 5 }],
 ] as const) {
-  test(name + ' works without the reduced-transparency media feature and keeps manual preference', async ({ page }) => {
+  test(name + ' automatically keeps the opaque decorative base when the reduced-transparency media feature is unavailable', async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 900 });
     await page.addInitScript(device => {
       for (const [key, value] of Object.entries(device)) {
@@ -115,21 +115,15 @@ for (const [name, device] of [
     await page.goto('/');
     const root = page.locator('html');
     const sidebar = page.locator('.nav-container');
-    const control = page.getByRole('checkbox', { name: 'Vibrancy' });
+    await expect(page.getByRole('checkbox', { name: 'Vibrancy' })).toHaveCount(0);
     await expect(root).toHaveClass(/apple-pwa-vibrancy/);
     await expect(sidebar).toHaveCSS('background-image', /radial-gradient/);
-    await expect(control).toBeChecked();
-    await control.uncheck();
-    await expect(root).not.toHaveClass(/apple-pwa-vibrancy/);
-    await expect(sidebar).toHaveCSS('background-image', 'none');
+    // No manual controls remain; a prior opt-out no longer governs appearance.
+    await page.evaluate(() => localStorage.setItem('nault.applePwaVibrancy', 'off'));
     await page.reload();
-    await expect(control).not.toBeChecked();
-    await expect(root).not.toHaveClass(/apple-pwa-vibrancy/);
-    await control.check();
     await expect(root).toHaveClass(/apple-pwa-vibrancy/);
-    await expect(sidebar).toHaveCSS('background-image', /radial-gradient/);
-    await page.reload();
-    await expect(control).toBeChecked();
-    await expect(root).toHaveClass(/apple-pwa-vibrancy/);
+    await expect(page.locator('.footer-actions')).toHaveCount(0);
+    await page.goto('/configure-app');
+    await expect(page.locator('#desktop-appearance')).toHaveCount(0);
   });
 }

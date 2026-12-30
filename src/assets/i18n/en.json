@@ -314,6 +314,8 @@
     "default-representative-is-not-a-valid-account": "Default representative is not a valid account",
     "delete-all-data": "Delete ALL Data",
     "delete-wallet-data": "Delete Wallet Data",
+    "appearance-theme": "Appearance",
+    "appearance-failed": "Unable to change the appearance. Please try again.",
     "display-settings": "Display Settings",
     "fiat-currency": "FIAT Currency",
     "for-example-using-basic-auth": "For example using basic auth: Basic xyz",

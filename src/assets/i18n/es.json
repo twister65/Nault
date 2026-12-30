@@ -314,6 +314,8 @@
     "default-representative-is-not-a-valid-account": "El representante predeterminado no es una cuenta válida",
     "delete-all-data": "Eliminar TODOS los datos",
     "delete-wallet-data": "Eliminar datos de la cartera",
+    "appearance-theme": "Tema",
+    "appearance-failed": "No se pudo cambiar el tema. Inténtalo de nuevo.",
     "display-settings": "Opciones de visualización",
     "fiat-currency": "Moneda fiduciaria",
     "for-example-using-basic-auth": "Por ejemplo, con autenticación básica: Basic xyz",

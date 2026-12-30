@@ -313,6 +313,8 @@
     "default-representative-is-not-a-valid-account": "O representante padrão não é uma conta válida",
     "delete-all-data": "Excluir TODOS os dados",
     "delete-wallet-data": "Excluir dados da carteira",
+    "appearance-theme": "Tema",
+    "appearance-failed": "Não foi possível alterar o tema. Tente novamente.",
     "display-settings": "Configurações de exibição",
     "fiat-currency": "Moeda FIAT",
     "for-example-using-basic-auth": "Por exemplo, usando autenticação básica: Basic xyz",

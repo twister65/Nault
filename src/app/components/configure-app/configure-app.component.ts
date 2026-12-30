@@ -1,3 +1,4 @@
+import { AppearanceService } from '../../services/appearance.service';
 import { secureEndpoint } from '../../services/endpoint-policy';
 import { allowsPowKeyAcquisitionLink } from '../../services/pow-purchase-policy';
 import { environment } from '../../../environments/environment';
@@ -36,6 +37,17 @@ import { TranslocoService } from '@jsverse/transloco';
 })
 
 export class ConfigureAppComponent implements OnInit, OnDestroy {
+  readonly appearance = inject(AppearanceService);
+  readonly appearanceLabels: Record<NaultDesktopAppearance, string> = {
+    electron: 'Electron', vibrancy: 'Vibrancy', windows: 'Windows', linux: 'Linux'
+  };
+  async changeAppearance(value: string, select: HTMLSelectElement): Promise<void> {
+    if (!await this.appearance.select(value)) {
+      select.value = this.appearance.profile() ?? '';
+      this.notifications.sendError(this.translocoService.translate('configure-app.appearance-failed'));
+    }
+  }
+
   private readonly failoverSubscription = new Subscription();
   private readonly route = inject(ActivatedRoute);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

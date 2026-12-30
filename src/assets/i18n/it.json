@@ -313,6 +313,8 @@
     "default-representative-is-not-a-valid-account": "Il rappresentante predefinito non è un account valido",
     "delete-all-data": "Elimina TUTTI i dati",
     "delete-wallet-data": "Elimina i dati del portafoglio",
+    "appearance-theme": "Tema",
+    "appearance-failed": "Impossibile cambiare il tema. Riprova.",
     "display-settings": "Impostazioni di visualizzazione",
     "fiat-currency": "Valuta FIAT",
     "for-example-using-basic-auth": "Ad esempio utilizzando l'autenticazione di base: Basic xyz",

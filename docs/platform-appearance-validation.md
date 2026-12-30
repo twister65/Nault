@@ -26,8 +26,8 @@ All Electron builds (Windows, macOS and Linux) use Electron's native system
 theme. The shared renderer and PWA follow the browser's
 `prefers-color-scheme` query, including changes while running. The sidebar
 toggle and appearance preference are removed; the obsolete saved value is
-discarded without modifying other preferences. Vibrancy and fullscreen
-controls remain.
+discarded without modifying other preferences. Fullscreen is available exclusively through the native Electron View menu.
+The sidebar footer contains only the brand and upstream attribution.
 
 Start in both system themes, switch light/dark twice without restarting,
 verify the logo, wallet surfaces, native menus and accessibility settings,
@@ -36,6 +36,24 @@ repeat in installed and browser modes on supported platforms. The browser
 may override the OS preference; browser/launcher-owned splash screens and
 window chrome are not controlled by the app. Linux desktop environment
 integration also requires a real-device check.
+
+## Desktop theme profile
+
+Display Settings offers two options per Electron platform:
+- macOS: Electron (opaque base) / Vibrancy (default, native menu material).
+- Windows: Electron (opaque base) / Windows (default, cool neutral sidebar;
+  preserves the native Windows titlebar; no Mica/Acrylic API).
+- Linux: Electron (opaque base) / Linux (default, neutral sidebar and rounded
+  active rows; preserves the user's window manager decorations).
+
+The native process stores and validates the profile separately from wallet
+settings. Selection takes effect immediately, persists after quitting, and
+never overrides system light/dark or an accessibility fallback. Real macOS
+hardware must verify live removal/restoration of the native material, including
+the About window. Apple installed PWAs retain the automatic decorative
+appearance with no manual choice; installed Android PWAs keep their automatic
+touch-friendly styles. Ordinary browser tabs remain unchanged. No legal footer
+link is added here; it remains a follow-up after #202.
 
 ## Existing installed icon upgrade
 

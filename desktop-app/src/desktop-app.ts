@@ -1,5 +1,6 @@
 import { runDeviceUnlock } from './device-unlock';
 import { macAboutDocument, macAboutWindowOptions } from './lib/macos-about';
+import { DesktopAppearance, resolveDesktopAppearance, validDesktopAppearance } from './lib/desktop-appearance';
 import { allowsMacVibrancy, macVibrancyWindowOptions } from './lib/macos-vibrancy';
 import 'core-js/stable';
 
@@ -248,6 +249,10 @@ const supportedMenuLanguages = new Set([
 let applicationMenuLocale: string | null = null;
 let mainWindow: BrowserWindow | null = null;
 let macAboutWindow: BrowserWindow | null = null;
+const desktopAppearanceKey = 'appearance.desktopProfile';
+let desktopAppearance: DesktopAppearance = resolveDesktopAppearance(process.platform, undefined);
+let refreshMacWalletAppearance: (() => void) | undefined;
+let refreshMacAboutAppearance: (() => void) | undefined;
 const diagnosticReload = new DiagnosticReloadHandoff();
 
 // The desktop UI is bundled locally. Reject navigation and privileged IPC
@@ -334,7 +339,7 @@ ipcMain.handle('app-diagnostic-reload-take', event => {
 
 // Fail closed if Electron cannot report either accessibility preference.
 function macVibrancyEnabled(): boolean {
-  if (process.platform !== 'darwin') return false;
+  if (process.platform !== 'darwin' || desktopAppearance !== 'vibrancy') return false;
   try {
     return allowsMacVibrancy(process.platform,
       nativeTheme.prefersReducedTransparency ?? systemPreferences.accessibilityDisplayShouldReduceTransparency,
@@ -343,6 +348,27 @@ function macVibrancyEnabled(): boolean {
     return false;
   }
 }
+
+// Only a trusted local wallet main frame can read or change its platform's
+// cosmetic profile. No generic settings IPC or themeSource override.
+ipcMain.handle('app-appearance-get', event => {
+  if (!isTrustedLedgerSender(event)) throw new Error('Untrusted appearance request');
+  return desktopAppearance;
+});
+ipcMain.handle('app-appearance-set', (event, value: unknown) => {
+  if (!isTrustedLedgerSender(event) || !validDesktopAppearance(process.platform, value)) {
+    throw new Error('Untrusted or invalid appearance request');
+  }
+  try {
+    settings.setSync(desktopAppearanceKey, value);
+  } catch {
+    return false;
+  }
+  desktopAppearance = value;
+  refreshMacWalletAppearance?.();
+  refreshMacAboutAppearance?.();
+  return true;
+});
 
 // Read-only preference; the same trusted local main-frame check as other IPC.
 ipcMain.handle('app-mac-vibrancy', event => {
@@ -386,11 +412,15 @@ function showMacAboutWindow(): void {
       win.setVibrancy(null);
     }
   };
+  refreshMacAboutAppearance = refresh;
   nativeTheme.on('updated', refresh);
   win.on('focus', refresh);
   win.once('closed', () => {
     nativeTheme.removeListener('updated', refresh);
-    if (macAboutWindow === win) macAboutWindow = null;
+    if (macAboutWindow === win) {
+      macAboutWindow = null;
+      refreshMacAboutAppearance = undefined;
+    }
   });
   refresh();
   const icon = nativeImage.createFromPath(path.resolve(path.dirname(trustedIndexPath),
@@ -417,9 +447,6 @@ function sendMacTitlebarState(win: BrowserWindow): void {
   win.webContents.send('app-mac-titlebar-state', {
     title: win.getTitle(),
     fullscreen: win.isFullScreen() || win.isSimpleFullScreen(),
-    simpleFullscreen: win.isSimpleFullScreen(),
-    nativeFullscreen: win.isFullScreen(),
-    label: `${desktopLabels(applicationMenuLocale ?? app.getLocale()).toggleFullScreen} · Vibrancy`
   });
 }
 
@@ -439,14 +466,6 @@ function toggleMacVibrantFullscreen(): boolean {
   sendMacTitlebarState(win);
   return true;
 }
-
-// Single no-argument action; only our trusted macOS wallet may toggle its own window.
-ipcMain.handle('app-mac-toggle-vibrant-fullscreen', event => {
-  if (process.platform !== 'darwin' || !isTrustedLedgerSender(event)) {
-    throw new Error('Untrusted fullscreen request');
-  }
-  return toggleMacVibrantFullscreen();
-});
 
 function configureMacAppearance(win: BrowserWindow): void {
   if (process.platform !== 'darwin') return;
@@ -473,6 +492,7 @@ function configureMacAppearance(win: BrowserWindow): void {
       win.webContents.send('app-mac-vibrancy-changed', enabled);
     }
   };
+  refreshMacWalletAppearance = refresh;
   nativeTheme.on('updated', refresh);
   win.on('focus', refresh);
   win.webContents.on('did-finish-load', refresh);
@@ -495,7 +515,10 @@ function configureMacAppearance(win: BrowserWindow): void {
   win.on('close', () => {
     if (win.isSimpleFullScreen()) win.setSimpleFullScreen(false);
   });
-  win.once('closed', () => nativeTheme.removeListener('updated', refresh));
+  win.once('closed', () => {
+    nativeTheme.removeListener('updated', refresh);
+    if (refreshMacWalletAppearance === refresh) refreshMacWalletAppearance = undefined;
+  });
   refresh();
 
   // Standard native editing roles only. No selection text, URL, clipboard
@@ -637,6 +660,9 @@ if (!appLock) {
 } else {
   app.on('ready', () => {
     nativeTheme.themeSource = 'system';
+    try {
+      desktopAppearance = resolveDesktopAppearance(process.platform, settings.getSync(desktopAppearanceKey));
+    } catch { /* Keep the platform default if preferences cannot be read. */ }
     // Once the app is ready, launch the wallet window
     createWindow();
 

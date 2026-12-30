@@ -688,26 +688,6 @@
 .nav-container > .footer {
 	padding: 15px 0 20px 0;
 
-	&.footer-actions {
-		padding-bottom: 10px;
-		position: relative;
-
-		&::after {
-			content: '';
-			display: block;
-			height: 1px;
-			background: @nav-border-color;
-			position: absolute;
-			bottom: 0;
-			left: calc(15% + 15px);
-			width: 70%;
-
-			@media (min-width: 1200px) {
-				left: calc(15% + 20px);
-			}
-		}
-	}
-
 	&.footer-attribution {
 		padding-top: 0;
 
@@ -830,11 +810,6 @@
 		}
 	}
 
-	.appearance-controls {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
 }
 
 
@@ -919,7 +894,6 @@
 
     > .footer {
       .section-caption { color: #535B72; }
-      &.footer-actions::after { background: #DCE9F9; }
       &.footer-attribution > .attribution > a {
         color: #2367AD;
         &:hover { border-color: #2367AD; }

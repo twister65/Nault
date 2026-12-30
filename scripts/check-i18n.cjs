@@ -250,3 +250,7 @@ assert.doesNotMatch(sidebarMarkup, /toggleLightMode|dark-mode-click-area|ui-shel
 const displaySettingsMarkup = fs.readFileSync(path.join(__dirname, '../src/app/components/configure-app/configure-app.component.html'), 'utf8');
 assert.doesNotMatch(displaySettingsMarkup, /selectedNightModeOption|configure-app\.night-mode/);
 console.log('Manual light/dark controls removed from sidebar and display settings');
+
+assert.doesNotMatch(sidebarMarkup, /footer-actions|mac-vibrancy-fullscreen-control|pwa-vibrancy-control/);
+assert.match(displaySettingsMarkup, /id="desktop-appearance"/);
+console.log('Native appearance selection is confined to display settings; footer is branding only');

@@ -313,6 +313,8 @@
     "default-representative-is-not-a-valid-account": "Standaardvertegenwoordiger is geen geldig account",
     "delete-all-data": "ALLE gegevens verwijderen",
     "delete-wallet-data": "Portemonneegegevens verwijderen",
+    "appearance-theme": "Thema",
+    "appearance-failed": "Het thema kon niet worden gewijzigd. Probeer het opnieuw.",
     "display-settings": "Weergave-instellingen",
     "fiat-currency": "FIAT-valuta",
     "for-example-using-basic-auth": "Gebruik bijvoorbeeld basisauthenticatie: Basic xyz",

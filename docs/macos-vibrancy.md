@@ -77,12 +77,9 @@ The normal macOS fullscreen command remains available. A separate **Vibrancy**
 fullscreen command in View (Command+Shift+F) uses Electron's simple fullscreen
 mode, keeping the window on the current desktop and auto-hiding the menu bar
 and Dock. Invoke it from windowed mode, then invoke it again to return.
-A macOS-only icon button in the sidebar footer toggles the same simple
-fullscreen mode. It displays outward or inward corners according to the
-current state (including the keyboard shortcut); its localized label remains
-available to assistive technology and on hover. The
-native Space must be exited first. The sidebar scrollbar has a transparent
-track and translucent thumb with an opaque accessibility fallback.
+The sidebar has no fullscreen button. Use the native View menu or keyboard
+shortcut; the native Space must be exited first. The sidebar scrollbar has a
+transparent track and translucent thumb with an opaque accessibility fallback.
 Both modes hide the dedicated title strip, respect accessibility, and do not
 persist fullscreen bounds. The visual effect in simple fullscreen must be
 confirmed on the physical Mac; this is not a screenshot or wallpaper workaround.
@@ -93,9 +90,15 @@ Electron uses `nativeTheme.themeSource = 'system'` on every desktop platform.
 The renderer follows Chromium's `prefers-color-scheme` media query, including
 live changes. On macOS this keeps the native material, titlebar, menus and
 floating About panel synchronized with the wallet. No renderer-to-native
-theme IPC or saved manual theme is needed. During a transient appearance
+light/dark theme IPC or saved manual color scheme is needed. During a transient appearance
 mismatch the sidebar and titlebar use their opaque palette. Reduced
 transparency and increased contrast still take precedence.
+
+Display Settings offers Electron (opaque) or Vibrancy (native material,
+default). The native process persists the selected profile locally, validates
+platform eligibility and updates the main and About windows. The macOS titlebar
+and standard native menu remain available for both profiles. Switching profiles
+must be tested on a real Mac, including restoration after quitting.
 
 ## Validation before merge
 

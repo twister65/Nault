@@ -77,23 +77,34 @@ test('macOS Vibrancy fullscreen is opt-in and does not replace native fullscreen
   assert.match(source, /trackedWindow\.isFullScreen\(\) \|\| trackedWindow\.isSimpleFullScreen\(\)/);
 });
 
-test('fullscreen control is scoped to the trusted macOS wallet and uses native state', () => {
+test('fullscreen remains native-menu-only and appearance IPC is validated', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
   const main = read('desktop-app/src/desktop-app.ts');
   const preload = read('desktop-app/src/preload.ts');
   const markup = read('src/app/app.component.html');
-  assert.match(main, /ipcMain\.handle\('app-mac-toggle-vibrant-fullscreen', event => \{\s+if \(process\.platform !== 'darwin' \|\| !isTrustedLedgerSender\(event\)\)/);
-  assert.match(preload, /macVibrantFullscreen: process\.platform === 'darwin' && process\.isMainFrame/);
-  assert.match(markup, /@if \(macFullscreenState\(\); as fullscreen\)/);
-  assert.match(markup, /\[attr\.aria-pressed\]="fullscreen\.simpleFullscreen"/);
-  assert.match(markup, /\[attr\.aria-label\]="fullscreen\.label"/);
-  assert.match(markup, /data-fullscreen-icon="enter"/);
-  assert.match(markup, /data-fullscreen-icon="exit"/);
-  assert.match(markup, /\(click\)="toggleMacVibrantFullscreen\(\)"/);
+  assert.doesNotMatch(main + preload, /app-mac-toggle-vibrant-fullscreen|macVibrantFullscreen/);
+  assert.doesNotMatch(markup, /footer-actions|mac-vibrancy-fullscreen-control|pwa-vibrancy-control/);
+  assert.match(main, /ipcMain.handle\('app-appearance-set', \(event, value: unknown\) => \{\s+if \(!isTrustedLedgerSender\(event\) \|\| !validDesktopAppearance\(process.platform, value\)\)/);
+  assert.match(main, /settings.setSync\(desktopAppearanceKey, value\)/);
+  assert.match(main, /desktopAppearance !== 'vibrancy'/);
+  assert.match(preload, /appearance: process.isMainFrame/);
+  assert.match(main, /click: toggleMacVibrantFullscreen/);
 });
 
+const { platformAppearanceProfile, validDesktopAppearance, resolveDesktopAppearance } = require('../desktop-app/src/lib/desktop-appearance.ts');
+test('native desktop profile defaults and validation are platform-specific', () => {
+  for (const [platform, expected] of [['darwin', 'vibrancy'], ['win32', 'windows'], ['linux', 'linux'], ['freebsd', 'electron']]) {
+    assert.equal(platformAppearanceProfile(platform), expected);
+    assert.equal(resolveDesktopAppearance(platform, undefined), expected);
+    assert.equal(resolveDesktopAppearance(platform, 'electron'), 'electron');
+    assert.equal(resolveDesktopAppearance(platform, expected), expected);
+    for (const value of ['electron', 'vibrancy', 'windows', 'linux', 'dark', null, {}, 1]) {
+      assert.equal(validDesktopAppearance(platform, value), value === 'electron' || value === expected);
+    }
+  }
+});
 test('all Electron platforms follow native system appearance without renderer theme IPC', () => {
   const fs = require('node:fs');
   const path = require('node:path');

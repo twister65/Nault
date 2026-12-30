@@ -28,23 +28,69 @@ test('installed Android PWA uses an opaque touch-friendly shell and accessibilit
   await expect(root).toHaveClass(/android-pwa-appearance/);
 });
 
-for (const [platform, dark, light] of [
-  ['linux', 'rgb(37, 39, 42)', 'rgb(241, 242, 244)'],
-  ['windows', 'rgb(32, 37, 46)', 'rgb(234, 240, 248)'],
+// A fake narrow desktop bridge exercises the real settings UI and renderer
+// classes. Native persistence, title bars and material require hardware tests.
+for (const [platform, profile, dark, light] of [
+  ['linux', 'linux', 'rgb(37, 39, 42)', 'rgb(241, 242, 244)'],
+  ['win32', 'windows', 'rgb(32, 37, 46)', 'rgb(234, 240, 248)'],
+  ['darwin', 'vibrancy', null, null],
 ] as const) {
-  test(platform + ' desktop shell styles keep wallet content opaque', async ({ page }) => {
-    await page.goto('/');
+  test(platform + ' offers only Electron and its platform theme, with persisted changes', async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await page.addInitScript(({ platform, profile }) => {
+      const current = () => localStorage.getItem('test-native-profile') ?? profile;
+      window.naultDesktop = {
+        platform,
+        getSystemLocale: async () => 'en-US',
+        setMenuLanguage: async () => true,
+        isNetworkOnline: async () => true,
+        on: () => true, send: () => true,
+        releaseLedgerUsb: async () => true,
+        beginLedgerSigning: async () => true, endLedgerSigning: async () => true,
+        appearance: {
+          get: async () => current(),
+          set: async value => {
+            if (value !== 'electron' && value !== profile) return false;
+            localStorage.setItem('test-native-profile', value);
+            return true;
+          }
+        }
+      };
+    }, { platform, profile });
+    await page.goto('/configure-app');
     const root = page.locator('html');
-    // Simulate renderer CSS only; real Electron platform selection is unit-tested
-    // and still requires native package acceptance on each desktop system.
+    const selector = page.locator('#desktop-appearance');
+    const platformClass = profile + '-desktop-appearance';
+    await expect(selector).toHaveValue(profile);
+    await expect(selector.locator('option')).toHaveText(['Electron', profile === 'windows' ? 'Windows' : profile === 'linux' ? 'Linux' : 'Vibrancy']);
+    await expect(page.locator('.nav-container > .footer')).toHaveCount(1);
+    await expect(page.locator('.footer-attribution .app-brand')).toContainText('Nault by Twister');
+    await expect(page.locator('.footer-actions, .mac-vibrancy-fullscreen-control, .pwa-vibrancy-control')).toHaveCount(0);
+    if (dark && light) {
+      for (const isLight of [false, true]) {
+        await page.emulateMedia({ colorScheme: isLight ? 'light' : 'dark' });
+        await expect(page.locator('body')).toHaveClass(isLight ? /light-mode/ : /dark-mode/);
+        await expect(root).toHaveClass(new RegExp(platformClass));
+        await expect(page.locator('.nav-container')).toHaveCSS('background-color', isLight ? light : dark);
+        await expect(page.locator('.content-container')).toHaveCSS('background-color', isLight ? 'rgb(255, 255, 255)' : 'rgb(25, 25, 27)');
+      }
+    }
+    await selector.selectOption('electron');
+    await expect(selector).toHaveValue('electron');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('test-native-profile'))).toBe('electron');
     await expect(root).not.toHaveClass(/linux-desktop-appearance|windows-desktop-appearance/);
-    await root.evaluate((el, name) => el.classList.add(name + '-desktop-appearance'), platform);
-    for (const isLight of [false, true]) {
-      await page.emulateMedia({ colorScheme: isLight ? 'light' : 'dark' });
-      await expect(page.locator('body')).toHaveClass(isLight ? /light-mode/ : /dark-mode/);
-      await expect(page.locator('.nav-container')).toHaveCSS('background-color', isLight ? light : dark);
-      await expect(page.locator('.content-container')).toHaveCSS('background-color', isLight ? 'rgb(255, 255, 255)' : 'rgb(25, 25, 27)');
-      await expect(page.locator('.content-container')).toHaveCSS('backdrop-filter', 'none');
+    await page.reload();
+    await expect(selector).toHaveValue('electron');
+    await selector.selectOption(profile);
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('test-native-profile'))).toBe(profile);
+    await page.reload();
+    await expect(selector).toHaveValue(profile);
+    if (dark && light) {
+      await page.emulateMedia({ forcedColors: 'active' });
+      await expect(root).not.toHaveClass(new RegExp(platformClass));
+      await expect(selector).toHaveValue(profile);
+      await page.emulateMedia({ forcedColors: 'none' });
+      await expect(root).toHaveClass(new RegExp(platformClass));
     }
   });
 }
