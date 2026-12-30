@@ -46,24 +46,47 @@ export function applyMacVibrancyAppearance(
   }
 }
 
+type MacFullscreenWindow = {
+  isDestroyed(): boolean;
+  isFullScreen(): boolean;
+  isSimpleFullScreen(): boolean;
+  setFullScreen(value: boolean): void;
+  setSimpleFullScreen(value: boolean): void;
+};
+
 /**
- * Keep the native role visible. macOS 27 can show both its Globe+F command
- * and Electron's Control+Command+F equivalent. An explicit empty accelerator
- * suppresses Electron's role-default shortcut without hiding the native role.
- * Older/unknown systems retain the default accelerator.
+ * One menu action for both profiles. Always leave the active fullscreen
+ * mode first, even if a native window control entered the other mode.
+ * Only enter a new mode from a windowed state.
  */
-export function nativeFullscreenAccelerator(platform: string, systemVersion: string): string | undefined {
-  const major = /^(\d+)(?:\.|$)/.exec(systemVersion);
-  return platform === 'darwin' && major && Number(major[1]) >= 27 ? '' : undefined;
+export function toggleMacFullscreenForProfile(
+  profile: string, win: MacFullscreenWindow | null
+): boolean {
+  if (!win || win.isDestroyed()) return false;
+  if (win.isSimpleFullScreen()) {
+    win.setSimpleFullScreen(false);
+  } else if (win.isFullScreen()) {
+    win.setFullScreen(false);
+  } else if (profile === 'vibrancy') {
+    win.setSimpleFullScreen(true);
+  } else {
+    win.setFullScreen(true);
+  }
+  return true;
 }
 
-/** Simple fullscreen hides the macOS menu bar; leave it before disabling Vibrancy. */
-export function exitVibrancyFullscreen(
-  platform: string, profile: string,
-  win: { isDestroyed(): boolean; isSimpleFullScreen(): boolean; setSimpleFullScreen(value: boolean): void } | null
+/** Leave an incompatible fullscreen mode when the appearance changes. */
+export function exitMismatchedMacFullscreen(
+  platform: string, profile: string, win: MacFullscreenWindow | null
 ): boolean {
-  if (platform !== 'darwin' || profile !== 'electron' || !win ||
-      win.isDestroyed() || !win.isSimpleFullScreen()) return false;
-  win.setSimpleFullScreen(false);
-  return true;
+  if (platform !== 'darwin' || !win || win.isDestroyed()) return false;
+  if (profile === 'electron' && win.isSimpleFullScreen()) {
+    win.setSimpleFullScreen(false);
+    return true;
+  }
+  if (profile === 'vibrancy' && win.isFullScreen()) {
+    win.setFullScreen(false);
+    return true;
+  }
+  return false;
 }

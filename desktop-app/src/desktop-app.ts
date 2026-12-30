@@ -1,7 +1,7 @@
 import { runDeviceUnlock } from './device-unlock';
 import { macAboutDocument, macAboutWindowOptions } from './lib/macos-about';
 import { DesktopAppearance, resolveDesktopAppearance, validDesktopAppearance } from './lib/desktop-appearance';
-import { allowsMacVibrancy, macVibrancyWindowOptions, applyMacVibrancyAppearance, nativeFullscreenAccelerator, exitVibrancyFullscreen } from './lib/macos-vibrancy';
+import { allowsMacVibrancy, macVibrancyWindowOptions, applyMacVibrancyAppearance, toggleMacFullscreenForProfile, exitMismatchedMacFullscreen } from './lib/macos-vibrancy';
 import 'core-js/stable';
 
 import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent, nativeTheme, systemPreferences, nativeImage } from 'electron';
@@ -366,16 +366,11 @@ ipcMain.handle('app-appearance-set', (event, value: unknown) => {
   }
   const changed = desktopAppearance !== value;
   desktopAppearance = value;
-  if (exitVibrancyFullscreen(process.platform, value, mainWindow) && mainWindow) {
+  if (changed && exitMismatchedMacFullscreen(process.platform, value, mainWindow) && mainWindow) {
     sendMacTitlebarState(mainWindow);
   }
   refreshMacWalletAppearance?.();
   refreshMacAboutAppearance?.();
-  if (changed && process.platform === 'darwin') {
-    // Update the existing native menu item without replacing NSApp's menu.
-    const item = Menu.getApplicationMenu()?.getMenuItemById('mac-vibrancy-fullscreen');
-    if (item) item.enabled = value === 'vibrancy';
-  }
   return true;
 });
 
@@ -459,16 +454,13 @@ function setWalletTitle(win: BrowserWindow | null, title: string): void {
   sendMacTitlebarState(win);
 }
 
-// Unlike the native fullscreen Space, simple fullscreen keeps the window
-// on its current desktop, so macOS can still supply a behind-window material.
-function toggleMacVibrantFullscreen(): boolean {
-  if (process.platform !== 'darwin' || !mainWindow || mainWindow.isDestroyed()) return false;
-  const win = mainWindow;
-  if (win.isFullScreen()) return false; // Leave the native Space before using this mode.
-  if (desktopAppearance !== 'vibrancy' && !win.isSimpleFullScreen()) return false;
-  win.setSimpleFullScreen(!win.isSimpleFullScreen());
-  sendMacTitlebarState(win);
-  return true;
+// A single menu command consults the current profile on every invocation.
+// Native fullscreen uses a Space; simple fullscreen retains the desktop material.
+function toggleMacFullscreen(): void {
+  if (process.platform !== 'darwin' || !mainWindow) return;
+  if (toggleMacFullscreenForProfile(desktopAppearance, mainWindow)) {
+    sendMacTitlebarState(mainWindow);
+  }
 }
 
 function configureMacAppearance(win: BrowserWindow): void {
@@ -775,10 +767,11 @@ function getApplicationMenu() {
         {role: 'zoomin', label: t.zoomIn},
         {role: 'zoomout', label: t.zoomOut},
         {type: 'separator'},
-        {
-          role: 'togglefullscreen', label: t.toggleFullScreen,
-          accelerator: nativeFullscreenAccelerator(process.platform, process.getSystemVersion())
-        }
+        process.platform === 'darwin' ? {
+          label: t.toggleFullScreen,
+          accelerator: 'Command+Shift+F',
+          click: toggleMacFullscreen
+        } : {role: 'togglefullscreen', label: t.toggleFullScreen}
       ]
     },
     {
@@ -848,15 +841,6 @@ function getApplicationMenu() {
         {type: 'separator'},
         {role: 'quit', label: t.quit}
       ]
-    });
-
-    // Separate opt-in fullscreen without moving to a native macOS Space.
-    template[2].submenu.push({
-      label: `${t.toggleFullScreen} · Vibrancy`,
-      accelerator: 'Command+Shift+F',
-      click: toggleMacVibrantFullscreen,
-      enabled: desktopAppearance === 'vibrancy',
-      id: 'mac-vibrancy-fullscreen'
     });
 
     // Edit menu

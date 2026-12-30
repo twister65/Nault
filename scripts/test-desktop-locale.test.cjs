@@ -223,7 +223,7 @@ test('all Electron role commands have explicit labels for all 14 languages while
     'startspeaking', 'stopspeaking', 'close', 'minimize', 'zoom', 'front'
   ]);
   assert.match(menuSource, /\{label: t\.about, click: showMacAboutWindow\}/);
-  assert.match(menuSource, /label: `\$\{t\.toggleFullScreen\} · Vibrancy`,\s+accelerator: 'Command\+Shift\+F',\s+click: toggleMacVibrantFullscreen/);
+  assert.match(menuSource, /label: t\.toggleFullScreen,\s+accelerator: 'Command\+Shift\+F',\s+click: toggleMacFullscreen/);
   const locales = [
     'en-US', 'fr-FR', 'es-ES', 'de-DE', 'zh-HK',
     'nb-NO', 'da-DK', 'nl-NL', 'fi-FI', 'pt-BR', 'it-IT',
@@ -238,7 +238,7 @@ test('all Electron role commands have explicit labels for all 14 languages while
   }
   for (const labels of locales) {
     assert.ok(labels.about.trim(), 'custom About must have a localized label');
-    assert.ok(labels.toggleFullScreen.trim(), 'Vibrancy fullscreen must have a localized label');
+    assert.ok(labels.toggleFullScreen.trim(), 'Profile-aware fullscreen must have a localized label');
   }
   const fr = desktopLabels('fr-FR');
   assert.equal(fr.reload, 'Recharger');

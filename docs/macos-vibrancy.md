@@ -73,23 +73,20 @@ hardware result showed a uniform background although the CSS veil was zero.
 Electron's native behind-window material depends on available background content;
 reapplying it on native fullscreen transitions does not guarantee a wallpaper blur.
 
-Keep the normal macOS fullscreen role visible on every supported version.
-On macOS 27 and later, explicitly suppress Electron's Control+Command+F
-accelerator to avoid the duplicate shortcut while retaining the native role
-and macOS's Globe+F behavior. On older or unknown macOS versions retain the
-default Electron accelerator. The exact menu presentation requires hardware
-validation.
-Verify on hardware that the View menu has one standard fullscreen entry plus
-the Vibrancy fullscreen entry (Command+Shift+F), including after changing
-the app language. A separate **Vibrancy**
-fullscreen command in View (Command+Shift+F) uses Electron's simple fullscreen
-mode, keeping the window on the current desktop and auto-hiding the menu bar
-and Dock. Invoke it from windowed mode, then invoke it again to return.
-Switching to the Electron appearance automatically leaves simple fullscreen
-to restore the menu bar and disables the Vibrancy fullscreen command. The
-ordinary native fullscreen mode is unaffected by appearance changes.
-The sidebar has no fullscreen button. Use the native View menu or keyboard
-shortcut; the native Space must be exited first. The sidebar scrollbar has a
+The View menu has one localized toggle-fullscreen command on macOS
+(Command+Shift+F). It reads the current saved appearance on every invocation:
+Electron enters native fullscreen (a separate Space); Vibrancy enters simple
+fullscreen, retaining the current desktop and auto-hiding the menu bar and Dock.
+If either fullscreen mode is active, the same command exits it first.
+Changing the appearance while in an incompatible fullscreen mode returns to
+windowed mode; invoking the command again enters the mode for the new profile.
+No separate Vibrancy item, application-menu rebuild or OS preference change
+is needed. The green macOS window control and OS-level behavior are unchanged;
+the profile-aware behavior applies to the application's menu and shortcut.
+Windows/Linux retain the standard Electron fullscreen role.
+Verify on hardware that macOS does not inject a second entry, including
+after changing locale, and that both profiles enter and leave the correct mode.
+The sidebar has no fullscreen button. The sidebar scrollbar has a
 transparent track and translucent thumb with an opaque accessibility fallback.
 Both modes hide the dedicated title strip, respect accessibility, and do not
 persist fullscreen bounds. The visual effect in simple fullscreen must be
@@ -114,10 +111,11 @@ menus after changing to Electron, even after rebuilding the application menu.
 Electron 45.8.2 removes an AppKit NativeViewHost when calling setVibrancy(null).
 Avoid that view-hierarchy change: retain the material behind the fully opaque
 BrowserWindow/Chromium background whenever Electron or accessibility requires
-opacity, and remove the renderer's transparent shell class. Update the existing
-Vibrancy menu item's enabled state without replacing the application menu.
-This is a candidate fix, not a confirmed hardware result. Test switching both
-ways, including restoration after quitting and the About panel.
+opacity, and remove the renderer's transparent shell class. The single
+fullscreen command reads the current profile without replacing the menu.
+The maintainer confirmed menu access had returned and requested one automatic
+fullscreen command; the new unified command still requires hardware validation.
+Test switching both ways, including restoration after quitting and the About panel.
 
 ## Validation before merge
 

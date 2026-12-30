@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { allowsMacVibrancy, macVibrancyWindowOptions, applyMacVibrancyAppearance, nativeFullscreenAccelerator, exitVibrancyFullscreen } = require('../desktop-app/src/lib/macos-vibrancy.ts');
+const { allowsMacVibrancy, macVibrancyWindowOptions, applyMacVibrancyAppearance, toggleMacFullscreenForProfile, exitMismatchedMacFullscreen } = require('../desktop-app/src/lib/macos-vibrancy.ts');
 
 test('macOS material is enabled only with both accessibility settings off', () => {
   assert.equal(allowsMacVibrancy('darwin', false, false), true);
@@ -88,48 +88,66 @@ test('About displays release, Electron and MIT credit without stale build number
   assert.ok(build.extraResources.some(resource => resource.from === 'LICENSE' && resource.to === 'LICENSE'));
 });
 
-test('macOS Vibrancy fullscreen is opt-in and does not replace native fullscreen', () => {
+test('macOS has one profile-aware fullscreen command; other platforms keep the native role', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const source = fs.readFileSync(path.join(__dirname, '../desktop-app/src/desktop-app.ts'), 'utf8');
-  assert.match(source, /win\.setSimpleFullScreen\(!win\.isSimpleFullScreen\(\)\)/);
+  assert.match(source, /process.platform === 'darwin' \? \{\s+label: t\.toggleFullScreen,\s+accelerator: 'Command\+Shift\+F',\s+click: toggleMacFullscreen\s+\} : \{role: 'togglefullscreen', label: t\.toggleFullScreen\}/);
+  assert.equal((source.match(/click: toggleMacFullscreen/g) || []).length, 1);
+  assert.doesNotMatch(source, /toggleMacVibrantFullscreen|mac-vibrancy-fullscreen|toggleFullScreen\} · Vibrancy/);
+  assert.match(source, /toggleMacFullscreenForProfile\(desktopAppearance, mainWindow\)/);
   assert.match(source, /fullscreen: win\.isFullScreen\(\) \|\| win\.isSimpleFullScreen\(\)/);
-  assert.match(source, /role: 'togglefullscreen', label: t\.toggleFullScreen,\s+accelerator: nativeFullscreenAccelerator\(process\.platform, process\.getSystemVersion\(\)\)\s*\}/);
-  assert.match(source, /click: toggleMacVibrantFullscreen/);
   assert.match(source, /trackedWindow\.isFullScreen\(\) \|\| trackedWindow\.isSimpleFullScreen\(\)/);
 });
 
-test('suppress the redundant role accelerator without hiding the standard item', () => {
-  for (const version of ['27', '27.0', '27.3.1', '28.0']) {
-    assert.equal(nativeFullscreenAccelerator('darwin', version), '');
+function mockFullscreenWindow(simple = false, native = false, destroyed = false) {
+  const calls = [];
+  return {
+    calls,
+    isDestroyed: () => destroyed,
+    isSimpleFullScreen: () => simple,
+    isFullScreen: () => native,
+    setSimpleFullScreen: value => { simple = value; calls.push(['simple', value]); },
+    setFullScreen: value => { native = value; calls.push(['native', value]); },
+  };
+}
+
+test('the same command enters the selected mode and always exits the active mode', () => {
+  const win = mockFullscreenWindow();
+  assert.equal(toggleMacFullscreenForProfile('vibrancy', win), true);
+  assert.equal(toggleMacFullscreenForProfile('vibrancy', win), true);
+  assert.equal(toggleMacFullscreenForProfile('electron', win), true);
+  assert.equal(toggleMacFullscreenForProfile('electron', win), true);
+  assert.deepEqual(win.calls, [['simple', true], ['simple', false], ['native', true], ['native', false]]);
+  for (const [profile, simple, native, expected] of [
+    ['electron', true, false, ['simple', false]],
+    ['vibrancy', false, true, ['native', false]],
+  ]) {
+    const other = mockFullscreenWindow(simple, native);
+    assert.equal(toggleMacFullscreenForProfile(profile, other), true);
+    assert.deepEqual(other.calls, [expected]);
   }
-  for (const version of ['26.9.1', '15.7', '14.8', 'unknown', '']) {
-    assert.equal(nativeFullscreenAccelerator('darwin', version), undefined);
-  }
-  for (const platform of ['linux', 'win32', 'freebsd']) {
-    assert.equal(nativeFullscreenAccelerator(platform, '27.3.1'), undefined);
-  }
+  assert.equal(toggleMacFullscreenForProfile('electron', null), false);
+  assert.equal(toggleMacFullscreenForProfile('vibrancy', mockFullscreenWindow(false, false, true)), false);
 });
 
-test('switching to Electron exits simple fullscreen only, restoring the menu bar', () => {
-  for (const [platform, profile, simple, destroyed, expected] of [
-    ['darwin', 'electron', true, false, true],
-    ['darwin', 'electron', false, false, false],
-    ['darwin', 'vibrancy', true, false, false],
-    ['darwin', 'electron', true, true, false],
-    ['linux', 'electron', true, false, false],
-    ['win32', 'electron', true, false, false],
+test('changing profile exits only an incompatible fullscreen mode on macOS', () => {
+  for (const [platform, profile, simple, native, destroyed, expected] of [
+    ['darwin', 'electron', true, false, false, ['simple', false]],
+    ['darwin', 'vibrancy', false, true, false, ['native', false]],
+    ['darwin', 'electron', false, true, false, null],
+    ['darwin', 'vibrancy', true, false, false, null],
+    ['darwin', 'electron', false, false, false, null],
+    ['darwin', 'vibrancy', false, false, false, null],
+    ['darwin', 'electron', true, false, true, null],
+    ['linux', 'electron', true, false, false, null],
+    ['win32', 'vibrancy', false, true, false, null],
   ]) {
-    const calls = [];
-    const win = {
-      isDestroyed: () => destroyed,
-      isSimpleFullScreen: () => simple,
-      setSimpleFullScreen: value => calls.push(value),
-    };
-    assert.equal(exitVibrancyFullscreen(platform, profile, win), expected);
-    assert.deepEqual(calls, expected ? [false] : []);
+    const win = mockFullscreenWindow(simple, native, destroyed);
+    assert.equal(exitMismatchedMacFullscreen(platform, profile, win), expected !== null);
+    assert.deepEqual(win.calls, expected ? [expected] : []);
   }
-  assert.equal(exitVibrancyFullscreen('darwin', 'electron', null), false);
+  assert.equal(exitMismatchedMacFullscreen('darwin', 'electron', null), false);
 });
 
 test('fullscreen remains native-menu-only and appearance IPC is validated', () => {
@@ -145,11 +163,8 @@ test('fullscreen remains native-menu-only and appearance IPC is validated', () =
   assert.match(main, /settings.setSync\(desktopAppearanceKey, value\)/);
   assert.match(main, /desktopAppearance !== 'vibrancy'/);
   assert.match(preload, /appearance: process.isMainFrame/);
-  assert.match(main, /click: toggleMacVibrantFullscreen,\s+enabled: desktopAppearance === 'vibrancy'/);
-  assert.match(main, /exitVibrancyFullscreen\(process\.platform, value, mainWindow\)/);
-  assert.match(main, /Menu\.getApplicationMenu\(\)\?\.getMenuItemById\('mac-vibrancy-fullscreen'\)/);
-  assert.match(main, /if \(item\) item.enabled = value === 'vibrancy'/);
-  assert.match(main, /id: 'mac-vibrancy-fullscreen'/);
+  assert.match(main, /click: toggleMacFullscreen/);
+  assert.match(main, /changed && exitMismatchedMacFullscreen\(process\.platform, value, mainWindow\)/);
   const appearanceHandler = main.split("ipcMain.handle('app-appearance-set'")[1].split('});')[0];
   assert.doesNotMatch(appearanceHandler, /Menu\.setApplicationMenu/);
   assert.doesNotMatch(main, /\.setVibrancy\(null\)/);
