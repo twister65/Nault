@@ -280,3 +280,28 @@ test('legal footer opens the existing local document and not another site', () =
   assert.match(about, /legalNotices.status !== 'approved'/);
   assert.match(read('src/app/components/about-nault/about-nault.component.ts'), /ngOnInit\(\): void \{[\s\S]*?if \(this.legalOnly\) return;/);
 });
+
+test('versioned browser favicons and rich-link preview use the new branding', () => {
+  const html = read('src/index.html');
+  const bytes = file => fs.readFileSync(path.join(root, file));
+  for (const [legacy, versioned] of [
+    ['favicon-16x16.png', 'nault-twister-v2-16x16.png'],
+    ['favicon-32x32.png', 'nault-twister-v2-32x32.png'],
+    ['favicon.ico', 'nault-twister-v2.ico'],
+    ['safari-pinned-tab.svg', 'nault-twister-v2-pinned-tab.svg'],
+  ]) {
+    assert.ok(html.includes('href="assets/favicon/' + versioned + '"'));
+    assert.ok(!html.includes('href="assets/favicon/' + legacy + '"'));
+    assert.deepEqual(bytes('src/assets/favicon/' + versioned), bytes('src/assets/favicon/' + legacy));
+  }
+  const image = 'src/assets/img/nault-twister-v2-preview.png';
+  assert.match(html, /property="og:image" content="https:\/\/twister32\.changeip\.org\/assets\/img\/nault-twister-v2-preview\.png"/);
+  assert.match(html, /property="og:image:width" content="1280"/);
+  assert.match(html, /property="og:image:height" content="640"/);
+  const preview = bytes(image);
+  assert.equal(preview.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(preview.readUInt32BE(16), 1280);
+  assert.equal(preview.readUInt32BE(20), 640);
+  assert.equal(preview[25], 2, 'Rich-link preview uses an opaque canvas');
+  assert.deepEqual(preview, bytes('src/assets/img/preview.png'));
+});

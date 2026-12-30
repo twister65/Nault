@@ -55,6 +55,18 @@ function remotePowIndex(html) {
   return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n  <meta name="nault-pow-mode" content="remote-only">');
 }
 
+// Link previews need an absolute URL. A Vercel test deployment must not
+// fetch its artwork from the still-running public wallet release.
+function deploymentPreviewIndex(html, env = process.env) {
+  if (env.VERCEL !== '1') return html;
+  const host = [env.VERCEL_PROJECT_PRODUCTION_URL, env.VERCEL_URL].find(value =>
+    typeof value === 'string' && /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(value));
+  if (!host) throw new Error('Missing valid Vercel preview image hostname');
+  const original = 'property="og:image" content="https://twister32.changeip.org/assets/img/nault-twister-v2-preview.png"';
+  if (!html.includes(original)) throw new Error('Missing branded link preview metadata');
+  return html.replace(original, () => original.replace('twister32.changeip.org', host.toLowerCase()));
+}
+
 // Direct GitHub distributions use local-capable renderers on all platforms.
 // The old flags remain explicit opt-ins for a future restricted distribution.
 function requiresRemotePow(config, platform = process.platform, env = process.env) {
@@ -89,7 +101,7 @@ function main() {
       // can enforce frame-ancestors, so omit that directive from the meta tag.
       const apache = fs.readFileSync(path.join(root, 'deploy/apache/nault-csp.conf'), 'utf8');
       const match = apache.match(/^Header always set Content-Security-Policy "([^"<>\n]+); frame-ancestors 'none'"$/m);
-      const html = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8');
+      const html = deploymentPreviewIndex(fs.readFileSync(path.join(root, 'src/index.html'), 'utf8'));
       const charset = '<meta charset="utf-8">';
       if (!match || !html.includes(charset)) throw new Error('Cannot embed PWA security policy');
       directory = fs.mkdtempSync(path.join(root, '.pwa-'));
@@ -116,4 +128,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow };
+module.exports = { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow, deploymentPreviewIndex };
