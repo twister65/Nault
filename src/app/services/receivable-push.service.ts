@@ -360,12 +360,17 @@ export class ReceivablePushService {
           ...binding, snapshot: JSON.stringify(snapshot)
         } satisfies PushBinding));
       } else {
-        // Must be called directly from a user click: no await before the
-        // permission request, and never during application startup.
-        const delay = this.permissionInactive ? PERMISSION_TIMEOUT_MS : BROWSER_TIMEOUT_MS;
+        // Request permission directly in the explicit opt-in event, before
+        // Angular waits asynchronously for a service worker registration.
+        // WebKit can otherwise lose the user gesture before PushManager.subscribe
+        // asks for permission. Never prompt on startup, sync, retry or opt-out.
+        if (this.permissionInactive) {
+          const permission = await browserDeadline(Notification.requestPermission(), PERMISSION_TIMEOUT_MS);
+          if (permission !== 'granted') throw new Error('Notification permission not granted');
+        }
         subscription = await browserDeadline(this.swPush.requestSubscription({
           serverPublicKey: this.vapidPublicKey as string
-        }), delay);
+        }));
         const response: RegistrationResult = await (await this.request('/subscriptions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

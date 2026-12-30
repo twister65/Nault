@@ -12,15 +12,23 @@ describe('ReceivablePushService', () => {
     let service: ReceivablePushService;
     let store: Map<string, string>;
     let requestSubscription: Mock;
+    let requestPermission: Mock;
+    let permissionState: NotificationPermission;
     let unsubscribe: Mock;
     let fetchSpy: Mock;
     let wallet: any;
 
     beforeEach(() => {
         store = new Map();
-        vi.spyOn(localStorage, 'getItem').mockImplementation(key => store.get(key) ?? null);
-        vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => { store.set(key, value); });
-        vi.spyOn(localStorage, 'removeItem').mockImplementation(key => { store.delete(key); });
+        permissionState = 'granted';
+        requestPermission = vi.fn().mockImplementation(async () => permissionState);
+        vi.stubGlobal('Notification', {
+            get permission() { return permissionState; },
+            requestPermission
+        });
+        vi.spyOn(Storage.prototype, 'getItem').mockImplementation(key => store.get(key) ?? null);
+        vi.spyOn(Storage.prototype, 'setItem').mockImplementation((key, value) => { store.set(key, value); });
+        vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(key => { store.delete(key); });
         wallet = {
             isConfigured: () => true,
             wallet: { accounts: [{ id: 'nano_' + '1'.repeat(60) }] }
@@ -46,8 +54,12 @@ describe('ReceivablePushService', () => {
         service = new ReceivablePushService(swPush, wallet, { settings: { minimumReceive: '0.000001' } } as any, { nano: { mnanoToRaw: () => ({ toString: () => '1000000000000000000000000' }) } } as any);
         vi.spyOn(service, 'supported', 'get').mockReturnValue(true);
         vi.spyOn(service, 'isInstalledPwa').mockReturnValue(true);
-        vi.spyOn(service, 'permissionDenied', 'get').mockReturnValue(false);
         fetchSpy = vi.spyOn(window, 'fetch').mockImplementation(async () => configResponse({ enabled: true, vapidPublicKey: 'A'.repeat(87) }));
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
     });
 
     it('sends the selected language and hides amounts until explicit consent', async () => {
@@ -158,6 +170,7 @@ describe('ReceivablePushService', () => {
     it('does not request permission or contact a server in the constructor', () => {
         expect(fetchSpy).not.toHaveBeenCalled();
         expect(requestSubscription).not.toHaveBeenCalled();
+        expect(requestPermission).not.toHaveBeenCalled();
     });
 
     it('fails closed when no push backend is available', async () => {
@@ -174,7 +187,9 @@ describe('ReceivablePushService', () => {
             : configResponse({ id: 'id-1', managementToken: 'management-token' }));
         await service.checkAvailability();
         expect(requestSubscription).not.toHaveBeenCalled();
+        expect(requestPermission).not.toHaveBeenCalled();
         expect(await service.enable()).toBe(true);
+        expect(requestPermission).not.toHaveBeenCalled();
         expect(requestSubscription).toHaveBeenCalledTimes(1);
         const registered = JSON.parse((vi.mocked(fetchSpy).mock.lastCall![1] as RequestInit).body as string);
         expect(registered.accounts.length).toBe(1);
@@ -367,23 +382,85 @@ describe('ReceivablePushService', () => {
         }
     });
 
-    it('allows extra time only when permission is pending', async () => {
+    it('requests permission synchronously on explicit opt-in, before service-worker subscription or backend enrollment', async () => {
+        permissionState = 'default';
+        await service.checkAvailability();
+        expect(requestPermission).not.toHaveBeenCalled();
+        let grant!: (permission: NotificationPermission) => void;
+        requestPermission.mockReturnValueOnce(new Promise(resolve => { grant = resolve; }));
+        fetchSpy.mockResolvedValueOnce(configResponse({ id: 'updates', managementToken: 'token' }, 201));
+        const pending = service.enableUpdates();
+        // No await: the event handler is still on the same synchronous stack.
+        expect(requestPermission).toHaveBeenCalledTimes(1);
+        expect(requestSubscription).not.toHaveBeenCalled();
+        expect(fetchSpy.mock.calls.filter(call => call[1]?.method === 'POST')).toHaveLength(0);
+        permissionState = 'granted';
+        grant('granted');
+        expect(await pending).toBe(true);
+        expect(requestSubscription).toHaveBeenCalledTimes(1);
+        expect(fetchSpy.mock.calls.filter(call => call[1]?.method === 'POST')).toHaveLength(1);
+    });
+
+    it('does not subscribe or enroll when notification permission is denied or dismissed', async () => {
+        for (const result of ['denied', 'default'] as const) {
+            permissionState = 'default';
+            await service.checkAvailability();
+            requestPermission.mockImplementationOnce(async () => {
+                permissionState = result;
+                return result;
+            });
+            expect(await service.enableUpdates()).toBe(false);
+            expect(service.failureKey).toBe(result === 'denied' ? 'permission-help' : 'status.error');
+            expect(service.hasSubscription).toBe(false);
+            expect(service.busy).toBe(false);
+            expect(requestSubscription).not.toHaveBeenCalled();
+            expect(fetchSpy.mock.calls.filter(call => call[1]?.method === 'POST')).toHaveLength(0);
+        }
+        permissionState = 'denied';
+        const prior = requestPermission.mock.calls.length;
+        expect(await service.enableUpdates()).toBe(false);
+        expect(requestPermission).toHaveBeenCalledTimes(prior);
+    });
+
+    it('allows up to 30 seconds for permission but never enrolls from a late permission result', async () => {
+        vi.useFakeTimers();
+        try {
+            permissionState = 'default';
+            await service.checkAvailability();
+            let grant!: (permission: NotificationPermission) => void;
+            requestPermission.mockReturnValueOnce(new Promise(resolve => { grant = resolve; }));
+            const pending = service.enableUpdates();
+            await vi.advanceTimersByTimeAsync(15001);
+            expect(service.busy).toBe(true);
+            await vi.advanceTimersByTimeAsync(15000);
+            expect(await pending).toBe(false);
+            expect(service.failureKey).toBe('browser-timeout');
+            expect(service.busy).toBe(false);
+            permissionState = 'granted';
+            grant('granted');
+            await vi.advanceTimersByTimeAsync(1);
+            expect(requestSubscription).not.toHaveBeenCalled();
+            expect(fetchSpy.mock.calls.filter(call => call[1]?.method === 'POST')).toHaveLength(0);
+            await service.retryAvailability();
+            fetchSpy.mockResolvedValueOnce(configResponse({ id: 'retry', managementToken: 'token' }, 201));
+            expect(await service.enableUpdates()).toBe(true);
+            expect(requestPermission).toHaveBeenCalledTimes(1);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('limits the service worker subscription to 15 seconds after permission is granted', async () => {
         vi.useFakeTimers();
         try {
             await service.checkAvailability();
-            const permission = vi.spyOn(service, 'permissionInactive', 'get');
-            for (const prompt of [true, false]) {
-                permission.mockReturnValue(prompt);
-                requestSubscription.mockReturnValueOnce(new Promise(() => {}));
-                const pending = service.enableUpdates();
-                await vi.advanceTimersByTimeAsync(15001);
-                expect(service.busy).toBe(prompt);
-                if (prompt) await vi.advanceTimersByTimeAsync(15000);
-                expect(await pending).toBe(false);
-                expect(service.failureKey).toBe('browser-timeout');
-                expect(service.busy).toBe(false);
-                await service.retryAvailability();
-            }
+            requestSubscription.mockReturnValueOnce(new Promise(() => {}));
+            const pending = service.enableUpdates();
+            await vi.advanceTimersByTimeAsync(15001);
+            expect(await pending).toBe(false);
+            expect(service.failureKey).toBe('browser-timeout');
+            expect(service.busy).toBe(false);
+            expect(requestPermission).not.toHaveBeenCalled();
         } finally {
             vi.useRealTimers();
         }
