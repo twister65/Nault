@@ -265,3 +265,15 @@ test('welcome security summary reflects optional device unlock in every locale',
   assert.match(json('src/assets/i18n/en.json').welcome['advanced-security-features']['4'], /^Planned:/);
   assert.match(read('src/app/welcome/welcome.component.html'), /welcome\.advanced-security-features\.4/);
 });
+
+
+test('legal footer opens the existing local document and not another site', () => {
+  const shell = read('src/app/app.component.html');
+  assert.match(shell, /<a class="legal-footer-link" routerLink="\/legal-notices" routerLinkActive="active" ariaCurrentWhenActive="page">\{\{ 'about-nault.legal-notices' \| transloco \}\}<\/a>/);
+  assert.match(read('src/app/app-routing.module.ts'), /path: 'legal-notices', component: AboutNaultComponent, data: \{ legalOnly: true \}/);
+  const about = read('src/app/components/about-nault/about-nault.component.html');
+  assert.equal((about.match(/@for \(section of notice.sections;/g) || []).length, 1);
+  assert.match(about, /<details \[attr.lang\]="notice.lang" \[open\]="legalOnly">/);
+  assert.match(about, /legalNotices.status !== 'approved'/);
+  assert.match(read('src/app/components/about-nault/about-nault.component.ts'), /ngOnInit\(\): void \{[\s\S]*?if \(this.legalOnly\) return;/);
+});

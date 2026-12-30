@@ -145,7 +145,7 @@ jobs:
         run: npm test -- --include=src/app/services/api.service.spec.ts --include=src/app/services/wallet.service.spec.ts --include=src/app/services/websocket.service.spec.ts --include=src/app/services/rpc-transport.service.spec.ts --include=src/app/services/endpoint-policy.service.spec.ts --watch=false --browsers=chromiumHeadless --progress=false
 
       - name: Verify live system theme and platform appearance in Chromium
-        run: npm run e2e -- e2e/system-theme.spec.ts e2e/platform-appearance.spec.ts e2e/macos-vibrancy.spec.ts e2e/ios-pwa-vibrancy.spec.ts
+        run: npm run e2e -- e2e/system-theme.spec.ts e2e/platform-appearance.spec.ts e2e/macos-vibrancy.spec.ts e2e/ios-pwa-vibrancy.spec.ts e2e/legal-footer.spec.ts
 
       - name: Run all Angular tests
         run: |

@@ -52,8 +52,10 @@ never overrides system light/dark or an accessibility fallback. Real macOS
 hardware must verify live removal/restoration of the native material, including
 the About window. Apple installed PWAs retain the automatic decorative
 appearance with no manual choice; installed Android PWAs keep their automatic
-touch-friendly styles. Ordinary browser tabs remain unchanged. No legal footer
-link is added here; it remains a follow-up after #202.
+touch-friendly styles. Ordinary browser tabs remain unchanged. The footer links to a dedicated local legal-notices route using the same
+localized document as About. #202 must merge first; retain the draft warning
+and release gate until the legal review is approved. No external link or
+separate copy of the notices.
 
 ## Existing installed icon upgrade
 

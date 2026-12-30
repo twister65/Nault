@@ -34,6 +34,7 @@ const routes: Routes = [
   { path: 'configure-wallet', component: ConfigureWalletComponent },
   { path: 'configure-app', component: ConfigureAppComponent },
   { path: 'about-nault', component: AboutNaultComponent },
+  { path: 'legal-notices', component: AboutNaultComponent, data: { legalOnly: true } },
   { path: 'import-address-book', component: ImportAddressBookComponent },
   { path: 'import-wallet', component: ImportWalletComponent },
   { path: 'manage-wallet', component: ManageWalletComponent },
