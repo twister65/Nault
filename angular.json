@@ -39,7 +39,6 @@
               "bip39",
               "@zxing/library",
               "bignumber.js",
-              "nanocurrency",
               "hw-app-nano",
               "crypto-js",
               "blakejs",

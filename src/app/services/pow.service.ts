@@ -745,7 +745,21 @@ export class PowService {
           workerCount: workerCount,
           workThreshold: newThreshold,
         });
+        const fail = () => {
+          reject(workState.error);
+          this.terminateCpuWorkers(false);
+        };
+        worker.onerror = fail;
         worker.onmessage = (workerwork: MessageEvent<string>) => {
+          try {
+            if (!this.util.nano.validateWork(hash, newThreshold, workerwork.data)) {
+              fail();
+              return;
+            }
+          } catch {
+            fail();
+            return;
+          }
           console.log(`CPU Worker: Found work (${workerwork.data}) for ${hash} after ${(Date.now() - start) / 1000} seconds [${workerCount} Workers]`);
           response.resolve(workerwork.data);
           this.terminateCpuWorkers(true);

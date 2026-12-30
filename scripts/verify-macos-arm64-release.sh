@@ -97,7 +97,7 @@ verify_bundle "$app_path"
 binary="$app_path/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app_path/Contents/Info.plist")"
 export NAULT_SMOKE_APP="$app_path/Contents/Resources/app.asar"
 export NAULT_EXPECT_REMOTE_POW=0
-if [[ "${NAULT_MACOS_SIGNED:-0}" = 1 || "${NAULT_MACOS_REMOTE_POW:-0}" = 1 ]]; then
+if [[ "${NAULT_MACOS_REMOTE_POW:-0}" = 1 || "${NAULT_WINDOWS_REMOTE_POW:-0}" = 1 ]]; then
   export NAULT_EXPECT_REMOTE_POW=1
 fi
 ELECTRON_RUN_AS_NODE=1 "$binary" -e '
@@ -106,13 +106,9 @@ ELECTRON_RUN_AS_NODE=1 "$binary" -e '
   for (const f of ["dist/index.html", "desktop-app/dist/desktop-app.js", "desktop-app/dist/preload.js", "desktop-app/dist/lib/wallet-permissions.js", "desktop-app/dist/lib/web-hid.js"]) {
     if (!fs.existsSync(p.join(app, f))) throw Error("Missing " + f);
   }
-  const html = fs.readFileSync(p.join(app, "dist/index.html"), "utf8");
-  if (process.env.NAULT_EXPECT_REMOTE_POW === "1") {
-    if (!/name="nault-pow-mode"\s+content="remote-only"/.test(html) || html.includes("assets/lib/pow/")) throw Error("Remote-only PoW index required");
-    for (const asset of ["dist/assets/lib/pow", "dist/assets/lib/cpupow.js", "dist/pow.wasm"]) {
-      if (fs.existsSync(p.join(app, asset))) throw Error("Unexpected local PoW asset: " + asset);
-    }
-  }
+  const verifier = require(p.resolve("scripts/check-remote-pow-build.cjs"));
+  const verify = process.env.NAULT_EXPECT_REMOTE_POW === "1" ? verifier.verifyRemotePowBuild : verifier.verifyLocalPowBuild;
+  verify(p.join(app, "dist"));
   const manifest = JSON.parse(fs.readFileSync(p.join(app, "package.json"), "utf8"));
   if (manifest.name !== "nault") throw Error("Expected release app identity");
   const req = require("module").createRequire(p.join(app, "package.json"));

@@ -80,22 +80,22 @@ jobs:
             dist/legal/SBOM.cdx.json
             dist/legal/license-review.json
             dist/3rdpartylicenses.txt
-      - name: Verify Windows remote-only PoW renderer
+      - name: Verify Windows local-capable PoW renderer
         if: runner.os == 'Windows'
-        run: node scripts/check-remote-pow-build.cjs dist
+        run: node scripts/check-remote-pow-build.cjs dist --local
       - name: Test Electron QR scanner with a virtual camera
         if: runner.os == 'Linux' && github.event_name == 'pull_request'
         run: xvfb-run -a node scripts/test-desktop-camera.cjs
       - name: Package without publishing
         run: npm run desktop:local
-      - name: Verify packaged Windows remote-only PoW assets
+      - name: Verify packaged Windows local-capable PoW assets
         if: runner.os == 'Windows'
         env:
           # Electron rejects the job's legacy OpenSSL flag in NODE_OPTIONS.
           # Keep it for the build tools, not for Electron's ASAR inspection.
           NODE_OPTIONS: ''
           ELECTRON_RUN_AS_NODE: '1'
-        run: node node_modules/electron/cli.js scripts/check-remote-pow-build.cjs desktop-app/build/win-unpacked/resources/app.asar/dist
+        run: node node_modules/electron/cli.js scripts/check-remote-pow-build.cjs desktop-app/build/win-unpacked/resources/app.asar/dist --local
       - name: Verify packaged Windows legal notices
         if: runner.os == 'Windows'
         shell: pwsh
@@ -223,7 +223,6 @@ jobs:
         if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         env:
           CSC_FOR_PULL_REQUEST: 'true'
-          NAULT_MACOS_REMOTE_POW: '1'
         run: npm run desktop:macos:arm64 -- --no-launch
       - name: Build and verify signed ARM64 candidate (not for distribution)
         if: startsWith(github.ref, 'refs/tags/v')

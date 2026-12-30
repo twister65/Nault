@@ -96,3 +96,27 @@ Karma FileList also requires legacy Glob.statCache entries for each matched
 filename. The adapter now reads actual filesystem metadata with statSync;
 no synthetic timestamps are used. A direct Karma FileList integration test
 checks preprocessing, exclusions and modification times.
+
+## tar and minimatch follow-up (2026-12-30)
+
+Dependabot #336 reports unsafe symlink extraction in tar 8.0.0–8.1.8
+on Linux and macOS. The automatic update is blocked by the previous tar
+pin and electron-builder's dependency graph. Pin tar 8.2.3 (above both
+8.1.9 and Dependabot's recommended 8.2.2 update path). Preserve the
+Electron 45.8.2, electron-builder 26.18.0 and node-gyp 13.2.0 resolutions.
+
+GHSA-p9q2-3w37-w9wr reports denial of service in minimatch 11.0.0–11.0.24.
+Pin 11.0.31 for all six existing modern consumers; the new dependency
+ranges require brace-expansion 5.1.6 and @isaacs/nonrecursive-glob-match
+1.1.14. Keep legacy minimatch 3.1.5 and 5.1.9 unchanged. The v2 lockfile
+is regenerated with npm 12.2.3, retaining all unrelated resolutions.
+
+Validate npm ci, actual consumer tar file/stream extraction and glob APIs,
+legacy ASAR compatibility, targeted audit (including tar and brace-expansion),
+Angular regression, and Windows/Linux packaging before merge. Physical
+macOS ARM64 packaging remains part of the v2.0.0 release validation.
+No vulnerability is dismissed or suppressed; this is a build-tool update,
+not a release, deployment or Docker Hub publication.
+
+References: https://github.com/twister65/Nault/security/dependabot/336
+and https://github.com/advisories/GHSA-p9q2-3w37-w9wr.

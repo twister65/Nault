@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import * as blake from 'blakejs';
 import {BigNumber} from 'bignumber.js';
-import * as nanocurrency from 'nanocurrency';
+import { tools as nanoTools } from 'nanocurrency-web';
+import { isFixedHex, validateNanoWork } from './nano-work';
 import { pbkdf2Sync } from 'pbkdf2';
 
 // The Nano signing implementation is provided by the existing browser script.
@@ -67,6 +68,9 @@ export class UtilService {
   };
   account = {
     generateAccountSecretKeyBytes: generateAccountSecretKeyBytes,
+    deriveSecretKey: deriveSecretKey,
+    derivePublicKey: derivePublicKey,
+    deriveAddress: deriveAddress,
     generateAccountKeyPair: generateAccountKeyPair,
     getPublicAccountID: getPublicAccountID,
     generateSeedBytes: generateSeedBytes,
@@ -85,6 +89,8 @@ export class UtilService {
     rawToKnano: rawToKnano,
     rawToNano: rawToNano,
     hashStateBlock: hashStateBlock,
+    hashStateBlockHex: hashStateBlockHex,
+    prepareSweepBlock: prepareSweepBlock,
     isValidSeed: isValidSeed,
     isValidHash: isValidHash,
     isValidIndex: isValidIndex,
@@ -300,6 +306,21 @@ function generateAccountSecretKeyBytes(seedBytes: Uint8Array, accountIndex: numb
   return newKey;
 }
 
+function deriveSecretKey(seed: string, index: number): string {
+  if (!isValidSeed(seed) || !isValidIndex(index)) throw new Error('Invalid seed or account index');
+  return uint8ToHex(generateAccountSecretKeyBytes(hexToUint8(seed), index));
+}
+
+function derivePublicKey(privateKey: string): string {
+  if (!isValidSeed(privateKey)) throw new Error('Invalid private key');
+  return uint8ToHex(generateAccountKeyPair(hexToUint8(privateKey)).publicKey);
+}
+
+function deriveAddress(publicKey: string): string {
+  if (!isValidHash(publicKey)) throw new Error('Invalid public key');
+  return getPublicAccountID(hexToUint8(publicKey));
+}
+
 function getAccountChecksum(pubkey: Uint8Array): Uint8Array {
   const context = blake.blake2bInit(5);
   blake.blake2bUpdate(context, pubkey);
@@ -321,7 +342,7 @@ function getPublicAccountID(accountPublicKeyBytes: Uint8Array, prefix = 'nano'):
 }
 
 function isValidAccount(account: string): boolean {
-  return nanocurrency.checkAddress(account);
+  return typeof account === 'string' && (account.length === 64 || account.length === 65) && nanoTools.validateAddress(account);
 }
 
 // Check if a string is a numeric and larger than 0 but less than nano supply
@@ -329,7 +350,7 @@ function isValidNanoAmount(val: string) {
   // numerics and last character is not a dot and number of dots is 0 or 1
   const isnum = /^-?\d*\.?\d*$/.test(val);
   if (isnum && String(val).slice(-1) !== '.') {
-    if (val !== '' && mnanoToRaw(val).gte(1) && nanocurrency.checkAmount(mnanoToRaw(val).toString(10))) {
+    if (val !== '' && mnanoToRaw(val).gte(1) && isValidAmount(mnanoToRaw(val).toFixed())) {
       return true;
     } else {
       return false;
@@ -341,7 +362,7 @@ function isValidNanoAmount(val: string) {
 
 // Check if valid raw amount
 function isValidAmount(val: string) {
-  return nanocurrency.checkAmount(val);
+  return typeof val === 'string' && val.length <= 39 && /^(0|[1-9][0-9]*)$/.test(val) && !/[^0-9]/.test(val) && BigInt(val) <= (1n << 128n) - 1n;
 }
 
 function getAccountPublicKey(account: string): string {
@@ -399,27 +420,27 @@ function rawToNano(value: NumericValue): BigNumber {
  * Nano functions
  */
 function isValidSeed(val: string) {
-  return nanocurrency.checkSeed(val);
+  return isFixedHex(val, 64);
 }
 
 function isValidHash(val: string) {
-  return nanocurrency.checkHash(val);
+  return isFixedHex(val, 64);
 }
 
 function isValidIndex(val: number) {
-  return nanocurrency.checkIndex(val);
+  return Number.isInteger(val) && val >= 0 && val <= 0xffffffff;
 }
 
 function isValidSignature(val: string) {
-  return nanocurrency.checkSignature(val);
+  return isFixedHex(val, 128);
 }
 
 function isValidWork(val: string) {
-  return nanocurrency.checkWork(val);
+  return isFixedHex(val, 16);
 }
 
 function validateWork(blockHash: string, threshold: string, work: string) {
-  return nanocurrency.validateWork({blockHash: blockHash, threshold: threshold, work: work});
+  return validateNanoWork(blockHash, threshold, work);
 }
 
 // Only these five fields participate in the Nano state-block hash.
@@ -439,6 +460,33 @@ function hashStateBlock(block: Pick<StateBlock, 'account' | 'previous' | 'repres
   blake.blake2bUpdate(context, hexToUint8(balancePadded));
   blake.blake2bUpdate(context, hexToUint8(block.link));
   return blake.blake2bFinal(context);
+}
+
+// Validate untrusted fields before serializing a state block for offline signing.
+function hashStateBlockHex(block: Pick<StateBlock, 'account' | 'previous' | 'representative' | 'balance' | 'link'>): string {
+  if (!isValidAccount(block.account) || !isValidAccount(block.representative) ||
+      !isValidHash(block.previous) || !isValidHash(block.link) || !isValidAmount(block.balance)) {
+    throw new Error('Invalid state block');
+  }
+  return uint8ToHex(hashStateBlock(block));
+}
+
+// Construct a checked state block for the existing NanoBlockService signing path.
+function prepareSweepBlock(privateKey: string, balance: string, previous: string | null, representative: string, link: string, work: string) {
+  if (!isValidSeed(privateKey) || !isValidWork(work)) throw new Error('Invalid sweep key or work');
+  const keyPair = {...generateAccountKeyPair(hexToUint8(privateKey)), expanded: false};
+  const block: StateBlock & {type: 'state'; link_as_account: string} = {
+    type: 'state',
+    account: deriveAddress(uint8ToHex(keyPair.publicKey)),
+    previous: previous ?? '0'.repeat(64),
+    representative,
+    balance,
+    link,
+    link_as_account: deriveAddress(link),
+    signature: '',
+    work,
+  };
+  return {hash: hashStateBlockHex(block), block, keyPair};
 }
 
 // Determine new difficulty from base difficulty (hexadecimal string) and a multiplier (float). Returns hex string
@@ -541,6 +589,9 @@ const util = {
   },
   account: {
     generateAccountSecretKeyBytes: generateAccountSecretKeyBytes,
+    deriveSecretKey: deriveSecretKey,
+    derivePublicKey: derivePublicKey,
+    deriveAddress: deriveAddress,
     generateAccountKeyPair: generateAccountKeyPair,
     getPublicAccountID: getPublicAccountID,
     generateSeedBytes: generateSeedBytes,
@@ -549,7 +600,7 @@ const util = {
     setPrefix: setPrefix,
     isValidAccount: isValidAccount,
     isValidNanoAmount: isValidNanoAmount,
-    isValidAmount: isValidNanoAmount,
+    isValidAmount: isValidAmount,
   },
   nano: {
     mnanoToRaw: mnanoToRaw,
@@ -559,6 +610,8 @@ const util = {
     rawToKnano: rawToKnano,
     rawToNano: rawToNano,
     hashStateBlock: hashStateBlock,
+    hashStateBlockHex: hashStateBlockHex,
+    prepareSweepBlock: prepareSweepBlock,
     isValidSeed: isValidSeed,
     isValidHash: isValidHash,
     isValidIndex: isValidIndex,
