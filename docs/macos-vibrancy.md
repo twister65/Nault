@@ -73,7 +73,13 @@ hardware result showed a uniform background although the CSS veil was zero.
 Electron's native behind-window material depends on available background content;
 reapplying it on native fullscreen transitions does not guarantee a wallpaper blur.
 
-The normal macOS fullscreen command remains available. A separate **Vibrancy**
+The normal macOS fullscreen command remains available. On macOS 27 and later,
+hide Electron's duplicate standard entry while retaining its Control+Command+F
+accelerator; the operating system supplies the visible Globe+F command.
+On older or unknown macOS versions the explicit Electron entry remains.
+Verify on hardware that the View menu has one standard fullscreen entry plus
+the Vibrancy fullscreen entry (Command+Shift+F), including after changing
+the app language. A separate **Vibrancy**
 fullscreen command in View (Command+Shift+F) uses Electron's simple fullscreen
 mode, keeping the window on the current desktop and auto-hiding the menu bar
 and Dock. Invoke it from windowed mode, then invoke it again to return.

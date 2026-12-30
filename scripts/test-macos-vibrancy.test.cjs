@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { allowsMacVibrancy, macVibrancyWindowOptions } = require('../desktop-app/src/lib/macos-vibrancy.ts');
+const { allowsMacVibrancy, macVibrancyWindowOptions, showElectronFullscreenMenuItem } = require('../desktop-app/src/lib/macos-vibrancy.ts');
 
 test('macOS material is enabled only with both accessibility settings off', () => {
   assert.equal(allowsMacVibrancy('darwin', false, false), true);
@@ -72,9 +72,21 @@ test('macOS Vibrancy fullscreen is opt-in and does not replace native fullscreen
   const source = fs.readFileSync(path.join(__dirname, '../desktop-app/src/desktop-app.ts'), 'utf8');
   assert.match(source, /win\.setSimpleFullScreen\(!win\.isSimpleFullScreen\(\)\)/);
   assert.match(source, /fullscreen: win\.isFullScreen\(\) \|\| win\.isSimpleFullScreen\(\)/);
-  assert.match(source, /\{role: 'togglefullscreen', label: t\.toggleFullScreen\}/);
+  assert.match(source, /role: 'togglefullscreen', label: t\.toggleFullScreen,\s+visible: showElectronFullscreenMenuItem\(process\.platform, process\.getSystemVersion\(\)\),[\s\S]*?acceleratorWorksWhenHidden: true/);
   assert.match(source, /click: toggleMacVibrantFullscreen/);
   assert.match(source, /trackedWindow\.isFullScreen\(\) \|\| trackedWindow\.isSimpleFullScreen\(\)/);
+});
+
+test('hide the redundant Electron fullscreen item only on affected macOS versions', () => {
+  for (const version of ['27', '27.0', '27.3.1', '28.0']) {
+    assert.equal(showElectronFullscreenMenuItem('darwin', version), false);
+  }
+  for (const version of ['26.9.1', '15.7', '14.8', 'unknown', '']) {
+    assert.equal(showElectronFullscreenMenuItem('darwin', version), true);
+  }
+  for (const platform of ['linux', 'win32', 'freebsd']) {
+    assert.equal(showElectronFullscreenMenuItem(platform, '27.3.1'), true);
+  }
 });
 
 test('fullscreen remains native-menu-only and appearance IPC is validated', () => {

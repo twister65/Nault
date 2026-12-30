@@ -1,7 +1,7 @@
 import { runDeviceUnlock } from './device-unlock';
 import { macAboutDocument, macAboutWindowOptions } from './lib/macos-about';
 import { DesktopAppearance, resolveDesktopAppearance, validDesktopAppearance } from './lib/desktop-appearance';
-import { allowsMacVibrancy, macVibrancyWindowOptions } from './lib/macos-vibrancy';
+import { allowsMacVibrancy, macVibrancyWindowOptions, showElectronFullscreenMenuItem } from './lib/macos-vibrancy';
 import 'core-js/stable';
 
 import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent, nativeTheme, systemPreferences, nativeImage } from 'electron';
@@ -778,7 +778,12 @@ function getApplicationMenu() {
         {role: 'zoomin', label: t.zoomIn},
         {role: 'zoomout', label: t.zoomOut},
         {type: 'separator'},
-        {role: 'togglefullscreen', label: t.toggleFullScreen}
+        {
+          role: 'togglefullscreen', label: t.toggleFullScreen,
+          visible: showElectronFullscreenMenuItem(process.platform, process.getSystemVersion()),
+          // Keep the legacy shortcut working while macOS presents Globe+F.
+          acceleratorWorksWhenHidden: true
+        }
       ]
     },
     {

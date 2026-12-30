@@ -25,3 +25,15 @@ export function macVibrancyWindowOptions(platform: string) {
     backgroundColor: '#19191B'
   } : {};
 }
+
+/**
+ * macOS 27 exposes its own visible Full Screen command (Globe+F) in View
+ * alongside Electron's togglefullscreen role (Control+Command+F).
+ * Hide the redundant role on affected systems, retaining its accelerator.
+ * Keep the existing explicit command on older/unknown macOS and other OSes.
+ */
+export function showElectronFullscreenMenuItem(platform: string, systemVersion: string): boolean {
+  if (platform !== 'darwin') return true;
+  const major = /^(\d+)(?:\.|$)/.exec(systemVersion);
+  return !major || Number(major[1]) < 27;
+}

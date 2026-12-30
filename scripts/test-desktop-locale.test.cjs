@@ -213,7 +213,7 @@ test('all Electron role commands have explicit labels for all 14 languages while
   );
   const menuSource = electronSource.split('function getApplicationMenu() {')[1]
     .split('function loadExternal(')[0];
-  const roleEntries = [...menuSource.matchAll(/\{role: '([a-z]+)'(?:, label: t\.([a-zA-Z]+))?\}/g)];
+  const roleEntries = [...menuSource.matchAll(/\{\s*role: '([a-z]+)'(?:, label: t\.([a-zA-Z]+))?(?:\}|,\s+visible:)/g)];
   // About is intentionally a custom floating panel, not Electron's opaque
   // native About role. Keep strict coverage of the remaining native commands.
   assert.deepEqual(roleEntries.map(entry => entry[1]), [
