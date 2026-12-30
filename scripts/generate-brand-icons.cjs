@@ -59,6 +59,8 @@ for (const size of [192, 512]) {
   fs.copyFileSync(path.join(root, legacy), dest('src/assets/favicon/nault-twister-v2-' + size + 'x' + size + '.png'));
 }
 png('src/assets/favicon/apple-touch-icon.png', 180);
+fs.copyFileSync(path.join(root, 'src/assets/favicon/apple-touch-icon.png'),
+  dest('src/assets/favicon/nault-twister-v2-180x180.png'));
 png('src/assets/favicon/mstile-150x150.png', 150);
 magick(transparent, '-strip', '-define', 'icon:auto-resize=256,128,64,48,32,16', dest('src/assets/favicon/favicon.ico'));
 png('desktop-app/assets/icon.png', 1024);

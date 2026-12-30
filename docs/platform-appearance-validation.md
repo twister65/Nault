@@ -61,8 +61,8 @@ separate copy of the notices.
 
 The maintainer observed after #201 that Ubuntu Chrome kept the old icon until
 reinstallation and Android retained the prior Home Screen icon after update.
-The versioned 192/512 PNG resource names are an experiment to avoid reusing
-the old URL; existing names remain available. No change to the manifest URL,
+The versioned 180 (Apple touch icon), 192 and 512 PNG resource names
+are an experiment to avoid reusing the old URL; existing names remain available. No change to the manifest URL,
 start URL, scope, implicit ID, short name, storage or subscription.
 Browser/launcher policies control whether and when installed icons refresh.
 The application cannot guarantee or force an OS icon refresh.
@@ -78,7 +78,8 @@ to update an icon. If it stays stale, document it as such, do not claim a pass.
 | Ubuntu / Chromium PWA | In-place icon refresh, data and push intact | Pending |
 | Android phone and tablet / Chromium PWA | In-place icon refresh, touch/navigation, data and push intact | Pending |
 | ChromeOS and Windows PWA | In-place icon refresh and data continuity | Pending |
-| iOS/iPadOS and macOS PWA | Existing appearance, icon, data and push regression | Pending |
+| iOS PWA | Maintainer appearance and functional checks | Passed; installed Home Screen icon remains stale |
+| iPadOS and macOS PWA | Existing appearance, icon, data and push regression | Pending |
 | Linux Electron DEB/RPM/Pacman/AppImage | In-place upgrade, launchers, light/dark, window controls, Ledger, QR | Pending |
 | Windows 10/11 Electron NSIS | In-place upgrade, pinned shortcut, light/dark, accessibility, Ledger, QR | Pending |
 | macOS ARM64 Electron | Existing Vibrancy and native controls regression | Pending |
