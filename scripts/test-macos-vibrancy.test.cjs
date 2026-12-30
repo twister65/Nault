@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { allowsMacVibrancy, macVibrancyWindowOptions, nativeFullscreenAccelerator, exitVibrancyFullscreen } = require('../desktop-app/src/lib/macos-vibrancy.ts');
+const { allowsMacVibrancy, macVibrancyWindowOptions, applyMacVibrancyAppearance, nativeFullscreenAccelerator, exitVibrancyFullscreen } = require('../desktop-app/src/lib/macos-vibrancy.ts');
 
 test('macOS material is enabled only with both accessibility settings off', () => {
   assert.equal(allowsMacVibrancy('darwin', false, false), true);
@@ -28,6 +28,28 @@ test('native macOS compositor is initialized with vibrancy and an opaque bootstr
   assert.equal('transparent' in macVibrancyWindowOptions('darwin'), false);
   for (const platform of ['linux', 'win32', 'freebsd', 'web']) {
     assert.deepEqual(macVibrancyWindowOptions(platform), {});
+  }
+});
+
+test('opaque appearance preserves the native view for wallet and About, including startup and accessibility changes', () => {
+  for (const material of ['menu', 'popover']) {
+    const calls = [];
+    const win = {
+      setVibrancy: value => calls.push(['vibrancy', value]),
+      setBackgroundColor: value => calls.push(['background', value]),
+    };
+    applyMacVibrancyAppearance(win, material, false, true);
+    applyMacVibrancyAppearance(win, material, true, true);
+    applyMacVibrancyAppearance(win, material, false, false);
+    applyMacVibrancyAppearance(win, material, false, true);
+    applyMacVibrancyAppearance(win, material, true, false);
+    assert.deepEqual(calls, [
+      ['background', '#19191B'],
+      ['vibrancy', material], ['background', '#00000000'],
+      ['background', '#ffffff'],
+      ['background', '#19191B'],
+      ['vibrancy', material], ['background', '#00000000'],
+    ]);
   }
 });
 
@@ -125,7 +147,14 @@ test('fullscreen remains native-menu-only and appearance IPC is validated', () =
   assert.match(preload, /appearance: process.isMainFrame/);
   assert.match(main, /click: toggleMacVibrantFullscreen,\s+enabled: desktopAppearance === 'vibrancy'/);
   assert.match(main, /exitVibrancyFullscreen\(process\.platform, value, mainWindow\)/);
-  assert.match(main, /changed && process\.platform === 'darwin'\) \{\s+Menu\.setApplicationMenu/);
+  assert.match(main, /Menu\.getApplicationMenu\(\)\?\.getMenuItemById\('mac-vibrancy-fullscreen'\)/);
+  assert.match(main, /if \(item\) item.enabled = value === 'vibrancy'/);
+  assert.match(main, /id: 'mac-vibrancy-fullscreen'/);
+  const appearanceHandler = main.split("ipcMain.handle('app-appearance-set'")[1].split('});')[0];
+  assert.doesNotMatch(appearanceHandler, /Menu\.setApplicationMenu/);
+  assert.doesNotMatch(main, /\.setVibrancy\(null\)/);
+  assert.match(main, /applyMacVibrancyAppearance\(win, 'menu', enabled, dark\)/);
+  assert.match(main, /applyMacVibrancyAppearance\(win, 'popover', macVibrancyEnabled\(\), nativeTheme.shouldUseDarkColors\)/);
 });
 
 const { platformAppearanceProfile, validDesktopAppearance, resolveDesktopAppearance } = require('../desktop-app/src/lib/desktop-appearance.ts');

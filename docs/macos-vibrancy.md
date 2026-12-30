@@ -108,8 +108,16 @@ transparency and increased contrast still take precedence.
 Display Settings offers Electron (opaque) or Vibrancy (native material,
 default). The native process persists the selected profile locally, validates
 platform eligibility and updates the main and About windows. The macOS titlebar
-and standard native menu remain available for both profiles. Switching profiles
-must be tested on a real Mac, including restoration after quitting.
+and standard native menu should remain available for both profiles.
+On macOS 27.3.1 the maintainer reported that menu clicks stopped opening native
+menus after changing to Electron, even after rebuilding the application menu.
+Electron 45.8.2 removes an AppKit NativeViewHost when calling setVibrancy(null).
+Avoid that view-hierarchy change: retain the material behind the fully opaque
+BrowserWindow/Chromium background whenever Electron or accessibility requires
+opacity, and remove the renderer's transparent shell class. Update the existing
+Vibrancy menu item's enabled state without replacing the application menu.
+This is a candidate fix, not a confirmed hardware result. Test switching both
+ways, including restoration after quitting and the About panel.
 
 ## Validation before merge
 

@@ -1,7 +1,7 @@
 import { runDeviceUnlock } from './device-unlock';
 import { macAboutDocument, macAboutWindowOptions } from './lib/macos-about';
 import { DesktopAppearance, resolveDesktopAppearance, validDesktopAppearance } from './lib/desktop-appearance';
-import { allowsMacVibrancy, macVibrancyWindowOptions, nativeFullscreenAccelerator, exitVibrancyFullscreen } from './lib/macos-vibrancy';
+import { allowsMacVibrancy, macVibrancyWindowOptions, applyMacVibrancyAppearance, nativeFullscreenAccelerator, exitVibrancyFullscreen } from './lib/macos-vibrancy';
 import 'core-js/stable';
 
 import { app, net, BrowserWindow, shell, Menu, screen, dialog, ipcMain, IpcMainEvent, IpcMainInvokeEvent, nativeTheme, systemPreferences, nativeImage } from 'electron';
@@ -372,7 +372,9 @@ ipcMain.handle('app-appearance-set', (event, value: unknown) => {
   refreshMacWalletAppearance?.();
   refreshMacAboutAppearance?.();
   if (changed && process.platform === 'darwin') {
-    Menu.setApplicationMenu(Menu.buildFromTemplate(getApplicationMenu()));
+    // Update the existing native menu item without replacing NSApp's menu.
+    const item = Menu.getApplicationMenu()?.getMenuItemById('mac-vibrancy-fullscreen');
+    if (item) item.enabled = value === 'vibrancy';
   }
   return true;
 });
@@ -411,13 +413,7 @@ function showMacAboutWindow(): void {
   // then apply the fail-closed system accessibility policy before first paint.
   const refresh = () => {
     if (win.isDestroyed()) return;
-    if (macVibrancyEnabled()) {
-      win.setVibrancy('popover');
-      win.setBackgroundColor('#00000000');
-    } else {
-      win.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#19191B' : '#ffffff');
-      win.setVibrancy(null);
-    }
+    applyMacVibrancyAppearance(win, 'popover', macVibrancyEnabled(), nativeTheme.shouldUseDarkColors);
   };
   refreshMacAboutAppearance = refresh;
   nativeTheme.on('updated', refresh);
@@ -484,14 +480,7 @@ function configureMacAppearance(win: BrowserWindow): void {
     const enabled = macVibrancyEnabled();
     const dark = nativeTheme.shouldUseDarkColors;
     if (previous !== enabled || previousDark !== dark) {
-      if (enabled) {
-        win.setVibrancy('menu');
-        win.setBackgroundColor('#00000000');
-      } else {
-        // Cover the native layer before removing it, including on startup.
-        win.setBackgroundColor(nativeTheme.shouldUseDarkColors ? '#19191B' : '#ffffff');
-        win.setVibrancy(null);
-      }
+      applyMacVibrancyAppearance(win, 'menu', enabled, dark);
       previous = enabled;
       previousDark = dark;
       log.info('[macOS Vibrancy] Material ' + (enabled ? 'enabled' : 'disabled'));
@@ -866,7 +855,8 @@ function getApplicationMenu() {
       label: `${t.toggleFullScreen} · Vibrancy`,
       accelerator: 'Command+Shift+F',
       click: toggleMacVibrantFullscreen,
-      enabled: desktopAppearance === 'vibrancy'
+      enabled: desktopAppearance === 'vibrancy',
+      id: 'mac-vibrancy-fullscreen'
     });
 
     // Edit menu

@@ -27,6 +27,26 @@ export function macVibrancyWindowOptions(platform: string) {
 }
 
 /**
+ * Retain the NSVisualEffectView installed at window creation. In Electron
+ * 45.8.2, setVibrancy(null) removes its NativeViewHost from the AppKit view
+ * hierarchy; on the tested macOS build the application menu stopped opening
+ * after selecting the opaque profile. Cover the material with an opaque
+ * BrowserWindow background instead (also sets Chromium's page base color).
+ * The renderer independently removes its transparent shell class.
+ */
+export function applyMacVibrancyAppearance(
+  win: { setVibrancy(material: 'menu' | 'popover'): void; setBackgroundColor(color: string): void },
+  material: 'menu' | 'popover', enabled: boolean, dark: boolean
+): void {
+  if (enabled) {
+    win.setVibrancy(material);
+    win.setBackgroundColor('#00000000');
+  } else {
+    win.setBackgroundColor(dark ? '#19191B' : '#ffffff');
+  }
+}
+
+/**
  * Keep the native role visible. macOS 27 can show both its Globe+F command
  * and Electron's Control+Command+F equivalent. An explicit empty accelerator
  * suppresses Electron's role-default shortcut without hiding the native role.
