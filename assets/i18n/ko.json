@@ -313,6 +313,8 @@
     "default-representative-is-not-a-valid-account": "기본 대표자는 유효한 계정이 아닙니다.",
     "delete-all-data": "모든 데이터 삭제",
     "delete-wallet-data": "지갑 데이터 삭제",
+    "appearance-theme": "테마",
+    "appearance-failed": "테마를 변경할 수 없습니다. 다시 시도해 주세요.",
     "display-settings": "디스플레이 설정",
     "fiat-currency": "법정화폐",
     "for-example-using-basic-auth": "기본 인증을 사용하는 예: 기본 xyz",
@@ -578,8 +580,9 @@
     "a-secure-open-source-wallet-for-nano": "nano를 위한 안전한 오픈소스 지갑",
     "advanced-security-features": {
       "1": "Ledger Nano S / Nano X 하드웨어 지갑 지원",
-      "2": "자금에 액세스하고 이체하려면 여러 개의 개인 키가 필요한 다중 서명 주소를 생성하는 기능",
-      "3": "원격으로 거래에 서명하는 기능을 통해 비밀 키가 오프라인 장치 밖으로 나가는 것을 허용하지 않고 안전하게 거래를 수행할 수 있습니다.",
+      "2": "기기 인증(Touch ID, 지문, 얼굴 인식 또는 PIN, 지원되는 경우)을 통한 선택적 소프트웨어 지갑 잠금 해제.",
+      "3": "이 기능을 활성화하면 비밀번호는 로컬 보안 저장소에 암호화(AES-256-GCM)된 형태로 저장되며 평문으로 저장되지 않습니다. 기존 비밀번호도 계속 사용할 수 있습니다.",
+      "4": "예정: Ledger 사용 여부와 관계없이 설정된 지갑을 열 때 인증을 필수로 적용합니다.",
       "nault-includes": "Nault에는 보안 강화를 위한 여러 옵션이 포함되어 있습니다.",
       "title": "고급 보안 기능"
     },
