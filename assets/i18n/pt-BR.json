@@ -74,17 +74,17 @@
     "macos-help": "O Nault salva uma cópia criptografada da sua senha neste Mac. O Secure Enclave protege a chave privada necessária para descriptografá-la. O Touch ID autoriza o uso dessa chave. Guarde sua senha e sua frase de recuperação em um local seguro.",
     "macos-vault-help": "O Nault salva uma cópia criptografada da senha do cofre neste Mac. O Touch ID autoriza o uso da chave privada do Secure Enclave para descriptografá-la. Guarde a senha do cofre e as chaves de API em um local seguro.",
     "macos-vault-warning": "Por padrão, a senha do cofre não é armazenada. Se o desbloqueio do dispositivo estiver ativado, apenas uma cópia local criptografada por Secure Enclave será salva. Desbloqueie após cada reinicialização usando a senha ou o dispositivo. A criptografia não protege contra scripts maliciosos ou extensões de navegador enquanto o cofre está aberto.",
-    "title": "Desbloqueie com segurança do dispositivo",
+    "title": "Chave de acesso",
     "help": "Desbloqueio rápido opcional usando verificação biométrica ou de bloqueio de tela do seu dispositivo. Nault criptografa uma cópia local da senha existente usando uma chave PRF WebAuthn. Essa configuração é específica para a origem do aplicativo e a credencial do dispositivo. Mantenha sua senha e sementes de recuperação: o desbloqueio do dispositivo não é um backup e alguns dispositivos permitem um PIN do sistema em vez de biometria.",
-    "enable": "Habilitar desbloqueio do dispositivo",
+    "enable": "Ativar chave de acesso",
     "enrollment-hint": "Para ativar o desbloqueio com segurança, talvez seja necessário confirmar a biometria ou digitar o PIN mais de uma vez.",
     "enable-after-password": "Habilite o desbloqueio do dispositivo após a verificação da senha — Para ativar o desbloqueio com segurança, talvez seja necessário confirmar a biometria ou digitar o PIN mais de uma vez.",
     "unlock-first": "Primeiro desbloqueie esta carteira com sua senha.",
-    "disable": "Desativar desbloqueio do dispositivo",
-    "use": "Desbloquear com dispositivo",
-    "enabled": "Desbloqueio de dispositivo habilitado para estes dados criptografados.",
-    "disabled": "Desbloqueio do dispositivo desativado nesta instalação do aplicativo.",
-    "failed": "Desbloqueio do dispositivo indisponível, cancelado ou expirado. Use a senha normal."
+    "disable": "Desativar chave de acesso",
+    "use": "Usar chave de acesso",
+    "enabled": "Chave de acesso ativada.",
+    "disabled": "Chave de acesso desativada.",
+    "failed": "Chave de acesso indisponível ou cancelada. Use a senha."
   },
   "about-nault": {
     "legal-notices": "Privacidade e informações legais",
@@ -576,13 +576,20 @@
     "before-continuing-make-sure-you-have-saved-the-nano-seed": "Antes de continuar, certifique-se de ter salvo a semente de recuperação secreta e/ou mnemônico de sua carteira atual.",
     "you-will-not-be-able-to-recover-the-funds-without-a-backup": "VOCÊ NÃO PODERÁ RECUPERAR OS FUNDOS sem um backup da sua carteira atualmente configurada."
   },
+  "startup-auth": {
+    "ledger-enroll": "Criar senha do Nault",
+    "ledger-password": "Senha local do Nault",
+    "ledger-help": "Esta senha protege o acesso ao Nault. O PIN do Ledger é digitado apenas no próprio Ledger. Guarde a senha em segurança."
+  },
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "Uma carteira segura de código aberto para nano",
     "advanced-security-features": {
       "1": "Suporte para carteiras de hardware Ledger Nano S / Nano X",
       "2": "Desbloqueio opcional da carteira de software por meio da autenticação do dispositivo (Touch ID, impressão digital, reconhecimento facial ou PIN, quando compatível).",
-      "3": "Quando essa opção é ativada, a senha é armazenada de forma criptografada (AES-256-GCM) em um cofre local, nunca em texto simples. Você pode continuar usando sua senha habitual.",
-      "4": "Planejado: autenticação obrigatória ao abrir uma carteira configurada, com ou sem Ledger.",
+      "3": "A senha é armazenada de forma criptografada (AES-256-GCM) em um cofre local, nunca em texto simples.",
+      "4": "Autenticação obrigatória ao abrir uma carteira configurada, com ou sem Ledger.",
+      "secure-enclave": "macOS (Macs compatíveis): O Secure Enclave protege a chave privada necessária para a descriptografia.",
+      "webauthn-prf": "Aplicativo Web (PWA): WebAuthn PRF deriva a chave de descriptografia após a autenticação segura do usuário, quando compatível com o dispositivo.",
       "nault-includes": "Nault inclui diversas opções para maior segurança:",
       "title": "Recursos avançados de segurança"
     },

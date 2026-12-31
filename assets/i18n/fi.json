@@ -74,17 +74,17 @@
     "macos-help": "Nault tallentaa salatun kopion salasanastasi tähän Maciin. Secure Enclave suojaa salauksen purkuun tarvittavaa yksityistä avainta. Touch ID antaa luvan käyttää sitä. Säilytä salasana ja palautuslause turvassa.",
     "macos-vault-help": "Nault tallentaa salatun kopion holvin salasanasta tähän Maciin. Touch ID sallii Secure Enclaven yksityisen avaimen käytön salauksen purkamiseen. Säilytä holvin salasana ja API-avaimet turvassa.",
     "macos-vault-warning": "Oletuksena varaston salasanaa ei tallenneta. Jos laitteen lukituksen avaus on käytössä, vain Secure Enclave-salattu paikallinen kopio tallennetaan. Avaa lukitus jokaisen uudelleenkäynnistyksen jälkeen salasanalla tai laitteella. Salaus ei suojaa haitallisilta komentosarjoilta tai selainlaajennuksilta varaston ollessa auki.",
-    "title": "Avaa lukitus laitteen suojauksella",
+    "title": "Pääsyavain",
     "help": "Valinnainen pikalukituksen avaaminen käyttämällä laitteesi biometristä tai näytön lukituksen vahvistusta. Nault salaa paikallisen kopion olemassa olevasta salasanasta WebAuthn PRF-avaimella. Tämä asetus koskee tämän sovelluksen alkuperää ja laitteen kirjautumistietoja. Säilytä salasanasi ja palautussiemenesi: laitteen lukituksen avaaminen ei ole varmuuskopio, ja jotkin laitteet sallivat järjestelmän PIN-koodin biometristen tietojen sijaan.",
-    "enable": "Ota laitteen lukituksen poisto käyttöön",
+    "enable": "Ota pääsyavain käyttöön",
     "enrollment-hint": "Turvallisen käyttöönoton aikana saatat joutua vahvistamaan biometrisen tunnistuksen tai antamaan PIN-koodin useammin kuin kerran.",
     "enable-after-password": "Ota laitteen lukituksen poisto käyttöön salasanan vahvistamisen jälkeen — Turvallisen käyttöönoton aikana saatat joutua vahvistamaan biometrisen tunnistuksen tai antamaan PIN-koodin useammin kuin kerran.",
     "unlock-first": "Avaa tämän lompakon lukitus ensin salasanalla.",
-    "disable": "Poista laitteen lukituksen avaus käytöstä",
-    "use": "Avaa lukitus laitteella",
-    "enabled": "Laitteen lukituksen avaus on käytössä näille salatuille tiedoille.",
-    "disabled": "Laitteen lukituksen avaus on poistettu käytöstä tässä sovellusasennuksessa.",
-    "failed": "Laitteen lukituksen avaus ei ole käytettävissä, se on peruutettu tai vanhentunut. Käytä tavallista salasanaa."
+    "disable": "Poista pääsyavain käytöstä",
+    "use": "Käytä pääsyavainta",
+    "enabled": "Pääsyavain käytössä.",
+    "disabled": "Pääsyavain poistettu käytöstä.",
+    "failed": "Pääsyavain ei ole käytettävissä tai toiminto peruutettiin. Käytä salasanaa."
   },
   "about-nault": {
     "legal-notices": "Tietosuoja ja oikeudelliset tiedot",
@@ -576,13 +576,20 @@
     "before-continuing-make-sure-you-have-saved-the-nano-seed": "Ennen kuin jatkat, varmista, että olet tallentanut nykyisen lompakkosi salaisen palautussiemenen ja/tai muistomerkin.",
     "you-will-not-be-able-to-recover-the-funds-without-a-backup": "ET VOI PALAUTTA VAROJIA ilman varmuuskopiota tällä hetkellä määritetystä lompakosta."
   },
+  "startup-auth": {
+    "ledger-enroll": "Luo Nault-salasana",
+    "ledger-password": "Paikallinen Nault-salasana",
+    "ledger-help": "Salasana suojaa pääsyä Naultiin. Ledgerin PIN-koodi syötetään vain Ledger-laitteeseen. Säilytä salasana turvallisesti."
+  },
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "Suojattu avoimen lähdekoodin lompakko nanolle",
     "advanced-security-features": {
       "1": "Tuki Ledger Nano S / Nano X laitteistolompakeille",
       "2": "Ohjelmistolompakon valinnainen lukituksen avaus laitteen tunnistautumisella (Touch ID, sormenjälki, kasvojentunnistus tai PIN-koodi, jos tuettu).",
-      "3": "Kun toiminto on käytössä, salasana tallennetaan paikalliseen holviin salattuna (AES-256-GCM), ei koskaan selväkielisenä. Voit edelleen käyttää tavallista salasanaasi.",
-      "4": "Suunnitteilla: pakollinen tunnistautuminen avattaessa määritetty lompakko, Ledgerin kanssa tai ilman.",
+      "3": "Salasana tallennetaan paikalliseen holviin salattuna (AES-256-GCM), ei koskaan selväkielisenä.",
+      "4": "Pakollinen tunnistautuminen avattaessa määritetty lompakko, Ledgerin kanssa tai ilman.",
+      "secure-enclave": "macOS (yhteensopivat Macit): Secure Enclave suojaa salauksen purkuun tarvittavaa yksityistä avainta.",
+      "webauthn-prf": "Verkkosovellus (PWA): WebAuthn PRF johtaa salauksen purkuavaimen käyttäjän turvallisen tunnistautumisen jälkeen, jos laite tukee sitä.",
       "nault-includes": "Nault sisältää useita vaihtoehtoja turvallisuuden parantamiseksi:",
       "title": "Lisäsuojausominaisuudet"
     },
