@@ -75,14 +75,47 @@ to update an icon. If it stays stale, document it as such, do not claim a pass.
 
 | Platform | Required test | Result |
 | --- | --- | --- |
-| Ubuntu / Chromium PWA | In-place icon refresh, data and push intact | Pending |
-| Android phone and tablet / Chromium PWA | In-place icon refresh, touch/navigation, data and push intact | Pending |
+| Ubuntu / Chromium PWA | In-place icon refresh, data and push intact | Old icon retained until reinstallation (reported after #201); data/push continuity still pending |
+| Android phone and tablet / Chromium PWA | In-place icon refresh, touch/navigation, data and push intact | Name change detected; installed icon remains stale until reinstallation on tested configuration; remaining checks pending |
 | ChromeOS and Windows PWA | In-place icon refresh and data continuity | Pending |
-| iOS PWA | Maintainer appearance and functional checks | Passed; installed Home Screen icon remains stale |
+| iOS PWA | Maintainer appearance and functional checks | Passed as reported; installed Home Screen icon remains stale; new icon visible in fresh-install preview |
 | iPadOS and macOS PWA | Existing appearance, icon, data and push regression | Pending |
 | Linux Electron DEB/RPM/Pacman/AppImage | In-place upgrade, launchers, light/dark, window controls, Ledger, QR | Pending |
 | Windows 10/11 Electron NSIS | In-place upgrade, pinned shortcut, light/dark, accessibility, Ledger, QR | Pending |
 | macOS ARM64 Electron | Existing Vibrancy and native controls regression | Pending |
+
+## Installed identity migration — maintainer report, 31 December 2026
+
+On the Android Chrome test installation, after clearing browsing data and
+reopening the #205 PWA, Chrome displayed its native name-change confirmation
+from Nault to Nault by Twister. Both icons in that dialog were still the old
+Nault artwork, while the page itself showed the new shield/tornado logo.
+The maintainer subsequently confirmed that replacing the installed launcher
+icon required reinstalling the PWA on the tested configuration. On iOS an
+existing Home Screen icon likewise stayed stale, although Safari's new-install
+preview showed the new icon. These are configuration-specific observations,
+not a universal browser requirement or proof of data preservation.
+
+For v2.0.0, treat the stale launcher icon as a documented, non-blocking cosmetic
+limitation. Preserve the existing manifest identity, origin, scope, start URL
+and legacy resource paths. Do not require reinstallation, clearing browsing
+data or resetting service workers as a migration step. Normal in-place updates
+remain the recommended path. If users choose to reinstall for the new icon,
+first verify a secure offline wallet recovery backup and understand that local
+wallet settings and notification subscriptions may be lost and need to be
+restored/reconfigured. Never ask users to disclose their recovery secrets.
+
+Release-note wording: Existing installed PWAs may retain the previous launcher
+icon after updating to Nault by Twister. A fresh installation can show the new
+icon; on tested devices, reinstallation was needed to replace a stale icon.
+This is optional and cosmetic. Do not remove the existing app or browsing data
+solely for the icon unless wallet recovery has been safely verified.
+
+The browsing-data reset test did not establish preservation of wallet data,
+settings, authentication or Web Push subscriptions. Those in-place upgrade
+checks remain outstanding independently of the cosmetic limitation.
+See [Chrome manifest update guidance](https://web.dev/articles/manifest-updates)
+and [Chrome app identity update guidance](https://developer.chrome.com/blog/improvements-to-web-app-updates).
 
 Check representative UI, merchant mode, 360px phone and tablet viewports,
 keyboard focus, reduced transparency/contrast, forced colors, and opaque
