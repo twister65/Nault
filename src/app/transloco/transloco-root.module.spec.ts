@@ -25,7 +25,7 @@ describe('TranslocoHttpLoader', () => {
     });
 
     it('loads all new dictionaries with the same wallet translation keys', async () => {
-        const languages = ['nb', 'da', 'nl', 'fi', 'pt-BR', 'it', 'ja', 'ko', 'zh-CN'];
+        const languages = ['nb', 'da', 'nl', 'fi', 'pt-BR', 'it', 'ja', 'ko', 'zh-Hans'];
         const english = await loader.getTranslation('en');
         const englishKeys = Object.keys(english);
         for (const language of languages) {
@@ -36,8 +36,8 @@ describe('TranslocoHttpLoader', () => {
             expect(dictionary['ui-receive']['merchant-accepted-badge-alt']).toBeTruthy();
         }
         const [simplified, traditional, japanese, korean] = await Promise.all([
-            loader.getTranslation('zh-CN'),
-            loader.getTranslation('zh-HK'),
+            loader.getTranslation('zh-Hans'),
+            loader.getTranslation('zh-Hant'),
             loader.getTranslation('ja'),
             loader.getTranslation('ko')
         ]);

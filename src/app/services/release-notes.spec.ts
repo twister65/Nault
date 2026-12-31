@@ -52,6 +52,16 @@ describe('Release notes', () => {
         expect(localizedReleaseNotes('1.19.9', '__proto__').understood).toBe('Got it');
     });
 
+    it('uses the script-based Chinese release-note catalogs', () => {
+        const simplified = localizedReleaseNotes('1.20.5', 'zh-Hans');
+        const traditional = localizedReleaseNotes('1.20.5', 'zh-Hant');
+        expect(simplified.summary).toBeTruthy();
+        expect(traditional.summary).toBeTruthy();
+        expect(simplified).not.toEqual(traditional);
+        expect(simplified).not.toEqual(localizedReleaseNotes('1.20.5', 'en'));
+        expect(traditional).not.toEqual(localizedReleaseNotes('1.20.5', 'en'));
+    });
+
     it('shows the 1.20.0 localized summary after upgrading from 1.19.11', () => {
         store.setItem(marker, '1.19.11');
         expect(pendingReleaseNotes('1.20.0', settings, store)).toBe('1.20.0');
