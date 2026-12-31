@@ -279,22 +279,23 @@ test('css-what security patch resolves for both Angular CSS consumers',async()=>
   }
 });
 
-test('all glob consumers resolve the patched 14.x release',()=>{
-  assert.equal(pkg.overrides.glob['.'],'14.0.9');
+test('all glob consumers resolve the patched 15.x release',()=>{
+  assert.equal(pkg.overrides.glob['.'],'15.0.20');
   const copies=Object.entries(pk).filter(([key])=>key.endsWith('/glob'));
   assert.ok(copies.length>0);
   for(const [key,entry] of copies){
-    assert.equal(entry.version,'14.0.9',key);
+    assert.equal(entry.version,'15.0.20',key);
     assert.equal(entry.dev,true,key);
     assert.match(entry.integrity,/^sha512-/);
   }
   for(const parent of ['node_modules/@electron/asar']){
-    assert.equal(resolve(parent,'glob')?.entry.version,'14.0.9',parent);
+    assert.equal(resolve(parent,'glob')?.entry.version,'15.0.20',parent);
   }
   assert.equal(resolve('node_modules/glob','minimatch')?.entry.version,'11.0.31');
-  assert.equal(resolve('node_modules/glob','path-scurry')?.entry.version,'3.0.1');
-  assert.equal(resolve('node_modules/glob','minipass')?.entry.version,'7.1.3');
-  assert.equal(lock.dependencies.glob.version,'14.0.9');
+  assert.equal(resolve('node_modules/glob','path-scurry')?.entry.version,'4.1.8');
+  assert.ok(!Object.keys(pk).some(key=>key.endsWith('/minipass')), 'orphan minipass removed');
+  assert.ok(!pk['node_modules/path-scurry/node_modules/lru-cache'], 'orphan path-scurry lru-cache removed');
+  assert.equal(lock.dependencies.glob.version,'15.0.20');
 });
 
 test('glob honors absolute ignore in a literal braced root', {skip: process.platform==='win32'}, async()=>{

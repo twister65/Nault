@@ -1,6 +1,6 @@
 'use strict';
 // Deliberately limited adapter for pinned development consumers of glob 7.
-// All matching is delegated to the patched glob 14 implementation.
+// All matching is delegated to the patched glob 15 implementation.
 const modern = require('glob');
 const fs = require('node:fs');
 const path = require('node:path');
