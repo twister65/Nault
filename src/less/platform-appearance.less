@@ -1,0 +1,96 @@
+// Opaque platform-inspired navigation chrome only. Native window decorations,
+// routed wallet content, account/balance cards, inputs and dialogs stay unchanged.
+// No desktop compositor, system wallpaper or native Mica/Acrylic dependency.
+html.linux-desktop-appearance body.dark-mode {
+  --platform-nav: #25272A;
+  --platform-chrome-text: #F1F3F4;
+  --platform-accent: #9ACBFF;
+  --platform-active: #343D48;
+  --platform-border: #45494D;
+  --platform-radius: 8px;
+}
+html.linux-desktop-appearance body.light-mode {
+  --platform-nav: #F1F2F4;
+  --platform-chrome-text: #20252B;
+  --platform-accent: #175C9C;
+  --platform-active: #DCE8F5;
+  --platform-border: #C6CCD2;
+  --platform-radius: 8px;
+}
+html.windows-desktop-appearance body.dark-mode {
+  --platform-nav: #20252E;
+  --platform-chrome-text: #F0F3FA;
+  --platform-accent: #9DCDFF;
+  --platform-active: #303B50;
+  --platform-border: #3F4A5C;
+  --platform-radius: 6px;
+}
+html.windows-desktop-appearance body.light-mode {
+  --platform-nav: #EAF0F8;
+  --platform-chrome-text: #202D40;
+  --platform-accent: #07599D;
+  --platform-active: #D5E4F6;
+  --platform-border: #C5D0DF;
+  --platform-radius: 6px;
+}
+html.android-pwa-appearance body.dark-mode {
+  --platform-nav: #242832;
+  --platform-chrome-text: #F0F3FB;
+  --platform-accent: #ADCFFF;
+  --platform-active: #354765;
+  --platform-border: #485367;
+  --platform-radius: 24px;
+}
+html.android-pwa-appearance body.light-mode {
+  --platform-nav: #EFF4FB;
+  --platform-chrome-text: #202D40;
+  --platform-accent: #07599D;
+  --platform-active: #D7E6FA;
+  --platform-border: #C6D3E5;
+  --platform-radius: 24px;
+}
+
+html:is(.linux-desktop-appearance, .windows-desktop-appearance, .android-pwa-appearance):not(.mac-native-vibrancy):not(.apple-pwa-vibrancy) body:is(.dark-mode, .light-mode) {
+  .nav-container {
+    background-color: var(--platform-nav);
+    border-right: 1px solid var(--platform-border);
+    .nav-header { background: transparent; }
+    .left-nav > li > a:not(.wallet-action-disabled) {
+      color: var(--platform-chrome-text);
+      border-bottom-color: var(--platform-border);
+      border-radius: var(--platform-radius);
+      &:hover, &.active {
+        color: var(--platform-accent);
+        background-color: var(--platform-active);
+      }
+      &:focus-visible {
+        outline: 2px solid var(--platform-accent);
+        outline-offset: -2px;
+      }
+    }
+    .left-nav .uk-nav-sub > li > a {
+      color: var(--platform-chrome-text);
+      &:hover, &.active { color: var(--platform-accent); }
+    }
+  }
+  .mobile-top-bar.uk-background-primary {
+    background-color: var(--platform-nav) !important;
+    color: var(--platform-chrome-text);
+    border-bottom-color: var(--platform-border);
+    > .button-column > .nav-button > .uk-icon { color: var(--platform-chrome-text); }
+  }
+}
+
+// Installed Android phone/tablet: touch targets and narrow drawer geometry,
+// without changing the existing wallet views or the iOS safe-area rules.
+html.android-pwa-appearance:not(.apple-pwa-vibrancy) body:is(.dark-mode, .light-mode) {
+  .nav-container .left-nav > li > a:not(.wallet-action-disabled) {
+    min-height: 48px;
+    box-sizing: border-box;
+    margin-inline: 8px;
+  }
+  @media (max-width: 939px) {
+    .nav-container { width: min(360px, 100vw); min-width: 0; max-width: 100vw; box-sizing: border-box; }
+    .mobile-top-bar .nav-button { min-width: 48px; min-height: 48px; }
+  }
+}

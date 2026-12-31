@@ -313,6 +313,8 @@
     "default-representative-is-not-a-valid-account": "預設代表並非有效帳戶",
     "delete-all-data": "刪除所有資料",
     "delete-wallet-data": "刪除錢包資料",
+    "appearance-theme": "主題",
+    "appearance-failed": "無法更改主題。請重試。",
     "display-settings": "顯示設定",
     "fiat-currency": "法定貨幣",
     "for-example-using-basic-auth": "例如使用基本認證：Basic xyz",
@@ -578,8 +580,9 @@
     "a-secure-open-source-wallet-for-nano": "安全的 Nano 開源錢包",
     "advanced-security-features": {
       "1": "支援 Ledger Nano S／Nano X 硬件錢包",
-      "2": "可建立多重簽署地址，存取及轉移資金時需要多把私鑰",
-      "3": "可遠端簽署交易，讓秘密金鑰始終留在離線裝置上，安全地進行交易",
+      "2": "可選擇透過裝置認證解鎖軟件錢包（在支援的裝置上使用 Touch ID、指紋、臉部辨識或 PIN 碼）。",
+      "3": "啟用此功能後，密碼會以加密形式（AES-256-GCM）儲存在本機保險庫中，絕不以明文儲存。您仍可使用原有密碼。",
+      "4": "計劃推出：無論是否使用 Ledger，開啟已設定的錢包時均須進行身份驗證。",
       "nault-includes": "Nault 提供多種加強安全性的功能：",
       "title": "進階安全功能"
     },

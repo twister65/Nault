@@ -222,3 +222,86 @@ test('ordinary application icons have transparent backgrounds; only maskable ico
     assert.doesNotMatch(read(file), /<rect\b/, file);
   }
 });
+
+test('versioned PWA icon URLs preserve identity and match the approved artwork', () => {
+  const directory = path.join(root, 'src/assets/favicon');
+  assert.match(read('src/index.html'), /<link rel="apple-touch-icon" sizes="180x180" href="assets\/favicon\/nault-twister-v2-180x180\.png">/);
+  assert.deepEqual(fs.readFileSync(path.join(directory, 'nault-twister-v2-180x180.png')),
+    fs.readFileSync(path.join(directory, 'apple-touch-icon.png')));
+  const manifest = json('src/assets/favicon/site.webmanifest');
+  const alternate = json('src/manifest.webmanifest');
+  for (const size of [192, 512]) {
+    const name = 'nault-twister-v2-' + size + 'x' + size + '.png';
+    assert.equal(manifest.icons.find(icon => icon.sizes === size + 'x' + size).src, name);
+    assert.ok(alternate.icons.some(icon => icon.purpose === 'any' && icon.src === 'assets/favicon/' + name));
+    assert.deepEqual(fs.readFileSync(path.join(directory, name)),
+      fs.readFileSync(path.join(directory, 'android-chrome-' + size + 'x' + size + '.png')));
+  }
+});
+
+test('navigation footer links to the official PWA with the shared transparent icon', () => {
+  const shell = read('src/app/app.component.html');
+  const link = shell.match(/<a class="app-brand" href="([^"]+)" target="_blank" rel="noopener noreferrer">([\s\S]*?)<\/a>/);
+  assert.ok(link);
+  assert.equal(new URL(link[1]).href, 'https://twister32.changeip.org/');
+  const manifest = json('src/assets/favicon/site.webmanifest');
+  const icon = 'assets/favicon/' + manifest.icons.find(x => x.sizes === '192x192').src;
+  assert.ok(link[2].includes('src="' + icon + '"'));
+  assert.match(link[2], /<img[^>]*alt=""[^>]*>\s*<span>Nault by Twister<\/span>/);
+});
+
+test('welcome security summary reflects optional device unlock in every locale', () => {
+  const dir = path.join(root, 'src/assets/i18n');
+  const files = fs.readdirSync(dir).filter(file => file.endsWith('.json'));
+  assert.equal(files.length, 14);
+  for (const file of files) {
+    const features = json('src/assets/i18n/' + file).welcome['advanced-security-features'];
+    assert.match(features['1'], /Ledger/);
+    assert.match(features['2'], /Touch ID/);
+    assert.match(features['3'], /AES-256-GCM/);
+    assert.match(features['4'], /Ledger/);
+  }
+  const fr = json('src/assets/i18n/fr.json').welcome['advanced-security-features'];
+  assert.match(fr['2'], /facultatif.*selon la compatibilité/);
+  assert.match(fr['3'], /coffre-fort local.*mot de passe habituel/);
+  assert.match(fr['4'], /^À venir :/);
+  assert.match(json('src/assets/i18n/en.json').welcome['advanced-security-features']['4'], /^Planned:/);
+  assert.match(read('src/app/welcome/welcome.component.html'), /welcome\.advanced-security-features\.4/);
+});
+
+
+test('legal footer opens the existing local document and not another site', () => {
+  const shell = read('src/app/app.component.html');
+  assert.match(shell, /<a class="legal-footer-link" routerLink="\/legal-notices" routerLinkActive="active" ariaCurrentWhenActive="page">\{\{ 'about-nault.legal-notices' \| transloco \}\}<\/a>/);
+  assert.match(read('src/app/app-routing.module.ts'), /path: 'legal-notices', component: AboutNaultComponent, data: \{ legalOnly: true \}/);
+  const about = read('src/app/components/about-nault/about-nault.component.html');
+  assert.equal((about.match(/@for \(section of notice.sections;/g) || []).length, 1);
+  assert.match(about, /<details \[attr.lang\]="notice.lang" \[open\]="legalOnly">/);
+  assert.match(about, /legalNotices.status !== 'approved'/);
+  assert.match(read('src/app/components/about-nault/about-nault.component.ts'), /ngOnInit\(\): void \{[\s\S]*?if \(this.legalOnly\) return;/);
+});
+
+test('versioned browser favicons and rich-link preview use the new branding', () => {
+  const html = read('src/index.html');
+  const bytes = file => fs.readFileSync(path.join(root, file));
+  for (const [legacy, versioned] of [
+    ['favicon-16x16.png', 'nault-twister-v2-16x16.png'],
+    ['favicon-32x32.png', 'nault-twister-v2-32x32.png'],
+    ['favicon.ico', 'nault-twister-v2.ico'],
+    ['safari-pinned-tab.svg', 'nault-twister-v2-pinned-tab.svg'],
+  ]) {
+    assert.ok(html.includes('href="assets/favicon/' + versioned + '"'));
+    assert.ok(!html.includes('href="assets/favicon/' + legacy + '"'));
+    assert.deepEqual(bytes('src/assets/favicon/' + versioned), bytes('src/assets/favicon/' + legacy));
+  }
+  const image = 'src/assets/img/nault-twister-v2-preview.png';
+  assert.match(html, /property="og:image" content="https:\/\/twister32\.changeip\.org\/assets\/img\/nault-twister-v2-preview\.png"/);
+  assert.match(html, /property="og:image:width" content="1280"/);
+  assert.match(html, /property="og:image:height" content="640"/);
+  const preview = bytes(image);
+  assert.equal(preview.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(preview.readUInt32BE(16), 1280);
+  assert.equal(preview.readUInt32BE(20), 640);
+  assert.equal(preview[25], 2, 'Rich-link preview uses an opaque canvas');
+  assert.deepEqual(preview, bytes('src/assets/img/preview.png'));
+});

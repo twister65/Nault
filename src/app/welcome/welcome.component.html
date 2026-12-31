@@ -2,7 +2,10 @@
   <div class="uk-width-1-1 uk-animation-slide-left-small">
     <div uk-grid class="uk-text-center" style="margin-bottom: 70px;">
       <div class="uk-width-1-1" style="margin-top: 45px;">
-        <img [src]="( settingsService.settings.lightModeEnabled ? 'assets/img/nault-logo.svg' : 'assets/img/nault-logo-night-mode.svg' )" width="250px" style="display: block; margin: 0 auto 20px auto;" alt="Logo"/>
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="assets/img/nault-logo-night-mode.svg">
+          <img src="assets/img/nault-logo.svg" width="250px" style="display: block; margin: 0 auto 20px auto;" alt="Logo"/>
+        </picture>
         <span class="uk-text-lead">{{ 'welcome.a-secure-open-source-wallet-for-nano' | transloco }}</span><br>
       </div>
 
@@ -144,6 +147,7 @@
           <li>{{ 'welcome.advanced-security-features.1' | transloco }}</li>
           <li>{{ 'welcome.advanced-security-features.2' | transloco }}</li>
           <li>{{ 'welcome.advanced-security-features.3' | transloco }}</li>
+          <li>{{ 'welcome.advanced-security-features.4' | transloco }}</li>
         </ul>
       </div>
 

@@ -314,6 +314,8 @@
     "default-representative-is-not-a-valid-account": "Le représentant par défaut ne correspond pas à un compte valide",
     "delete-all-data": "Supprimer TOUTES les données",
     "delete-wallet-data": "Supprimer les données du portefeuille",
+    "appearance-theme": "Thème",
+    "appearance-failed": "Impossible de modifier le thème. Veuillez réessayer.",
     "display-settings": "Paramètres d'affichage",
     "fiat-currency": "Devise fiduciaire",
     "for-example-using-basic-auth": "Par exemple, avec l'authentification basique : Basic xyz",
@@ -524,8 +526,9 @@
     "a-secure-open-source-wallet-for-nano": "Un portefeuille open source sécurisé pour Nano",
     "advanced-security-features": {
       "1": "Prise en charge des portefeuilles matériels Ledger Nano S / Nano X",
-      "2": "Possibilité de créer des adresses multisignatures, nécessitant plusieurs clés privées pour accéder aux fonds et les transférer",
-      "3": "Possibilité de signer des transactions à distance pour effectuer des opérations en toute sécurité sans que vos clés secrètes quittent votre appareil hors ligne",
+      "2": "Déverrouillage facultatif du portefeuille logiciel par l’authentification de votre appareil (Touch ID, empreinte digitale, reconnaissance faciale ou code PIN, selon la compatibilité).",
+      "3": "Lorsque cette option est activée, le mot de passe est conservé dans un coffre-fort local sous forme chiffrée (AES-256-GCM), jamais en clair. Vous pouvez toujours utiliser votre mot de passe habituel.",
+      "4": "À venir : authentification obligatoire à l’ouverture d’un portefeuille configuré, avec ou sans Ledger.",
       "nault-includes": "Nault propose plusieurs fonctions de sécurité renforcée :",
       "title": "Fonctions de sécurité avancées"
     },

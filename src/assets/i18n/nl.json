@@ -313,6 +313,8 @@
     "default-representative-is-not-a-valid-account": "Standaardvertegenwoordiger is geen geldig account",
     "delete-all-data": "ALLE gegevens verwijderen",
     "delete-wallet-data": "Portemonneegegevens verwijderen",
+    "appearance-theme": "Thema",
+    "appearance-failed": "Het thema kon niet worden gewijzigd. Probeer het opnieuw.",
     "display-settings": "Weergave-instellingen",
     "fiat-currency": "FIAT-valuta",
     "for-example-using-basic-auth": "Gebruik bijvoorbeeld basisauthenticatie: Basic xyz",
@@ -578,8 +580,9 @@
     "a-secure-open-source-wallet-for-nano": "Een veilige open source portemonnee voor nano",
     "advanced-security-features": {
       "1": "Ondersteuning voor Ledger Nano S / Nano X hardwareportefeuilles",
-      "2": "Mogelijkheid om adressen met meerdere handtekeningen aan te maken waarbij meerdere privésleutels nodig zijn om toegang te krijgen tot het geld en het over te dragen",
-      "3": "Mogelijkheid om transacties op afstand te ondertekenen, zodat u transacties veilig kunt uitvoeren zonder dat uw geheime sleutels ooit uw offline apparaat verlaten",
+      "2": "Optioneel ontgrendelen van de softwarewallet met de authenticatie van uw apparaat (Touch ID, vingerafdruk, gezichtsherkenning of pincode, indien ondersteund).",
+      "3": "Wanneer deze optie is ingeschakeld, wordt het wachtwoord versleuteld (AES-256-GCM) opgeslagen in een lokale kluis, nooit als platte tekst. U kunt uw normale wachtwoord blijven gebruiken.",
+      "4": "Gepland: verplichte authenticatie bij het openen van een geconfigureerde wallet, met of zonder Ledger.",
       "nault-includes": "Nault bevat verschillende opties voor verbeterde beveiliging:",
       "title": "Geavanceerde beveiligingsfuncties"
     },

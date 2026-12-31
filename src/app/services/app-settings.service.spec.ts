@@ -19,6 +19,24 @@ describe('AppSettingsService', () => {
         expect(service).toBeTruthy();
     }));
 
+    it('retires the saved manual theme without changing unrelated preferences', inject([AppSettingsService], (service: AppSettingsService) => {
+        const previous = localStorage.getItem(service.storeKey);
+        try {
+            for (const lightModeEnabled of [true, false]) {
+                localStorage.setItem(service.storeKey, JSON.stringify({ ...service.settings, lightModeEnabled, displayCurrency: 'EUR' }));
+                service.loadAppSettings('fr-FR');
+                expect(service.settings).not.toHaveProperty('lightModeEnabled');
+                expect(service.settings.displayCurrency).toBe('EUR');
+                const saved = JSON.parse(localStorage.getItem(service.storeKey)!);
+                expect(saved).not.toHaveProperty('lightModeEnabled');
+                expect(saved.displayCurrency).toBe('EUR');
+            }
+        } finally {
+            if (previous === null) localStorage.removeItem(service.storeKey);
+            else localStorage.setItem(service.storeKey, previous);
+        }
+    }));
+
     it('uses Twister32 for fresh settings, resets and a one-time legacy migration', inject([AppSettingsService], (service: AppSettingsService) => {
         const saved = localStorage.getItem(service.storeKey);
         const markerKey = 'nanovault-default-representative-twister32-v1';

@@ -313,6 +313,8 @@
     "default-representative-is-not-a-valid-account": "O representante padrão não é uma conta válida",
     "delete-all-data": "Excluir TODOS os dados",
     "delete-wallet-data": "Excluir dados da carteira",
+    "appearance-theme": "Tema",
+    "appearance-failed": "Não foi possível alterar o tema. Tente novamente.",
     "display-settings": "Configurações de exibição",
     "fiat-currency": "Moeda FIAT",
     "for-example-using-basic-auth": "Por exemplo, usando autenticação básica: Basic xyz",
@@ -578,8 +580,9 @@
     "a-secure-open-source-wallet-for-nano": "Uma carteira segura de código aberto para nano",
     "advanced-security-features": {
       "1": "Suporte para carteiras de hardware Ledger Nano S / Nano X",
-      "2": "Capacidade de criar endereços com múltiplas assinaturas onde múltiplas chaves privadas são necessárias para acessar e transferir os fundos",
-      "3": "Capacidade de assinar transações remotamente, permitindo que você conduza transações com segurança, sem nunca permitir que suas chaves secretas saiam do seu dispositivo off-line",
+      "2": "Desbloqueio opcional da carteira de software por meio da autenticação do dispositivo (Touch ID, impressão digital, reconhecimento facial ou PIN, quando compatível).",
+      "3": "Quando essa opção é ativada, a senha é armazenada de forma criptografada (AES-256-GCM) em um cofre local, nunca em texto simples. Você pode continuar usando sua senha habitual.",
+      "4": "Planejado: autenticação obrigatória ao abrir uma carteira configurada, com ou sem Ledger.",
       "nault-includes": "Nault inclui diversas opções para maior segurança:",
       "title": "Recursos avançados de segurança"
     },

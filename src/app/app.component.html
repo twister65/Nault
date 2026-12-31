@@ -260,54 +260,14 @@
           </form>
         </div>
 
-        <div class="footer footer-actions uk-margin-remove-top uk-flex-middle" uk-grid>
-          <div class="uk-width-1-1 uk-text-center dark-mode-column">
-            <div [class]="{'dark-mode-click-area': true, 'enabled': !settings.settings.lightModeEnabled}" (click)="toggleLightMode()">
-              <div class="dark-mode-area">
-                <div class="dark-mode-switch">
-                  <svg width="16" height="16" version="1.1" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-                   <g fill="#EEE" stroke="#EEE" stroke-linejoin="round" stroke-width="2">
-                    <path d="m145.54 108.99c-5.5673 25.239-34.67 39.667-62.22 39.667-37.888 0-68.603-30.714-68.603-68.603-1e-6 -37.888 30.714-68.603 68.603-68.603 9.8615 0 19.237 2.0808 27.712 5.8272-105.27 26.034-34.024 146.53 34.508 91.711z" stop-color="#000000"/>
-                    <path transform="matrix(.69599 .69599 -.69599 .69599 66.459 -75.221)" d="m120.54 62.862c-2.3901-1e-6 -9.2713 6.4507-10.961 4.7607s4.7607-8.5712 4.7607-10.961c0-2.3901-6.4507-9.2713-4.7607-10.961s8.5712 4.7607 10.961 4.7607 9.2712-6.4507 10.961-4.7607c1.69 1.6901-4.7607 8.5712-4.7607 10.961 0 2.3901 6.4507 9.2713 4.7607 10.961-1.6901 1.6901-8.5712-4.7607-10.961-4.7607z" stop-color="#000000"/>
-                   </g>
-                  </svg>
-                </div>
-              </div>
-              <div class="section-caption">{{ (settings.settings.lightModeEnabled ? 'ui-shell.light-mode' : 'ui-shell.night-mode') | transloco }}</div>
-            </div>
-            @if (pwaVibrancyAvailable()) {
-              <label class="pwa-vibrancy-control">
-                <input #pwaGlassToggle type="checkbox" class="uk-checkbox"
-                  [checked]="pwaVibrancyEnabled()"
-                  [disabled]="pwaVibrancyBlocked()"
-                  (change)="setPwaVibrancy(pwaGlassToggle.checked)">
-                Vibrancy
-              </label>
-            }
-            @if (macFullscreenState(); as fullscreen) {
-              <button type="button" class="mac-vibrancy-fullscreen-control"
-                [attr.aria-label]="fullscreen.label"
-                [attr.title]="fullscreen.label"
-                [attr.aria-pressed]="fullscreen.simpleFullscreen"
-                [disabled]="fullscreen.nativeFullscreen || macFullscreenBusy()"
-                (click)="toggleMacVibrantFullscreen()">
-                @if (fullscreen.simpleFullscreen) {
-                  <svg data-fullscreen-icon="exit" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 9h6V3 M21 9h-6V3 M3 15h6v6 M21 15h-6v6"/>
-                  </svg>
-                } @else {
-                  <svg data-fullscreen-icon="enter" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 3H3v6 M15 3h6v6 M9 21H3v-6 M15 21h6v-6"/>
-                  </svg>
-                }
-              </button>
-            }
-          </div>
-        </div>
         <div class="footer footer-attribution uk-margin-remove-top" uk-grid>
           <div class="attribution uk-width-1-1 uk-text-center">
-            <div class="app-brand">Nault by Twister</div>
+            <a class="app-brand" href="https://twister32.changeip.org" target="_blank" rel="noopener noreferrer">
+              <img src="assets/favicon/nault-twister-v2-192x192.png" width="48" height="48" alt="">
+              <span>Nault by Twister</span>
+            </a>
             {{ 'ui-shell.based-on' | transloco }} <a href="https://github.com/Nault/Nault" target="_blank" rel="noopener noreferrer">Nault</a>
+            <a class="legal-footer-link" routerLink="/legal-notices" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'about-nault.legal-notices' | transloco }}</a>
           </div>
         </div>
 
