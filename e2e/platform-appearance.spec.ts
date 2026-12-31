@@ -4,6 +4,8 @@ test('installed Android PWA uses an opaque touch-friendly shell and accessibilit
   await page.setViewportSize({ width: 360, height: 800 });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'userAgent', { configurable: true, value: 'Mozilla/5.0 (Linux; Android 16)' });
+    Object.defineProperty(navigator, 'platform', { configurable: true, value: 'Linux armv8l' });
+    Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 5 });
     const nativeMatchMedia = window.matchMedia.bind(window);
     window.matchMedia = query => nativeMatchMedia(query === '(display-mode: standalone)' ? '(min-width: 0px)' : query);
   });
@@ -26,6 +28,19 @@ test('installed Android PWA uses an opaque touch-friendly shell and accessibilit
   await expect(root).not.toHaveClass(/android-pwa-appearance/);
   await page.emulateMedia({ forcedColors: 'none' });
   await expect(root).toHaveClass(/android-pwa-appearance/);
+});
+
+test('Android PWA wins over a conflicting MacIntel host platform hint', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'userAgent', { configurable: true, value: 'Mozilla/5.0 (Linux; Android 16)' });
+    Object.defineProperty(navigator, 'platform', { configurable: true, value: 'MacIntel' });
+    const nativeMatchMedia = window.matchMedia.bind(window);
+    window.matchMedia = query => nativeMatchMedia(query === '(display-mode: standalone)' ? '(min-width: 0px)' : query);
+  });
+  await page.goto('/');
+  const root = page.locator('html');
+  await expect(root).toHaveClass(/android-pwa-appearance/);
+  await expect(root).not.toHaveClass(/apple-pwa-vibrancy|mac-native-vibrancy/);
 });
 
 // A fake narrow desktop bridge exercises the real settings UI and renderer

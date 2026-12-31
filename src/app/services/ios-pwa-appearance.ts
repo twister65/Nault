@@ -12,6 +12,9 @@ export function isAppleStandalonePwa(
   desktop: boolean,
 ): boolean {
   if (desktop || !(standaloneDisplayMode || navigator.standalone === true)) return false;
+  // Android emulation can expose the host MacIntel platform. Prefer the explicit
+  // Android UA over the legacy platform hint so the two PWA themes cannot overlap.
+  if (/\bAndroid\b/i.test(navigator.userAgent)) return false;
   const ios = /\b(iPhone|iPad|iPod)\b/i.test(navigator.userAgent);
   // Desktop-class iPad Safari and installed macOS web apps both report Macintosh.
   const mac = navigator.platform === 'MacIntel' || /\bMacintosh\b/i.test(navigator.userAgent);
