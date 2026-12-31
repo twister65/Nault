@@ -141,6 +141,9 @@
                           <div class="amount-fractional">{{ (wallet.selectedAccount !== null ? wallet.selectedAccount.balanceFiat : wallet.balanceFiat) | fiat: settings.settings.displayCurrency | amountsplit: 1 }}</div>
                         </div>
                       </div>
+                      @if (settings.settings.displayCurrency) {
+                        <a class="market-data-attribution" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">{{ 'data-sources.market-data' | transloco }}</a>
+                      }
                     </ng-container>
                     <ng-template #balancesLoading>
                       <div class="spinner-container" *ngIf="(node.status !== false)">

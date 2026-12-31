@@ -1,4 +1,8 @@
 {
+  "data-sources": {
+    "market-data": "Data leveret af CoinGecko",
+    "representative-monitor": "Overvågning af repræsentanter: Nanonode.de"
+  },
   "wallet-guide": {
     "title": "Tegnebogsassistent",
     "close": "Luk",

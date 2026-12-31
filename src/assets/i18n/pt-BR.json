@@ -1,4 +1,8 @@
 {
+  "data-sources": {
+    "market-data": "Dados fornecidos pela CoinGecko",
+    "representative-monitor": "Monitoramento de representantes: Nanonode.de"
+  },
   "wallet-guide": {
     "title": "Assistente da carteira",
     "close": "Fechar",

@@ -1,4 +1,8 @@
 {
+  "data-sources": {
+    "market-data": "数据由 CoinGecko 提供",
+    "representative-monitor": "代表节点监控：Nanonode.de"
+  },
   "wallet-guide": {
     "title": "钱包助手",
     "close": "关闭",

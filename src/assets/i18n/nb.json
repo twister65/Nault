@@ -1,4 +1,8 @@
 {
+  "data-sources": {
+    "market-data": "Data levert av CoinGecko",
+    "representative-monitor": "Overvåking av representanter: Nanonode.de"
+  },
   "wallet-guide": {
     "title": "Lommebokassistent",
     "close": "Lukk",

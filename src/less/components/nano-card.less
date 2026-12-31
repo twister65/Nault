@@ -380,3 +380,27 @@
 .light-mode .nano-card > .card-contents > .account-name-container > .balance-qr-button {
   color: #2367AD;
 }
+
+// A text-only provider credit directly below the converted balance.
+// Leave the separate incoming card's compact layout unchanged.
+.nano-card:not(.incoming-card) > .card-contents > .account-balances {
+  > .balance-container.converted {
+    margin-bottom: 5px;
+  }
+
+  > .market-data-attribution {
+    display: block;
+    width: fit-content;
+    max-width: calc(100% - 29px);
+    margin: 0 12px 0 17px;
+    color: #DEEDFF;
+    font-size: 11px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+  }
+}
+
+.light-mode .nano-card > .card-contents > .account-balances > .market-data-attribution {
+  color: #315D93;
+}

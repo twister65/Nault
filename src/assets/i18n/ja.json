@@ -1,4 +1,8 @@
 {
+  "data-sources": {
+    "market-data": "データ提供：CoinGecko",
+    "representative-monitor": "代表者の監視：Nanonode.de"
+  },
   "wallet-guide": {
     "title": "ウォレットアシスタント",
     "close": "閉じる",

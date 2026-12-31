@@ -1,4 +1,8 @@
 {
+  "data-sources": {
+    "market-data": "Daten bereitgestellt von CoinGecko",
+    "representative-monitor": "Repräsentantenüberwachung: Nanonode.de"
+  },
   "wallet-guide": {
     "title": "Wallet-Assistent",
     "close": "Schließen",

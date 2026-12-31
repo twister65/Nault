@@ -1,4 +1,8 @@
 {
+  "data-sources": {
+    "market-data": "Dati forniti da CoinGecko",
+    "representative-monitor": "Monitoraggio dei rappresentanti: Nanonode.de"
+  },
   "wallet-guide": {
     "title": "Assistente del portafoglio",
     "close": "Chiudi",
