@@ -74,17 +74,17 @@
     "macos-help": "Nault bewaart een versleutelde kopie van je wachtwoord op deze Mac. De Secure Enclave beschermt de privésleutel voor ontsleuteling. Met Touch ID geef je toestemming om die sleutel te gebruiken. Bewaar je wachtwoord en herstelzin op een veilige plek.",
     "macos-vault-help": "Nault bewaart een versleutelde kopie van je kluiswachtwoord op deze Mac. Met Touch ID geef je toestemming om de privésleutel in de Secure Enclave te gebruiken voor ontsleuteling. Bewaar je kluiswachtwoord en API-sleutels op een veilige plek.",
     "macos-vault-warning": "Het kluiswachtwoord wordt standaard niet opgeslagen. Als apparaatontgrendeling is ingeschakeld, wordt alleen een Secure Enclave-gecodeerde lokale kopie opgeslagen. Ontgrendel na elke herstart met het wachtwoord of het apparaat. Versleuteling biedt geen bescherming tegen kwaadaardige scripts of browserextensies terwijl de kluis open is.",
-    "title": "Ontgrendel met apparaatbeveiliging",
+    "title": "Toegangssleutel",
     "help": "Optionele snelle ontgrendeling met behulp van de biometrische of schermvergrendelingsverificatie van uw apparaat. Nault codeert een lokale kopie van het bestaande wachtwoord met behulp van een WebAuthn PRF-sleutel. Deze instelling is specifiek voor deze app-oorsprong en apparaatreferentie. Bewaar uw wachtwoord en herstelgegevens: apparaatontgrendeling is geen back-up en sommige apparaten staan ​​een systeempincode toe in plaats van biometrie.",
-    "enable": "Apparaatontgrendeling inschakelen",
+    "enable": "Toegangssleutel inschakelen",
     "enrollment-hint": "Voor veilige activering kan het nodig zijn om meerdere keren biometrisch te bevestigen of je pincode in te voeren.",
     "enable-after-password": "Schakel apparaatontgrendeling in nadat het wachtwoord is geverifieerd — Voor veilige activering kan het nodig zijn om meerdere keren biometrisch te bevestigen of je pincode in te voeren.",
     "unlock-first": "Ontgrendel eerst deze portemonnee met het wachtwoord.",
-    "disable": "Apparaatontgrendeling uitschakelen",
-    "use": "Ontgrendelen met apparaat",
-    "enabled": "Apparaatontgrendeling ingeschakeld voor deze gecodeerde gegevens.",
-    "disabled": "Apparaatontgrendeling uitgeschakeld bij deze app-installatie.",
-    "failed": "Apparaatontgrendeling niet beschikbaar, geannuleerd of verlopen. Gebruik het normale wachtwoord."
+    "disable": "Toegangssleutel uitschakelen",
+    "use": "Toegangssleutel gebruiken",
+    "enabled": "Toegangssleutel ingeschakeld.",
+    "disabled": "Toegangssleutel uitgeschakeld.",
+    "failed": "Toegangssleutel niet beschikbaar of geannuleerd. Gebruik het wachtwoord."
   },
   "about-nault": {
     "legal-notices": "Privacy en juridische informatie",
@@ -574,12 +574,18 @@
     "before-continuing-make-sure-you-have-saved-the-nano-seed": "Voordat u verdergaat, moet u ervoor zorgen dat u het geheime herstelzaad en/of geheugensteuntje van uw huidige portemonnee hebt opgeslagen.",
     "you-will-not-be-able-to-recover-the-funds-without-a-backup": "U KUNT HET GELD NIET HERSTELLEN zonder een back-up van uw momenteel geconfigureerde portemonnee."
   },
+  "startup-auth": {
+    "ledger-enroll": "Nault-wachtwoord aanmaken",
+    "ledger-password": "Lokaal Nault-wachtwoord",
+    "ledger-help": "Dit wachtwoord beschermt toegang tot Nault. De Ledger-pincode wordt alleen op de Ledger ingevoerd. Bewaar dit wachtwoord veilig."
+  },
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "Een veilige open source portemonnee voor nano",
     "advanced-security-features": {
       "1": "Ondersteuning voor Ledger Nano S / Nano X hardwareportefeuilles",
-      "2": "Mogelijkheid om adressen met meerdere handtekeningen aan te maken waarbij meerdere privésleutels nodig zijn om toegang te krijgen tot het geld en het over te dragen",
-      "3": "Mogelijkheid om transacties op afstand te ondertekenen, zodat u transacties veilig kunt uitvoeren zonder dat uw geheime sleutels ooit uw offline apparaat verlaten",
+      "2": "Optioneel ontgrendelen van de softwarewallet met de authenticatie van uw apparaat (Touch ID, vingerafdruk, gezichtsherkenning of pincode, indien ondersteund).",
+      "3": "Het wachtwoord wordt versleuteld (AES-256-GCM) opgeslagen in een lokale kluis, nooit als platte tekst.",
+      "4": "Verplichte authenticatie bij het openen van een geconfigureerde wallet, met of zonder Ledger.",
       "nault-includes": "Nault bevat verschillende opties voor verbeterde beveiliging:",
       "title": "Geavanceerde beveiligingsfuncties"
     },

@@ -75,17 +75,17 @@
       "macos-help": "Nault speichert eine verschlüsselte Kopie deines Passworts auf diesem Mac. Die Secure Enclave schützt den privaten Schlüssel. Touch ID erlaubt dessen Verwendung. Bewahre Passwort und Wiederherstellungsphrase sicher auf.",
       "macos-vault-help": "Nault speichert eine verschlüsselte Kopie des Tresorpassworts auf diesem Mac. Touch ID erlaubt die Nutzung des privaten Schlüssels in der Secure Enclave zur Entschlüsselung. Bewahre das Tresorpasswort und deine API-Schlüssel sicher auf.",
       "macos-vault-warning": "Standardmäßig wird das Tresor-Passwort nicht gespeichert. Bei Geräte-Entsperrung wird nur eine lokal mit Secure Enclave verschlüsselte Kopie gespeichert. Entsperren Sie nach jedem Neustart mit Passwort oder Gerät. Kein Schutz vor schädlichen Skripten bei geöffnetem Tresor.",
-      "title": "Mit Geräteschutz entsperren",
+      "title": "Passkey",
       "help": "Optionales Entsperren mit Biometrie oder Gerätesperre. Nault verschlüsselt eine lokale Kopie des bestehenden Passworts mit WebAuthn PRF. Bewahren Sie Passwort und Wiederherstellungsphrase auf. Auf manchen Geräten ist auch die System-PIN zulässig.",
-      "enable": "Geräte-Entsperrung aktivieren",
+      "enable": "Passkey aktivieren",
       "enrollment-hint": "Zur sicheren Aktivierung kann es erforderlich sein, die Biometrie oder die PIN mehrmals zu bestätigen.",
       "enable-after-password": "Geräte-Entsperrung nach Passwortprüfung aktivieren — Zur sicheren Aktivierung kann es erforderlich sein, die Biometrie oder die PIN mehrmals zu bestätigen.",
       "unlock-first": "Entsperren Sie zuerst die Wallet mit dem Passwort.",
-      "disable": "Geräte-Entsperrung deaktivieren",
-      "use": "Mit Gerät entsperren",
-      "enabled": "Geräte-Entsperrung aktiviert.",
-      "disabled": "Geräte-Entsperrung deaktiviert.",
-      "failed": "Geräte-Entsperrung nicht verfügbar oder abgebrochen. Verwenden Sie das Passwort."
+      "disable": "Passkey deaktivieren",
+      "use": "Passkey verwenden",
+      "enabled": "Passkey aktiviert.",
+      "disabled": "Passkey deaktiviert.",
+      "failed": "Passkey nicht verfügbar oder abgebrochen. Verwenden Sie das Passwort."
     },
   "change-rep-widget": {
     "monitor-good": "Gut (NanoNode.de)",
@@ -652,12 +652,18 @@
     "before-continuing-make-sure-you-have-saved-the-nano-seed": "Bevor Sie fortfahren, stellen Sie sicher, dass Sie den geheimen Wiederherstellungs-Seed und/oder die Wiederherstellungsphrase Ihres aktuellen Wallets gesichert haben.",
     "you-will-not-be-able-to-recover-the-funds-without-a-backup": "OHNE SICHERUNG Ihres aktuell eingerichteten Wallets KÖNNEN SIE IHR GUTHABEN NICHT WIEDERHERSTELLEN."
   },
+  "startup-auth": {
+    "ledger-enroll": "Nault-Passwort erstellen",
+    "ledger-password": "Lokales Nault-Passwort",
+    "ledger-help": "Dieses Passwort schützt den Zugang zu Nault. Die Ledger-PIN wird weiterhin ausschließlich am Ledger eingegeben. Bewahren Sie das Passwort sicher auf."
+  },
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "Ein sicheres Open-Source-Wallet für Nano",
     "advanced-security-features": {
       "1": "Unterstützung für die Hardware-Wallets Ledger Nano S / Nano X",
-      "2": "Möglichkeit, Multisignatur-Adressen zu erstellen, bei denen mehrere private Schlüssel nötig sind, um auf das Guthaben zuzugreifen oder es zu übertragen.",
-      "3": "Möglichkeit zur Fernsignierung von Transaktionen. So können Sie Transaktionen sicher ausführen, ohne dass Ihre geheimen Schlüssel Ihr Offline-Gerät verlassen.",
+      "2": "Optionales Entsperren der Software-Wallet über die Authentifizierung Ihres Geräts (Touch ID, Fingerabdruck, Gesichtserkennung oder PIN, sofern unterstützt).",
+      "3": "Das Passwort wird verschlüsselt (AES-256-GCM) in einem lokalen Tresor gespeichert, niemals im Klartext.",
+      "4": "Verpflichtende Authentifizierung beim Öffnen einer eingerichteten Wallet, mit oder ohne Ledger.",
       "nault-includes": "Nault bietet mehrere Möglichkeiten für zusätzliche Sicherheit:",
       "title": "Erweiterte Sicherheitsfunktionen"
     },

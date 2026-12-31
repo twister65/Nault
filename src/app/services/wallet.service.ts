@@ -13,6 +13,7 @@ import {AppSettingsService} from './app-settings.service';
 import {PriceService} from './price.service';
 import {LedgerService, LedgerStatus, LedgerUsbModel} from './ledger.service';
 import { NoPaddingZerosPipe } from 'app/pipes/no-padding-zeros.pipe';
+import { LedgerAppAccessService } from './ledger-app-access.service';
 import { DeviceUnlockService } from './device-unlock.service';
 import { encodeWalletQr, decryptWalletQr, MAX_WALLET_QR_ACCOUNTS } from './wallet-qr-transfer';
 
@@ -1700,6 +1701,7 @@ export class WalletService {
   removeWalletData() {
     localStorage.removeItem(this.storeKey);
     DeviceUnlockService.removeStored('wallet');
+    LedgerAppAccessService.removeStored();
   }
 
   generateWalletExport() {

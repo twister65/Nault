@@ -11,7 +11,7 @@ import { Injectable } from '@angular/core';
  * AES-GCM ciphertext of that password is persisted, not the password, seed,
  * API keys or an unprotected reusable encryption key.
  */
-export type DeviceUnlockPurpose = 'wallet' | 'pow';
+export type DeviceUnlockPurpose = 'wallet' | 'pow' | 'ledger';
 
 interface WrappedPassword {
   v: 1;
@@ -63,7 +63,7 @@ function unbase64url(input: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 function keyName(purpose: DeviceUnlockPurpose): string {
-  if (purpose !== 'wallet' && purpose !== 'pow') throw new Error('Invalid unlock purpose');
+  if (purpose !== 'wallet' && purpose !== 'pow' && purpose !== 'ledger') throw new Error('Invalid unlock purpose');
   return PREFIX + purpose;
 }
 function readRecord(purpose: DeviceUnlockPurpose): WrappedPassword | null {

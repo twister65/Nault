@@ -135,3 +135,35 @@ extract hardware keys, or change existing wallet/export formats casually.
 Non-goal: claim that a local screen lock stops malware, browser developer
 tools, compromised renderers, or reveals no public blockchain data. The
 proposal is not a guarantee of absolute security.
+
+
+## 31 December 2026 — maintainer decisions and implementation checkpoint
+
+- Merge #206 before #202; do not merge until the security acceptance matrix is complete.
+- The user chose a dedicated local Nault password for Ledger profiles, with an
+  optional passkey (Touch ID on supported macOS ARM64 Electron, WebAuthn PRF on
+  supported PWA environments). The Ledger PIN stays on the hardware.
+- This draft implements a cold-start gate before the shell/router outlet is
+  created. Software wallet password verification reuses the existing encrypted
+  wallet; Ledger profiles must enroll a local password on first opening and
+  authenticate before their accounts are restored. An enrolled passkey is
+  attempted once automatically; cancellation or unsupported platforms fall
+  back to password entry, not an unlocked session.
+- The Ledger password authenticates a dedicated AES-256-GCM envelope with
+  PBKDF2-SHA256 (600,000 iterations) and an independent authenticated context.
+  The random token inside is not a wallet seed. Passkey wrapping uses a
+  separate purpose and is bound to the exact envelope. No Ledger transaction
+  signature or hardware PIN is requested for application login.
+- The local Ledger credential is an application UI access control, NOT
+  encryption of public account metadata at rest. Existing wallet exports,
+  address book and preferences remain in their current formats. A local
+  attacker able to change origin storage can bypass this UI protection.
+- Existing Ledger wallets require enrollment on next startup; no password
+  reset/bypass is exposed while locked. Before production, finish and validate
+  a documented loss/recovery workflow (using a verified Ledger backup and
+  reconnect/re-import, without entering its seed into Nault). Clearing local
+  application data is destructive to local preferences and subscriptions and
+  is not an ordinary password reset.
+- Remaining before merge: encrypted metadata policy, session relock/lifecycle,
+  full route/deep link and service audit, Web Push and PoW continuity, E2E
+  migration tests, real hardware and PWA testing, translation review.
