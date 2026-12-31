@@ -25,7 +25,7 @@ const NANO_MERCHANT_BADGE_CODES: Record<string, readonly string[]> = {
   fr: ['fr'],
   es: ['es'],
   de: ['de'],
-  'zh-HK': ['zh-hk'],
+  'zh-Hant': ['zh-hk'],
   nb: ['no', 'nb'],
   da: ['dk', 'da'],
   nl: ['nl'],
@@ -34,7 +34,7 @@ const NANO_MERCHANT_BADGE_CODES: Record<string, readonly string[]> = {
   it: ['it'],
   ja: ['jp', 'ja'],
   ko: ['kr', 'ko'],
-  'zh-CN': ['zh-cn', 'cn'],
+  'zh-Hans': ['zh-cn', 'cn'],
 };
 
 interface ReceivePendingItem {

@@ -1,7 +1,7 @@
 import { LedgerAppAccessService } from './services/ledger-app-access.service';
 import { isStrongWalletPassword } from './services/wallet-encryption';
 import { LegacyPassword } from './components/legacy-password.component';
-import { APPLE_PWA_ACCESSIBILITY_QUERIES, APPLE_PWA_VIBRANCY_KEY, applePwaVibrancyActive, isAppleStandalonePwa } from './services/ios-pwa-appearance';
+import { AppearanceService } from './services/appearance.service';
 import { recordDiagnostic } from './services/diagnostic-report';
 import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject, signal} from '@angular/core';
 import { DeviceUnlockService } from './services/device-unlock.service';
@@ -104,57 +104,13 @@ export class AppComponent implements OnInit, OnDestroy {
   navExpanded = false;
   navAnimating = false;
   showAccountsDropdown = false;
-  canToggleLightMode = true;
-  readonly macFullscreenState = signal<NaultMacFullscreenState | null>(null);
-  readonly macFullscreenBusy = signal(false);
-  private stopMacFullscreen?: () => void;
-  readonly pwaVibrancyAvailable = signal(false);
-  readonly pwaVibrancyEnabled = signal(false);
-  readonly pwaVibrancyBlocked = signal(false);
-  private pwaVibrancyRequested = true;
-  private pwaVibrancyPreferences: MediaQueryList[] = [];
-
-  private readonly refreshPwaVibrancy = (): void => {
-    const preferences = this.pwaVibrancyPreferences.map(query => query.matches);
-    const enabled = applePwaVibrancyActive(this.pwaVibrancyRequested, preferences);
-    this.pwaVibrancyBlocked.set(preferences.some(Boolean));
-    this.pwaVibrancyEnabled.set(enabled);
-    if (enabled) this.renderer.addClass(document.documentElement, 'apple-pwa-vibrancy');
-    else this.renderer.removeClass(document.documentElement, 'apple-pwa-vibrancy');
+  private systemThemeQuery?: MediaQueryList;
+  private readonly refreshSystemTheme = (): void => {
+    const dark = this.systemThemeQuery?.matches ?? false;
+    document.body.classList.toggle('dark-mode', dark);
+    document.body.classList.toggle('light-mode', !dark);
   };
-
-  setPwaVibrancy(enabled: boolean): void {
-    if (!this.pwaVibrancyAvailable() || this.pwaVibrancyBlocked()) return;
-    this.pwaVibrancyRequested = enabled;
-    try {
-      localStorage.setItem(APPLE_PWA_VIBRANCY_KEY, enabled ? 'on' : 'off');
-    } catch { /* The preference remains valid for this session. */ }
-    this.refreshPwaVibrancy();
-  }
-
-  private initPwaVibrancy(): void {
-    if (!isAppleStandalonePwa(navigator, window.matchMedia?.('(display-mode: standalone)').matches ?? false,
-      environment.desktop || Boolean(window.naultDesktop))) return;
-    this.pwaVibrancyAvailable.set(true);
-    try {
-      this.pwaVibrancyRequested = localStorage.getItem(APPLE_PWA_VIBRANCY_KEY) !== 'off';
-    } catch { /* Storage may be unavailable in the web app. */ }
-    this.pwaVibrancyPreferences = window.matchMedia
-      ? APPLE_PWA_ACCESSIBILITY_QUERIES.map(query => window.matchMedia(query))
-      : [];
-    for (const query of this.pwaVibrancyPreferences) {
-      query.addEventListener('change', this.refreshPwaVibrancy);
-    }
-    this.refreshPwaVibrancy();
-  }
-
-  async toggleMacVibrantFullscreen(): Promise<void> {
-    const bridge = window.naultDesktop?.macVibrantFullscreen;
-    if (!bridge || this.macFullscreenBusy() || this.macFullscreenState()?.nativeFullscreen) return;
-    this.macFullscreenBusy.set(true);
-    try { await bridge.toggle(); } catch { /* The native window remains unchanged. */ }
-    finally { this.macFullscreenBusy.set(false); }
-  }
+  private readonly appearance = inject(AppearanceService);
   searchData = '';
   showPowVaultUnlock = false;
   powVaultUnlockPassphrase = '';
@@ -483,12 +439,9 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.systemThemeQuery?.removeEventListener('change', this.refreshSystemTheme);
     this.stopPwaUpdateMonitor();
-    for (const query of this.pwaVibrancyPreferences) {
-      query.removeEventListener('change', this.refreshPwaVibrancy);
-    }
-    this.renderer.removeClass(document.documentElement, 'apple-pwa-vibrancy');
-    this.stopMacFullscreen?.();
+    this.appearance.stop();
     this.qrCamera.stop();
     if (this.nativeNetworkTimer !== null) {
       clearInterval(this.nativeNetworkTimer);
@@ -619,12 +572,14 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
+    // Electron nativeTheme follows the OS; the same media query also works in a PWA.
+    this.systemThemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+    this.systemThemeQuery?.addEventListener('change', this.refreshSystemTheme);
+    this.refreshSystemTheme();
     // Cosmetic only, independent of wallet capabilities and permissions.
-    this.initPwaVibrancy();
+    this.appearance.start();
     // Subscribe before any asynchronous wallet/network initialization can delay us.
     this.startPwaUpdateMonitor();
-    const fullscreen = window.naultDesktop?.macVibrantFullscreen;
-    if (fullscreen) this.stopMacFullscreen = fullscreen.subscribe(state => this.macFullscreenState.set(state));
     this.qrCamera.start();
     void this.deviceUnlock.isSupported().then(supported => this.deviceUnlockSupported = supported);
     this.onWindowResize(window);
@@ -652,8 +607,6 @@ export class AppComponent implements OnInit, OnDestroy {
     // The PWA uses browser online/offline events; only the Electron renderer
     // has an OS locale and the trusted native connectivity bridge.
     if (nativeLocale !== null) this.startNativeNetworkMonitor();
-
-    this.updateAppTheme();
 
     // New for v19: Patch saved xrb_ prefixes to nano_
     await this.patchXrbToNanoPrefixData();
@@ -996,28 +949,6 @@ export class AppComponent implements OnInit, OnDestroy {
   onNavExpandedChange() {
     this.navAnimating = true;
     setTimeout(() => { this.navAnimating = false; }, 350);
-  }
-
-  toggleLightMode() {
-    if (this.canToggleLightMode === false) {
-      return;
-    }
-
-    this.canToggleLightMode = false;
-    setTimeout(() => { this.canToggleLightMode = true; }, 300);
-
-    this.settings.setAppSetting('lightModeEnabled', !this.settings.settings.lightModeEnabled);
-    this.updateAppTheme();
-  }
-
-  updateAppTheme() {
-    if (this.settings.settings.lightModeEnabled) {
-      this.renderer.addClass(document.body, 'light-mode');
-      this.renderer.removeClass(document.body, 'dark-mode');
-    } else {
-      this.renderer.addClass(document.body, 'dark-mode');
-      this.renderer.removeClass(document.body, 'light-mode');
-    }
   }
 
   toggleAccountsDropdown() {

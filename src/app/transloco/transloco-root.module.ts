@@ -13,7 +13,7 @@ export class TranslocoHttpLoader implements TranslocoLoader {
       case 'fr': return import('../../assets/i18n/fr.json').then(res => res.default);
       case 'es': return import('../../assets/i18n/es.json').then(res => res.default);
       case 'de': return import('../../assets/i18n/de.json').then(res => res.default);
-      case 'zh-HK': return import('../../assets/i18n/zh-HK.json').then(res => res.default);
+      case 'zh-Hant': return import('../../assets/i18n/zh-Hant.json').then(res => res.default);
       case 'nb': return import('../../assets/i18n/nb.json').then(res => res.default);
       case 'da': return import('../../assets/i18n/da.json').then(res => res.default);
       case 'nl': return import('../../assets/i18n/nl.json').then(res => res.default);
@@ -22,7 +22,7 @@ export class TranslocoHttpLoader implements TranslocoLoader {
       case 'it': return import('../../assets/i18n/it.json').then(res => res.default);
       case 'ja': return import('../../assets/i18n/ja.json').then(res => res.default);
       case 'ko': return import('../../assets/i18n/ko.json').then(res => res.default);
-      case 'zh-CN': return import('../../assets/i18n/zh-CN.json').then(res => res.default);
+      case 'zh-Hans': return import('../../assets/i18n/zh-Hans.json').then(res => res.default);
       default: return import('../../assets/i18n/en.json').then(res => res.default);
     }
   }
@@ -40,7 +40,7 @@ export class TranslocoHttpLoader implements TranslocoLoader {
           { id: 'fr', label: 'Français' },
           { id: 'es', label: 'Español' },
           { id: 'de', label: 'Deutsch' },
-          { id: 'zh-HK', label: '繁體中文（香港）' },
+          { id: 'zh-Hant', label: '繁體中文' },
           { id: 'nb', label: 'Norsk bokmål' },
           { id: 'da', label: 'Dansk' },
           { id: 'nl', label: 'Nederlands' },
@@ -49,7 +49,7 @@ export class TranslocoHttpLoader implements TranslocoLoader {
           { id: 'it', label: 'Italiano' },
           { id: 'ja', label: '日本語' },
           { id: 'ko', label: '한국어' },
-          { id: 'zh-CN', label: '简体中文' }
+          { id: 'zh-Hans', label: '简体中文' }
         ],
         defaultLang: 'en',
         fallbackLang: 'en',

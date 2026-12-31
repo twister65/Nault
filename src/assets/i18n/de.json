@@ -192,6 +192,8 @@
     "default-representative-is-not-a-valid-account": "Der Standard-Repräsentant ist kein gültiges Konto.",
     "delete-all-data": "ALLE Daten löschen",
     "delete-wallet-data": "Wallet-Daten löschen",
+    "appearance-theme": "Design",
+    "appearance-failed": "Das Design konnte nicht geändert werden. Bitte erneut versuchen.",
     "display-settings": "Anzeigeeinstellungen",
     "fiat-currency": "Fiat-Währung",
     "for-example-using-basic-auth": "Zum Beispiel mit Basic Auth: Basic xyz",

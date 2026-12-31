@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnDestroy, OnInit, signal, VERSION } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
@@ -110,6 +111,7 @@ export async function fetchLatestRelease(repository: ReleaseRepository, signal: 
 })
 export class AboutNaultComponent implements OnInit, OnDestroy {
   readonly isDesktop = environment.desktop;
+  readonly legalOnly = inject(ActivatedRoute, { optional: true })?.snapshot.data['legalOnly'] === true;
   readonly legalNotices = legalNotices;
   private readonly transloco = inject(TranslocoService);
   private readonly legalLanguage = toSignal(this.transloco.langChanges$, {
@@ -142,6 +144,8 @@ export class AboutNaultComponent implements OnInit, OnDestroy {
   commitUrl: string | null = null;
 
   ngOnInit(): void {
+    // The local legal document needs no version lookups or diagnostics.
+    if (this.legalOnly) return;
     this.frameworkVersion = readFrameworkVersion(this.isDesktop,
       typeof window === 'undefined' ? undefined : window.naultDesktop?.electronVersion);
     this.frameworkUrl = readFrameworkUrl(this.isDesktop, this.frameworkVersion);

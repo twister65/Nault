@@ -32,9 +32,9 @@ describe('ReceiveComponent', () => {
             string
         ]> = [
             ['en', 'en'], ['fr', 'fr'], ['es', 'es'], ['de', 'de'],
-            ['zh-HK', 'zh-hk'], ['nb', 'no'], ['da', 'dk'], ['nl', 'nl'],
+            ['zh-Hant', 'zh-hk'], ['nb', 'no'], ['da', 'dk'], ['nl', 'nl'],
             ['fi', 'fi'], ['pt-BR', 'pt-br'], ['it', 'it'],
-            ['ja', 'jp'], ['ko', 'kr'], ['zh-CN', 'zh-cn'],
+            ['ja', 'jp'], ['ko', 'kr'], ['zh-Hans', 'zh-cn'],
         ];
         try {
             for (const [locale, assetCode] of primaryCodes) {

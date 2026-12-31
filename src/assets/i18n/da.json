@@ -313,6 +313,8 @@
     "default-representative-is-not-a-valid-account": "Standardrepræsentant er ikke en gyldig konto",
     "delete-all-data": "Slet ALLE data",
     "delete-wallet-data": "Slet tegnebogsdata",
+    "appearance-theme": "Tema",
+    "appearance-failed": "Temaet kunne ikke ændres. Prøv igen.",
     "display-settings": "Skærmindstillinger",
     "fiat-currency": "FIAT-valuta",
     "for-example-using-basic-auth": "For eksempel ved at bruge grundlæggende godkendelse: Basic xyz",
