@@ -28,12 +28,12 @@ concurrency:
 
 jobs:
   apk:
-    # The default URL on branch/PR runs is a toolchain SMOKE test, not the fork.
-    # Manual runs and repository variable override it for real Nault testing.
+    # Default to the maintainer's existing disposable #205 test deployment.
+    # No production origin or upstream wallet is selected by default.
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
-      NAULT_ANDROID_URL: ${{ inputs.pwa_url || vars.NAULT_ANDROID_TEST_URL || 'https://nault.cc/' }}
+      NAULT_ANDROID_URL: ${{ inputs.pwa_url || vars.NAULT_ANDROID_TEST_URL || 'https://nault-tablet-css-test.vercel.app/' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -52,24 +52,48 @@ jobs:
         run: |
           python3 scripts/validate-android-url.py "$NAULT_ANDROID_URL"
           if [ -z "$CONFIGURED_URL" ]; then
-            echo "::warning::Using upstream https://nault.cc/ for CI smoke test only; this APK does NOT test the fork."
+            echo "::warning::Using the dedicated #205 preview origin; verify the deployed revision before testing."
           fi
           echo "### Android APK test" >> "$GITHUB_STEP_SUMMARY"
           echo "Target website: \`$NAULT_ANDROID_URL\`" >> "$GITHUB_STEP_SUMMARY"
           echo "Git commit: \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
           echo "Note: Android wrapper (Chrome TWA), not an embedded Angular build." >> "$GITHUB_STEP_SUMMARY"
-      - name: Assemble debug APK
-        run: gradle -p android :app:assembleDebug --no-daemon -PnaultUrl="$NAULT_ANDROID_URL"
-      - name: Verify artifact and checksum
+      - name: Assemble same-signer baseline and icon upgrade APKs
+        run: gradle -p android :app:assembleBaselineDebug :app:assembleUpgradeDebug --no-daemon -PnaultUrl="$NAULT_ANDROID_URL"
+      - name: Verify upgrade pair, checksums and test DAL
+        shell: bash
         run: |
-          test -s android/app/build/outputs/apk/debug/app-debug.apk
-          sha256sum android/app/build/outputs/apk/debug/app-debug.apk | tee android-apk-sha256.txt
-          cat android-apk-sha256.txt >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          mkdir -p android-artifacts
+          cp android/app/build/outputs/apk/baseline/debug/app-baseline-debug.apk android-artifacts/01-baseline.apk
+          cp android/app/build/outputs/apk/upgrade/debug/app-upgrade-debug.apk android-artifacts/02-upgrade.apk
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          fingerprint() {
+            "$tools/apksigner" verify --print-certs "$1" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p'
+          }
+          baseline="$(fingerprint android-artifacts/01-baseline.apk)"
+          upgrade="$(fingerprint android-artifacts/02-upgrade.apk)"
+          test "${#baseline}" -eq 64
+          test "$baseline" = "$upgrade"
+          "$tools/aapt" dump badging android-artifacts/01-baseline.apk | grep "^package: name='cc.nault.android.testing' versionCode='1'"
+          "$tools/aapt" dump badging android-artifacts/02-upgrade.apk | grep "^package: name='cc.nault.android.testing' versionCode='2'"
+          # Just a candidate for the disposable test origin; never auto-deploy DAL.
+          python3 - "$baseline" <<'PYTHON'
+          import json, sys
+          digest = sys.argv[1]
+          fingerprint = ":".join(digest[i:i+2].upper() for i in range(0, 64, 2))
+          with open("android-artifacts/assetlinks.json", "w") as out:
+              json.dump([{"relation": ["delegate_permission/common.handle_all_urls"],
+                          "target": {"namespace": "android_app", "package_name": "cc.nault.android.testing",
+                                     "sha256_cert_fingerprints": [fingerprint]}}], out, indent=2)
+              out.write("\n")
+          PYTHON
+          (cd android-artifacts && sha256sum 01-baseline.apk 02-upgrade.apk > SHA256SUMS)
+          cat android-artifacts/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+          echo "Both APKs have the same test signer and package; versions 1 and 2." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: nault-android-twa-debug-${{ github.run_number }}
-          path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android-apk-sha256.txt
+          name: nault-android-twa-icon-upgrade-${{ github.run_number }}
+          path: android-artifacts/
           if-no-files-found: error
           retention-days: 14

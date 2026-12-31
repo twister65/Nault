@@ -30,32 +30,44 @@ full-screen trust or production readiness with an unverified origin.
    `workflow_dispatch` becomes available in the UI when the workflow exists on
    the repository default branch. Before merge, pushes to
    `feature/android-apk-twa` also run a build.
-3. Download `nault-android-twa-debug-<run>` under the workflow's **Artifacts**.
-   It contains `app-debug.apk` and its SHA-256 checksum. Check the URL recorded
-   in the job summary: **that is the running application**.
-4. Install with `adb install -r app-debug.apk` or transfer the APK to the
-   Android device and approve installing it. On each CI run Android generates
-   a new ephemeral debug signing key, so if an update fails with
-   `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, uninstall the **test-only** app
-   (`adb uninstall cc.nault.android.testing`) first. Do not assume browser storage or permissions will survive removal; use a
-   disposable wallet and verify recovery first. Never remove the production PWA.
-
-**CI smoke-test warning:** on pushes/PRs with no `NAULT_ANDROID_TEST_URL`
-repository variable set, CI uses `https://nault.cc/` merely to validate
-the Android build chain. Such artifacts do **not** contain or test your fork.
-Set repository variable `NAULT_ANDROID_TEST_URL` to the test deployment to
-make automatic builds target your fork, or use the explicit `pwa_url` input.
+3. Download `nault-android-twa-icon-upgrade-<run>` under **Artifacts**.
+   It contains `01-baseline.apk`, `02-upgrade.apk`, `SHA256SUMS`, and a candidate
+   `assetlinks.json` for exactly that run's debug certificate. Check the URL
+   in the job summary. The default is the dedicated #205 preview
+   `https://nault-tablet-css-test.vercel.app/`, not the upstream or production wallet.
+   A configured `NAULT_ANDROID_TEST_URL` overrides it; verify the exact target.
+4. Verify the checksums (`sha256sum -c SHA256SUMS` on Linux). Install only the
+   baseline APK from this run. Both APKs have the same test package and signer.
+   If a previous, independently signed **test-only** package is installed, an
+   initial uninstall of that test package may be necessary; use disposable
+   wallet data and verify recovery first. Never remove the production PWA.
+5. Launch baseline, pin its old test N icon on the Android Home Screen, and
+   record the app drawer and Home Screen. Install `02-upgrade.apk` **over it**;
+   Android should offer an update (versionCode 1 to 2). Do not clear any data
+   or uninstall between steps. Recheck both launcher surfaces and restart.
+   The new icon is the approved shield/tornado PNG bundled in the second APK.
+   A pass confirms a native APK icon update, not a WebAPK icon refresh.
+6. Without changing the test website, verify its origin and normal operation.
+   Fullscreen TWA verification is separate: the exact test certificate in
+   `assetlinks.json` must be served from the test site's
+   `/.well-known/assetlinks.json`. Do not deploy this debug trust to production;
+   the CI workflow does not deploy it anywhere. Without DAL, this test uses
+   Custom Tabs and demonstrates the native icon upgrade only.
 
 ## Local build (Ubuntu with Android SDK)
 
 Requires JDK 17, Gradle 8.13, Android SDK platform 36 and build-tools 36.0.0.
-No `npm install`, Angular rebuild, or keystore is needed to build this wrapper.
+No npm install, Angular rebuild or release keystore is needed.
 
 ```bash
-python3 scripts/validate-android-url.py 'https://your-preview.example/'
-gradle -p android :app:assembleDebug --no-daemon -PnaultUrl='https://your-preview.example/'
-adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+gradle -p android :app:assembleBaselineDebug :app:assembleUpgradeDebug --no-daemon -PnaultUrl='https://nault-tablet-css-test.vercel.app/'
+adb install android/app/build/outputs/apk/baseline/debug/app-baseline-debug.apk
+# After pinning and inspecting the original icon:
+adb install -r android/app/build/outputs/apk/upgrade/debug/app-upgrade-debug.apk
 ```
+
+Use the same debug key and machine for both builds, or the two artifacts from
+one CI run. A different CI run has a different ephemeral signing key.
 
 ## Minimum safe validation
 
@@ -150,3 +162,12 @@ Official references (checked 31 December 2026):
 - [Target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878)
 - [Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756)
 - [Review and privacy policy](https://support.google.com/googleplay/android-developer/answer/9859455)
+
+
+## Maintainer distribution decision — 31 December 2026
+
+No company formation or Google Play / Apple App Store publication is planned
+at this stage. Distribution remains GitHub and Docker for technical users;
+the Google Play study above is retained only for future reference. This
+prototype is a local sideload test, not a published release. #202's publication
+scope and legal release gate remain unchanged.
