@@ -74,18 +74,18 @@
     "device-unlock": {
       "macos-help": "Nault stores an encrypted copy of your password on this Mac. The Secure Enclave protects the private key needed to decrypt it. Touch ID authorizes its use. Keep your password and recovery phrase safe.",
       "macos-vault-help": "Nault stores an encrypted copy of your vault password on this Mac. Touch ID authorizes the use of the private key in the Secure Enclave to decrypt it. Keep your vault password and API keys safe.",
-      "macos-vault-warning": "By default, the vault password is not stored. If device unlock is enabled, only a Secure Enclave-encrypted local copy is saved. Unlock after every restart using the password or the device. Encryption does not protect against malicious scripts or browser extensions while the vault is open.",
-      "title": "Unlock with device security",
-      "help": "Optional quick unlock using your device's biometric or screen-lock verification. Nault encrypts a local copy of the existing password using a WebAuthn PRF key. This setting is specific to this app origin and device credential. Keep your password and recovery seed: device unlock is not a backup, and some devices allow a system PIN instead of biometrics.",
-      "enable": "Enable device unlock",
-      "enrollment-hint": "For secure device unlock, you may need to confirm biometrics or enter your PIN more than once during activation.",
-      "enable-after-password": "Enable device unlock after the password is verified — For secure device unlock, you may need to confirm biometrics or enter your PIN more than once during activation.",
+      "macos-vault-warning": "By default, the vault password is not stored. If a passkey is enabled, only a Secure Enclave-encrypted local copy is saved. Unlock after every restart using the password or passkey. Encryption does not protect against malicious scripts or browser extensions while the vault is open.",
+      "title": "Passkey",
+      "help": "Optional quick unlock using your device's biometric or screen-lock verification. Nault encrypts a local copy of the existing password using a WebAuthn PRF key. This setting is specific to this app origin and device credential. Keep your password and recovery seed: a passkey is not a backup, and some devices allow a system PIN instead of biometrics.",
+      "enable": "Enable passkey",
+      "enrollment-hint": "For secure passkey authentication, you may need to confirm biometrics or enter your PIN more than once during activation.",
+      "enable-after-password": "Enable passkey after the password is verified — For secure passkey authentication, you may need to confirm biometrics or enter your PIN more than once during activation.",
       "unlock-first": "Unlock this wallet with its password first.",
-      "disable": "Disable device unlock",
-      "use": "Unlock with device",
-      "enabled": "Device unlock enabled for this encrypted data.",
-      "disabled": "Device unlock disabled on this app installation.",
-      "failed": "Device unlock unavailable, cancelled or expired. Use the normal password."
+      "disable": "Disable passkey",
+      "use": "Use passkey",
+      "enabled": "Passkey enabled for this encrypted data.",
+      "disabled": "Passkey disabled on this installation.",
+      "failed": "Passkey unavailable, cancelled or expired. Use the password."
     },
   "about-nault": {
     "legal-notices": "Privacy and legal information",
@@ -314,6 +314,8 @@
     "default-representative-is-not-a-valid-account": "Default representative is not a valid account",
     "delete-all-data": "Delete ALL Data",
     "delete-wallet-data": "Delete Wallet Data",
+    "appearance-theme": "Appearance",
+    "appearance-failed": "Unable to change the appearance. Please try again.",
     "display-settings": "Display Settings",
     "fiat-currency": "FIAT Currency",
     "for-example-using-basic-auth": "For example using basic auth: Basic xyz",
@@ -380,7 +382,7 @@
     "pow-source": "PoW Source",
     "pow-source-help": "The best available option runs automatically in the background based on the context. If another PoW source is unavailable, you can use an existing Nano.to API key.",
     "pow-active-provider": "Active PoW provider",
-    "pow-api-vault": {"vault-access":"Vault access","add-new-key":"Add an API key","title":"Nano.to PoW API keys","help":"Nano.to is an independent third-party API. Its optional integration is compatible with Nault's MIT license; Nano.to's own terms and privacy policy apply. API keys are encrypted locally and sent only to Nano.to for PoW generation.","api-key":"API key","key-placeholder":"Paste the key here","passphrase":"Vault password","passphrase-placeholder":"At least 12 characters","save":"Encrypt and save","unlock":"Unlock keys","lock":"Lock keys","delete":"Delete this key","saved":"New API key encrypted and saved.","unlocked":"PoW API keys unlocked for this session.","deleted":"Selected PoW API key deleted.","failed":"Unable to manage PoW credentials. Check the API key and vault password.","status-locked":"Encrypted API keys saved; enter the vault password to unlock them.","status-unlocked":"API keys unlocked for this session.","status-empty":"No API keys saved.","key-ready":"A key for this provider is unlocked.","warning":"By default, the vault password is not stored. If device unlock is enabled, only a WebAuthn PRF-encrypted local copy is saved. Unlock after every restart using the password or the device. Encryption does not protect against malicious scripts or browser extensions while the vault is open.","no-url-keys":"Do not put API keys in an URL. Save the provider's key in the encrypted vault and use its clean HTTPS endpoint.","startup-title":"Unlock saved PoW keys","startup-description":"Your PoW API keys are encrypted and locked. Enter the vault password to enable Nano.to work generation for this session. Nault and public PoW work without unlocking.","startup-later":"Later","nano-to-create-key":"Create a Nano.to RPC/PoW API key","stored-keys":"Keys stored in the vault","active":"Active","choose-key":"Saved key to manage","new-key-label":"New key label","new-key-label-placeholder":"E.g. Nano.to testing","activate":"Use this key","activated":"Active PoW key updated.","delete-with-wallet":"The encrypted PoW vault and all saved API keys will also be permanently deleted.","delete-confirm":"Permanently delete the selected API key from the vault? If it is active, another saved key for the same provider will be selected, if available.","privacy-policy":"Nano.to privacy policy","terms-of-service":"Nano.to terms of service","unlock-security-warning":"Warning: after three consecutive incorrect passwords, the PoW vault and all its saved API keys will be permanently erased.","unlock-incorrect":"Incorrect password. Attempts remaining: {{remaining}}.","unlock-erased":"The PoW vault and all its saved API keys were permanently erased after three incorrect passwords."},
+    "pow-api-vault": {"vault-access":"Vault access","add-new-key":"Add an API key","title":"Nano.to PoW API keys","help":"Nano.to is an independent third-party API. Its optional integration is compatible with Nault's MIT license; Nano.to's own terms and privacy policy apply. API keys are encrypted locally and sent only to Nano.to for PoW generation.","api-key":"API key","key-placeholder":"Paste the key here","passphrase":"Vault password","passphrase-placeholder":"At least 12 characters","save":"Encrypt and save","unlock":"Unlock keys","lock":"Lock keys","delete":"Delete this key","saved":"New API key encrypted and saved.","unlocked":"PoW API keys unlocked for this session.","deleted":"Selected PoW API key deleted.","failed":"Unable to manage PoW credentials. Check the API key and vault password.","status-locked":"Encrypted API keys saved; enter the vault password to unlock them.","status-unlocked":"API keys unlocked for this session.","status-empty":"No API keys saved.","key-ready":"A key for this provider is unlocked.","warning":"By default, the vault password is not stored. If a passkey is enabled, only a WebAuthn PRF-encrypted local copy is saved. Unlock after every restart using the password or passkey. Encryption does not protect against malicious scripts or browser extensions while the vault is open.","no-url-keys":"Do not put API keys in an URL. Save the provider's key in the encrypted vault and use its clean HTTPS endpoint.","startup-title":"Unlock saved PoW keys","startup-description":"Your PoW API keys are encrypted and locked. Enter the vault password to enable Nano.to work generation for this session. Nault and public PoW work without unlocking.","startup-later":"Later","nano-to-create-key":"Create a Nano.to RPC/PoW API key","stored-keys":"Keys stored in the vault","active":"Active","choose-key":"Saved key to manage","new-key-label":"New key label","new-key-label-placeholder":"E.g. Nano.to testing","activate":"Use this key","activated":"Active PoW key updated.","delete-with-wallet":"The encrypted PoW vault and all saved API keys will also be permanently deleted.","delete-confirm":"Permanently delete the selected API key from the vault? If it is active, another saved key for the same provider will be selected, if available.","privacy-policy":"Nano.to privacy policy","terms-of-service":"Nano.to terms of service","unlock-security-warning":"Warning: after three consecutive incorrect passwords, the PoW vault and all its saved API keys will be permanently erased.","unlock-incorrect":"Incorrect password. Attempts remaining: {{remaining}}.","unlock-erased":"The PoW vault and all its saved API keys were permanently erased after three incorrect passwords."},
     "pow-provider-fallback": "PoW fallback",
     "pow-provider-status": {"checking":"Checking…","available":"Available","unavailable":"Unavailable","unverified":"Not yet tested"},
     "random-server": "Random Server",
@@ -520,12 +522,20 @@
     "before-continuing-make-sure-you-have-saved-the-nano-seed": "Before continuing, make sure you have saved the secret recovery seed and/or mnemonic of your current wallet.",
     "you-will-not-be-able-to-recover-the-funds-without-a-backup": "YOU WILL NOT BE ABLE TO RECOVER THE FUNDS without a backup of your currently configured wallet."
   },
+  "startup-auth": {
+    "ledger-enroll": "Create Nault password",
+    "ledger-password": "Local Nault password",
+    "ledger-help": "This password protects opening Nault. It is separate from the Ledger PIN, which is entered only on the Ledger. Keep this password safe."
+  },
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "A secure open source wallet for nano",
     "advanced-security-features": {
       "1": "Support for Ledger Nano S / Nano X hardware wallets",
-      "2": "Ability to create multi-signature addresses where multiple private keys are required to access and transfer the funds",
-      "3": "Ability to sign transactions remotely, allowing you to conduct transactions securely without ever allowing your secret keys to leave your offline device",
+      "2": "Software wallet unlock with a passkey (Touch ID, fingerprint, facial recognition or PIN, where supported).",
+      "3": "The password is stored in a local vault in encrypted form (AES-256-GCM), never in plaintext.",
+      "4": "Mandatory authentication when opening a configured wallet, with or without Ledger.",
+      "secure-enclave": "macOS (compatible Macs): The Secure Enclave protects the private key needed for decryption.",
+      "webauthn-prf": "Web app (PWA): WebAuthn PRF derives the decryption key after secure user authentication, where supported by the device.",
       "nault-includes": "Nault includes several options for enhanced security:",
       "title": "Advanced Security Features"
     },

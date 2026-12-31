@@ -688,26 +688,6 @@
 .nav-container > .footer {
 	padding: 15px 0 20px 0;
 
-	&.footer-actions {
-		padding-bottom: 10px;
-		position: relative;
-
-		&::after {
-			content: '';
-			display: block;
-			height: 1px;
-			background: @nav-border-color;
-			position: absolute;
-			bottom: 0;
-			left: calc(15% + 15px);
-			width: 70%;
-
-			@media (min-width: 1200px) {
-				left: calc(15% + 20px);
-			}
-		}
-	}
-
 	&.footer-attribution {
 		padding-top: 0;
 
@@ -725,6 +705,43 @@
 
 				&:hover {
 					border-color: #BBB;
+				}
+			}
+
+			> a.legal-footer-link {
+				display: block;
+				width: fit-content;
+				max-width: calc(100% - 24px);
+				margin: 8px auto 0;
+				line-height: 1.4;
+				font-size: 12px;
+				white-space: normal;
+				&:focus-visible {
+					outline: 2px solid currentColor;
+					outline-offset: 3px;
+				}
+			}
+
+			> a.app-brand {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 4px;
+				width: fit-content;
+				max-width: 100%;
+				margin: 0 auto 6px;
+				font-weight: 600;
+
+				img {
+					width: 48px;
+					height: 48px;
+					object-fit: contain;
+				}
+
+				&:focus-visible {
+					outline: 2px solid currentColor;
+					outline-offset: 3px;
+					border-radius: 4px;
 				}
 			}
 		}
@@ -807,84 +824,12 @@
 		}
 	}
 
-	.dark-mode-column {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-
-		> .dark-mode-click-area {
-			display: flex;
-			flex-direction: column;
-			align-items: center;
-			justify-content: center;
-			cursor: pointer;
-			padding: 6px 8px;
-
-			&:hover {
-				> .dark-mode-area > .dark-mode-switch {
-					background: #8F8F92;
-				}
-
-				> .section-caption {
-					border-bottom-color: #8F8F92;
-				}
-			}
-
-			&.enabled {
-				&:hover {
-					> .dark-mode-area > .dark-mode-switch {
-						background: @global-primary-background;
-					}
-
-					> .section-caption {
-						border-bottom-color: @global-primary-background;
-					}
-				}
-
-				> .dark-mode-area {
-					border-color: @global-primary-background;
-
-					> .dark-mode-switch {
-						border-color: @global-primary-background;
-						left: 25px;
-					}
-				}
-
-				> .section-caption {
-					color: @global-primary-background;
-				}
-			}
-
-			> .dark-mode-area {
-				width: 51px;
-				height: 28px;
-				border-radius: 28px;
-				position: relative;
-				border: 2px solid #8F8F92;
-				transition: border-color 100ms ease-in-out;
-
-				> .dark-mode-switch {
-					border: 2px solid #8F8F92;
-					width: 20px;
-					height: 20px;
-					display: flex;
-					align-items: center;
-					justify-content: center;
-					border-radius: 100%;
-					position: absolute;
-					top: 2px;
-					left: 2px;
-					transition: left 100ms ease-in-out;
-				}
-			}
-		}
-	}
 }
 
 
 // The sidebar used to remain dark regardless of the selected theme.
 // Keep the existing dark palette as the default and apply a matching light
-// palette only when Night Mode is disabled.
+// palette when the system/browser selects light appearance.
 .light-mode {
   .nav-container {
     background: #F4FAFF;
@@ -963,7 +908,6 @@
 
     > .footer {
       .section-caption { color: #535B72; }
-      &.footer-actions::after { background: #DCE9F9; }
       &.footer-attribution > .attribution > a {
         color: #2367AD;
         &:hover { border-color: #2367AD; }

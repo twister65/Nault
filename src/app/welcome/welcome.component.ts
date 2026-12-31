@@ -1,7 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { environment } from 'environments/environment';
 import {WalletService} from '../services/wallet.service';
-import {AppSettingsService} from '../services/app-settings.service';
 
 @Component({
     selector: 'app-welcome',
@@ -17,7 +16,7 @@ export class WelcomeComponent implements OnInit {
   wallet = this.walletService.wallet;
   isConfigured = this.walletService.isConfigured;
 
-  constructor(private walletService: WalletService, public settingsService: AppSettingsService) { }
+  constructor(private walletService: WalletService) { }
 
   ngOnInit() {
 

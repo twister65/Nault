@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
 const adapter = path.join(__dirname, 'glob-legacy-compat.cjs');
 const modules = path.join(root, 'node_modules');
-assert.equal(require(path.join(modules, 'glob/package.json')).version, '14.0.9');
+assert.equal(require(path.join(modules, 'glob/package.json')).version, '15.0.20');
 const changes = [
   ['@electron/asar', '3.4.1', 'lib/crawlfs.js', 'require("glob")']
 ];
@@ -27,4 +27,4 @@ for (const [module, version, relative, original] of changes) {
   writes.push([target, source.replace(original, replacement)]);
 }
 for (const [file, content] of writes) fs.writeFileSync(file, content);
-console.log('Verified glob 14 compatibility in the legacy Electron ASAR consumer');
+console.log('Verified glob 15 compatibility in the legacy Electron ASAR consumer');

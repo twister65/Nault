@@ -1,6 +1,7 @@
 import { expect, vi } from "vitest";
 import { AboutNaultComponent, readBuildCommit, readBuildVersion, readPwaDomain, readFrameworkVersion, readReleaseUrl, readFrameworkUrl, fetchLatestRelease, versionStatus } from './about-nault.component';
 
+import { ActivatedRoute } from '@angular/router';
 import { VERSION } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
@@ -12,12 +13,27 @@ describe('Nault build commit', () => {
     beforeEach(() => {
         language = new BehaviorSubject('en');
         TestBed.configureTestingModule({
-            providers: [{ provide: TranslocoService, useValue: {
+            providers: [{ provide: ActivatedRoute, useValue: { snapshot: { data: {} } } }, { provide: TranslocoService, useValue: {
                 langChanges$: language.asObservable(), getActiveLang: () => language.value
             } }]
         });
     });
     const createAbout = () => TestBed.runInInjectionContext(() => new AboutNaultComponent());
+
+    it('opens the dedicated local legal view without version requests', () => {
+        TestBed.overrideProvider(ActivatedRoute, { useValue: { snapshot: { data: { legalOnly: true } } } });
+        const request = vi.spyOn(globalThis, 'fetch');
+        const component = createAbout();
+        try {
+            expect(component.legalOnly).toBe(true);
+            component.ngOnInit();
+            expect(component.legalNotice().sections).toHaveLength(7);
+            expect(request).not.toHaveBeenCalled();
+        } finally {
+            component.ngOnDestroy();
+            request.mockRestore();
+        }
+    });
 
     it('selects one complete legal notice and reacts to a language change', () => {
         const component = createAbout();

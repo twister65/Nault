@@ -59,6 +59,48 @@ describe('AppComponent', () => {
             ]
         }).compileComponents();
     }));
+    it('automatically attempts the enrolled software passkey and requires password after cancellation', async () => {
+        const app = TestBed.inject(AppComponent);
+        const wallet = app.walletService;
+        vi.spyOn(wallet, 'isConfigured').mockReturnValue(true);
+        wallet.wallet.locked = true;
+        vi.spyOn(wallet, 'isLegacySoftwareWallet').mockReturnValue(false);
+        vi.spyOn(wallet, 'getDeviceUnlockBinding').mockReturnValue('software-binding');
+        vi.spyOn(app.deviceUnlock, 'has').mockReturnValue(true);
+        const passkey = vi.spyOn(app.deviceUnlock, 'unlock').mockRejectedValue(new Error('Cancelled'));
+        const password = vi.spyOn(wallet, 'unlockWallet').mockResolvedValue(false);
+        const gate = app.authenticateRestoredWallet();
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(passkey).toHaveBeenCalledExactlyOnceWith('wallet', 'software-binding');
+        expect(app.startupWalletRequired()).toBe(true);
+        expect(app.startupWalletError()).toBe('device-unlock.failed');
+        expect(app.startupReady()).toBe(false);
+        app.startupWalletPassword = 'wrong';
+        await app.unlockStartupWalletWithPassword();
+        expect(app.startupWalletRequired()).toBe(true);
+        password.mockResolvedValue(true);
+        app.startupWalletPassword = 'correct';
+        await app.unlockStartupWalletWithPassword();
+        await gate;
+        expect(app.startupWalletRequired()).toBe(false);
+        expect(app.startupWalletPassword).toBe('');
+    });
+
+    it('automatically uses an enrolled Ledger passkey without unlocking a software wallet', async () => {
+        const app = TestBed.inject(AppComponent);
+        vi.spyOn(app.ledgerAppAccess, 'binding', 'get').mockReturnValue('ledger-binding');
+        const verify = vi.spyOn(app.ledgerAppAccess, 'verify').mockResolvedValue(true);
+        vi.spyOn(app.deviceUnlock, 'has').mockReturnValue(true);
+        const passkey = vi.spyOn(app.deviceUnlock, 'unlock').mockResolvedValue('local password');
+        const software = vi.spyOn(app.walletService, 'unlockWallet');
+        await app.authenticateRestoredWallet(true);
+        expect(passkey).toHaveBeenCalledExactlyOnceWith('ledger', 'ledger-binding');
+        expect(verify).toHaveBeenCalledExactlyOnceWith('local password');
+        expect(software).not.toHaveBeenCalled();
+        expect(app.startupWalletRequired()).toBe(false);
+    });
+
     it('offers saved PoW vault unlock independently of wallet RPC and PoW choice', () => {
         const app = TestBed.inject(AppComponent);
         const vault = TestBed.inject(PoWApiKeyVaultService);
