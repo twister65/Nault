@@ -14,8 +14,7 @@ contextual evidence, not a policy for that separate service.
 ## Publication blockers
 
 - [x] Publisher identity and designated contact verified by the maintainer on 29 December 2026: Olivier LAVERRE, `twister32@orange.fr` (receipt and reply confirmed). Keep private GitHub vulnerability reporting as an alternative where available.
-- [ ] Document Twister32's actual RPC, WebSocket and PoW logging, retention, access,
-  rotation/deletion, backups, hosting/subprocessors and applicable legal bases.
+- [x] Twister32 logging, retention, access, rotation/deletion, backups and legal-basis technical review accepted by the operator on 31 December 2026, within the documented scope. Effective deletion and residual diagnostics are recurring controls; third-party recipient/transfer assessment remains a separate blocker.
 - [ ] Confirm actual egress, recipient roles and international transfers; review the privacy
   terms of all active nodes/providers. No blanket assertion of anonymous requests.
 - [ ] Verify applicable MiCA status, including operation of public RPC/PoW infrastructure,
@@ -528,3 +527,13 @@ lifetime of residual deduplication markers and any other copies, and periodicall
 reassess the retention policy. The wider residual-log review, assessment of
 recipient roles and transfer safeguards, consent implementation, and final
 legal/translation review remain open; the draft/release gate stays in force.
+
+
+## Technical retention review — accepted 31 December 2026
+
+The operator explicitly accepted the bounded review and recurring monitoring policy on 31 December 2026. Close `twister32-log-inventory-and-retention` as a one-off pre-publication review item, not as a guarantee of effective deletion or absence of personal data. Earlier entries in this document reflect historical review status and are superseded for this item only.
+
+- Production recheck: journald `MaxRetentionSec=180day`, `MaxFileSec=1day`, 2.9G active/archived usage, oldest listed boot entry 14 November (about 47 days). Apache daily rotation, 14 archives, compression, `delaycompress` and `notifempty`; 59M across shared vhosts. Fourteen archives are not a strict 14-day age limit. Backup service reported success / exit 0. No conventional top-level syslog files or active rsyslog/syslog-ng service or syslog socket/receiver observed. No configuration change.
+- Post-minimization bounded sample: 11,335 current Apache/ModSecurity lines, zero tested Nano-address, 64-hex, authentication, secret-keyword and URL-parameter matches. Service journals since 29 December: 6,017 lines; one Nano-address-pattern line in RsNano, 2,000/2,000 NanoWork lines matched the 64-hex pattern consistent with retained work diagnostics; no other tested matches. This does not prove absence of sensitive/personal data or establish the meaning of every hex value. No raw records exported.
+- The previously accepted Web Push schema v5 retention, consent withdrawal and USB backup results remain applicable within the tested scope. The 180-day age threshold for journald has not yet been observed in production. Recurring checks: actual journal age/deletion when history permits, Apache rotation and exclusions, SQLite purge/backup failures, necessity of remaining diagnostics and deduplication markers, and effective manual correspondence deletion. Investigate other copies or exceptional retention if discovered. No physical erasure claim.
+- The remaining five items in `notices.json` are under review. All 14 draft notices, draft warning, and release gate remain in place; final multilingual wording must still be reviewed. No legal certification or authorization to publish is asserted.
