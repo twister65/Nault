@@ -18,9 +18,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup-nault-toolchain
         with:
-          node-version: '24.22.1'
+          cache: ''
       - name: Run read-only capability probe tests
         run: node --test scripts/test-tpm2-probe.test.cjs
       - name: Inventory runner (not a hardware validation)
