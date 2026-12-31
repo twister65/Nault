@@ -72,6 +72,54 @@ describe('RPC network boundary', () => {
         }
     });
 
+    for (const ranked of [false, true]) {
+        for (const healthProbe of [false, true]) {
+            it('restricts Twister32 recovery to Nano.to (ranked=' + ranked + ', health=' + healthProbe + ')', async () => {
+                const settings = new AppSettingsService({} as any);
+                const stored = localStorage.getItem(settings.storeKey);
+                const primary = 'https://twister32.changeip.net/proxy';
+                const backup = 'https://rpc.nano.to/';
+                settings.settings.serverName = 'twister32-rsnano';
+                settings.loadServerSettings();
+                if (ranked) settings.setRankedEndpoints(['https://rainstorm.city/api', backup, primary]);
+                const targets: string[] = [];
+                const spy = vi.spyOn(window, 'fetch').mockImplementation(input => {
+                    const target = String(input);
+                    targets.push(target);
+                    if (target === primary) return Promise.reject(new TypeError('Failed to fetch'));
+                    if (target === backup) return Promise.resolve(new Response(JSON.stringify(
+                        healthProbe ? { count: '225964139' } : { balances: {} })));
+                    return Promise.reject(new Error('Unexpected RPC endpoint'));
+                });
+                const node = {
+                    node: { status: true }, setOnline: vi.fn(), setOffline: vi.fn(), setLoading: vi.fn()
+                };
+                const api = new ApiService(new RpcTransportService(), node as any, settings);
+                try {
+                    if (healthProbe) await api.checkNodeAvailability(true);
+                    else await api.accountsBalances([]);
+                    expect(targets).toEqual([primary, backup]);
+                    expect(settings.settings.serverName).toBe('nano-to');
+                    expect(settings.settings.serverWS).toBe('wss://ws.nano.to/');
+                    // Two failed endpoints cannot cascade to another public node.
+                    targets.length = 0;
+                    spy.mockImplementation(input => {
+                        targets.push(String(input));
+                        return Promise.reject(new TypeError('Failed to fetch'));
+                    });
+                    await expect(healthProbe ? api.checkNodeAvailability(true) :
+                        api.accountsBalances([])).rejects.toBeDefined();
+                    expect(targets).toEqual([backup, primary]);
+                    expect(settings.settings.serverName).toBe('nano-to');
+                } finally {
+                    spy.mockRestore();
+                    if (stored === null) localStorage.removeItem(settings.storeKey);
+                    else localStorage.setItem(settings.storeKey, stored);
+                }
+            });
+        }
+    }
+
     it('switches test-only SpyNano settings using available public RPC metadata', async () => {
         const settings = new AppSettingsService({} as any);
         // Keep the DNS outage fixture in tests only; no broken test server

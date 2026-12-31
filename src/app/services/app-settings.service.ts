@@ -31,6 +31,21 @@ export interface RpcServerOption {
   isLocal?: boolean;
 }
 
+// Explicit Twister32/Nano.to selections form a closed recovery pair. Other
+// explicitly selected nodes and the opt-in "The best" mode retain their policy.
+// Check before sending a retry and again before committing a server change.
+export function allowsRpcFallback(sourceName: string, target: RpcServerOption): boolean {
+  if (target.failoverTarget === false) return false;
+  if (sourceName === 'twister32-rsnano') {
+    return !target.isLocal && target.value === 'nano-to' && target.api === 'https://rpc.nano.to/';
+  }
+  if (sourceName === 'nano-to') {
+    return !target.isLocal && target.value === 'twister32-rsnano' &&
+      target.api === 'https://twister32.changeip.net/proxy';
+  }
+  return true;
+}
+
 export interface AppSettings {
   language: string;
   displayDenomination: string;
@@ -411,7 +426,7 @@ export class AppSettingsService {
     const previous = this.serverOptions.find(server => server.api === expectedApi &&
       server.allowFailover && (expectedName === 'random' || server.value === expectedName));
     const next = this.serverOptions.find(server => server.api === nextApi &&
-      server.allowFailover && !!server.ws && !server.auth);
+      server.allowFailover && !!server.ws && !server.auth && allowsRpcFallback(expectedName, server));
     if (!previous || !next || !next.api || previous.api === next.api ||
         (expectedName !== 'random' && previous.value !== expectedName) ||
         this.settings.serverName !== expectedName || this.settings.serverAPI !== expectedApi ||

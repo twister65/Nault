@@ -372,15 +372,22 @@ describe('AppSettingsService', () => {
         const previous = service.settings.serverAPI!;
         const onFailover = vi.fn().mockName('onFailover');
         service.serverFailover$.subscribe(onFailover);
-        expect(service.activateFailover('twister32-rsnano', previous, 'https://rainstorm.city/api')).toBe(true);
-        expect(service.settings.serverName).toBe('rainstorm');
-        expect(service.settings.serverAPI).toBe('https://rainstorm.city/api');
-        expect(service.settings.serverWS).toBe('wss://rainstorm.city/websocket');
+        expect(service.activateFailover('twister32-rsnano', previous, 'https://rainstorm.city/api')).toBe(false);
+        expect(service.activateFailover('twister32-rsnano', previous, 'https://nanoslo.0x.no/proxy')).toBe(false);
+        expect(service.activateFailover('twister32-rsnano', previous, 'https://node.somenano.com/proxy')).toBe(false);
+        expect(service.activateFailover('twister32-rsnano', previous, 'https://rpc.nano.to/')).toBe(true);
+        expect(service.settings.serverName).toBe('nano-to');
+        expect(service.settings.serverAPI).toBe('https://rpc.nano.to/');
+        expect(service.settings.serverWS).toBe('wss://ws.nano.to/');
         expect(service.settings.serverAuth).toBeNull();
-        expect(JSON.parse(localStorage.getItem(service.storeKey)!).serverName).toBe('rainstorm');
-        expect(onFailover).toHaveBeenCalledWith({ previousName: 'Twister32 RsNano', nextName: 'Rainstorm City' });
+        expect(JSON.parse(localStorage.getItem(service.storeKey)!).serverName).toBe('nano-to');
+        expect(onFailover).toHaveBeenCalledWith({ previousName: 'Twister32 RsNano', nextName: 'Nano.to' });
         expect(service.activateFailover('twister32-rsnano', previous, 'https://nanoslo.0x.no/proxy')).toBe(false);
         expect(onFailover).toHaveBeenCalledTimes(1);
+        // A later failure of Nano.to must not expand the automatic recipient pool.
+        expect(service.activateFailover('nano-to', 'https://rpc.nano.to/', 'https://rainstorm.city/api')).toBe(false);
+        expect(service.activateFailover('nano-to', 'https://rpc.nano.to/', previous)).toBe(true);
+        expect(service.settings.serverAPI).toBe(previous);
     }));
 
     it('restores failover for old Preview public-node pins and switches on verified failure', inject([AppSettingsService], (service: AppSettingsService) => {
@@ -389,10 +396,10 @@ describe('AppSettingsService', () => {
         service.loadServerSettings();
         expect(service.settings.serverPinned).toBe(false);
         expect(service.settings.serverAPI).toBe('https://twister32.changeip.net/proxy');
-        expect(service.activateFailover('twister32-rsnano', 'https://twister32.changeip.net/proxy', 'https://rainstorm.city/api')).toBe(true);
-        expect(service.settings.serverName).toBe('rainstorm');
-        expect(service.settings.serverAPI).toBe('https://rainstorm.city/api');
-        expect(service.settings.serverWS).toBe('wss://rainstorm.city/websocket');
+        expect(service.activateFailover('twister32-rsnano', 'https://twister32.changeip.net/proxy', 'https://rpc.nano.to/')).toBe(true);
+        expect(service.settings.serverName).toBe('nano-to');
+        expect(service.settings.serverAPI).toBe('https://rpc.nano.to/');
+        expect(service.settings.serverWS).toBe('wss://ws.nano.to/');
         expect(JSON.parse(localStorage.getItem(service.storeKey)!).serverPinned).toBe(false);
     }));
 

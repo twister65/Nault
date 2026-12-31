@@ -5,7 +5,7 @@ import { catchError, map, takeUntil, timeout } from 'rxjs/operators';
 import { EMPTY, Subject, concat, firstValueFrom, timer } from 'rxjs';
 import { HttpHeaders } from '@angular/common/http';
 import {NodeService} from './node.service';
-import {AppSettingsService} from './app-settings.service';
+import {AppSettingsService, allowsRpcFallback} from './app-settings.service';
 import { TxType } from './util.service';
 import { DesktopService } from './desktop.service';
 
@@ -270,7 +270,7 @@ export class ApiService {
         knownSource && (settings.serverName === 'random' || settings.serverName === knownSource.value)) {
       const candidates: string[] = [];
       for (const server of this.appSettings.serverOptions || []) {
-        if (!server.allowFailover || server.failoverTarget === false ||
+        if (!server.allowFailover || !allowsRpcFallback(settings.serverName, server) ||
             !server.api || !server.ws || server.auth ||
             this.appSettings.isWalletRpcIncompatible?.(server.api)) continue;
         try {
