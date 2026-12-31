@@ -310,7 +310,8 @@
     },
     "tar-fs": "2.1.4",
     "lodash": "4.18.1",
-    "ws": "8.23.0",
+    "ws": "8.23.4",
+    "js-yaml": "4.3.3",
     "tmp": "0.2.7",
     "diff": "3.5.1",
     "minimatch@^10.0.0": "11.0.31",
@@ -324,10 +325,9 @@
     },
     "css-what": "8.1.0",
     "glob": {
-      ".": "14.0.9",
+      ".": "15.0.20",
       "minimatch": "11.0.31",
-      "path-scurry": "3.0.1",
-      "minipass": "7.1.3"
+      "path-scurry": "4.1.8"
     },
     "@angular-eslint/schematics": {
       "semver": "7.8.6"
