@@ -1,6 +1,9 @@
+import { LedgerAppAccessService } from './services/ledger-app-access.service';
+import { isStrongWalletPassword } from './services/wallet-encryption';
+import { LegacyPassword } from './components/legacy-password.component';
 import { AppearanceService } from './services/appearance.service';
 import { recordDiagnostic } from './services/diagnostic-report';
-import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject} from '@angular/core';
+import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject, signal} from '@angular/core';
 import { DeviceUnlockService } from './services/device-unlock.service';
 import { QrCameraAvailabilityService } from './services/qr-camera-availability.service';
 import { ReceivablePushService } from './services/receivable-push.service';
@@ -136,6 +139,143 @@ export class AppComponent implements OnInit, OnDestroy {
   }
   readonly overviewRefresh = inject(WalletOverviewRefreshService);
   deviceUnlockSupported = false;
+  // The main shell and router outlet do not exist until startup authentication
+  // completes. The startup gate has no dismiss action or persisted session flag.
+  readonly startupReady = signal(false);
+  readonly startupWalletRequired = signal(false);
+  readonly startupWalletBusy = signal(false);
+  readonly startupWalletError = signal('');
+  readonly ledgerAppAccess = inject(LedgerAppAccessService);
+  readonly startupLedger = signal(false);
+  readonly startupLedgerEnrollment = signal(false);
+  startupLedgerConfirm = '';
+  startupLedgerEnablePasskey = false;
+  startupLedgerDisablePasskey = false;
+  startupWalletPassword = '';
+  startupMigration = new LegacyPassword();
+  private completeStartupAuthentication?: () => void;
+
+  async authenticateRestoredWallet(ledger = false): Promise<void> {
+    if (!ledger && !this.walletService.isConfigured()) return;
+    if (!ledger && !this.wallet.locked) throw new Error('Configured software wallet was not restored locked');
+    this.startupLedger.set(ledger);
+    this.startupLedgerEnrollment.set(ledger && this.ledgerAppAccess.binding === null);
+    this.startupWalletRequired.set(true);
+    await new Promise<void>(resolve => {
+      this.completeStartupAuthentication = resolve;
+      // Attempt only once automatically. Cancellation leaves the password form
+      // visible; explicit retry is possible without triggering a prompt loop.
+      if (this.deviceUnlock.has(ledger ? 'ledger' : 'wallet') && !this.startupLedgerEnrollment() &&
+          (ledger || !this.walletService.isLegacySoftwareWallet())) {
+        void this.unlockStartupWalletWithDevice();
+      }
+    });
+  }
+
+  private finishStartupWalletAuthentication(): void {
+    this.startupWalletPassword = '';
+    this.startupLedgerConfirm = '';
+    this.startupLedgerEnablePasskey = false;
+    this.startupLedgerDisablePasskey = false;
+    this.startupMigration = new LegacyPassword();
+    this.startupWalletRequired.set(false);
+    const complete = this.completeStartupAuthentication;
+    this.completeStartupAuthentication = undefined;
+    complete?.();
+  }
+
+  async unlockStartupWalletWithPassword(): Promise<void> {
+    if (!this.startupWalletRequired() || this.startupWalletBusy()) return;
+    if (this.startupLedger()) { await this.unlockStartupLedgerWithPassword(); return; }
+    const legacy = this.walletService.isLegacySoftwareWallet();
+    if (!legacy && !this.startupWalletPassword) return;
+    const migration = this.startupMigration;
+    if (legacy && !migration.valid(this.startupWalletPassword)) return;
+    this.startupWalletBusy.set(true);
+    this.startupWalletError.set('');
+    try {
+      if (await this.walletService.unlockWallet(this.startupWalletPassword, legacy ? migration.password : undefined,
+          () => this.startupWalletRequired() && migration === this.startupMigration)) {
+        this.finishStartupWalletAuthentication();
+      } else {
+        this.startupWalletError.set('ui-notifications.wallet-password-incorrect');
+      }
+    } catch {
+      this.startupWalletError.set('ui-notifications.wallet-encryption-failed');
+    } finally {
+      this.startupWalletPassword = '';
+      this.startupWalletBusy.set(false);
+    }
+  }
+
+  get startupLedgerPasswordValid(): boolean {
+    return !!this.startupWalletPassword && (!this.startupLedgerEnrollment() ||
+      (isStrongWalletPassword(this.startupWalletPassword) && this.startupWalletPassword === this.startupLedgerConfirm));
+  }
+
+  private async unlockStartupLedgerWithPassword(): Promise<void> {
+    if (!this.startupLedgerPasswordValid) return;
+    this.startupWalletBusy.set(true);
+    this.startupWalletError.set('');
+    try {
+      const password = this.startupWalletPassword;
+      const binding = this.startupLedgerEnrollment()
+        ? await this.ledgerAppAccess.enroll(password)
+        : this.ledgerAppAccess.binding;
+      if (!binding || !await this.ledgerAppAccess.verify(password)) {
+        this.startupWalletError.set('ui-notifications.wallet-password-incorrect');
+        return;
+      }
+      this.startupLedgerEnrollment.set(false);
+      if (this.startupLedgerEnablePasskey) {
+        try { await this.deviceUnlock.enroll('ledger', password, binding); }
+        catch { this.notifications.sendWarning(this.translate.translate('device-unlock.failed')); }
+      } else if (this.startupLedgerDisablePasskey) {
+        this.deviceUnlock.remove('ledger');
+      }
+      if (binding !== this.ledgerAppAccess.binding) throw new Error('Ledger credential changed');
+      this.finishStartupWalletAuthentication();
+    } catch {
+      this.startupWalletError.set('ui-notifications.wallet-encryption-failed');
+    } finally {
+      this.startupWalletPassword = '';
+      this.startupLedgerConfirm = '';
+      this.startupWalletBusy.set(false);
+    }
+  }
+
+  async unlockStartupWalletWithDevice(): Promise<void> {
+    const ledger = this.startupLedger();
+    if (!this.startupWalletRequired() || this.startupWalletBusy() || this.startupLedgerEnrollment() ||
+        (!ledger && this.walletService.isLegacySoftwareWallet())) return;
+    const purpose = ledger ? 'ledger' : 'wallet';
+    const binding = ledger ? this.ledgerAppAccess.binding : this.walletService.getDeviceUnlockBinding();
+    if (!binding || !this.deviceUnlock.has(purpose)) return;
+    this.startupWalletBusy.set(true);
+    this.startupWalletError.set('');
+    try {
+      const password = await this.deviceUnlock.unlock(purpose, binding);
+      if (ledger) {
+        if (!this.startupWalletRequired() || binding !== this.ledgerAppAccess.binding ||
+            !await this.ledgerAppAccess.verify(password) || binding !== this.ledgerAppAccess.binding) {
+          throw new Error('Ledger credential changed or authentication failed');
+        }
+        this.finishStartupWalletAuthentication();
+        return;
+      }
+      if (!this.startupWalletRequired() || binding !== this.walletService.getDeviceUnlockBinding() ||
+          !await this.walletService.unlockWallet(password, undefined,
+            () => this.startupWalletRequired() && binding === this.walletService.getDeviceUnlockBinding())) {
+        throw new Error('Wallet changed or authentication failed');
+      }
+      this.finishStartupWalletAuthentication();
+    } catch {
+      this.startupWalletError.set('device-unlock.failed');
+    } finally {
+      this.startupWalletBusy.set(false);
+    }
+  }
+
 
   // Prompt to unlock any saved API vault after startup, independently of
   // the selected wallet RPC, PoW mode or configured wallet.
@@ -422,7 +562,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   @HostListener('document:mousedown', ['$event']) onGlobalClick(event: MouseEvent): void {
     const target = event.target;
-    if (!(target instanceof Node)) return;
+    if (!(target instanceof Node) || !this.selectButton || !this.accountsDropdown) return;
     if (
             ( this.selectButton.nativeElement.contains(target) === false )
           && ( this.accountsDropdown.nativeElement.contains(target) === false )
@@ -484,15 +624,22 @@ export class AppComponent implements OnInit, OnDestroy {
     this.addressBook.loadAddressBook();
     this.workPool.loadWorkCache();
 
+    // Authenticate Ledger profiles before restoring any accounts or starting
+    // account subscriptions. Never ask for the hardware PIN.
+    const storedWallet = localStorage.getItem(this.walletService.storeKey);
+    const storedLedger = storedWallet !== null && JSON.parse(storedWallet).type === 'ledger';
+    if (storedLedger) {
+      await this.authenticateRestoredWallet(true);
+      if (localStorage.getItem(this.walletService.storeKey) !== storedWallet) throw new Error('Stored Ledger wallet changed during authentication');
+    }
     // Start WS first rather than serializing it behind RPC balance checks.
     // Account subscriptions are added during wallet restore and kept on reconnect.
     this.websocket.connect();
-    try {
-      await this.walletService.loadStoredWallet();
-    } finally {
-      // Release guarded routes only after the persisted wallet has been read.
-      this.walletService.walletLoaded$.next(true);
-    }
+    await this.walletService.loadStoredWallet();
+    if (!storedLedger) await this.authenticateRestoredWallet();
+    // Release the shell only after the configured profile is authenticated.
+    this.startupReady.set(true);
+    this.walletService.walletLoaded$.next(true);
     // Sync only an existing, explicit Web Push enrollment after wallet restore.
     void this.receivablePush.sync();
     void this.receivablePush.checkStartupGuide().then(show => this.showAndroidPushGuide = show);

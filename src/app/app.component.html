@@ -1,3 +1,4 @@
+@if (startupReady()) {
 <div uk-grid class="app" (mousemove)="updateIdleTime()" (keypress)="updateIdleTime()" [style.height]="( innerHeight + 'px' )" style="overflow-y: hidden;">
   <div class="uk-width-1-1" style="position: relative; overflow-y: hidden;">
 
@@ -335,4 +336,50 @@
 @if (releaseNotesVersion && !showPowVaultUnlock) {
   <app-release-notes-dialog [version]="releaseNotesVersion" [language]="settings.settings.language"
     (acknowledged)="acknowledgeReleaseNotes()"></app-release-notes-dialog>
+}
+
+} @else {
+  <div class="pow-vault-overlay startup-wallet-overlay">
+    @if (startupWalletRequired()) {
+      <form class="pow-vault-dialog" (ngSubmit)="unlockStartupWalletWithPassword()"
+        aria-labelledby="startup-wallet-title">
+        <h3 id="startup-wallet-title">{{ (startupLedgerEnrollment() ? 'startup-auth.ledger-enroll' : 'ui-ledger.unlock-wallet') | transloco }}</h3>
+        @if (startupLedger()) { <p>{{ 'startup-auth.ledger-help' | transloco }}</p> }
+        <label for="startup-wallet-password">{{ (startupLedger() ? 'startup-auth.ledger-password' : 'ui-ledger.enter-wallet-password') | transloco }}</label>
+        <input id="startup-wallet-password" class="uk-input uk-margin-small-bottom"
+          type="password" name="startupWalletPassword" [attr.autocomplete]="startupLedgerEnrollment() ? 'new-password' : 'current-password'"
+          [(ngModel)]="startupWalletPassword" [disabled]="startupWalletBusy()" />
+        @if (startupLedgerEnrollment()) {
+          <label>{{ 'ui-wallet-setup.confirm-password-placeholder' | transloco }}
+            <input class="uk-input" type="password" name="startupLedgerConfirm" autocomplete="new-password"
+              [(ngModel)]="startupLedgerConfirm" [disabled]="startupWalletBusy()" />
+          </label>
+          <p>{{ 'ui-notifications.password-minimum' | transloco }}</p>
+        } @else if (!startupLedger() && walletService.isLegacySoftwareWallet()) {
+          <app-legacy-password [form]="startupMigration"></app-legacy-password>
+        }
+        @if (startupLedger() && deviceUnlockSupported && !deviceUnlock.has('ledger')) {
+          <label><input class="uk-checkbox" type="checkbox" name="startupLedgerEnablePasskey"
+            [(ngModel)]="startupLedgerEnablePasskey" [disabled]="startupWalletBusy()" /> {{ 'device-unlock.enable' | transloco }}</label>
+        }
+        @if (startupLedger() && deviceUnlock.has('ledger')) {
+          <label><input class="uk-checkbox" type="checkbox" name="startupLedgerDisablePasskey"
+            [(ngModel)]="startupLedgerDisablePasskey" [disabled]="startupWalletBusy()" /> {{ 'device-unlock.disable' | transloco }}</label>
+        }
+        @if (startupWalletError()) {
+          <p class="uk-text-danger" role="alert">{{ startupWalletError() | transloco }}</p>
+        }
+        @if (!startupLedgerEnrollment() && (startupLedger() || !walletService.isLegacySoftwareWallet()) && deviceUnlock.has(startupLedger() ? 'ledger' : 'wallet')) {
+          <button type="button" class="uk-button uk-button-default uk-width-1-1 uk-margin-small-bottom"
+            [disabled]="startupWalletBusy()" (click)="unlockStartupWalletWithDevice()">{{ 'device-unlock.use' | transloco }}</button>
+        }
+        <button type="submit" class="uk-button uk-button-primary uk-width-1-1"
+          [disabled]="startupWalletBusy() || (startupLedger() ? !startupLedgerPasswordValid : (walletService.isLegacySoftwareWallet() ? !startupMigration.valid(startupWalletPassword) : !startupWalletPassword))">
+          {{ (startupLedgerEnrollment() ? 'startup-auth.ledger-enroll' : (!startupLedger() && walletService.isLegacySoftwareWallet() ? 'ui-manage-wallet.password-update' : 'ui-ledger.unlock')) | transloco }}
+        </button>
+      </form>
+    } @else {
+      <div uk-spinner role="status" aria-label="Nault by Twister"></div>
+    }
+  </div>
 }

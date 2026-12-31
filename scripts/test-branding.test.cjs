@@ -250,7 +250,7 @@ test('navigation footer links to the official PWA with the shared transparent ic
   assert.match(link[2], /<img[^>]*alt=""[^>]*>\s*<span>Nault by Twister<\/span>/);
 });
 
-test('welcome security summary reflects optional device unlock in every locale', () => {
+test('welcome security summary reflects mandatory startup authentication and passkeys in every locale', () => {
   const dir = path.join(root, 'src/assets/i18n');
   const files = fs.readdirSync(dir).filter(file => file.endsWith('.json'));
   assert.equal(files.length, 14);
@@ -260,13 +260,17 @@ test('welcome security summary reflects optional device unlock in every locale',
     assert.match(features['2'], /Touch ID/);
     assert.match(features['3'], /AES-256-GCM/);
     assert.match(features['4'], /Ledger/);
+    assert.match(features['secure-enclave'], /Secure Enclave/);
+    assert.match(features['webauthn-prf'], /WebAuthn PRF/);
   }
   const fr = json('src/assets/i18n/fr.json').welcome['advanced-security-features'];
-  assert.match(fr['2'], /facultatif.*selon la compatibilité/);
-  assert.match(fr['3'], /coffre-fort local.*mot de passe habituel/);
-  assert.match(fr['4'], /^À venir :/);
-  assert.match(json('src/assets/i18n/en.json').welcome['advanced-security-features']['4'], /^Planned:/);
-  assert.match(read('src/app/welcome/welcome.component.html'), /welcome\.advanced-security-features\.4/);
+  assert.match(fr['2'], /clé d'accès.*selon la compatibilité/);
+  assert.equal(fr['3'], 'Le mot de passe est conservé dans un coffre-fort local sous forme chiffrée (AES-256-GCM), jamais en clair.');
+  assert.equal(fr['4'], 'Authentification obligatoire à l’ouverture d’un portefeuille configuré, avec ou sans Ledger.');
+  assert.equal(json('src/assets/i18n/en.json').welcome['advanced-security-features']['4'],
+    'Mandatory authentication when opening a configured wallet, with or without Ledger.');
+  const welcome = read('src/app/welcome/welcome.component.html');
+  assert.match(welcome, /welcome\.advanced-security-features\.3[\s\S]*?welcome\.advanced-security-features\.secure-enclave[\s\S]*?welcome\.advanced-security-features\.webauthn-prf[\s\S]*?welcome\.advanced-security-features\.4/);
 });
 
 

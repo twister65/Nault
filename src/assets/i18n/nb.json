@@ -74,17 +74,17 @@
     "macos-help": "Nault lagrer en kryptert kopi av passordet ditt på denne Macen. Secure Enclave beskytter den private nøkkelen som trengs for dekryptering. Touch ID godkjenner bruken av den. Oppbevar passordet og gjenopprettingsfrasen trygt.",
     "macos-vault-help": "Nault lagrer en kryptert kopi av passordet til hvelvet på denne Macen. Touch ID godkjenner bruk av den private nøkkelen i Secure Enclave for å dekryptere kopien. Oppbevar passordet til hvelvet og API-nøklene trygt.",
     "macos-vault-warning": "Som standard lagres ikke hvelvpassordet. Hvis enhetsopplåsing er aktivert, lagres bare en Secure Enclave-kryptert lokal kopi. Lås opp etter hver omstart ved å bruke passordet eller enheten. Kryptering beskytter ikke mot ondsinnede skript eller nettleserutvidelser mens hvelvet er åpent.",
-    "title": "Lås opp med enhetssikkerhet",
+    "title": "Tilgangsnøkkel",
     "help": "Valgfri hurtiglåsing ved hjelp av enhetens biometriske verifisering eller skjermlås. Nault krypterer en lokal kopi av det eksisterende passordet ved hjelp av en WebAuthn PRF-nøkkel. Denne innstillingen er spesifikk for denne appens opprinnelse og enhetslegitimasjon. Behold passordet og gjenopprettingsseedet: enhetsopplåsing er ikke en sikkerhetskopi, og noen enheter tillater en system-PIN i stedet for biometri.",
-    "enable": "Aktiver enhetsopplåsing",
+    "enable": "Aktiver tilgangsnøkkel",
     "enrollment-hint": "For sikker aktivering kan du bli bedt om å bekrefte med biometri eller oppgi PIN-koden flere ganger.",
     "enable-after-password": "Aktiver enhetsopplåsing etter at passordet er bekreftet — For sikker aktivering kan du bli bedt om å bekrefte med biometri eller oppgi PIN-koden flere ganger.",
     "unlock-first": "Lås opp denne lommeboken med passordet først.",
-    "disable": "Deaktiver enhetsopplåsing",
-    "use": "Lås opp med enheten",
-    "enabled": "Enhetsopplåsing aktivert for disse krypterte dataene.",
-    "disabled": "Enhetsopplåsing er deaktivert på denne appinstallasjonen.",
-    "failed": "Enhetsopplåsing utilgjengelig, kansellert eller utløpt. Bruk det vanlige passordet."
+    "disable": "Deaktiver tilgangsnøkkel",
+    "use": "Bruk tilgangsnøkkel",
+    "enabled": "Tilgangsnøkkel aktivert.",
+    "disabled": "Tilgangsnøkkel deaktivert.",
+    "failed": "Tilgangsnøkkelen er utilgjengelig eller kansellert. Bruk passordet."
   },
   "about-nault": {
     "legal-notices": "Personvern og juridisk informasjon",
@@ -576,13 +576,20 @@
     "before-continuing-make-sure-you-have-saved-the-nano-seed": "Før du fortsetter, sørg for at du har lagret det hemmelige gjenopprettingsfrøet og/eller mnemonikken til din nåværende lommebok.",
     "you-will-not-be-able-to-recover-the-funds-without-a-backup": "DU VIL IKKE KUN GJENE FINN MIDDELENE uten en sikkerhetskopi av din nåværende konfigurerte lommebok."
   },
+  "startup-auth": {
+    "ledger-enroll": "Opprett Nault-passord",
+    "ledger-password": "Lokalt Nault-passord",
+    "ledger-help": "Passordet beskytter tilgang til Nault. Ledger-PIN-koden tastes bare på Ledger-enheten. Oppbevar passordet trygt."
+  },
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "En sikker lommebok med åpen kildekode for nano",
     "advanced-security-features": {
       "1": "Støtte for Ledger Nano S / Nano X maskinvare lommebøker",
       "2": "Valgfri opplåsing av programvarelommeboken med enhetens autentisering (Touch ID, fingeravtrykk, ansiktsgjenkjenning eller PIN-kode, der dette støttes).",
-      "3": "Når funksjonen er aktivert, lagres passordet kryptert (AES-256-GCM) i et lokalt hvelv, aldri som klartekst. Du kan fortsatt bruke det vanlige passordet ditt.",
-      "4": "Planlagt: obligatorisk autentisering ved åpning av en konfigurert lommebok, med eller uten Ledger.",
+      "3": "Passordet lagres kryptert (AES-256-GCM) i et lokalt hvelv, aldri som klartekst.",
+      "4": "Obligatorisk autentisering ved åpning av en konfigurert lommebok, med eller uten Ledger.",
+      "secure-enclave": "macOS (kompatible Mac-er): Secure Enclave beskytter den private nøkkelen som trengs for dekryptering.",
+      "webauthn-prf": "Nettapp (PWA): WebAuthn PRF utleder dekrypteringsnøkkelen etter sikker brukerautentisering, hvis enheten støtter det.",
       "nault-includes": "Nault inkluderer flere alternativer for forbedret sikkerhet:",
       "title": "Avanserte sikkerhetsfunksjoner"
     },

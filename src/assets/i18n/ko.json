@@ -74,17 +74,17 @@
     "macos-help": "Nault는 이 Mac에 암호화된 비밀번호 사본을 저장합니다. Secure Enclave가 복호화에 필요한 개인 키를 보호하며 Touch ID로 키 사용을 승인합니다. 비밀번호와 복구 문구를 안전하게 보관하세요.",
     "macos-vault-help": "Nault는 이 Mac에 암호화된 금고 비밀번호 사본을 저장합니다. Touch ID로 Secure Enclave의 개인 키를 사용한 복호화를 승인합니다. 금고 비밀번호와 API 키를 안전하게 보관하세요.",
     "macos-vault-warning": "기본적으로 볼트 비밀번호는 저장되지 않습니다. 장치 잠금 해제가 활성화된 경우 Secure Enclave로 암호화된 로컬 복사본만 저장됩니다. 비밀번호나 장치를 사용하여 다시 시작할 때마다 잠금을 해제합니다. 암호화는 볼트가 열려 있는 동안 악성 스크립트나 브라우저 확장으로부터 보호하지 않습니다.",
-    "title": "기기 보안으로 잠금 해제",
+    "title": "패스키",
     "help": "기기의 생체 인식 또는 화면 잠금 확인을 사용한 빠른 잠금 해제 옵션입니다. Nault는 WebAuthn PRF 키를 사용하여 기존 비밀번호의 로컬 복사본을 암호화합니다. 이 설정은 이 앱 원본 및 장치 자격 증명에만 적용됩니다. 비밀번호와 복구 시드를 유지하세요. 기기 잠금 해제는 백업이 아니며 일부 기기에서는 생체 인식 대신 시스템 PIN을 허용합니다.",
-    "enable": "기기 잠금 해제 활성화",
+    "enable": "패스키 활성화",
     "enrollment-hint": "안전한 기기 잠금 해제를 활성화하려면 생체 인증 또는 PIN 입력을 여러 번 요청할 수 있습니다.",
     "enable-after-password": "비밀번호 확인 후 기기 잠금 해제 활성화 — 안전한 기기 잠금 해제를 활성화하려면 생체 인증 또는 PIN 입력을 여러 번 요청할 수 있습니다.",
     "unlock-first": "먼저 비밀번호로 이 지갑을 잠금 해제하세요.",
-    "disable": "기기 잠금 해제 비활성화",
-    "use": "기기로 잠금 해제",
-    "enabled": "이 암호화된 데이터에 대해 장치 잠금 해제가 활성화되었습니다.",
-    "disabled": "이 앱 설치에서는 기기 잠금 해제가 비활성화되었습니다.",
-    "failed": "기기 잠금 해제를 사용할 수 없거나 취소되었거나 만료되었습니다. 일반 비밀번호를 사용하세요."
+    "disable": "패스키 비활성화",
+    "use": "패스키 사용",
+    "enabled": "패스키가 활성화되었습니다.",
+    "disabled": "패스키가 비활성화되었습니다.",
+    "failed": "패스키를 사용할 수 없거나 취소되었습니다. 비밀번호를 사용하세요."
   },
   "about-nault": {
     "legal-notices": "개인정보 보호 및 법적 정보",
@@ -576,13 +576,20 @@
     "before-continuing-make-sure-you-have-saved-the-nano-seed": "계속하기 전에 현재 지갑의 비밀 복구 시드 및/또는 니모닉을 저장했는지 확인하세요.",
     "you-will-not-be-able-to-recover-the-funds-without-a-backup": "현재 구성된 지갑을 백업하지 않으면 자금을 복구할 수 없습니다."
   },
+  "startup-auth": {
+    "ledger-enroll": "Nault 비밀번호 만들기",
+    "ledger-password": "로컬 Nault 비밀번호",
+    "ledger-help": "이 비밀번호는 Nault 접근을 보호합니다. Ledger PIN은 Ledger 기기에서만 입력합니다. 비밀번호를 안전하게 보관하세요."
+  },
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "nano를 위한 안전한 오픈소스 지갑",
     "advanced-security-features": {
       "1": "Ledger Nano S / Nano X 하드웨어 지갑 지원",
       "2": "기기 인증(Touch ID, 지문, 얼굴 인식 또는 PIN, 지원되는 경우)을 통한 선택적 소프트웨어 지갑 잠금 해제.",
-      "3": "이 기능을 활성화하면 비밀번호는 로컬 보안 저장소에 암호화(AES-256-GCM)된 형태로 저장되며 평문으로 저장되지 않습니다. 기존 비밀번호도 계속 사용할 수 있습니다.",
-      "4": "예정: Ledger 사용 여부와 관계없이 설정된 지갑을 열 때 인증을 필수로 적용합니다.",
+      "3": "비밀번호는 로컬 보안 저장소에 암호화(AES-256-GCM)된 형태로 저장되며 평문으로 저장되지 않습니다.",
+      "4": "Ledger 사용 여부와 관계없이 설정된 지갑을 열 때 인증이 필수입니다.",
+      "secure-enclave": "macOS(호환되는 Mac): Secure Enclave가 복호화에 필요한 개인 키를 보호합니다.",
+      "webauthn-prf": "웹 앱(PWA): 기기가 지원하는 경우 안전한 사용자 인증 후 WebAuthn PRF로 복호화 키를 파생합니다.",
       "nault-includes": "Nault에는 보안 강화를 위한 여러 옵션이 포함되어 있습니다.",
       "title": "고급 보안 기능"
     },

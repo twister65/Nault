@@ -130,7 +130,7 @@
       <input #passwordInput autofocus type="password" [(ngModel)]="unlockPassword" (keyup.enter)="unlockWallet()"
         [class]="{ 'uk-input': true, 'password-input': true, 'uk-form-danger': !mayAttemptUnlock }"
         [placeholder]="(mayAttemptUnlock ? 'ui-ledger.enter-wallet-password' : 'ui-notifications.password-invalid') | transloco" autocomplete="current-password"
-        [disabled]="!mayAttemptUnlock"
+        [disabled]="deviceUnlockBusy || !mayAttemptUnlock"
         >
       @if (walletService.isLegacySoftwareWallet()) {
         <app-legacy-password [form]="migration"></app-legacy-password>
@@ -145,7 +145,7 @@
     }
     <div class="uk-modal-footer uk-text-right nlt-button-group">
       <button class="uk-button uk-button-default uk-modal-close" type="button">{{ 'general.cancel' | transloco }}</button>
-      <button class="uk-button uk-button-primary" type="button" (click)="unlockWallet()" [disabled]="!mayAttemptUnlock || (walletService.isLegacySoftwareWallet() && !migration.valid(unlockPassword))">{{ (walletService.isLegacySoftwareWallet() ? 'ui-manage-wallet.password-update' : 'ui-ledger.unlock') | transloco }}</button>
+      <button class="uk-button uk-button-primary" type="button" (click)="unlockWallet()" [disabled]="deviceUnlockBusy || !mayAttemptUnlock || (walletService.isLegacySoftwareWallet() && !migration.valid(unlockPassword))">{{ (walletService.isLegacySoftwareWallet() ? 'ui-manage-wallet.password-update' : 'ui-ledger.unlock') | transloco }}</button>
     </div>
   </div>
 </div>

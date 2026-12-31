@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { createOfflineWallet, unlockWalletAtStartup } from './test-wallet';
 import legalNotices from '../src/assets/legal/notices.json';
 
 for (const [locale, label] of [
@@ -34,3 +35,14 @@ for (const [locale, label] of [
     }
   });
 }
+
+test('configured wallet startup still gates the new legal footer and direct legal route', async ({ page }) => {
+  const { password } = await createOfflineWallet(page);
+  await page.goto('/legal-notices');
+  await expect(page.locator('.startup-wallet-overlay form')).toBeVisible();
+  await expect(page.locator('.footer-attribution .legal-footer-link')).toHaveCount(0);
+  await expect(page.locator('.legal-notices')).toHaveCount(0);
+  await unlockWalletAtStartup(page, password);
+  await expect(page.locator('.footer-attribution .legal-footer-link')).toBeVisible();
+  await expect(page.locator('.legal-notices')).toBeVisible();
+});

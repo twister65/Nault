@@ -1,4 +1,4 @@
-import { createOfflineWallet } from './test-wallet';
+import { createOfflineWallet, unlockWalletAtStartup } from './test-wallet';
 import { expect, test } from '@playwright/test';
 
 test('local wallet guide branches offline and resets on dismissal', async ({ page, context }) => {
@@ -207,14 +207,19 @@ test.describe('French mobile guide', () => {
   });
 });
 
-test('the guide stays available with a locked wallet', async ({ page }) => {
+test('the guide stays available with a wallet relocked after startup authentication', async ({ page }) => {
   // Includes local wallet encryption and multiple page loads on shared CI runners.
   test.setTimeout(90_000);
-  await createOfflineWallet(page);
+  const { password } = await createOfflineWallet(page);
 
   for (const route of ['/about-nault', '/accounts']) {
     await page.goto(route);
-    await expect(page.locator('app-wallet-widget .nav-status-row [uk-icon="icon: lock; ratio: 1.2;"]').first()).toBeVisible();
+    await expect(page.locator('.startup-wallet-overlay form')).toBeVisible();
+    await expect(page.locator('app-wallet-guide')).toHaveCount(0);
+    await unlockWalletAtStartup(page, password);
+    const widget = page.locator('app-wallet-widget');
+    await widget.locator('.nav-status-row').filter({ has: page.locator('[uk-icon="icon: unlock; ratio: 1.2;"]') }).click();
+    await expect(widget.locator('[uk-icon="icon: lock; ratio: 1.2;"]').first()).toBeVisible();
     await page.getByRole('button', { name: 'Wallet assistant' }).click();
     await expect(page.getByRole('dialog', { name: 'Wallet assistant' })).toBeVisible();
     await expect(page.locator('#unlock-wallet-modal')).toBeHidden();
