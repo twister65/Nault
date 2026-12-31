@@ -16,6 +16,17 @@ import {PriceService} from '../../services/price.service';
 import {AppSettingsService} from '../../services/app-settings.service';
 import {TranslocoService} from '@jsverse/transloco';
 
+// The link contains an unencrypted address book. Never hand it to another
+// deployment implicitly; desktop and loopback builds use the JSON file.
+export function addressBookImportOrigin(location: Pick<Location, 'protocol' | 'hostname' | 'origin'>): string | null {
+  const host = location.hostname.toLowerCase();
+  if (location.protocol !== 'https:' || !host ||
+      host === 'localhost' || host.endsWith('.localhost') || /^127\./.test(host) ||
+      host === '[::1]' || host === '0.0.0.0' ||
+      host === 'nault.cc' || host.endsWith('.nault.cc')) return null;
+  return location.origin;
+}
+
 export interface BalanceAccount {
   balance: BigNumber;
   balanceRaw: BigNumber;
@@ -382,16 +393,26 @@ export class AddressBookComponent implements OnInit, AfterViewInit, OnDestroy {
     return String.fromCharCode(...new Uint8Array(codeUnits.buffer));
   }
 
+  get addressBookLinkExportAvailable(): boolean {
+    return addressBookImportOrigin(window.location) !== null;
+  }
+
   async exportAddressBook() {
+    this.addressBookShowFileExport = true;
+    this.addressBookShowQRExport = false;
+    this.addressBookQRExportUrl = '';
+    this.addressBookQRExportImg = '';
+    const origin = addressBookImportOrigin(window.location);
+    if (!origin) return;
+
     const exportData = this.addressBookService.addressBook;
     const base64Data = btoa(this.toBinary(JSON.stringify(exportData)));
-    const exportUrl = `https://nault.cc/import-address-book#${base64Data}`;
+    const exportUrl = origin + '/import-address-book#' + base64Data;
     this.addressBookQRExportUrl = exportUrl;
-    this.addressBookShowFileExport = true;
 
     if (base64Data.length <= 2260) {
-      this.addressBookShowQRExport = true;
       this.addressBookQRExportImg = await QRCode.toDataURL(exportUrl);
+      this.addressBookShowQRExport = true;
     }
   }
 
