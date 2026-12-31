@@ -225,7 +225,10 @@ export class ReceivablePushService {
 
   private snapshot(preferences: PushPreferences = this.preferences(), showAmounts = this.showAmounts): PushSnapshot {
     const minimum = this.settings.settings.minimumReceive || '0';
-    const language = this.settings.settings.language;
+    const selectedLanguage = this.settings.settings.language;
+    // The deployed notificationPresentationVersion 1 API still uses regional IDs.
+    const language = selectedLanguage === 'zh-Hans' ? 'zh-CN' :
+      selectedLanguage === 'zh-Hant' ? 'zh-HK' : selectedLanguage;
     return {
       notifyReceivable: preferences.notifyReceivable,
       notifyOutgoing: preferences.notifyOutgoing,

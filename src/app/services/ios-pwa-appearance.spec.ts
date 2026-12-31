@@ -28,6 +28,10 @@ describe('Apple PWA decorative appearance eligibility', () => {
     }
   });
 
+  it('does not classify Android as Apple when the host platform reports MacIntel', () => {
+    expect(isAppleStandalonePwa({ ...android, platform: 'MacIntel' }, true, false)).toBe(false);
+  });
+
   it('never applies to Electron, even with iOS-like browser hints', () => {
     expect(isAppleStandalonePwa({ ...iphone, standalone: true }, true, true)).toBe(false);
     expect(isAppleStandalonePwa(mac, true, true)).toBe(false);

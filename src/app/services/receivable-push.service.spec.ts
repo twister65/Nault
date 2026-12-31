@@ -92,6 +92,18 @@ describe('ReceivablePushService', () => {
         expect(requestSubscription).toHaveBeenCalledTimes(1);
     });
 
+    it('maps canonical Chinese selections to the existing Web Push v1 wire IDs', () => {
+        service.presentationSupported = true;
+        const snapshot = () => (service as any).snapshot();
+        (service as any).settings.settings.language = 'zh-Hans';
+        expect(snapshot().language).toBe('zh-CN');
+        (service as any).settings.settings.language = 'zh-Hant';
+        expect(snapshot().language).toBe('zh-HK');
+        expect(requestSubscription).not.toHaveBeenCalled();
+        service.presentationSupported = false;
+        expect(snapshot().language).toBeUndefined();
+    });
+
     it('does not send presentation fields to a legacy backend', async () => {
         fetchSpy.mockImplementation(async (url: string) => url.endsWith('/config')
             ? configResponse({ enabled: true, vapidPublicKey: 'A'.repeat(87) })

@@ -106,7 +106,8 @@ test('German OS locale localizes the native menu, updater and Bluetooth prompts'
 });
 
 test('Traditional Chinese (Hong Kong) has complete native menus, update and Bluetooth dialogs', () => {
-  const zh = desktopLabels('zh-HK');
+  const zh = desktopLabels('zh-Hant');
+  assert.deepEqual(zh, desktopLabels('zh-HK'));
   assert.equal(zh.edit, '編輯');
   assert.equal(zh.help, '說明');
   assert.equal(zh.checkUpdates, '檢查更新');
@@ -146,6 +147,7 @@ test('all nine new languages localize native menus, updater and Ledger Bluetooth
   assert.deepEqual(desktopLabels('pt-PT'), desktopLabels('pt-BR'));
   assert.deepEqual(desktopLabels('zh-SG'), desktopLabels('zh-CN'));
   assert.deepEqual(desktopLabels('zh-Hans'), desktopLabels('zh-CN'));
+  assert.deepEqual(desktopLabels('zh-Hant'), desktopLabels('zh-HK'));
   assert.deepEqual(desktopLabels('zh-TW'), desktopLabels('zh-HK'));
 });
 
@@ -168,7 +170,7 @@ test('Bluetooth trademark uses approved native word marks without third-party lo
       locale + ': the native Ledger dialog should identify the registered word mark');
   }
   const asian = [
-    ['zh-HK', '藍牙'], ['zh-CN', '蓝牙'],
+    ['zh-Hant', '藍牙'], ['zh-Hans', '蓝牙'],
     ['ja', 'ブルートゥース'], ['ko', '블루투스']
   ];
   for (const [locale, approved] of asian) {
@@ -197,7 +199,7 @@ test('English and unsupported system locales keep a complete English fallback', 
   assert.deepEqual(Object.keys(desktopLabels('es')).sort(), fields);
   assert.deepEqual(Object.keys(desktopLabels('de')).sort(), fields);
   assert.deepEqual(Object.keys(desktopLabels('zh-HK')).sort(), fields);
-  for (const language of ['nb', 'da', 'nl', 'fi', 'pt-BR', 'it', 'ja', 'ko', 'zh-CN']) {
+  for (const language of ['nb', 'da', 'nl', 'fi', 'pt-BR', 'it', 'ja', 'ko', 'zh-Hans']) {
     assert.deepEqual(Object.keys(desktopLabels(language)).sort(), fields,
       'native dictionary must have every menu, updater and Ledger prompt: ' + language);
     assert.ok(Object.values(desktopLabels(language)).every(
@@ -225,7 +227,7 @@ test('all Electron role commands have explicit labels for all 14 languages while
   assert.match(menuSource, /\{label: t\.about, click: showMacAboutWindow\}/);
   assert.match(menuSource, /label: t\.toggleFullScreen,\s+accelerator: 'Command\+Shift\+F',\s+click: toggleMacFullscreen/);
   const locales = [
-    'en-US', 'fr-FR', 'es-ES', 'de-DE', 'zh-HK',
+    'en-US', 'fr-FR', 'es-ES', 'de-DE', 'zh-Hant',
     'nb-NO', 'da-DK', 'nl-NL', 'fi-FI', 'pt-BR', 'it-IT',
     'ja-JP', 'ko-KR', 'zh-CN'
   ].map(locale => desktopLabels(locale));
@@ -283,8 +285,8 @@ test('Windows release NSIS installer uses a hyphenated filename', () => {
 });
 
 test('Touch ID uses the native wallet locale for all 14 languages', () => {
-  const locales = ['en', 'fr', 'es', 'de', 'zh-HK', 'nb', 'da', 'nl', 'fi',
-    'pt-BR', 'it', 'ja', 'ko', 'zh-CN'];
+  const locales = ['en', 'fr', 'es', 'de', 'zh-Hant', 'nb', 'da', 'nl', 'fi',
+    'pt-BR', 'it', 'ja', 'ko', 'zh-Hans'];
   const reasons = locales.map(locale => desktopLabels(locale).deviceUnlockReason);
   for (const reason of reasons) assert.match(reason, /Nault/);
   assert.equal(new Set(reasons).size, locales.length);

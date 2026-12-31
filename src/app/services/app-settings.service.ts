@@ -312,7 +312,7 @@ export class AppSettingsService {
       if (!value || typeof value !== 'string') return null;
       const normalized = value.trim().toLowerCase().replace(/_/g, '-');
       // Keep the canonical BCP 47 casing from Transloco's supported locales.
-      // Preserve the legacy generic "zh" choice as Hong Kong Traditional Chinese.
+      // Preserve the legacy generic "zh" choice as Traditional Chinese.
       // Explicit Simplified Chinese locales must never select that dictionary.
       const traditionalChinese = normalized === 'zh' || normalized === 'zh-hant' ||
         normalized.startsWith('zh-hant-') ||
@@ -322,8 +322,8 @@ export class AppSettingsService {
         ['zh-cn', 'zh-sg', 'zh-my'].includes(normalized);
       const norwegianBokmal = normalized === 'no' || normalized.startsWith('no-');
       const brazilianPortuguese = normalized === 'pt' || normalized.startsWith('pt-');
-      const candidate = traditionalChinese ? 'zh-hk' :
-        simplifiedChinese ? 'zh-cn' :
+      const candidate = traditionalChinese ? 'zh-hant' :
+        simplifiedChinese ? 'zh-hans' :
         norwegianBokmal ? 'nb' :
         brazilianPortuguese ? 'pt-br' : normalized;
       const base = candidate.split('-')[0];

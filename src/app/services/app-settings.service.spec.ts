@@ -175,14 +175,14 @@ describe('AppSettingsService', () => {
         }
     }));
 
-    it('selects the Hong Kong Chinese dictionary for Traditional Chinese system locales', inject([AppSettingsService], (service: AppSettingsService) => {
+    it('selects the Traditional Chinese dictionary for Traditional Chinese system locales', inject([AppSettingsService], (service: AppSettingsService) => {
         const saved = localStorage.getItem(service.storeKey);
         try {
             localStorage.removeItem(service.storeKey);
             for (const locale of ['zh-HK', 'zh_HK', 'zh-Hant-HK', 'zh-Hant', 'zh-TW', 'zh-MO', 'zh']) {
                 service.settings.language = '';
                 service.loadAppSettings(locale);
-                expect(service.settings.language).toBe('zh-HK');
+                expect(service.settings.language).toBe('zh-Hant');
             }
 
         }
@@ -203,8 +203,8 @@ describe('AppSettingsService', () => {
                 ['da-DK', 'da'], ['nl-NL', 'nl'], ['fi-FI', 'fi'],
                 ['pt-BR', 'pt-BR'], ['pt-PT', 'pt-BR'], ['pt', 'pt-BR'],
                 ['it-IT', 'it'], ['ja-JP', 'ja'], ['ko-KR', 'ko'],
-                ['zh-CN', 'zh-CN'], ['zh_Hans_CN', 'zh-CN'],
-                ['zh-Hans', 'zh-CN'], ['zh-SG', 'zh-CN']
+                ['zh-CN', 'zh-Hans'], ['zh_Hans_CN', 'zh-Hans'],
+                ['zh-Hans', 'zh-Hans'], ['zh-SG', 'zh-Hans'], ['zh-MY', 'zh-Hans']
             ];
             for (const [locale, expected] of expectedLocales) {
                 service.settings.language = '';
@@ -220,13 +220,16 @@ describe('AppSettingsService', () => {
         }
     }));
 
-    it('preserves a saved lowercase Hong Kong locale and normalizes the registered ID', inject([AppSettingsService], (service: AppSettingsService) => {
+    it('migrates saved Chinese preferences to script-based IDs without losing other preferences', inject([AppSettingsService], (service: AppSettingsService) => {
         const saved = localStorage.getItem(service.storeKey);
         try {
-            localStorage.setItem(service.storeKey, JSON.stringify({ ...service.settings, language: 'zh-hk' }));
-            service.loadAppSettings('en-US');
-            expect(service.settings.language).toBe('zh-HK');
-            expect(JSON.parse(localStorage.getItem(service.storeKey) || '{}').language).toBe('zh-HK');
+            for (const [legacy, canonical] of [['zh-hk', 'zh-Hant'], ['zh-CN', 'zh-Hans'], ['zh-Hant', 'zh-Hant'], ['zh-Hans', 'zh-Hans']]) {
+                localStorage.setItem(service.storeKey, JSON.stringify({ ...service.settings, language: legacy, displayCurrency: 'EUR' }));
+                service.loadAppSettings('en-US');
+                expect(service.settings.language).toBe(canonical);
+                expect(service.settings.displayCurrency).toBe('EUR');
+                expect(JSON.parse(localStorage.getItem(service.storeKey) || '{}').language).toBe(canonical);
+            }
         }
         finally {
             if (saved === null)
