@@ -121,13 +121,16 @@ not a release, deployment or Docker Hub publication.
 References: https://github.com/twister65/Nault/security/dependabot/336
 and https://github.com/advisories/GHSA-p9q2-3w37-w9wr.
 
-## glob follow-up (2026-12-31)
+## Electron 45.8.3 follow-up (2026-12-31)
 
-The Angular 22 CI audit on PR #206 reported GHSA-ph72-6qx5-m2gq
-(glob >=10.4.0 <=15.0.4) and GHSA-w4g8-mp59-hhc3 (glob >=9.2.0 <15.0.14).
-Pin published glob 15.0.20 and its required path-scurry 4.1.8; retain
-minimatch 11.0.31. Glob 15 and path-scurry 4 have removed the former minipass
-and path-scurry-specific lru-cache dependencies. Regenerate the v2 lockfile
-with npm, preserving all other package versions. The ASAR adapter remains
-version-checked and delegates matching to the installed patched glob.
-Validate the targeted audit and legacy ASAR, escaped-path and ignore behavior.
+The Angular 22 audit flagged glob 14.0.9 (GHSA-ph72-6qx5-m2gq and
+GHSA-w4g8-mp59-hhc3). Use glob 15.0.20 with its required path-scurry
+4.1.8 and existing minimatch 11.0.31; glob and path-scurry no longer
+require minipass or the nested lru-cache. Retain the pinned legacy
+ASAR adapter and verify its callback, sync and packaging behavior.
+
+The same audit also identified js-yaml and ws denial-of-service advisories.
+Pin js-yaml 4.3.3 (GHSA-2xrw-5p2q-h55j) within major 4 for the updater
+and build tools, and ws 8.23.4 (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr,
+GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525) within major 8 for Vitest.
+The targeted audit includes both packages; no advisory is suppressed.

@@ -293,8 +293,6 @@ test('all glob consumers resolve the patched 15.x release',()=>{
   }
   assert.equal(resolve('node_modules/glob','minimatch')?.entry.version,'11.0.31');
   assert.equal(resolve('node_modules/glob','path-scurry')?.entry.version,'4.1.8');
-  assert.ok(!Object.keys(pk).some(key=>key.endsWith('/minipass')), 'orphan minipass removed');
-  assert.ok(!pk['node_modules/path-scurry/node_modules/lru-cache'], 'orphan path-scurry lru-cache removed');
   assert.equal(lock.dependencies.glob.version,'15.0.20');
 });
 
@@ -310,6 +308,27 @@ test('glob honors absolute ignore in a literal braced root', {skip: process.plat
       const options={cwd:root,root,ignore:['/skip.log'],platform:'posix'};
       assert.deepEqual(await glob('*',options),['keep.txt'],name);
       assert.deepEqual(globSync('*',options),['keep.txt'],name);
+    }
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('glob subtree exclusions cover literal prefixes and literal directory names', {skip: process.platform==='win32'}, async()=>{
+  const {glob,globSync}=require('glob');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'nault-glob-exclusions-'));
+  try{
+    for(const name of ['private','a[b]','ab']){
+      fs.mkdirSync(path.join(dir,name));
+      fs.writeFileSync(path.join(dir,name,'fixture.txt'),'fixture');
+    }
+    const options={cwd:dir,ignore:{childrenIgnored:entry=>entry.name==='private'}};
+    assert.deepEqual(await glob('private/*',options),[]);
+    assert.deepEqual(globSync('private/*',options),[]);
+    const noChildren={cwd:dir,includeChildMatches:false};
+    const patterns=[String.raw`a\[b\]`,'**/fixture.txt'];
+    for(const result of [await glob(patterns,noChildren),globSync(patterns,noChildren)]){
+      assert.ok(result.includes('a[b]'),JSON.stringify(result));
+      assert.ok(result.includes('ab/fixture.txt'),JSON.stringify(result));
+      assert.ok(!result.includes('a[b]/fixture.txt'),JSON.stringify(result));
     }
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });

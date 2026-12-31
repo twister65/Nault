@@ -19,12 +19,12 @@ test('retired Karma Socket.IO and Engine.IO dependencies cannot return', () => {
 });
 
 test('all ws copies retain the patched version and npm integrity', () => {
-  assert.equal(manifest.overrides.ws, '8.23.0');
+  assert.equal(manifest.overrides.ws, '8.23.4');
   assert.ok(copies('ws').length > 0);
   for (const [p, entry] of copies('ws')) {
-    assert.equal(entry.version, '8.23.0', p);
+    assert.equal(entry.version, '8.23.4', p);
     assert.match(entry.integrity || '', /^sha512-/, p);
-    assert.equal(entry.resolved, 'https://registry.npmjs.org/ws/-/ws-8.23.0.tgz', p);
+    assert.equal(entry.resolved, 'https://registry.npmjs.org/ws/-/ws-8.23.4.tgz', p);
     assert.equal(entry.dev, true, p);
   }
   const req = createRequire(require.resolve('@vitest/browser'));
