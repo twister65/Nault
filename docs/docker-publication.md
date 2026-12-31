@@ -6,7 +6,7 @@ Normal pushes (including tags) and pull requests only build and test both Linux 
 
 ## Enable publication only after acceptance
 
-Before enabling, complete the real PWA/backend integration with a private RsNano node in an isolated lab, review licenses, base-image digests, vulnerability reports, SBOM, provenance and backup/restore requirements. The CI smoke tests are not a substitute for these reviews. The legal release gate and exact package/lockfile version match are mandatory; merge and complete the legal review before releasing.
+Before enabling, complete the real PWA/backend integration with a private RsNano node in an isolated lab, review licenses, base-image digests, vulnerability reports, SBOM, provenance and backup/restore requirements. CI also builds a pinned Web Push backend candidate including the merged 180-day retention policy and tests it with the actual PWA image on each architecture. This synthetic stack uses disposable credentials, blocked backend egress, no live RsNano node, and disabled enrollment and delivery. The checks exercise same-origin config, SPA routing, worker manifest, private-route isolation and SQLite persistence across recreation; they do not prove live notification delivery or replace the release reviews. The legal release gate and exact package/lockfile version match are mandatory; merge and complete the legal review before releasing.
 
 In GitHub repository settings:
 
@@ -26,6 +26,8 @@ gh workflow run docker-hub.yml --repo twister65/Nault --ref v2.0.0 -f publish=tr
 The version above is illustrative. A manual dispatch does not bypass the enable flag, stable published GitHub Release check, tag/commit ancestry check or platform tests. A regular manual validation uses `publish=false` and never logs in.
 
 The release job downloads only the exact archives tested in this run, verifies SHA-256, architecture and revision labels, pushes the architecture-specific tags and assembles the canonical multi-architecture version tag from their registry digests. It verifies both digest/platform entries. Example: `twister32/nault:2.0.0` (plus `-amd64` and `-arm64` staging/platform tags). No floating `latest` or major/minor aliases are created yet; use the exact version or verified digest. Failed publication can leave architecture tags behind; investigate before retrying. Do not remove or overwrite a published version to retry.
+
+See [isolated KVM validation](docker-kvm-validation.md) before merging. The pinned backend candidate must be reviewed and kept compatible with the final backend release.
 
 After publication, verify the manifest and pull on both architectures:
 ```sh

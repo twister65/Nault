@@ -771,8 +771,8 @@ export function desktopLabels(locale: string) {
   const regionalPortuguese = normalized === 'pt' || normalized.startsWith('pt-');
   const simplifiedChinese = normalized === 'zh-hans' || normalized.startsWith('zh-hans-') ||
     ['zh-cn', 'zh-sg', 'zh-my'].includes(normalized);
-  const localeId = traditionalChinese ? 'zh-HK' : simplifiedChinese ? 'zh-CN' :
+  const localeId = traditionalChinese ? 'zh-Hant' : simplifiedChinese ? 'zh-Hans' :
     regionalBokmal ? 'nb' : regionalPortuguese ? 'pt-BR' : language;
-  const dictionaries: Record<string, typeof en> = { en, fr, es, de, 'zh-HK': zhHK, nb, da, nl, fi, 'pt-BR': ptBR, it, ja, ko, 'zh-CN': zhCN };
+  const dictionaries: Record<string, typeof en> = { en, fr, es, de, 'zh-Hant': zhHK, nb, da, nl, fi, 'pt-BR': ptBR, it, ja, ko, 'zh-Hans': zhCN };
   return dictionaries[localeId] ?? en;
 }

@@ -34,7 +34,7 @@ jobs:
           - runner: ubuntu-24.04-arm
             arch: arm64
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -75,6 +75,7 @@ jobs:
         with:
           context: .
           load: true
+          platforms: linux/${{ matrix.arch }}
           push: false
           tags: nault-ci:test
           build-args: GITHUB_SHA=${{ github.sha }}
@@ -83,6 +84,15 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha,scope=nault-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=nault-${{ matrix.arch }}
+
+      - name: Verify native architecture and source revision
+        shell: bash
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' 'nault-ci:test')" = "linux/$ARCH"
+          test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' 'nault-ci:test')" = "$GITHUB_SHA"
 
       - name: Test nginx, application assets and SPA routing
         shell: bash
@@ -133,6 +143,55 @@ jobs:
                   assert response.status == 200 and 'text/html' not in response.headers.get('Content-Type', '')
           print(f'Nault shell, SPA route, service worker and {len(parser.sources)} scripts passed')
           PY
+
+      - name: Check out reviewed Web Push backend candidate
+        uses: actions/checkout@v7
+        with:
+          repository: twister65/nault-web-push-backend
+          ref: 6a6a05a1b8b6368ddf7872b44641a13a7fc535bf
+          path: .ci-web-push
+          persist-credentials: false
+
+      - name: Validate the real PWA with an isolated Web Push backend
+        working-directory: .ci-web-push
+        shell: bash
+        env:
+          NAULT_PWA_IMAGE: nault-ci:test
+          NAULT_PUSH_IMAGE: nault-web-push-backend:ci
+          NAULT_PUSH_ORIGIN: https://wallet.example.org
+          NAULT_PUSH_VAPID_CONTACT: mailto:operator@example.org
+          NAULT_PUSH_NODE_HOST: offline-node.invalid
+          NAULT_PUSH_SUBSCRIPTIONS_ENABLED: '0'
+          NAULT_PUSH_DELIVERY_ENABLED: '0'
+          COMPOSE_FILE: compose.yaml:compose.ci.yaml
+        run: |
+          set -euo pipefail
+          # Backend has no external route in this disposable stack.
+          printf 'networks:\n  egress:\n    internal: true\n' > compose.ci.yaml
+          trap 'docker compose -p nault-smoke down -v --remove-orphans; sudo rm -rf docker/credentials' EXIT
+          umask 077
+          mkdir -m 0700 docker/credentials
+          openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:prime256v1 -out docker/credentials/vapid.pem
+          openssl rand -out docker/credentials/storage.key 32
+          openssl rand -hex 32 > docker/credentials/release.token
+          chmod 0600 docker/credentials/*
+          sudo chown -R 10001:10001 docker/credentials
+          docker compose config --quiet
+          docker compose -p nault-smoke build web-push
+          docker compose -p nault-smoke up -d --no-build
+          bash docker/smoke.sh
+          curl -fsS http://127.0.0.1:8080/ -o /tmp/nault-compose-index.html
+          cmp /tmp/nault-index.html /tmp/nault-compose-index.html
+          curl -fsS http://127.0.0.1:8080/configure-app -o /tmp/nault-compose-route.html
+          cmp /tmp/nault-index.html /tmp/nault-compose-route.html
+          curl -fsS http://127.0.0.1:8080/ngsw.json -o /tmp/nault-compose-ngsw.json
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          manifest = json.loads(Path('/tmp/nault-compose-ngsw.json').read_text())
+          assert manifest['hashTable']['/index.html'] == hashlib.sha1(Path('/tmp/nault-compose-index.html').read_bytes()).hexdigest()
+          PY
+          # Never enroll or deliver notifications in CI, nor contact a live node.
 
       - name: Export the exact tested image
         if: env.PUBLISH_REQUESTED == 'true'

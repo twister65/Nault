@@ -22,7 +22,7 @@ const placeholders = text => [...text.matchAll(/{{\s*([^}]+?)\s*}}/g)]
   .map(match => match[1].trim()).sort();
 
 const en = flatten(read('en'));
-const languages = ['fr', 'es', 'de', 'zh-HK', 'nb', 'da', 'nl', 'fi', 'pt-BR', 'it', 'ja', 'ko', 'zh-CN'];
+const languages = ['fr', 'es', 'de', 'zh-Hant', 'nb', 'da', 'nl', 'fi', 'pt-BR', 'it', 'ja', 'ko', 'zh-Hans'];
 for (const language of languages) {
   const translation = flatten(read(language));
   assert.deepEqual(Object.keys(translation).sort(), Object.keys(en).sort(), language + ': missing or extra translation keys');
@@ -32,7 +32,7 @@ for (const language of languages) {
     assert.deepEqual(placeholders(localized), placeholders(reference), language + ': interpolation mismatch: ' + key);
     // The Nano single-stroke currency glyph is a Cyrillic letter by Unicode
     // classification: never let translators turn it into a Han/Kana/Hangul character.
-    if (['ja', 'ko', 'zh-CN', 'zh-HK'].includes(language)) {
+    if (['ja', 'ko', 'zh-Hans', 'zh-Hant'].includes(language)) {
       assert.equal(
         (localized.match(/Ӿ/g) || []).length,
         (reference.match(/Ӿ/g) || []).length,
@@ -51,7 +51,7 @@ for (const language of languages) {
 // attach ® to the unregistered Simplified Chinese translation (蓝牙).
 // An ownership footnote is not a claim that Nault holds a trademark license.
 const bluetoothNames = {
-  'zh-HK': '藍牙', 'zh-CN': '蓝牙', ja: 'ブルートゥース', ko: '블루투스'
+  'zh-Hant': '藍牙', 'zh-Hans': '蓝牙', ja: 'ブルートゥース', ko: '블루투스'
 };
 for (const language of ['en', ...languages]) {
   const strings = read(language);
@@ -65,7 +65,7 @@ for (const language of ['en', ...languages]) {
     notice.includes(expectedWordMark),
     language + ': unsupported or missing Bluetooth word mark in a prominent action/notice'
   );
-  if (language === 'zh-CN') {
+  if (language === 'zh-Hans') {
     assert.doesNotMatch(wallet['connect-bluetooth'], /®/,
       'Do not claim registration for Simplified Chinese 蓝牙');
   }
@@ -164,8 +164,8 @@ assert.ok(
   receiveSource.includes("ko: ['kr', 'ko']") &&
   receiveSource.includes("ja: ['jp', 'ja']") &&
   receiveSource.includes("'pt-BR': ['pt-br', 'br']") &&
-  receiveSource.includes("'zh-HK': ['zh-hk']") &&
-  receiveSource.includes("'zh-CN': ['zh-cn', 'cn']") &&
+  receiveSource.includes("'zh-Hant': ['zh-hk']") &&
+  receiveSource.includes("'zh-Hans': ['zh-cn', 'cn']") &&
   receiveSource.includes("merchantModeBadgeCandidateIndex++") &&
   merchantMarkup.includes('(error)="merchantModeHandleBadgeLoadError()"'),
   'Use locale-specific official Nano badges with resilient translated fallback'
@@ -207,7 +207,7 @@ for (const language of ['en', ...languages]) {
 }
 assert.equal(read('fr')['ui-receive']['merchant-accepted-badge-alt'], 'Nano accepté ici');
 assert.equal(read('en')['ui-receive']['merchant-accepted-badge-alt'], 'Nano accepted here');
-assert.equal(read('zh-HK')['ui-receive']['merchant-accepted-badge-alt'], '這裏接受 Nano');
+assert.equal(read('zh-Hant')['ui-receive']['merchant-accepted-badge-alt'], '這裏接受 Nano');
 for (const key of ['merchant-summary-requested', 'merchant-summary-paid']) {
   assert.ok(
     merchantMarkup.includes("('ui-receive." + key + "' | transloco) + ': Ӿ '"),
@@ -216,7 +216,7 @@ for (const key of ['merchant-summary-requested', 'merchant-summary-paid']) {
 }
 // Distinct translations prevent an accidental English-only dictionary masquerading
 // as Hong Kong Chinese while allowing untranslatable product names and URLs.
-const zhHK = flatten(read('zh-HK'));
+const zhHK = flatten(read('zh-Hant'));
 const untranslated = Object.keys(en).filter(key => zhHK[key] === en[key]);
 assert.deepEqual(untranslated, [
   'configure-app.this-has-to-be-a-valid-work.2-link-work',
@@ -245,12 +245,12 @@ for (const [version, summaries] of Object.entries(releaseNotes.releases)) {
 }
 console.log('Localized release notes validated for ' + currentRelease);
 
-// The theme switch caption describes the active theme, not the next action.
-assert.ok(sidebarMarkup.includes("{{ (settings.settings.lightModeEnabled ? 'ui-shell.light-mode' : 'ui-shell.night-mode') | transloco }}"),
-  'The theme switch caption must follow the actual light-mode setting');
-for (const language of ['en', ...languages]) {
-  const shell = read(language)['ui-shell'];
-  assert.notEqual(shell['light-mode'], shell['night-mode'], language + ': distinguish the active themes');
-}
-assert.equal(read('fr')['ui-shell']['light-mode'], 'Mode clair');
-assert.equal(read('fr')['ui-shell']['night-mode'], 'Mode sombre');
+// Automatic system appearance has no manual control in either shared template.
+assert.doesNotMatch(sidebarMarkup, /toggleLightMode|dark-mode-click-area|ui-shell\.(light-mode|night-mode)/);
+const displaySettingsMarkup = fs.readFileSync(path.join(__dirname, '../src/app/components/configure-app/configure-app.component.html'), 'utf8');
+assert.doesNotMatch(displaySettingsMarkup, /selectedNightModeOption|configure-app\.night-mode/);
+console.log('Manual light/dark controls removed from sidebar and display settings');
+
+assert.doesNotMatch(sidebarMarkup, /footer-actions|mac-vibrancy-fullscreen-control|pwa-vibrancy-control/);
+assert.match(displaySettingsMarkup, /id="desktop-appearance"/);
+console.log('Native appearance selection is confined to display settings; footer is branding only');

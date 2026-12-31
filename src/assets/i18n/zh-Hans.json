@@ -74,17 +74,17 @@
     "macos-help": "Nault 在这台 Mac 上保存密码的加密副本。Secure Enclave 保护解密所需的私钥，Touch ID 用于授权使用该私钥。请妥善保管密码和恢复短语。",
     "macos-vault-help": "Nault 在这台 Mac 上保存保险库密码的加密副本。Touch ID 授权使用 Secure Enclave 中的私钥进行解密。请妥善保管保险库密码和 API 密钥。",
     "macos-vault-warning": "默认情况下，不存储保管库密码。如果启用设备解锁，则仅保存 Secure Enclave 加密的本地副本。每次重新启动后使用密码或设备解锁。当保管库打开时，加密不能防止恶意脚本或浏览器扩展。",
-    "title": "使用设备安全解锁",
+    "title": "通行密钥",
     "help": "可选使用设备的生物识别或屏幕锁定验证进行快速解锁。 Nault 使用 WebAuthn PRF 密钥加密现有密码的本地副本。此设置特定于该应用程序来源和设备凭据。保留密码和恢复种子：设备解锁不是备份，某些设备允许使用系统 PIN 码而不是生物识别技术。",
-    "enable": "启用设备解锁",
+    "enable": "启用通行密钥",
     "enrollment-hint": "为确保设备解锁安全可靠，启用时可能需要多次进行生物识别验证或输入 PIN 码。",
     "enable-after-password": "密码验证后启用设备解锁 — 为确保设备解锁安全可靠，启用时可能需要多次进行生物识别验证或输入 PIN 码。",
     "unlock-first": "首先用密码解锁该钱包。",
-    "disable": "禁用设备解锁",
-    "use": "使用设备解锁",
-    "enabled": "已为此加密数据启用设备解锁。",
-    "disabled": "在此应用程序安装中禁用设备解锁。",
-    "failed": "设备解锁不可用、已取消或已过期。使用普通密码。"
+    "disable": "禁用通行密钥",
+    "use": "使用通行密钥",
+    "enabled": "通行密钥已启用。",
+    "disabled": "通行密钥已禁用。",
+    "failed": "通行密钥不可用或已取消，请使用密码。"
   },
   "about-nault": {
     "legal-notices": "隐私与法律信息",
@@ -313,6 +313,8 @@
     "default-representative-is-not-a-valid-account": "默认代表不是有效帐户",
     "delete-all-data": "删除所有数据",
     "delete-wallet-data": "删除钱包数据",
+    "appearance-theme": "主题",
+    "appearance-failed": "无法更改主题。请重试。",
     "display-settings": "显示设置",
     "fiat-currency": "法定货币",
     "for-example-using-basic-auth": "例如使用基本身份验证：Basic xyz",
@@ -574,12 +576,20 @@
     "before-continuing-make-sure-you-have-saved-the-nano-seed": "在继续之前，请确保您已保存当前钱包的秘密恢复种子和/或助记词。",
     "you-will-not-be-able-to-recover-the-funds-without-a-backup": "如果不备份当前配置的钱包，您将无法恢复资金。"
   },
+  "startup-auth": {
+    "ledger-enroll": "创建 Nault 密码",
+    "ledger-password": "Nault 本地密码",
+    "ledger-help": "此密码保护对 Nault 的访问。Ledger PIN 码仅在 Ledger 设备上输入。请妥善保管此密码。"
+  },
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "一个安全的nano开源钱包",
     "advanced-security-features": {
       "1": "支持 Ledger Nano S / Nano X 硬件钱包",
-      "2": "能够创建多重签名地址，其中需要多个私钥才能访问和转移资金",
-      "3": "能够远程签署交易，让您能够安全地进行交易，而无需让您的密钥离开离线设备",
+      "2": "可选的软件钱包设备认证解锁（在支持的设备上使用 Touch ID、指纹、面部识别或 PIN 码）。",
+      "3": "密码以加密形式（AES-256-GCM）保存在本地安全保险库中，绝不会以明文存储。",
+      "4": "无论是否使用 Ledger，打开已配置的钱包时均须进行身份验证。",
+      "secure-enclave": "macOS（兼容的 Mac）：Secure Enclave 保护解密所需的私钥。",
+      "webauthn-prf": "Web 应用（PWA）：在设备支持的情况下，WebAuthn PRF 在安全的用户身份验证后派生解密密钥。",
       "nault-includes": "Nault 包括多个增强安全性的选项：",
       "title": "高级安全功能"
     },
