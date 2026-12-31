@@ -313,6 +313,8 @@
     "default-representative-is-not-a-valid-account": "預設代表並非有效帳戶",
     "delete-all-data": "刪除所有資料",
     "delete-wallet-data": "刪除錢包資料",
+    "appearance-theme": "主題",
+    "appearance-failed": "無法更改主題。請重試。",
     "display-settings": "顯示設定",
     "fiat-currency": "法定貨幣",
     "for-example-using-basic-auth": "例如使用基本認證：Basic xyz",

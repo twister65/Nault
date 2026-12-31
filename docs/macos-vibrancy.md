@@ -9,8 +9,8 @@ No dependencies, wallet logic, permission grants or signing changes.
 Only the title strip, shell navigation and narrow-window toolbar reveal material. The wallet
 view, cards, account/address picker, search and confirmations retain solid
 surfaces. Standard editable-field context menus use native roles and omit
-Writing Tools and AutoFill. The existing Nault light/night theme is retained;
-macOS controls native appearance. No system-theme option is added.
+Writing Tools and AutoFill. The Nault light/dark palette follows the system appearance automatically,
+including live changes. There is no manual theme override.
 
 Reduce Transparency or Increase Contrast disables material; an unknown
 preference also disables it. Changes are checked on native theme updates and
@@ -73,37 +73,57 @@ hardware result showed a uniform background although the CSS veil was zero.
 Electron's native behind-window material depends on available background content;
 reapplying it on native fullscreen transitions does not guarantee a wallpaper blur.
 
-The normal macOS fullscreen command remains available. A separate **Vibrancy**
-fullscreen command in View (Command+Shift+F) uses Electron's simple fullscreen
-mode, keeping the window on the current desktop and auto-hiding the menu bar
-and Dock. Invoke it from windowed mode, then invoke it again to return.
-A macOS-only icon button next to the theme switch toggles the same simple
-fullscreen mode. It displays outward or inward corners according to the
-current state (including the keyboard shortcut); its localized label remains
-available to assistive technology and on hover. The
-native Space must be exited first. The sidebar scrollbar has a transparent
-track and translucent thumb with an opaque accessibility fallback.
+The View menu has one localized toggle-fullscreen command on macOS
+(Command+Shift+F). It reads the current saved appearance on every invocation:
+Electron enters native fullscreen (a separate Space); Vibrancy enters simple
+fullscreen, retaining the current desktop and auto-hiding the menu bar and Dock.
+If either fullscreen mode is active, the same command exits it first.
+Changing the appearance while in an incompatible fullscreen mode returns to
+windowed mode; invoking the command again enters the mode for the new profile.
+No separate Vibrancy item, application-menu rebuild or OS preference change
+is needed. The green macOS window control and OS-level behavior are unchanged;
+the profile-aware behavior applies to the application's menu and shortcut.
+Windows/Linux retain the standard Electron fullscreen role.
+Verify on hardware that macOS does not inject a second entry, including
+after changing locale, and that both profiles enter and leave the correct mode.
+The sidebar has no fullscreen button. The sidebar scrollbar has a
+transparent track and translucent thumb with an opaque accessibility fallback.
 Both modes hide the dedicated title strip, respect accessibility, and do not
 persist fullscreen bounds. The visual effect in simple fullscreen must be
 confirmed on the physical Mac; this is not a screenshot or wallpaper workaround.
 
 ## Light and dark appearance synchronization
 
-The wallet's existing saved light/night mode now drives Electron's native
-application appearance on macOS, through a two-value IPC from the isolated
-preload. This includes the native material, titlebar, menus and floating About
-panel; macOS system-wide appearance is not changed. The native material remains
-unveiled when the theme matches. During an appearance mismatch, the sidebar
-and titlebar temporarily use their opaque theme palette to preserve legibility.
-Reduced transparency and increased contrast still take precedence.
+Electron uses `nativeTheme.themeSource = 'system'` on every desktop platform.
+The renderer follows Chromium's `prefers-color-scheme` media query, including
+live changes. On macOS this keeps the native material, titlebar, menus and
+floating About panel synchronized with the wallet. No renderer-to-native
+light/dark theme IPC or saved manual color scheme is needed. During a transient appearance
+mismatch the sidebar and titlebar use their opaque palette. Reduced
+transparency and increased contrast still take precedence.
+
+Display Settings offers Electron (opaque) or Vibrancy (native material,
+default). The native process persists the selected profile locally, validates
+platform eligibility and updates the main and About windows. The macOS titlebar
+and standard native menu should remain available for both profiles.
+On macOS 27.3.1 the maintainer reported that menu clicks stopped opening native
+menus after changing to Electron, even after rebuilding the application menu.
+Electron 45.8.2 removes an AppKit NativeViewHost when calling setVibrancy(null).
+Avoid that view-hierarchy change: retain the material behind the fully opaque
+BrowserWindow/Chromium background whenever Electron or accessibility requires
+opacity, and remove the renderer's transparent shell class. The single
+fullscreen command reads the current profile without replacing the menu.
+The maintainer confirmed menu access had returned and requested one automatic
+fullscreen command; the new unified command still requires hardware validation.
+Test switching both ways, including restoration after quitting and the About panel.
 
 ## Validation before merge
 
 - Run `node --test scripts/test-macos-vibrancy.test.cjs` and the normal desktop
   compile and Angular tests.
 - From the MacBook ARM64: `npm run desktop:macos:arm64`.
-- Check both Nault themes with light/dark system appearance, active/inactive
-  windows, Reduce Transparency and Increase Contrast toggled while running.
+- Check startup in both system appearances and switch light/dark while Nault
+  is running, with active/inactive windows and accessibility settings toggled.
 - Check normal/maximized/fullscreen windows and widths around 940px, keyboard
   focus, native title controls, title drag/double-click, update progress text, sidebar
   and context editing menus. Verify the title strip hides in fullscreen.

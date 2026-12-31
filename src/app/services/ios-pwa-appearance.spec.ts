@@ -32,17 +32,16 @@ describe('Apple PWA decorative appearance eligibility', () => {
     expect(isAppleStandalonePwa({ ...iphone, standalone: true }, true, true)).toBe(false);
     expect(isAppleStandalonePwa(mac, true, true)).toBe(false);
   });
-  it('uses the opaque decorative base when accessibility signals are unavailable, unless manually disabled', () => {
-    expect(applePwaVibrancyActive(true, [])).toBe(true);
-    expect(applePwaVibrancyActive(true, [false, false, false])).toBe(true);
-    expect(applePwaVibrancyActive(false, [])).toBe(false);
+  it('uses the opaque decorative base when accessibility signals are unavailable, automatically', () => {
+    expect(applePwaVibrancyActive([])).toBe(true);
+    expect(applePwaVibrancyActive([false, false, false])).toBe(true);
   });
 
   it('always yields to positive accessibility signals', () => {
     for (const index of [0, 1, 2, 3]) {
       const flags = [false, false, false, false];
       flags[index] = true;
-      expect(applePwaVibrancyActive(true, flags)).toBe(false);
+      expect(applePwaVibrancyActive(flags)).toBe(false);
     }
   });
 });

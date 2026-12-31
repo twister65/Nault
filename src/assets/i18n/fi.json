@@ -313,6 +313,8 @@
     "default-representative-is-not-a-valid-account": "Oletusedustaja ei ole kelvollinen tili",
     "delete-all-data": "Poista KAIKKI tiedot",
     "delete-wallet-data": "Lompakon tietojen poistaminen",
+    "appearance-theme": "Teema",
+    "appearance-failed": "Teeman vaihtaminen epäonnistui. Yritä uudelleen.",
     "display-settings": "Näyttöasetukset",
     "fiat-currency": "FIAT-valuutta",
     "for-example-using-basic-auth": "Esimerkiksi käyttämällä perustodennusta: Basic xyz",

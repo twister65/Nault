@@ -314,6 +314,8 @@
     "default-representative-is-not-a-valid-account": "Le représentant par défaut ne correspond pas à un compte valide",
     "delete-all-data": "Supprimer TOUTES les données",
     "delete-wallet-data": "Supprimer les données du portefeuille",
+    "appearance-theme": "Thème",
+    "appearance-failed": "Impossible de modifier le thème. Veuillez réessayer.",
     "display-settings": "Paramètres d'affichage",
     "fiat-currency": "Devise fiduciaire",
     "for-example-using-basic-auth": "Par exemple, avec l'authentification basique : Basic xyz",

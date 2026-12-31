@@ -313,6 +313,8 @@
     "default-representative-is-not-a-valid-account": "デフォルトの代表者は有効なアカウントではありません",
     "delete-all-data": "すべてのデータを削除",
     "delete-wallet-data": "ウォレットデータの削除",
+    "appearance-theme": "テーマ",
+    "appearance-failed": "テーマを変更できませんでした。もう一度お試しください。",
     "display-settings": "表示設定",
     "fiat-currency": "法定通貨",
     "for-example-using-basic-auth": "基本認証を使用する例: Basic xyz",
