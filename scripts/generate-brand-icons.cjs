@@ -50,11 +50,24 @@ const png = (p, size, maskable = false) => {
     '-define', 'png:bit-depth=8', dest(p));
 };
 
-for (const size of [16, 32]) png('src/assets/favicon/favicon-' + size + 'x' + size + '.png', size);
-for (const size of [192, 512]) png('src/assets/favicon/android-chrome-' + size + 'x' + size + '.png', size);
+for (const size of [16, 32]) {
+  const legacy = 'src/assets/favicon/favicon-' + size + 'x' + size + '.png';
+  png(legacy, size);
+  fs.copyFileSync(path.join(root, legacy), dest('src/assets/favicon/nault-twister-v2-' + size + 'x' + size + '.png'));
+}
+for (const size of [192, 512]) {
+  const legacy = 'src/assets/favicon/android-chrome-' + size + 'x' + size + '.png';
+  png(legacy, size);
+  // New URL allows installed browsers to distinguish the new branding asset
+  // from previously cached artwork. Keep old paths for older installations.
+  fs.copyFileSync(path.join(root, legacy), dest('src/assets/favicon/nault-twister-v2-' + size + 'x' + size + '.png'));
+}
 png('src/assets/favicon/apple-touch-icon.png', 180);
+fs.copyFileSync(path.join(root, 'src/assets/favicon/apple-touch-icon.png'),
+  dest('src/assets/favicon/nault-twister-v2-180x180.png'));
 png('src/assets/favicon/mstile-150x150.png', 150);
 magick(transparent, '-strip', '-define', 'icon:auto-resize=256,128,64,48,32,16', dest('src/assets/favicon/favicon.ico'));
+fs.copyFileSync(path.join(root, 'src/assets/favicon/favicon.ico'), dest('src/assets/favicon/nault-twister-v2.ico'));
 png('desktop-app/assets/icon.png', 1024);
 for (const size of [16, 24, 32, 48, 64, 128, 256, 512]) {
   const file = 'desktop-app/assets/linux/' + size + 'x' + size + '.png';
@@ -125,9 +138,22 @@ const icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' + 
 const mask = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' + shape('#000') + '</svg>\n';
 const write = (p, contents) => fs.writeFileSync(dest(p), contents);
 write('src/assets/favicon/safari-pinned-tab.svg', mask);
+write('src/assets/favicon/nault-twister-v2-pinned-tab.svg', mask);
 for (const name of ['nault-logo-solo.svg', 'nault-logo-solo-simple.svg']) write('src/assets/img/' + name, icon);
 for (const [file, color, subtitle] of [['nault-logo.svg', '#1A202C', '#475569'], ['nault-logo-night-mode.svg', '#FFFFFF', '#B5B5C8']]) {
   write('src/assets/img/' + file, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 256"><g transform="scale(.5)">' + shape('#259DF4') + '</g><g font-family="Arial, Helvetica, sans-serif"><text x="286" y="127" font-size="108" font-weight="700" fill="' + color + '">Nault</text><text x="288" y="190" font-size="54" font-weight="500" fill="' + subtitle + '">by Twister</text></g></svg>\n');
 }
 write('branding/nault-by-twister.svg', icon);
-console.log('Generated Nault by Twister icons and traced SVG variants.');
+// Link previews use an opaque canvas, rather than the transparent launcher icon.
+// Use the bundled fonts and the exact approved transparent master.
+magick('-size', '1280x640', 'xc:#F4FAFF',
+  '(', transparent, '-filter', 'Lanczos', '-resize', '440x440', ')',
+  '-gravity', 'NorthWest', '-geometry', '+75+100', '-compose', 'Over', '-composite',
+  '-font', path.join(root, 'src/assets/fonts/montserrat-v15-latin-700.ttf'),
+  '-pointsize', '160', '-fill', '#1A202C', '-annotate', '+540+165', 'Nault',
+  '-font', path.join(root, 'src/assets/fonts/montserrat-v15-latin-500.ttf'),
+  '-pointsize', '86', '-fill', '#475569', '-annotate', '+548+340', 'by Twister',
+  '-alpha', 'off', '-strip', '-define', 'png:color-type=2', '-define', 'png:bit-depth=8',
+  dest('src/assets/img/nault-twister-v2-preview.png'));
+fs.copyFileSync(path.join(root, 'src/assets/img/nault-twister-v2-preview.png'), dest('src/assets/img/preview.png'));
+console.log('Generated Nault by Twister icons, link preview and traced SVG variants.');

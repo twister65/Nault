@@ -43,6 +43,87 @@ describe('WalletWidgetComponent', () => {
         expect(component.migration.verified).toBe(false);
     });
 
+    describe('passkey-first unlock dialog', () => {
+        let prompt: ReturnType<typeof vi.spyOn>;
+        let unlock: ReturnType<typeof vi.spyOn>;
+
+        beforeEach(() => {
+            component.wallet.locked = true;
+            component.deviceUnlockSupported = true;
+            component.modal = { show: vi.fn(), hide: vi.fn() };
+            vi.spyOn(component.walletService, 'isLegacySoftwareWallet').mockReturnValue(false);
+            vi.spyOn(component.walletService, 'getDeviceUnlockBinding').mockReturnValue('test-binding');
+            vi.spyOn(component.deviceUnlock, 'has').mockReturnValue(true);
+            prompt = vi.spyOn(component.deviceUnlock, 'unlock').mockResolvedValue('test-password');
+            unlock = vi.spyOn(component.walletService, 'unlockWallet').mockResolvedValue(true);
+        });
+
+        it('automatically prompts once when opening the locked wallet dialog', async () => {
+            component.showModal();
+            component.showModal();
+            expect(component.modal.show).toHaveBeenCalledTimes(1);
+            expect(prompt).toHaveBeenCalledExactlyOnceWith('wallet', 'test-binding');
+            await vi.waitFor(() => expect(component.modal.hide).toHaveBeenCalledTimes(1));
+            expect(unlock).toHaveBeenCalledWith('test-password', undefined, expect.any(Function));
+        });
+
+        it('keeps the password dialog open after cancellation and permits password fallback', async () => {
+            prompt.mockRejectedValue(new Error('Cancelled'));
+            component.showModal();
+            await vi.waitFor(() => expect(component.deviceUnlockBusy).toBe(false));
+            expect(unlock).not.toHaveBeenCalled();
+            expect(component.modal.hide).not.toHaveBeenCalled();
+            expect(prompt).toHaveBeenCalledTimes(1);
+            component.unlockPassword = 'test-password';
+            await component.unlockWallet();
+            expect(unlock).toHaveBeenCalledWith('test-password', undefined, expect.any(Function));
+            expect(component.modal.hide).toHaveBeenCalledTimes(1);
+        });
+
+        it('does not auto-prompt without an enrolled passkey or for a legacy wallet', () => {
+            vi.mocked(component.deviceUnlock.has).mockReturnValue(false);
+            component.showModal();
+            expect(prompt).not.toHaveBeenCalled();
+            component.onModalHidden();
+            vi.mocked(component.deviceUnlock.has).mockReturnValue(true);
+            vi.mocked(component.walletService.isLegacySoftwareWallet).mockReturnValue(true);
+            component.showModal();
+            expect(prompt).not.toHaveBeenCalled();
+            expect(component.modal.show).toHaveBeenCalledTimes(2);
+        });
+
+        it('ignores a late passkey result after closing the modal and blocks parallel password attempts', async () => {
+            let resolvePrompt!: (password: string) => void;
+            prompt.mockImplementation(() => new Promise<string>(resolve => { resolvePrompt = resolve; }));
+            component.showModal();
+            component.unlockPassword = 'test-password';
+            await component.unlockWallet();
+            expect(unlock).not.toHaveBeenCalled();
+            component.onModalHidden();
+            resolvePrompt('test-password');
+            await vi.waitFor(() => expect(component.deviceUnlockBusy).toBe(false));
+            expect(unlock).not.toHaveBeenCalled();
+            expect(component.modal.hide).not.toHaveBeenCalled();
+        });
+
+        it('invalidates an in-progress wallet decryption if its dialog is closed', async () => {
+            let stillActive!: () => boolean;
+            let resolveUnlock!: (value: boolean) => void;
+            unlock.mockImplementation((_password: string, _replacement: string | undefined, active: () => boolean) => {
+                stillActive = active;
+                return new Promise<boolean>(resolve => { resolveUnlock = resolve; });
+            });
+            component.showModal();
+            await vi.waitFor(() => expect(unlock).toHaveBeenCalledTimes(1));
+            expect(stillActive()).toBe(true);
+            component.onModalHidden();
+            expect(stillActive()).toBe(false);
+            resolveUnlock(false);
+            await vi.waitFor(() => expect(component.deviceUnlockBusy).toBe(false));
+            expect(component.modal.hide).not.toHaveBeenCalled();
+        });
+    });
+
     it('should create', () => {
         expect(component).toBeTruthy();
     });

@@ -25,3 +25,16 @@ export async function createOfflineWallet(page: Page) {
   await expect(accounts).toBeVisible();
   return { password, accounts };
 }
+
+// A cold start with a configured wallet must never render the private shell
+// until its real password has been verified. Do not set session flags or
+// manipulate storage to bypass authentication in downstream E2E tests.
+export async function unlockWalletAtStartup(page: Page, password: string) {
+  const form = page.locator('.startup-wallet-overlay form');
+  await expect(form).toBeVisible();
+  await expect(page.locator('app-root .app-grid')).toHaveCount(0);
+  await form.locator('#startup-wallet-password').fill(password);
+  await form.locator('button[type="submit"]').click();
+  await expect(form).toHaveCount(0);
+  await expect(page.locator('app-root .app-grid')).toBeVisible();
+}

@@ -1,4 +1,7 @@
-import { APPLE_PWA_ACCESSIBILITY_QUERIES, APPLE_PWA_VIBRANCY_KEY, applePwaVibrancyActive, isAppleStandalonePwa } from './services/ios-pwa-appearance';
+import { LedgerAppAccessService } from './services/ledger-app-access.service';
+import { isStrongWalletPassword } from './services/wallet-encryption';
+import { LegacyPassword } from './components/legacy-password.component';
+import { AppearanceService } from './services/appearance.service';
 import { recordDiagnostic } from './services/diagnostic-report';
 import {Component, ElementRef, HostListener, OnInit, OnDestroy, ViewChild, Renderer2, ChangeDetectionStrategy, inject, signal} from '@angular/core';
 import { DeviceUnlockService } from './services/device-unlock.service';
@@ -101,57 +104,13 @@ export class AppComponent implements OnInit, OnDestroy {
   navExpanded = false;
   navAnimating = false;
   showAccountsDropdown = false;
-  canToggleLightMode = true;
-  readonly macFullscreenState = signal<NaultMacFullscreenState | null>(null);
-  readonly macFullscreenBusy = signal(false);
-  private stopMacFullscreen?: () => void;
-  readonly pwaVibrancyAvailable = signal(false);
-  readonly pwaVibrancyEnabled = signal(false);
-  readonly pwaVibrancyBlocked = signal(false);
-  private pwaVibrancyRequested = true;
-  private pwaVibrancyPreferences: MediaQueryList[] = [];
-
-  private readonly refreshPwaVibrancy = (): void => {
-    const preferences = this.pwaVibrancyPreferences.map(query => query.matches);
-    const enabled = applePwaVibrancyActive(this.pwaVibrancyRequested, preferences);
-    this.pwaVibrancyBlocked.set(preferences.some(Boolean));
-    this.pwaVibrancyEnabled.set(enabled);
-    if (enabled) this.renderer.addClass(document.documentElement, 'apple-pwa-vibrancy');
-    else this.renderer.removeClass(document.documentElement, 'apple-pwa-vibrancy');
+  private systemThemeQuery?: MediaQueryList;
+  private readonly refreshSystemTheme = (): void => {
+    const dark = this.systemThemeQuery?.matches ?? false;
+    document.body.classList.toggle('dark-mode', dark);
+    document.body.classList.toggle('light-mode', !dark);
   };
-
-  setPwaVibrancy(enabled: boolean): void {
-    if (!this.pwaVibrancyAvailable() || this.pwaVibrancyBlocked()) return;
-    this.pwaVibrancyRequested = enabled;
-    try {
-      localStorage.setItem(APPLE_PWA_VIBRANCY_KEY, enabled ? 'on' : 'off');
-    } catch { /* The preference remains valid for this session. */ }
-    this.refreshPwaVibrancy();
-  }
-
-  private initPwaVibrancy(): void {
-    if (!isAppleStandalonePwa(navigator, window.matchMedia?.('(display-mode: standalone)').matches ?? false,
-      environment.desktop || Boolean(window.naultDesktop))) return;
-    this.pwaVibrancyAvailable.set(true);
-    try {
-      this.pwaVibrancyRequested = localStorage.getItem(APPLE_PWA_VIBRANCY_KEY) !== 'off';
-    } catch { /* Storage may be unavailable in the web app. */ }
-    this.pwaVibrancyPreferences = window.matchMedia
-      ? APPLE_PWA_ACCESSIBILITY_QUERIES.map(query => window.matchMedia(query))
-      : [];
-    for (const query of this.pwaVibrancyPreferences) {
-      query.addEventListener('change', this.refreshPwaVibrancy);
-    }
-    this.refreshPwaVibrancy();
-  }
-
-  async toggleMacVibrantFullscreen(): Promise<void> {
-    const bridge = window.naultDesktop?.macVibrantFullscreen;
-    if (!bridge || this.macFullscreenBusy() || this.macFullscreenState()?.nativeFullscreen) return;
-    this.macFullscreenBusy.set(true);
-    try { await bridge.toggle(); } catch { /* The native window remains unchanged. */ }
-    finally { this.macFullscreenBusy.set(false); }
-  }
+  private readonly appearance = inject(AppearanceService);
   searchData = '';
   showPowVaultUnlock = false;
   powVaultUnlockPassphrase = '';
@@ -180,6 +139,143 @@ export class AppComponent implements OnInit, OnDestroy {
   }
   readonly overviewRefresh = inject(WalletOverviewRefreshService);
   deviceUnlockSupported = false;
+  // The main shell and router outlet do not exist until startup authentication
+  // completes. The startup gate has no dismiss action or persisted session flag.
+  readonly startupReady = signal(false);
+  readonly startupWalletRequired = signal(false);
+  readonly startupWalletBusy = signal(false);
+  readonly startupWalletError = signal('');
+  readonly ledgerAppAccess = inject(LedgerAppAccessService);
+  readonly startupLedger = signal(false);
+  readonly startupLedgerEnrollment = signal(false);
+  startupLedgerConfirm = '';
+  startupLedgerEnablePasskey = false;
+  startupLedgerDisablePasskey = false;
+  startupWalletPassword = '';
+  startupMigration = new LegacyPassword();
+  private completeStartupAuthentication?: () => void;
+
+  async authenticateRestoredWallet(ledger = false): Promise<void> {
+    if (!ledger && !this.walletService.isConfigured()) return;
+    if (!ledger && !this.wallet.locked) throw new Error('Configured software wallet was not restored locked');
+    this.startupLedger.set(ledger);
+    this.startupLedgerEnrollment.set(ledger && this.ledgerAppAccess.binding === null);
+    this.startupWalletRequired.set(true);
+    await new Promise<void>(resolve => {
+      this.completeStartupAuthentication = resolve;
+      // Attempt only once automatically. Cancellation leaves the password form
+      // visible; explicit retry is possible without triggering a prompt loop.
+      if (this.deviceUnlock.has(ledger ? 'ledger' : 'wallet') && !this.startupLedgerEnrollment() &&
+          (ledger || !this.walletService.isLegacySoftwareWallet())) {
+        void this.unlockStartupWalletWithDevice();
+      }
+    });
+  }
+
+  private finishStartupWalletAuthentication(): void {
+    this.startupWalletPassword = '';
+    this.startupLedgerConfirm = '';
+    this.startupLedgerEnablePasskey = false;
+    this.startupLedgerDisablePasskey = false;
+    this.startupMigration = new LegacyPassword();
+    this.startupWalletRequired.set(false);
+    const complete = this.completeStartupAuthentication;
+    this.completeStartupAuthentication = undefined;
+    complete?.();
+  }
+
+  async unlockStartupWalletWithPassword(): Promise<void> {
+    if (!this.startupWalletRequired() || this.startupWalletBusy()) return;
+    if (this.startupLedger()) { await this.unlockStartupLedgerWithPassword(); return; }
+    const legacy = this.walletService.isLegacySoftwareWallet();
+    if (!legacy && !this.startupWalletPassword) return;
+    const migration = this.startupMigration;
+    if (legacy && !migration.valid(this.startupWalletPassword)) return;
+    this.startupWalletBusy.set(true);
+    this.startupWalletError.set('');
+    try {
+      if (await this.walletService.unlockWallet(this.startupWalletPassword, legacy ? migration.password : undefined,
+          () => this.startupWalletRequired() && migration === this.startupMigration)) {
+        this.finishStartupWalletAuthentication();
+      } else {
+        this.startupWalletError.set('ui-notifications.wallet-password-incorrect');
+      }
+    } catch {
+      this.startupWalletError.set('ui-notifications.wallet-encryption-failed');
+    } finally {
+      this.startupWalletPassword = '';
+      this.startupWalletBusy.set(false);
+    }
+  }
+
+  get startupLedgerPasswordValid(): boolean {
+    return !!this.startupWalletPassword && (!this.startupLedgerEnrollment() ||
+      (isStrongWalletPassword(this.startupWalletPassword) && this.startupWalletPassword === this.startupLedgerConfirm));
+  }
+
+  private async unlockStartupLedgerWithPassword(): Promise<void> {
+    if (!this.startupLedgerPasswordValid) return;
+    this.startupWalletBusy.set(true);
+    this.startupWalletError.set('');
+    try {
+      const password = this.startupWalletPassword;
+      const binding = this.startupLedgerEnrollment()
+        ? await this.ledgerAppAccess.enroll(password)
+        : this.ledgerAppAccess.binding;
+      if (!binding || !await this.ledgerAppAccess.verify(password)) {
+        this.startupWalletError.set('ui-notifications.wallet-password-incorrect');
+        return;
+      }
+      this.startupLedgerEnrollment.set(false);
+      if (this.startupLedgerEnablePasskey) {
+        try { await this.deviceUnlock.enroll('ledger', password, binding); }
+        catch { this.notifications.sendWarning(this.translate.translate('device-unlock.failed')); }
+      } else if (this.startupLedgerDisablePasskey) {
+        this.deviceUnlock.remove('ledger');
+      }
+      if (binding !== this.ledgerAppAccess.binding) throw new Error('Ledger credential changed');
+      this.finishStartupWalletAuthentication();
+    } catch {
+      this.startupWalletError.set('ui-notifications.wallet-encryption-failed');
+    } finally {
+      this.startupWalletPassword = '';
+      this.startupLedgerConfirm = '';
+      this.startupWalletBusy.set(false);
+    }
+  }
+
+  async unlockStartupWalletWithDevice(): Promise<void> {
+    const ledger = this.startupLedger();
+    if (!this.startupWalletRequired() || this.startupWalletBusy() || this.startupLedgerEnrollment() ||
+        (!ledger && this.walletService.isLegacySoftwareWallet())) return;
+    const purpose = ledger ? 'ledger' : 'wallet';
+    const binding = ledger ? this.ledgerAppAccess.binding : this.walletService.getDeviceUnlockBinding();
+    if (!binding || !this.deviceUnlock.has(purpose)) return;
+    this.startupWalletBusy.set(true);
+    this.startupWalletError.set('');
+    try {
+      const password = await this.deviceUnlock.unlock(purpose, binding);
+      if (ledger) {
+        if (!this.startupWalletRequired() || binding !== this.ledgerAppAccess.binding ||
+            !await this.ledgerAppAccess.verify(password) || binding !== this.ledgerAppAccess.binding) {
+          throw new Error('Ledger credential changed or authentication failed');
+        }
+        this.finishStartupWalletAuthentication();
+        return;
+      }
+      if (!this.startupWalletRequired() || binding !== this.walletService.getDeviceUnlockBinding() ||
+          !await this.walletService.unlockWallet(password, undefined,
+            () => this.startupWalletRequired() && binding === this.walletService.getDeviceUnlockBinding())) {
+        throw new Error('Wallet changed or authentication failed');
+      }
+      this.finishStartupWalletAuthentication();
+    } catch {
+      this.startupWalletError.set('device-unlock.failed');
+    } finally {
+      this.startupWalletBusy.set(false);
+    }
+  }
+
 
   // Prompt to unlock any saved API vault after startup, independently of
   // the selected wallet RPC, PoW mode or configured wallet.
@@ -343,12 +439,9 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.systemThemeQuery?.removeEventListener('change', this.refreshSystemTheme);
     this.stopPwaUpdateMonitor();
-    for (const query of this.pwaVibrancyPreferences) {
-      query.removeEventListener('change', this.refreshPwaVibrancy);
-    }
-    this.renderer.removeClass(document.documentElement, 'apple-pwa-vibrancy');
-    this.stopMacFullscreen?.();
+    this.appearance.stop();
     this.qrCamera.stop();
     if (this.nativeNetworkTimer !== null) {
       clearInterval(this.nativeNetworkTimer);
@@ -469,7 +562,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   @HostListener('document:mousedown', ['$event']) onGlobalClick(event: MouseEvent): void {
     const target = event.target;
-    if (!(target instanceof Node)) return;
+    if (!(target instanceof Node) || !this.selectButton || !this.accountsDropdown) return;
     if (
             ( this.selectButton.nativeElement.contains(target) === false )
           && ( this.accountsDropdown.nativeElement.contains(target) === false )
@@ -479,12 +572,14 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
+    // Electron nativeTheme follows the OS; the same media query also works in a PWA.
+    this.systemThemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+    this.systemThemeQuery?.addEventListener('change', this.refreshSystemTheme);
+    this.refreshSystemTheme();
     // Cosmetic only, independent of wallet capabilities and permissions.
-    this.initPwaVibrancy();
+    this.appearance.start();
     // Subscribe before any asynchronous wallet/network initialization can delay us.
     this.startPwaUpdateMonitor();
-    const fullscreen = window.naultDesktop?.macVibrantFullscreen;
-    if (fullscreen) this.stopMacFullscreen = fullscreen.subscribe(state => this.macFullscreenState.set(state));
     this.qrCamera.start();
     void this.deviceUnlock.isSupported().then(supported => this.deviceUnlockSupported = supported);
     this.onWindowResize(window);
@@ -513,8 +608,6 @@ export class AppComponent implements OnInit, OnDestroy {
     // has an OS locale and the trusted native connectivity bridge.
     if (nativeLocale !== null) this.startNativeNetworkMonitor();
 
-    this.updateAppTheme();
-
     // New for v19: Patch saved xrb_ prefixes to nano_
     await this.patchXrbToNanoPrefixData();
 
@@ -531,15 +624,22 @@ export class AppComponent implements OnInit, OnDestroy {
     this.addressBook.loadAddressBook();
     this.workPool.loadWorkCache();
 
+    // Authenticate Ledger profiles before restoring any accounts or starting
+    // account subscriptions. Never ask for the hardware PIN.
+    const storedWallet = localStorage.getItem(this.walletService.storeKey);
+    const storedLedger = storedWallet !== null && JSON.parse(storedWallet).type === 'ledger';
+    if (storedLedger) {
+      await this.authenticateRestoredWallet(true);
+      if (localStorage.getItem(this.walletService.storeKey) !== storedWallet) throw new Error('Stored Ledger wallet changed during authentication');
+    }
     // Start WS first rather than serializing it behind RPC balance checks.
     // Account subscriptions are added during wallet restore and kept on reconnect.
     this.websocket.connect();
-    try {
-      await this.walletService.loadStoredWallet();
-    } finally {
-      // Release guarded routes only after the persisted wallet has been read.
-      this.walletService.walletLoaded$.next(true);
-    }
+    await this.walletService.loadStoredWallet();
+    if (!storedLedger) await this.authenticateRestoredWallet();
+    // Release the shell only after the configured profile is authenticated.
+    this.startupReady.set(true);
+    this.walletService.walletLoaded$.next(true);
     // Sync only an existing, explicit Web Push enrollment after wallet restore.
     void this.receivablePush.sync();
     void this.receivablePush.checkStartupGuide().then(show => this.showAndroidPushGuide = show);
@@ -849,28 +949,6 @@ export class AppComponent implements OnInit, OnDestroy {
   onNavExpandedChange() {
     this.navAnimating = true;
     setTimeout(() => { this.navAnimating = false; }, 350);
-  }
-
-  toggleLightMode() {
-    if (this.canToggleLightMode === false) {
-      return;
-    }
-
-    this.canToggleLightMode = false;
-    setTimeout(() => { this.canToggleLightMode = true; }, 300);
-
-    this.settings.setAppSetting('lightModeEnabled', !this.settings.settings.lightModeEnabled);
-    this.updateAppTheme();
-  }
-
-  updateAppTheme() {
-    if (this.settings.settings.lightModeEnabled) {
-      this.renderer.addClass(document.body, 'light-mode');
-      this.renderer.removeClass(document.body, 'dark-mode');
-    } else {
-      this.renderer.addClass(document.body, 'dark-mode');
-      this.renderer.removeClass(document.body, 'light-mode');
-    }
   }
 
   toggleAccountsDropdown() {

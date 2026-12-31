@@ -471,7 +471,7 @@
       ]
     },
     {
-      "lang": "zh-CN",
+      "lang": "zh-Hans",
       "label": "简体中文",
       "draftNotice": "草案 — 必须在 v2.0.0 发布前补充并审核。发布者的联系方式、数据保留期限及 Twister32 的数据处理安排尚未确认。",
       "contactLabel": "隐私、合规与安全联系方式",
@@ -508,8 +508,8 @@
       ]
     },
     {
-      "lang": "zh-HK",
-      "label": "繁體中文（香港）",
+      "lang": "zh-Hant",
+      "label": "繁體中文",
       "draftNotice": "草稿 — 必須於 v2.0.0 發佈前補充及審閱。發佈者的聯絡資料、資料保留期限及 Twister32 的資料處理安排尚未確認。",
       "contactLabel": "私隱、合規及保安聯絡方式",
       "contactPendingNotice": "發佈前須確認郵箱可正常運作。",

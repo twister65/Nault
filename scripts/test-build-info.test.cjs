@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow } = require('./build-with-revision.cjs');
+const { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow, deploymentPreviewIndex } = require('./build-with-revision.cjs');
 
 const shaA = 'ABCDEF1234567890ABCDEF1234567890ABCDEF12';
 const shaB = '1234567890abcdef1234567890abcdef12345678';
@@ -120,4 +120,22 @@ test('packaging verifies the actual local CPU worker and rejects a mismatched re
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('Vercel link previews use the project host without changing the public wallet identity', () => {
+  const html = require('node:fs').readFileSync('src/index.html', 'utf8');
+  assert.equal(deploymentPreviewIndex(html, {}), html);
+  const target = deploymentPreviewIndex(html, {
+    VERCEL: '1', VERCEL_PROJECT_PRODUCTION_URL: 'nault-tablet-css-test.vercel.app',
+    VERCEL_URL: 'unique-build.vercel.app'
+  });
+  assert.match(target, /property="og:image" content="https:\/\/nault-tablet-css-test\.vercel\.app\/assets\/img\/nault-twister-v2-preview\.png"/);
+  assert.match(target, /rel="canonical" href="https:\/\/twister32\.changeip\.org\/"/);
+  assert.match(target, /property="og:url" content="https:\/\/twister32\.changeip\.org\/"/);
+  assert.match(deploymentPreviewIndex(html, {
+    VERCEL: '1', VERCEL_URL: 'unique-build.vercel.app'
+  }), /https:\/\/unique-build\.vercel\.app\/assets\/img\/nault-twister-v2-preview\.png/);
+  assert.throws(() => deploymentPreviewIndex(html, {
+    VERCEL: '1', VERCEL_PROJECT_PRODUCTION_URL: 'bad.example/" onclick="alert(1)'
+  }), /Missing valid Vercel/);
 });

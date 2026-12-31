@@ -44,10 +44,7 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
   await expect(titlebar).toBeVisible();
   for (const light of [false, true]) {
     await media(false, false, light);
-    await page.locator('body').evaluate((el, lightMode) => {
-      el.classList.toggle('light-mode', lightMode);
-      el.classList.toggle('dark-mode', !lightMode);
-    }, light);
+    await expect(page.locator('body')).toHaveClass(light ? /light-mode/ : /dark-mode/);
     const tint = 'rgba(0, 0, 0, 0)';
     const solid = light ? 'rgb(245, 245, 247)' : 'rgb(31, 31, 36)';
     const wallet = light ? 'rgb(255, 255, 255)' : 'rgb(25, 25, 27)';
@@ -99,13 +96,37 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
       await expect(balanceCard).toHaveCSS('background-color', light ? 'rgb(239, 246, 254)' : 'rgb(47, 50, 65)');
       await expect(page.locator('body')).toHaveCSS('background-color', wallet);
     }
+    // The renderer now follows the OS automatically. Wait until the media
+    // change has been applied before asserting the matched native material.
+    const body = page.locator('body');
     await media(false, false, !light);
+    await expect(body).toHaveClass(light ? /dark-mode/ : /light-mode/);
+    await expect(body).not.toHaveClass(light ? /light-mode/ : /dark-mode/);
+    await expect(sidebar).toHaveCSS('background-color', tint);
+    await expect(titlebar).toHaveCSS('background-color', tint);
+    await expect(scanner).toHaveCSS('background-color', light ? 'rgba(31, 31, 36, 0.72)' : 'rgba(245, 245, 247, 0.78)');
+    await expect(scanner).toHaveCSS('backdrop-filter', 'blur(28px)');
+
+    // Explicitly simulate a stale renderer palette after the media query has
+    // settled. This fixture preserves deterministic coverage of the transient
+    // mismatch fallback without racing the automatic change listener.
+    await body.evaluate((el, staleLight) => {
+      el.classList.toggle('light-mode', staleLight);
+      el.classList.toggle('dark-mode', !staleLight);
+    }, light);
     await expect(sidebar).toHaveCSS('background-color', solid);
     await expect(titlebar).toHaveCSS('background-color', solid);
     await expect(scanner).toHaveCSS('background-color', solid);
     await expect(scanner).toHaveCSS('backdrop-filter', 'none');
+
+    // Restore the actual system media preference and verify transparent
+    // material resumes, with the wallet's content still opaque.
     await media(false, false, light);
+    await expect(body).toHaveClass(light ? /light-mode/ : /dark-mode/);
     await expect(sidebar).toHaveCSS('background-color', tint);
+    await expect(titlebar).toHaveCSS('background-color', tint);
+    await expect(scanner).toHaveCSS('backdrop-filter', 'blur(28px)');
+    await expect(content).toHaveCSS('background-color', wallet);
   }
   await page.setViewportSize({ width: 850, height: 720 });
   await expect(toolbar).toHaveCSS('top', '36px');
@@ -120,62 +141,4 @@ test('macOS material styles reveal only shell surfaces and respect accessibility
   await root.evaluate(el => el.classList.remove('mac-native-titlebar', 'mac-native-fullscreen'));
   await expect(sidebar).toHaveCSS('background-color', 'rgb(244, 250, 255)');
   await cdp.detach();
-});
-
-// This tests the renderer control with a narrow fake bridge; real macOS
-// compositor and menu/keyboard behavior remain a hardware test.
-test('macOS Vibrancy control follows native state and toggles both ways', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.addInitScript(() => {
-    let simpleFullscreen = false;
-    let nativeFullscreen = false;
-    let listener: ((state: NaultMacFullscreenState) => void) | undefined;
-    const publish = () => listener?.({ simpleFullscreen, nativeFullscreen, label: 'Fullscreen · Vibrancy' });
-    window.naultDesktop = {
-      getSystemLocale: async () => 'en-US',
-      setMenuLanguage: async () => true,
-      isNetworkOnline: async () => true,
-      on: () => true, send: () => true,
-      releaseLedgerUsb: async () => true,
-      beginLedgerSigning: async () => true, endLedgerSigning: async () => true,
-      macVibrantFullscreen: {
-        subscribe: callback => {
-          listener = callback;
-          publish();
-          return () => { listener = undefined; };
-        },
-        toggle: async () => {
-          if (nativeFullscreen) return false;
-          simpleFullscreen = !simpleFullscreen;
-          publish();
-          return true;
-        }
-      }
-    };
-    window.addEventListener('test-vibrancy-shortcut', () => {
-      simpleFullscreen = !simpleFullscreen;
-      publish();
-    });
-    window.addEventListener('test-native-fullscreen', () => {
-      simpleFullscreen = false;
-      nativeFullscreen = true;
-      publish();
-    });
-  });
-  await page.goto('/');
-  const button = page.locator('.dark-mode-column').getByRole('button', { name: 'Fullscreen · Vibrancy' });
-  await expect(button).toHaveText('');
-  await expect(button).toHaveAttribute('aria-pressed', 'false');
-  await expect(button.locator('[data-fullscreen-icon="enter"]')).toBeVisible();
-  await button.click();
-  await expect(button).toHaveAttribute('aria-pressed', 'true');
-  await expect(button.locator('[data-fullscreen-icon="exit"]')).toBeVisible();
-  await button.click();
-  await expect(button).toHaveAttribute('aria-pressed', 'false');
-  await expect(button.locator('[data-fullscreen-icon="enter"]')).toBeVisible();
-  await page.evaluate(() => window.dispatchEvent(new Event('test-vibrancy-shortcut')));
-  await expect(button).toHaveAttribute('aria-pressed', 'true');
-  await expect(button.locator('[data-fullscreen-icon="exit"]')).toBeVisible();
-  await page.evaluate(() => window.dispatchEvent(new Event('test-native-fullscreen')));
-  await expect(button).toBeDisabled();
 });

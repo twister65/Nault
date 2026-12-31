@@ -1,4 +1,4 @@
-import { createOfflineWallet } from './test-wallet';
+import { createOfflineWallet, unlockWalletAtStartup } from './test-wallet';
 import { test, expect } from '@playwright/test';
 
 // Browser launch options are worker-scoped: keep virtual camera tests isolated.
@@ -87,8 +87,9 @@ for (const width of [360, 1280]) {
       if (msg.text().includes('Setting the same device is not allowed.')) duplicateCameraWarnings.push(msg.text());
     });
     await page.setViewportSize({ width, height: 800 });
-    await createOfflineWallet(page);
+    const { password } = await createOfflineWallet(page);
     await page.goto('/send');
+    await unlockWalletAtStartup(page, password);
     const destination = page.locator('.form-input-destination input');
     await destination.fill('nano_');
     await page.locator('.form-input-destination .uk-form-icon').click();
@@ -120,14 +121,16 @@ test('Address fields stay editable without a video input', async ({ page }) => {
       value: async () => [{ kind: 'audioinput' }],
     });
   });
-  await createOfflineWallet(page);
+  const { password } = await createOfflineWallet(page);
   await page.goto('/send');
+  await unlockWalletAtStartup(page, password);
   const send = page.locator('.form-input-destination');
   await expect(send.locator('button.uk-form-icon')).toBeDisabled();
   await send.locator('input').fill('nano_');
   await expect(send.locator('input')).toHaveValue('nano_');
 
   await page.goto('/address-book');
+  await unlockWalletAtStartup(page, password);
   await page.locator('#address-book-sortable button.uk-button-secondary.uk-align-right').first().click();
   const address = page.locator('#new-address-account');
   await expect(address.locator('..').locator('button.uk-form-icon')).toBeDisabled();
