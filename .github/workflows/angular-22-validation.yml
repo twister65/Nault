@@ -54,7 +54,7 @@ jobs:
           const lock = require('./package-lock.json');
           const manifest = require('./package.json');
           for (const [name, expected] of Object.entries({
-            electron: '45.8.2',
+            electron: '45.8.3',
             vite: '8.3.8',
             undici: '7.30.4',
             'fast-uri': '3.1.9'
@@ -66,7 +66,7 @@ jobs:
           assert.equal(lock.packages['node_modules/node-gyp/node_modules/undici']?.version, '8.14.1');
           assert.equal(lock.packages['node_modules/node-gyp']?.version, '13.2.0');
           assert.equal(lock.packages['node_modules/tar']?.version, '8.2.3');
-          assert.equal(manifest.devDependencies.electron, '45.8.2');
+          assert.equal(manifest.devDependencies.electron, '45.8.3');
           console.log('Security patch versions verified');
           NODE
       - name: Verify patched electron-updater dependency chain

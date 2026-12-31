@@ -63,7 +63,7 @@ test('About displays release, Electron and MIT credit without stale build number
   assert.doesNotMatch(hostile, /<script>|https:\/\/example/i);
   const build = require('../package.json').build;
   assert.equal('buildVersion' in build, false);
-  assert.ok(build.mac.extraResources.some(resource => resource.from === 'LICENSE' && resource.to === 'LICENSE'));
+  assert.ok(build.extraResources.some(resource => resource.from === 'LICENSE' && resource.to === 'LICENSE'));
 });
 
 test('macOS Vibrancy fullscreen is opt-in and does not replace native fullscreen', () => {
