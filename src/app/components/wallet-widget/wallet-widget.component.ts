@@ -58,6 +58,7 @@ export class WalletWidgetComponent implements OnInit {
   unlockPassword = '';
 
   modal: any = null;
+  private unlockModalOpen = false;
   mayAttemptUnlock = true;
   timeoutIdAllowingUnlock: any = null;
 
@@ -112,15 +113,23 @@ export class WalletWidgetComponent implements OnInit {
   }
 
   showModal() {
+    if (this.unlockModalOpen) return;
+    this.unlockModalOpen = true;
     // A transient failure at startup must not hide an enrolled wallet forever.
     if (!this.deviceUnlockSupported && this.deviceUnlock.has('wallet')) {
       void this.deviceUnlock.isSupported().then(supported => this.deviceUnlockSupported = supported);
     }
     this.unlockPassword = '';
     this.modal.show();
+    // Try the enrolled passkey once per opening, just like startup. Do not
+    // wait for a capability probe: unlock() checks support itself.
+    if (this.deviceUnlock.has('wallet')) {
+      void this.unlockWalletWithDevice();
+    }
   }
 
   onModalHidden() {
+    this.unlockModalOpen = false;
     this.migration = new LegacyPassword();
     this.unlockPassword = '';
     this.walletService.wallet.unlockModalRequested$.next(false);
@@ -262,7 +271,7 @@ export class WalletWidgetComponent implements OnInit {
   async unlockWallet() {
     const form = this.migration;
     const legacy = this.walletService.isLegacySoftwareWallet();
-    if (!this.mayAttemptUnlock || (legacy && !form.valid(this.unlockPassword))) {
+    if (this.deviceUnlockBusy || !this.mayAttemptUnlock || (legacy && !form.valid(this.unlockPassword))) {
       return;
     }
 
@@ -303,21 +312,27 @@ export class WalletWidgetComponent implements OnInit {
   }
 
   async unlockWalletWithDevice(): Promise<void> {
-    if (this.deviceUnlockBusy || !this.mayAttemptUnlock || !this.wallet.locked) return;
+    if (this.deviceUnlockBusy || !this.mayAttemptUnlock || !this.wallet.locked ||
+        !this.unlockModalOpen || this.walletService.isLegacySoftwareWallet() || !this.deviceUnlock.has('wallet')) return;
+    const form = this.migration;
     const binding = this.walletService.getDeviceUnlockBinding();
     if (!binding) return;
     this.deviceUnlockBusy = true;
     try {
       const password = await this.deviceUnlock.unlock('wallet', binding);
-      if (!this.wallet.locked || binding !== this.walletService.getDeviceUnlockBinding() ||
-          !await this.walletService.unlockWallet(password)) {
+      const stillActive = () => this.unlockModalOpen && form === this.migration &&
+        binding === this.walletService.getDeviceUnlockBinding();
+      if (!stillActive()) return;
+      if (!this.wallet.locked || !await this.walletService.unlockWallet(password, undefined, stillActive)) {
         throw new Error('Device unlock did not match the current wallet');
       }
       this.modal.hide();
       this.notificationService.sendSuccess(this.translocoService.translate('ui-notifications.wallet-unlocked'));
     } catch {
       // Cancellation or unsupported PRF must never bypass the password dialog.
-      this.notificationService.sendWarning(this.translocoService.translate('device-unlock.failed'));
+      if (this.unlockModalOpen && form === this.migration) {
+        this.notificationService.sendWarning(this.translocoService.translate('device-unlock.failed'));
+      }
     } finally {
       this.deviceUnlockBusy = false;
     }

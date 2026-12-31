@@ -482,7 +482,7 @@
       "publisherLabel": "배포자"
     },
     {
-      "lang": "zh-CN",
+      "lang": "zh-Hans",
       "label": "简体中文",
       "draftNotice": "草案 — 必须在 v2.0.0 发布前审核剩余信息。",
       "contactLabel": "隐私、合规与安全联系方式",
@@ -520,8 +520,8 @@
       "publisherLabel": "发布者"
     },
     {
-      "lang": "zh-HK",
-      "label": "繁體中文（香港）",
+      "lang": "zh-Hant",
+      "label": "繁體中文",
       "draftNotice": "草稿 — 必須於 v2.0.0 發佈前審閱剩餘資料。",
       "contactLabel": "私隱、合規及保安聯絡方式",
       "contactPendingNotice": "發佈前須確認郵箱可正常運作。",

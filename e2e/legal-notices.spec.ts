@@ -6,6 +6,8 @@ for (const [locale, heading] of [
   ['fr', 'Portefeuille et conditions d’utilisation'],
   ['de', 'Wallet und Nutzungsbedingungen'],
   ['ja', 'ウォレットと利用条件'],
+  ['zh-Hans', '钱包和使用条款'],
+  ['zh-Hant', '錢包及使用條款'],
 ] as const) {
   test('legal notices follow the selected language offline: ' + locale, async ({ page, context }) => {
     await page.addInitScript(language => {

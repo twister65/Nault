@@ -5,16 +5,12 @@ interface NodeModule {
 }
 
 // The preload exposes only the desktop messages needed by the web renderer.
-interface NaultMacFullscreenState {
-  simpleFullscreen: boolean;
-  nativeFullscreen: boolean;
-  label: string;
-}
+type NaultDesktopAppearance = 'electron' | 'vibrancy' | 'windows' | 'linux';
 
 interface NaultDesktopBridge {
-  readonly macVibrantFullscreen?: {
-    toggle(): Promise<boolean>;
-    subscribe(listener: (state: NaultMacFullscreenState) => void): () => void;
+  readonly appearance?: {
+    get(): Promise<unknown>;
+    set(profile: NaultDesktopAppearance): Promise<boolean>;
   };
   readonly electronVersion?: string;
   readonly platform?: string;

@@ -74,17 +74,17 @@
     "macos-help": "Nault salva una copia cifrata della password su questo Mac. Secure Enclave protegge la chiave privata necessaria per decifrarla. Touch ID ne autorizza l’uso. Conserva la password e la frase di recupero in un luogo sicuro.",
     "macos-vault-help": "Nault salva su questo Mac una copia cifrata della password della cassaforte. Touch ID autorizza l’uso della chiave privata del Secure Enclave per decifrarla. Conserva la password della cassaforte e le chiavi API in un luogo sicuro.",
     "macos-vault-warning": "Per impostazione predefinita, la password del vault non viene memorizzata. Se lo sblocco del dispositivo è abilitato, viene salvata solo una copia locale crittografata con Secure Enclave. Sblocca dopo ogni riavvio utilizzando la password o il dispositivo. La crittografia non protegge da script dannosi o estensioni del browser mentre il deposito è aperto.",
-    "title": "Sblocca con la sicurezza del dispositivo",
+    "title": "Passkey",
     "help": "Sblocco rapido opzionale utilizzando la verifica biometrica o del blocco schermo del dispositivo. Nault crittografa una copia locale della password esistente utilizzando una chiave PRF WebAuthn. Questa impostazione è specifica per l'origine dell'app e le credenziali del dispositivo. Conserva la password e il seed di ripristino: lo sblocco del dispositivo non è un backup e alcuni dispositivi consentono un PIN di sistema anziché i dati biometrici.",
-    "enable": "Abilita lo sblocco del dispositivo",
+    "enable": "Abilita passkey",
     "enrollment-hint": "Per attivare lo sblocco in modo sicuro, potrebbe essere necessario confermare la biometria o inserire il PIN più volte.",
     "enable-after-password": "Abilita lo sblocco del dispositivo dopo la verifica della password — Per attivare lo sblocco in modo sicuro, potrebbe essere necessario confermare la biometria o inserire il PIN più volte.",
     "unlock-first": "Sblocca prima questo portafoglio con la sua password.",
-    "disable": "Disabilita lo sblocco del dispositivo",
-    "use": "Sblocca con il dispositivo",
-    "enabled": "Sblocco del dispositivo abilitato per questi dati crittografati.",
-    "disabled": "Sblocco del dispositivo disabilitato nell'installazione di questa app.",
-    "failed": "Sblocco del dispositivo non disponibile, annullato o scaduto. Utilizza la password normale."
+    "disable": "Disabilita passkey",
+    "use": "Usa passkey",
+    "enabled": "Passkey abilitata.",
+    "disabled": "Passkey disabilitata.",
+    "failed": "Passkey non disponibile, annullata o scaduta. Usa la password."
   },
   "about-nault": {
     "legal-notices": "Privacy e informazioni legali",
@@ -313,6 +313,8 @@
     "default-representative-is-not-a-valid-account": "Il rappresentante predefinito non è un account valido",
     "delete-all-data": "Elimina TUTTI i dati",
     "delete-wallet-data": "Elimina i dati del portafoglio",
+    "appearance-theme": "Tema",
+    "appearance-failed": "Impossibile cambiare il tema. Riprova.",
     "display-settings": "Impostazioni di visualizzazione",
     "fiat-currency": "Valuta FIAT",
     "for-example-using-basic-auth": "Ad esempio utilizzando l'autenticazione di base: Basic xyz",
@@ -574,12 +576,20 @@
     "before-continuing-make-sure-you-have-saved-the-nano-seed": "Prima di continuare, assicurati di aver salvato il seed di recupero segreto e/o il mnemonico del tuo portafoglio attuale.",
     "you-will-not-be-able-to-recover-the-funds-without-a-backup": "NON SARAI IN GRADO DI RECUPERARE I FONDI senza un backup del tuo portafoglio attualmente configurato."
   },
+  "startup-auth": {
+    "ledger-enroll": "Crea password Nault",
+    "ledger-password": "Password locale di Nault",
+    "ledger-help": "Questa password protegge l’accesso a Nault. È distinta dal PIN Ledger, da digitare solo sul Ledger. Conservala al sicuro."
+  },
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "Un portafoglio open source sicuro per nano",
     "advanced-security-features": {
       "1": "Supporto per portafogli hardware Ledger Nano S / Nano X",
-      "2": "Possibilità di creare indirizzi multi-firma in cui sono necessarie più chiavi private per accedere e trasferire i fondi",
-      "3": "Possibilità di firmare transazioni in remoto, consentendoti di condurre transazioni in modo sicuro senza mai consentire alle tue chiavi segrete di lasciare il tuo dispositivo offline",
+      "2": "Sblocco facoltativo del portafoglio software tramite l’autenticazione del dispositivo (Touch ID, impronta digitale, riconoscimento facciale o PIN, se supportati).",
+      "3": "La password viene conservata cifrata (AES-256-GCM) in una cassaforte locale, mai in chiaro.",
+      "4": "Autenticazione obbligatoria all’apertura di un portafoglio configurato, con o senza Ledger.",
+      "secure-enclave": "macOS (Mac compatibili): Secure Enclave protegge la chiave privata necessaria per la decifratura.",
+      "webauthn-prf": "Applicazione Web (PWA): WebAuthn PRF consente di derivare la chiave di decifratura dopo l’autenticazione sicura dell’utente, se supportato dal dispositivo.",
       "nault-includes": "Nault include diverse opzioni per una maggiore sicurezza:",
       "title": "Funzionalità di sicurezza avanzate"
     },

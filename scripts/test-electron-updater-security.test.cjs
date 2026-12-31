@@ -34,7 +34,7 @@ test('upgrade is the pinned, stable and Windows code-signature-safe release', ()
 test('updater runtime, parser and semantic versioning dependencies are patched', () => {
   for (const [name, minimum] of [
     ['builder-util-runtime', '9.7.1'],
-    ['js-yaml', '4.3.2'],
+    ['js-yaml', '4.3.3'],
     ['semver', '7.5.2']
   ]) {
     const resolved = childPackage(name);
