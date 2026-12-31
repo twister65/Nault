@@ -482,7 +482,7 @@
           <div class="merchant-mode-payment-heading">
             <a href="https://nano.org" target="_blank" rel="noopener noreferrer"
                [attr.aria-label]="'ui-receive.merchant-accepted-badge-alt' | transloco">
-              @if (!merchantModeAcceptedBadgeLoadFailed) {
+              @if (merchantModeAcceptedBadgeUrl && !merchantModeAcceptedBadgeLoadFailed) {
                 <img class="merchant-mode-accepted-badge"
                      [src]="merchantModeAcceptedBadgeUrl"
                      [alt]="'ui-receive.merchant-accepted-badge-alt' | transloco"

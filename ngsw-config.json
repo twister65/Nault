@@ -16,6 +16,16 @@
       }
     },
     {
+      "name": "merchant-badges",
+      "installMode": "prefetch",
+      "resources": {
+        "files": [
+          "/assets/img/merchant-badges/*.svg",
+          "/assets/img/nano-circle-badge-blue.svg"
+        ]
+      }
+    },
+    {
       "name": "assets",
       "installMode": "lazy",
       "updateMode": "prefetch",

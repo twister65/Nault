@@ -31,6 +31,8 @@ test('collects installed package notices, preserves the root license and reports
   write('src/assets/legal/third-party/UIkit-3.9.4-LICENSE.txt', 'UIkit MIT');
   write('src/assets/legal/third-party/Montserrat-7.200-OFL.txt', 'Montserrat OFL');
   write('src/assets/legal/third-party/Apache-2.0.txt', 'Apache font license');
+  write('src/assets/legal/third-party/CC0-1.0.txt', 'CC0 badge license');
+  write('src/assets/legal/third-party/NANO-MERCHANT-BADGES.sha256', 'badge hashes');
   write('dist/3rdpartylicenses.txt', 'Angular license');
   write('node_modules/example/package.json', {name:'example', version:'1.0.0', license:'MIT'});
   write('node_modules/example/LICENSE-MIT', 'preserve exact license');
@@ -43,7 +45,7 @@ test('collects installed package notices, preserves the root license and reports
   const read = file => fs.readFileSync(path.join(root, 'dist/legal', file), 'utf8');
   assert.equal(read('LICENSE'), 'original MIT copyright');
   const notice = read('THIRD-PARTY-NOTICES.txt');
-  for (const phrase of ['preserve exact license','preserve attribution','Angular license','DOMPurify notice','Directory notice','Vendored attribution','UIkit MIT','Montserrat OFL','Apache font license']) {
+  for (const phrase of ['preserve exact license','preserve attribution','Angular license','DOMPurify notice','Directory notice','Vendored attribution','UIkit MIT','Montserrat OFL','Apache font license','CC0 badge license','badge hashes']) {
     assert.ok(notice.includes(phrase));
   }
   const sbom = JSON.parse(read('SBOM.cdx.json'));
@@ -186,7 +188,7 @@ test('all production renderers include root and vendored legal assets', () => {
     assert.ok(assets.some(a => a && a.glob === 'LICENSE' && a.input === '.' && a.output === 'assets/legal'));
     assert.ok(assets.some(a => a === 'src/assets' || (a.input === 'src/assets' && a.output === 'assets')));
   }
-  for (const file of ['VENDORED-NOTICES.txt', 'UIkit-3.9.4-LICENSE.txt', 'Montserrat-7.200-OFL.txt', 'Apache-2.0.txt']) {
+  for (const file of ['VENDORED-NOTICES.txt', 'UIkit-3.9.4-LICENSE.txt', 'Montserrat-7.200-OFL.txt', 'Apache-2.0.txt', 'CC0-1.0.txt', 'NANO-MERCHANT-BADGES.sha256']) {
     assert.ok(fs.readFileSync(path.join(__dirname, '../src/assets/legal/third-party', file), 'utf8').trim());
   }
 });

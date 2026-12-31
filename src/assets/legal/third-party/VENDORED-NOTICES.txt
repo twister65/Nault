@@ -29,4 +29,15 @@ DOMPurify 3.4.17: see assets/lib/base/DOMPURIFY-LICENSE (verified identical
 to the upstream 3.4.17 LICENSE). Review bundled helper attributions separately.
 Representative alias dataset: see assets/nano-community-representatives-LICENSE.txt.
 
+Nano Foundation merchant badges, official blue “Accepted here” SVG variants.
+Source: https://assets.nano.org/ (brand kit and CC0 declaration, 31 December 2026).
+Files copied unchanged from https://assets.nano.org/img/badges/ into
+assets/img/merchant-badges/. Exact filenames and hashes: NANO-MERCHANT-BADGES.sha256.
+Copyright dedication: CC0 1.0 Universal (CC0-1.0.txt).
+License text: https://github.com/spdx/license-list-data/blob/v3.26.0/text/CC0-1.0.txt
+The dedication does not waive or license trademark rights or imply endorsement.
+The brand kit separately licenses its typefaces; no font files are imported by
+this change. No official Simplified Chinese badge is listed; that locale uses
+the existing local symbol and translated text instead.
+
 These files do not establish complete licensing of all bundled components.

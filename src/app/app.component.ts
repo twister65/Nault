@@ -771,7 +771,7 @@ export class AppComponent implements OnInit, OnDestroy {
     try {
       await this.updateFiatPrices();
     } catch (_error) {
-      if (!this.walletService.isConfigured()) {
+      if (this.settings.settings.displayCurrency === '' || !this.walletService.isConfigured()) {
         this.notifications.removeNotification('price-adblock');
         return;
       }
@@ -781,7 +781,7 @@ export class AppComponent implements OnInit, OnDestroy {
       const offline = (typeof navigator !== 'undefined' && !navigator.onLine) ||
         this.nodeService.internetRecoveryPending ||
         (await this.desktop.isNetworkOnline()) === false;
-      if (!offline && this.walletService.isConfigured()) {
+      if (!offline && this.settings.settings.displayCurrency !== '' && this.walletService.isConfigured()) {
         this.notifications.sendWarning(`There was an issue retrieving latest nano price. Ensure your AdBlocker is disabled on this page then reload to see accurate FIAT values.`,
           { length: 0, identifier: 'price-adblock' });
       }
@@ -1092,9 +1092,13 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.fiatRefreshInFlight) return;
     this.fiatRefreshInFlight = true;
     try {
-      const displayCurrency = this.settings.getAppSetting('displayCurrency') || 'USD';
-      await this.price.getPrice(displayCurrency);
-      this.walletService.reloadFiatBalances();
+      // The empty string is the user's explicit opt-out. getAppSetting()
+      // normalizes falsy values to null, so read the stored setting directly.
+      const displayCurrency = this.settings.settings.displayCurrency ?? 'USD';
+      if (displayCurrency !== '') {
+        await this.price.getPrice(displayCurrency);
+        this.walletService.reloadFiatBalances();
+      }
       this.notifications.removeNotification('price-adblock');
     } finally {
       this.fiatRefreshInFlight = false;

@@ -89,6 +89,8 @@ function generateDesktopLegal(projectRoot = root, dist = path.join(projectRoot, 
     'src/assets/legal/third-party/UIkit-3.9.4-LICENSE.txt',
     'src/assets/legal/third-party/Montserrat-7.200-OFL.txt',
     'src/assets/legal/third-party/Apache-2.0.txt',
+    'src/assets/legal/third-party/CC0-1.0.txt',
+    'src/assets/legal/third-party/NANO-MERCHANT-BADGES.sha256',
   ]) {
     notices.push('\n=== Vendored asset notice: ' + asset + ' ===', fs.readFileSync(path.join(projectRoot, asset), 'utf8'));
   }
