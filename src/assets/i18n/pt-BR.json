@@ -586,6 +586,7 @@
       "2": "Desbloqueio opcional da carteira de software por meio da autenticação do dispositivo (Touch ID, impressão digital, reconhecimento facial ou PIN, quando compatível).",
       "3": "A senha é armazenada de forma criptografada (AES-256-GCM) em um cofre local, nunca em texto simples.",
       "4": "Autenticação obrigatória ao abrir uma carteira configurada, com ou sem Ledger.",
+      "secure-enclave": "macOS (Macs compatíveis): O Secure Enclave protege a chave privada necessária para a descriptografia.",
       "nault-includes": "Nault inclui diversas opções para maior segurança:",
       "title": "Recursos avançados de segurança"
     },

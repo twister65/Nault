@@ -532,6 +532,7 @@
       "2": "Déverrouillage du portefeuille logiciel par clé d'accès (Touch ID, empreinte digitale, reconnaissance faciale ou code PIN, selon la compatibilité).",
       "3": "Le mot de passe est conservé dans un coffre-fort local sous forme chiffrée (AES-256-GCM), jamais en clair.",
       "4": "Authentification obligatoire à l’ouverture d’un portefeuille configuré, avec ou sans Ledger.",
+      "secure-enclave": "macOS (Mac compatibles) : Le Secure Enclave protège la clé privée nécessaire au déchiffrement.",
       "nault-includes": "Nault propose plusieurs fonctions de sécurité renforcée :",
       "title": "Fonctions de sécurité avancées"
     },

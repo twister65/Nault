@@ -586,6 +586,7 @@
       "2": "Sblocco facoltativo del portafoglio software tramite l’autenticazione del dispositivo (Touch ID, impronta digitale, riconoscimento facciale o PIN, se supportati).",
       "3": "La password viene conservata cifrata (AES-256-GCM) in una cassaforte locale, mai in chiaro.",
       "4": "Autenticazione obbligatoria all’apertura di un portafoglio configurato, con o senza Ledger.",
+      "secure-enclave": "macOS (Mac compatibili): Secure Enclave protegge la chiave privata necessaria per la decifratura.",
       "nault-includes": "Nault include diverse opzioni per una maggiore sicurezza:",
       "title": "Funzionalità di sicurezza avanzate"
     },

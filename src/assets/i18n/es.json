@@ -532,6 +532,7 @@
       "2": "Desbloqueo opcional de la cartera de software mediante la autenticación de tu dispositivo (Touch ID, huella dactilar, reconocimiento facial o PIN, cuando sea compatible).",
       "3": "La contraseña se almacena cifrada (AES-256-GCM) en una caja fuerte local, nunca en texto claro.",
       "4": "Autenticación obligatoria al abrir una cartera configurada, con o sin Ledger.",
+      "secure-enclave": "macOS (Mac compatibles): Secure Enclave protege la clave privada necesaria para el descifrado.",
       "nault-includes": "Nault incluye varias opciones de seguridad avanzada:",
       "title": "Funciones de seguridad avanzadas"
     },

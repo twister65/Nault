@@ -586,6 +586,7 @@
       "2": "Valgfri opplåsing av programvarelommeboken med enhetens autentisering (Touch ID, fingeravtrykk, ansiktsgjenkjenning eller PIN-kode, der dette støttes).",
       "3": "Passordet lagres kryptert (AES-256-GCM) i et lokalt hvelv, aldri som klartekst.",
       "4": "Obligatorisk autentisering ved åpning av en konfigurert lommebok, med eller uten Ledger.",
+      "secure-enclave": "macOS (kompatible Mac-er): Secure Enclave beskytter den private nøkkelen som trengs for dekryptering.",
       "nault-includes": "Nault inkluderer flere alternativer for forbedret sikkerhet:",
       "title": "Avanserte sikkerhetsfunksjoner"
     },
