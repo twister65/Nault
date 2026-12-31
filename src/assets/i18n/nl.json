@@ -587,6 +587,7 @@
       "3": "Het wachtwoord wordt versleuteld (AES-256-GCM) opgeslagen in een lokale kluis, nooit als platte tekst.",
       "4": "Verplichte authenticatie bij het openen van een geconfigureerde wallet, met of zonder Ledger.",
       "secure-enclave": "macOS (compatibele Macs): De Secure Enclave beschermt de privésleutel die nodig is voor ontsleuteling.",
+      "webauthn-prf": "Webapp (PWA): WebAuthn PRF leidt de ontsleutelingssleutel af na veilige gebruikersauthenticatie, indien ondersteund door het apparaat.",
       "nault-includes": "Nault bevat verschillende opties voor verbeterde beveiliging:",
       "title": "Geavanceerde beveiligingsfuncties"
     },

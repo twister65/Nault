@@ -665,6 +665,7 @@
       "3": "Das Passwort wird verschlüsselt (AES-256-GCM) in einem lokalen Tresor gespeichert, niemals im Klartext.",
       "4": "Verpflichtende Authentifizierung beim Öffnen einer eingerichteten Wallet, mit oder ohne Ledger.",
       "secure-enclave": "macOS (kompatible Macs): Die Secure Enclave schützt den für die Entschlüsselung erforderlichen privaten Schlüssel.",
+      "webauthn-prf": "Web-App (PWA): WebAuthn PRF leitet den Entschlüsselungsschlüssel nach sicherer Benutzerauthentifizierung ab, sofern das Gerät dies unterstützt.",
       "nault-includes": "Nault bietet mehrere Möglichkeiten für zusätzliche Sicherheit:",
       "title": "Erweiterte Sicherheitsfunktionen"
     },

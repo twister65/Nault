@@ -587,6 +587,7 @@
       "3": "密碼會以加密形式（AES-256-GCM）儲存在本機保險庫中，絕不以明文儲存。",
       "4": "無論是否使用 Ledger，開啟已設定的錢包時均須進行身份驗證。",
       "secure-enclave": "macOS（相容的 Mac）：Secure Enclave 保護解密所需的私密金鑰。",
+      "webauthn-prf": "網頁應用程式（PWA）：在裝置支援的情況下，WebAuthn PRF 在安全的使用者身分驗證後衍生解密金鑰。",
       "nault-includes": "Nault 提供多種加強安全性的功能：",
       "title": "進階安全功能"
     },

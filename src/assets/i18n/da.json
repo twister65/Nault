@@ -587,6 +587,7 @@
       "3": "Adgangskode gemmes krypteret (AES-256-GCM) i en lokal boks, aldrig i klartekst.",
       "4": "Obligatorisk godkendelse ved åbning af en konfigureret tegnebog, med eller uden Ledger.",
       "secure-enclave": "macOS (kompatible Mac-computere): Secure Enclave beskytter den private nøgle, der kræves til dekryptering.",
+      "webauthn-prf": "Webapp (PWA): WebAuthn PRF afleder dekrypteringsnøglen efter sikker brugergodkendelse, hvis enheden understøtter det.",
       "nault-includes": "Nault indeholder flere muligheder for forbedret sikkerhed:",
       "title": "Avancerede sikkerhedsfunktioner"
     },

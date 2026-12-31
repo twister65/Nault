@@ -533,6 +533,7 @@
       "3": "The password is stored in a local vault in encrypted form (AES-256-GCM), never in plaintext.",
       "4": "Mandatory authentication when opening a configured wallet, with or without Ledger.",
       "secure-enclave": "macOS (compatible Macs): The Secure Enclave protects the private key needed for decryption.",
+      "webauthn-prf": "Web app (PWA): WebAuthn PRF derives the decryption key after secure user authentication, where supported by the device.",
       "nault-includes": "Nault includes several options for enhanced security:",
       "title": "Advanced Security Features"
     },

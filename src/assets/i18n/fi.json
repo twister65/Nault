@@ -587,6 +587,7 @@
       "3": "Salasana tallennetaan paikalliseen holviin salattuna (AES-256-GCM), ei koskaan selväkielisenä.",
       "4": "Pakollinen tunnistautuminen avattaessa määritetty lompakko, Ledgerin kanssa tai ilman.",
       "secure-enclave": "macOS (yhteensopivat Macit): Secure Enclave suojaa salauksen purkuun tarvittavaa yksityistä avainta.",
+      "webauthn-prf": "Verkkosovellus (PWA): WebAuthn PRF johtaa salauksen purkuavaimen käyttäjän turvallisen tunnistautumisen jälkeen, jos laite tukee sitä.",
       "nault-includes": "Nault sisältää useita vaihtoehtoja turvallisuuden parantamiseksi:",
       "title": "Lisäsuojausominaisuudet"
     },

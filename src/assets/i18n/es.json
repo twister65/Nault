@@ -533,6 +533,7 @@
       "3": "La contraseña se almacena cifrada (AES-256-GCM) en una caja fuerte local, nunca en texto claro.",
       "4": "Autenticación obligatoria al abrir una cartera configurada, con o sin Ledger.",
       "secure-enclave": "macOS (Mac compatibles): Secure Enclave protege la clave privada necesaria para el descifrado.",
+      "webauthn-prf": "Aplicación web (PWA): WebAuthn PRF permite derivar la clave de descifrado tras la autenticación segura del usuario, según la compatibilidad del dispositivo.",
       "nault-includes": "Nault incluye varias opciones de seguridad avanzada:",
       "title": "Funciones de seguridad avanzadas"
     },

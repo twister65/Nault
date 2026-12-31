@@ -533,6 +533,7 @@
       "3": "Le mot de passe est conservé dans un coffre-fort local sous forme chiffrée (AES-256-GCM), jamais en clair.",
       "4": "Authentification obligatoire à l’ouverture d’un portefeuille configuré, avec ou sans Ledger.",
       "secure-enclave": "macOS (Mac compatibles) : Le Secure Enclave protège la clé privée nécessaire au déchiffrement.",
+      "webauthn-prf": "Application Web (PWA) : WebAuthn PRF permet de dériver la clé de déchiffrement après authentification sécurisée de l’utilisateur, selon la compatibilité de l’appareil.",
       "nault-includes": "Nault propose plusieurs fonctions de sécurité renforcée :",
       "title": "Fonctions de sécurité avancées"
     },

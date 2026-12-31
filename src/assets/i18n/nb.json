@@ -587,6 +587,7 @@
       "3": "Passordet lagres kryptert (AES-256-GCM) i et lokalt hvelv, aldri som klartekst.",
       "4": "Obligatorisk autentisering ved åpning av en konfigurert lommebok, med eller uten Ledger.",
       "secure-enclave": "macOS (kompatible Mac-er): Secure Enclave beskytter den private nøkkelen som trengs for dekryptering.",
+      "webauthn-prf": "Nettapp (PWA): WebAuthn PRF utleder dekrypteringsnøkkelen etter sikker brukerautentisering, hvis enheten støtter det.",
       "nault-includes": "Nault inkluderer flere alternativer for forbedret sikkerhet:",
       "title": "Avanserte sikkerhetsfunksjoner"
     },

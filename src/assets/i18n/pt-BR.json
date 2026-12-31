@@ -587,6 +587,7 @@
       "3": "A senha é armazenada de forma criptografada (AES-256-GCM) em um cofre local, nunca em texto simples.",
       "4": "Autenticação obrigatória ao abrir uma carteira configurada, com ou sem Ledger.",
       "secure-enclave": "macOS (Macs compatíveis): O Secure Enclave protege a chave privada necessária para a descriptografia.",
+      "webauthn-prf": "Aplicativo Web (PWA): WebAuthn PRF deriva a chave de descriptografia após a autenticação segura do usuário, quando compatível com o dispositivo.",
       "nault-includes": "Nault inclui diversas opções para maior segurança:",
       "title": "Recursos avançados de segurança"
     },
