@@ -1,4 +1,4 @@
-import { createOfflineWallet } from './test-wallet';
+import { createOfflineWallet, unlockWalletAtStartup } from './test-wallet';
 import { test, expect } from '@playwright/test';
 test('Nault by Twister boots into its actual wallet shell, not its loading placeholder', async ({ page }) => {
   await page.goto('/');
@@ -193,13 +193,24 @@ test('Password change requires an unlocked wallet and clears its fields on reloc
   // Includes local wallet encryption and multiple page loads on shared CI runners.
   test.setTimeout(90_000);
   const { password } = await createOfflineWallet(page);
-  // Reloading restores the encrypted test wallet in its locked state.
+  // A direct link must not expose the settings or wallet before authentication.
   await page.goto('/manage-wallet');
+  const startup = page.locator('.startup-wallet-overlay form');
+  await expect(startup).toBeVisible();
+  await expect(page.locator('app-manage-wallet')).toHaveCount(0);
+  await startup.locator('#startup-wallet-password').fill('incorrect-fixture-password');
+  await startup.locator('button[type="submit"]').click();
+  await expect(startup.getByRole('alert')).toBeVisible();
+  await expect(page.locator('app-root .app-grid')).toHaveCount(0);
+  await unlockWalletAtStartup(page, password);
   const manage = page.locator('app-manage-wallet');
   const form = manage.locator('input[autocomplete="new-password"]');
+  const widget = page.locator('app-wallet-widget');
+  await expect(form).toHaveCount(2);
+  // Preserve the original in-session locking test after startup succeeds.
+  await widget.locator('.nav-status-row').filter({ has: page.locator('[uk-icon="icon: unlock; ratio: 1.2;"]') }).click();
   await expect(manage.locator('.password-change-locked')).toBeVisible();
   await expect(form).toHaveCount(0);
-  const widget = page.locator('app-wallet-widget');
   await widget.locator('.nav-status-row').filter({ has: page.locator('[uk-icon="icon: lock; ratio: 1.2;"]') }).click();
   const modal = page.locator('#unlock-wallet-modal');
   await expect(modal).toBeVisible();
@@ -217,4 +228,47 @@ test('Password change requires an unlocked wallet and clears its fields on reloc
   await expect(form).toHaveCount(2);
   await expect(form.nth(0)).toHaveValue('');
   await expect(form.nth(1)).toHaveValue('');
+});
+
+test('A restored Ledger profile enrolls a local credential and requires it after reload', async ({ page }) => {
+  test.setTimeout(90_000);
+  // A metadata-only offline Ledger fixture: no connected hardware, PIN,
+  // seed, real accounts or transaction signatures are involved.
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('nanovault-appsettings')) {
+      localStorage.setItem('nanovault-appsettings', JSON.stringify({
+        serverName: 'offline', powSource: 'server',
+      }));
+    }
+    if (!localStorage.getItem('nanovault-wallet')) {
+      localStorage.setItem('nanovault-wallet', JSON.stringify({
+        type: 'ledger', ledgerDeviceModel: 'nanoSPlus', accounts: [],
+      }));
+    }
+  });
+  const password = 'fictional-ledger-access-password-2026';
+  await page.goto('/about-nault');
+  const startup = page.locator('.startup-wallet-overlay form');
+  const confirm = startup.locator('input[name="startupLedgerConfirm"]');
+  const submit = startup.locator('button[type="submit"]');
+  await expect(startup).toBeVisible();
+  await expect(page.locator('app-root .app-grid')).toHaveCount(0);
+  await expect(confirm).toBeVisible();
+  await startup.locator('#startup-wallet-password').fill(password);
+  await confirm.fill('a-different-fixture-password');
+  await expect(submit).toBeDisabled();
+  await confirm.fill(password);
+  await unlockWalletAtStartup(page, password);
+  await expect(page.locator('app-about-nault')).toBeVisible();
+
+  await page.reload();
+  await expect(startup).toBeVisible();
+  await expect(confirm).toHaveCount(0);
+  await expect(page.locator('app-root .app-grid')).toHaveCount(0);
+  await startup.locator('#startup-wallet-password').fill('incorrect-fixture-password');
+  await submit.click();
+  await expect(startup.getByRole('alert')).toBeVisible();
+  await expect(page.locator('app-root .app-grid')).toHaveCount(0);
+  await unlockWalletAtStartup(page, password);
+  await expect(page.locator('app-about-nault')).toBeVisible();
 });
