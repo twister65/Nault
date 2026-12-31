@@ -85,7 +85,16 @@ You can also use this Nault fork from any device on the web at [twister32.change
 
 The Windows/Linux desktop app, experimental macOS ARM64 desktop app and compatible web browsers support Ledger Nano hardware wallets. For macOS, the Chrome PWA is recommended. For help using it, please refer to [this guide](https://docs.nault.cc/2020/08/04/ledger-guide.html).
 
-The original upstream web image remains available in the [upstream Docker Hub repository](https://hub.docker.com/r/nault/nault) using: `docker pull nault/nault:latest`. This upstream image is **not** the same as this fork's latest `master` and may not support v2 wallet backups.
+**Self-hosting with Docker (AMD64 and ARM64):** The maintained fork's PWA images are planned for stable releases starting with v2.0.0 in [`twister32/nault` on Docker Hub](https://hub.docker.com/r/twister32/nault). Once the corresponding stable GitHub Release and Docker image are published, use the exact version tag (no `latest` alias is provided). For example:
+
+```sh
+docker pull twister32/nault:2.0.0
+docker run --rm -p 127.0.0.1:8080:80 twister32/nault:2.0.0
+```
+
+Open `http://localhost:8080` for local testing. For remote access, serve the PWA behind a trusted HTTPS reverse proxy. Wallet data is stored in the browser for that origin, not in the container; verify your recovery backup before changing origins. Optional Web Push requires a separately configured compatible backend. See the [Docker publication guide](docs/docker-publication.md) for image verification and release policy.
+
+The original upstream image, [`nault/nault`](https://hub.docker.com/r/nault/nault), is a different project image and must not be used as an equivalent of this fork.
 
 A full security guide and other useful articles can be found in the [Nault Docs](https://docs.nault.cc).
 
