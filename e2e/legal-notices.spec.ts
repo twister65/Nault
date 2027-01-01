@@ -28,6 +28,13 @@ for (const [locale, heading] of [
       await expect(legal.getByText(localizedNotice.sections[4].body, { exact: true })).toBeVisible();
       if (legalNotices.publisher.name) {
         await expect(legal.getByText(legalNotices.publisher.name, { exact: false })).toBeVisible();
+      } else {
+        await expect(legal.getByText(localizedNotice.publisherLabel + ' :', { exact: true })).toHaveCount(0);
+      }
+      if (legalNotices.publisher.contact) {
+        await expect(legal.getByText(legalNotices.publisher.contact, { exact: false })).toBeVisible();
+      } else {
+        await expect(legal.getByText(localizedNotice.contactLabel + ' :', { exact: true })).toHaveCount(0);
       }
       if (legalNotices.status === 'approved') {
         await expect(legal.locator('[role="note"]')).toHaveCount(0);
