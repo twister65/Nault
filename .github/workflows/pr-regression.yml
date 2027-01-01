@@ -147,6 +147,11 @@ jobs:
       - name: Verify live system theme and platform appearance in Chromium
         run: npm run e2e -- e2e/system-theme.spec.ts e2e/platform-appearance.spec.ts e2e/macos-vibrancy.spec.ts e2e/ios-pwa-vibrancy.spec.ts e2e/legal-footer.spec.ts
 
+      - name: Verify the development-only diagnostics UI
+        env:
+          NAULT_DEV_DIAGNOSTICS: '1'
+        run: npm run e2e -- e2e/legal-footer.spec.ts -g 'wallet assistant is moved'
+
       - name: Run all Angular tests
         run: |
           npm test -- --watch=false --browsers=chromiumHeadless --progress=false --reporters=default --reporters=json --output-file=vitest-results.json

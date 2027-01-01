@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow, deploymentPreviewIndex } = require('./build-with-revision.cjs');
+const { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow, deploymentPreviewIndex, diagnosticsEnabled } = require('./build-with-revision.cjs');
 
 const shaA = 'ABCDEF1234567890ABCDEF1234567890ABCDEF12';
 const shaB = '1234567890abcdef1234567890abcdef12345678';
@@ -28,7 +28,8 @@ test('embeds the quoted full SHA into the Angular JS bundle', () => {
   assert.deepEqual(args, [
     '/path/ng.js', 'build', '--configuration', 'production',
     '--define', '__NAULT_BUILD_COMMIT__="' + shaA.toLowerCase() + '"',
-    '--define', '__NAULT_BUILD_VERSION__="1.18.6"'
+    '--define', '__NAULT_BUILD_VERSION__="1.18.6"',
+    '--define', '__NAULT_DEV_DIAGNOSTICS__=false'
   ]);
 });
 
@@ -37,12 +38,14 @@ test('preserves Electron relative base-href and never accepts arbitrary code', (
   assert.deepEqual(args, [
     '/path/ng.js', 'build', '--configuration', 'desktop',
     '--base-href', '', '--define', '__NAULT_BUILD_COMMIT__="' + shaB + '"',
-    '--define', '__NAULT_BUILD_VERSION__="1.18.6"'
+    '--define', '__NAULT_BUILD_VERSION__="1.18.6"',
+    '--define', '__NAULT_DEV_DIAGNOSTICS__=false'
   ]);
   assert.throws(() => angularBuildArgs('production', 'fake;script', '/path/ng.js'));
   const noCommit = angularBuildArgs('', null, '/path/ng.js', '1.18.6');
   assert.ok(noCommit.includes('__NAULT_BUILD_COMMIT__=null'));
-  assert.equal(noCommit.at(-1), '__NAULT_BUILD_VERSION__="1.18.6"');
+  assert.ok(noCommit.includes('__NAULT_BUILD_VERSION__="1.18.6"'));
+  assert.equal(noCommit.at(-1), '__NAULT_DEV_DIAGNOSTICS__=false');
   assert.throws(() => angularBuildArgs('production', shaB, '/path/ng.js', 'bad;script'));
   assert.throws(() => angularBuildArgs('production', shaB, '/path/ng.js', '1.18.6";console.log(1)'));
 });
@@ -138,4 +141,18 @@ test('Vercel link previews use the project host without changing the public wall
   assert.throws(() => deploymentPreviewIndex(html, {
     VERCEL: '1', VERCEL_PROJECT_PRODUCTION_URL: 'bad.example/" onclick="alert(1)'
   }), /Missing valid Vercel/);
+});
+
+test('development diagnostic UI is explicit and independent of the platform and PoW configuration', () => {
+  for (const value of [undefined, '', '0', 'true', '1; script']) {
+    assert.equal(diagnosticsEnabled({ NAULT_DEV_DIAGNOSTICS: value }), false);
+  }
+  assert.equal(diagnosticsEnabled({ NAULT_DEV_DIAGNOSTICS: '1' }), true);
+  for (const [config, remote] of [['', false], ['production', false], ['desktop', false], ['desktop', true]]) {
+    assert.ok(angularBuildArgs(config, shaB, '/path/ng.js', '1.20.5', remote).includes('__NAULT_DEV_DIAGNOSTICS__=false'));
+    assert.ok(angularBuildArgs(config, shaB, '/path/ng.js', '1.20.5', remote, true).includes('__NAULT_DEV_DIAGNOSTICS__=true'));
+  }
+  const build = require('../angular.json').projects.nault.architect.build;
+  assert.equal(build.options.define.__NAULT_DEV_DIAGNOSTICS__, 'false');
+  assert.equal(build.configurations.diagnostics.define.__NAULT_DEV_DIAGNOSTICS__, 'true');
 });

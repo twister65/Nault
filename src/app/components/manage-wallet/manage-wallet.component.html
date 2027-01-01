@@ -3,6 +3,8 @@
 
     <h2 class="uk-heading-divider">{{ 'ui-manage-wallet.title' | transloco }}</h2>
 
+    <div class="uk-margin"><app-wallet-guide /></div>
+
     @if (!walletService.isLedgerWallet()) {
       <div class="uk-card uk-card-default uk-margin">
         <div class="uk-card-header">
