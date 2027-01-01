@@ -34,7 +34,10 @@ describe('NanoTransactionMobileComponent', () => {
         expect(amount()).toBe('Ӿ1.25');
         component.settings.settings.language = 'fr';
         fixture.detectChanges();
-        expect(amount()).toBe('1.25 Ӿ');
+        expect(amount()).toBe('1,25 Ӿ');
+        component.settings.settings.language = 'pt-BR';
+        fixture.detectChanges();
+        expect(amount()).toBe('Ӿ1,25');
     });
 
     it('should create', () => {

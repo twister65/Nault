@@ -35,6 +35,9 @@ for (const [locale, width, marketLabel, monitorLabel, updateLabel] of [
     await expect(fiatAmount).toHaveText(locale === 'fr' ? '0,00 €' : '€0.00');
     await expect(card.locator('.primary .amount-container .nano-amount-symbol')).toHaveText('Ӿ');
     const primary = card.locator('.primary .amount-container');
+    const largeSymbol = card.locator('.primary .currency-name .xno-symbol');
+    await expect(largeSymbol).toBeVisible();
+    await expect(primary).toHaveCSS('align-items', 'baseline');
     await expect(primary).toHaveText(locale === 'fr' ? '0 Ӿ' : 'Ӿ0');
     await expect(market).toBeVisible();
     await expect(market).toHaveText(marketLabel);
@@ -52,6 +55,8 @@ for (const [locale, width, marketLabel, monitorLabel, updateLabel] of [
     await fiat.selectOption('');
     await page.getByRole('button', { name: new RegExp(updateLabel, 'i') }).click();
     await expect(market).toHaveCount(0);
+    if (width === 360) await page.locator('.mobile-top-bar .nav-button').click();
+    await expect(largeSymbol).toBeVisible();
     await page.goto('/representatives');
     const monitor = page.locator('app-representatives .representative-source-attribution');
     await expect(monitor).toBeVisible();
@@ -72,16 +77,19 @@ test('fiat and currency symbol change with the selected language and currency wi
       localStorage.setItem('nanovault-appsettings', JSON.stringify({ language: 'en', serverName: 'offline', displayCurrency: 'EUR' }));
     }
   });
-  await page.route('https://api.coingecko.com/**', route => route.fulfill({ json: { market_data: { current_price: { eur: 1, usd: 1, jpy: 100 } } }, headers: { 'Access-Control-Allow-Origin': '*' } }));
+  await page.route('https://api.coingecko.com/**', route => route.fulfill({ json: { market_data: { current_price: { eur: 1, usd: 1, jpy: 100, brl: 5 } } }, headers: { 'Access-Control-Allow-Origin': '*' } }));
   await page.goto('/configure-app');
   const amount = page.locator('.nav-container .nano-card.is-wallet .fiat-amount');
   await expect(amount).toHaveText('€0.00');
   const primary = page.locator('.nav-container .nano-card.is-wallet .primary .amount-container');
   await expect(primary).toHaveText('Ӿ0');
+  const largeSymbol = page.locator('.nav-container .nano-card.is-wallet .primary .currency-name .xno-symbol');
+  await expect(largeSymbol).toBeVisible();
   await page.locator('#languageselector').selectOption('fr');
   await page.getByRole('button', { name: /Update Display Settings/i }).click();
   await expect(amount).toHaveText('0,00 €');
   await expect(primary).toHaveText('0 Ӿ');
+  await expect(largeSymbol).toBeVisible();
   await page.locator('#configure-fiat-currency').selectOption('USD');
   await page.getByRole('button', { name: /mettre à jour l'affichage/i }).click();
   await expect(amount).toHaveText('0,00 $US');
@@ -89,4 +97,11 @@ test('fiat and currency symbol change with the selected language and currency wi
   await page.locator('#configure-fiat-currency').selectOption('JPY');
   await page.getByRole('button', { name: /mettre à jour l'affichage/i }).click();
   await expect(amount).toHaveText('￥0');
+  await expect(largeSymbol).toBeVisible();
+  await page.locator('#languageselector').selectOption('pt-BR');
+  await page.locator('#configure-fiat-currency').selectOption('BRL');
+  await page.getByRole('button', { name: '表示設定を更新する' }).click();
+  await expect(primary).toHaveText('Ӿ0');
+  await expect(amount).toHaveText('R$ 0,00');
+  await expect(largeSymbol).toBeVisible();
 });

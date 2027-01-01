@@ -35,7 +35,7 @@
                   <div class="block-amount-primary" [class.uk-text-danger]="txType == txTypes.send" [class.uk-text-success]="txType == txTypes.receive">
                     <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
                     <span class="amount-integer">{{ rawAmount | rai: 'mnano,true' | amountsplit: 0 }}</span>
-                    <span class="amount-fractional">{{ rawAmount | rai: 'mnano,true' | amountsplit: 1 }}</span>
+                    <span class="amount-fractional">{{ rawAmount | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language }}</span>
                     <span class="currency-name nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
                   </div>
                   @if (settings.settings.displayCurrency && amountFiat !== null) {
@@ -86,7 +86,7 @@
                           <span class="balance-amount-primary">
                             <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="(fromAccountBalance) && (settings.settings.language | nanoSymbol:'before') as symbol">{{ symbol }}</span>
                             <span class="amount-integer">{{ fromAccountBalance ? (fromAccountBalance | rai: 'mnano,true' | amountsplit: 0) : 'N/A' }}</span>
-                            <span class="amount-fractional">{{ fromAccountBalance ? (fromAccountBalance | rai: 'mnano,true' | amountsplit: 1) : '' }}</span>
+                            <span class="amount-fractional">{{ fromAccountBalance ? (fromAccountBalance | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language) : '' }}</span>
                             <span class="currency-name nano-symbol-affix" *ngIf="(fromAccountBalance) && (settings.settings.language | nanoSymbol:'after') as symbol">{{ symbol }}</span>
                           </span>
                         </span>
@@ -98,7 +98,7 @@
                             <span class="amount-sign">-</span>
                             <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
                             <span class="amount-integer">{{ rawAmount | rai: 'mnano,true' | amountsplit: 0 }}</span>
-                            <span class="amount-fractional">{{ rawAmount | rai: 'mnano,true' | amountsplit: 1 }}</span>
+                            <span class="amount-fractional">{{ rawAmount | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language }}</span>
                             <span class="currency-name nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
                           </span>
                         </span>
@@ -167,7 +167,7 @@
                           <span class="balance-amount-primary">
                             <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="(toAccountBalance && txType === txTypes.receive) && (settings.settings.language | nanoSymbol:'before') as symbol">{{ symbol }}</span>
                             <span class="amount-integer">{{ toAccountBalance && txType === txTypes.receive ? (toAccountBalance | rai: 'mnano,true' | amountsplit: 0) : 'N/A' }}</span>
-                            <span class="amount-fractional">{{ toAccountBalance && txType === txTypes.receive ? (toAccountBalance | rai: 'mnano,true' | amountsplit: 1) : '' }}</span>
+                            <span class="amount-fractional">{{ toAccountBalance && txType === txTypes.receive ? (toAccountBalance | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language) : '' }}</span>
                             <span class="currency-name nano-symbol-affix" *ngIf="(toAccountBalance && txType === txTypes.receive) && (settings.settings.language | nanoSymbol:'after') as symbol">{{ symbol }}</span>
                           </span>
                         </span>
@@ -179,7 +179,7 @@
                             <span class="amount-sign">+</span>
                             <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
                             <span class="amount-integer">{{ rawAmount | rai: 'mnano,true' | amountsplit: 0 }}</span>
-                            <span class="amount-fractional">{{ rawAmount | rai: 'mnano,true' | amountsplit: 1 }}</span>
+                            <span class="amount-fractional">{{ rawAmount | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language }}</span>
                             <span class="currency-name nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
                           </span>
                         </span>

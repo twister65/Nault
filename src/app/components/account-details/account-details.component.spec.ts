@@ -46,18 +46,27 @@ describe('AccountDetailsComponent', () => {
             const root = balanceFixture.nativeElement as HTMLElement;
             const text = (selector: string) => root.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
             expect(text('.account-amounts-primary-confirmed')).toBe('50 Ӿ');
-            expect(text('.incoming-label .text-full')).toBe('+1.25 Ӿ');
+            expect(text('.incoming-label .text-full')).toBe('+1,25 Ӿ');
             details.account.balance = '50500000000000000000000000000000';
             balanceFixture.detectChanges();
-            expect(text('.account-amounts-primary-confirmed')).toBe('50.5 Ӿ');
+            expect(text('.account-amounts-primary-confirmed')).toBe('50,5 Ӿ');
             details.account.balance = '0';
             balanceFixture.detectChanges();
             expect(text('.account-amounts-primary-confirmed')).toBe('0 Ӿ');
+            details.accountHistory = [{
+                type: 'send', confirmed: true, amount: '100000000000000000000000000000',
+                account: details.accountID, hash: '0'.repeat(64), local_date_string: '', local_time_string: ''
+            }];
+            details.settings.settings.language = 'pt-BR';
+            balanceFixture.detectChanges();
+            expect(text('td.amount-column .amount-fractional')).toBe(',1');
+            expect(text('.incoming-label .text-full')).toBe('+Ӿ1,25');
             details.settings.settings.language = 'en';
             details.account.balance = '50000000000000000000000000000000';
             balanceFixture.detectChanges();
             expect(text('.account-amounts-primary-confirmed')).toBe('Ӿ50');
             expect(text('.incoming-label .text-full')).toBe('+Ӿ1.25');
+            expect(text('td.amount-column .amount-fractional')).toBe('.1');
             balanceFixture.destroy();
         } finally {
             init.mockRestore();

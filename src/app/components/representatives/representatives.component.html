@@ -123,7 +123,7 @@
                         <div class="amounts">
                           <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
                           <span class="amount-integer">{{ rep.delegatedWeight | rai: 'mnano,true' | amountsplit: 0 }}</span>
-                          <span class="amount-fractional">{{ rep.delegatedWeight | rai: 'mnano,true' | amountsplit: 1 }}</span>
+                          <span class="amount-fractional">{{ rep.delegatedWeight | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language }}</span>
                           <span class="currency-name nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
                         </div>
                       </td>
@@ -148,7 +148,7 @@
                           <div class="amounts">
                             <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
                             <span class="amount-integer">{{ delegatingAccount.balance | rai: 'mnano,true' | amountsplit: 0 }}</span>
-                            <span class="amount-fractional">{{ delegatingAccount.balance | rai: 'mnano,true' | amountsplit: 1 }}</span>
+                            <span class="amount-fractional">{{ delegatingAccount.balance | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language }}</span>
                             <span class="currency-name nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
                           </div>
                         </td>
@@ -195,7 +195,7 @@
                       <option [value]="null">{{ 'ui-representatives.select-accounts' | transloco }}</option>
                       <option [value]="'all'">{{ 'ui-representatives.all-accounts' | transloco }}</option>
                       @for (account of walletService.wallet.accounts; track account) {
-                        <option [value]="account.id">{{account.addressBookName ? account.addressBookName + ' - ' : '#' + account.index + ' - ' }} {{ account.id | squeeze }} ({{ settings.settings.language | nanoSymbol:'before' }}{{ account.balance | rai: 'mnano,true' | amountsplit: 0 }}{{ account.balance | rai: 'mnano,true' | amountsplit: 1 }}{{ settings.settings.language | nanoSymbol:'after' }})</option>
+                        <option [value]="account.id">{{account.addressBookName ? account.addressBookName + ' - ' : '#' + account.index + ' - ' }} {{ account.id | squeeze }} ({{ settings.settings.language | nanoSymbol:'before' }}{{ account.balance | rai: 'mnano,true' | amountsplit: 0 }}{{ account.balance | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language }}{{ settings.settings.language | nanoSymbol:'after' }})</option>
                       }
                     </select>
                     <ul class="uk-list uk-list-striped">

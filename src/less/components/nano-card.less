@@ -155,19 +155,19 @@
 			}
 
 			> .amount-container {
+				// Use a common text baseline even when the symbol precedes the amount.
+				align-items: baseline;
+
 				> .amount-integer {
 					font-weight: 700;
 
 					font-size: 26px;
-					margin-bottom: -2px;
 					@media (min-width: 1500px) {
 						font-size: 32px;
-						margin-bottom: -1px;
 					}
 				}
 
 				> .nano-amount-symbol {
-					margin-inline-start: 5px;
 					font-size: 16px;
 					flex-shrink: 0;
 					@media (min-width: 1500px) { font-size: 21px; }
