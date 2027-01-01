@@ -271,7 +271,11 @@ test('packaged inventory distinguishes ASAR files from installed-only entries an
   await asar.createPackageWithOptions(path.join(root, 'source'), path.join(root, 'resources/app.asar'), {unpack:'*.node'});
   asar.uncache(path.join(root, 'resources/app.asar'));
   assert.throws(() => inspectPackagedLegal(path.join(root, 'resources')), /Retired multisignature assets in ASAR/);
-
+  fs.rmSync(path.join(root, 'source/node_modules/hermes-channel'), {recursive: true});
+  write('source/node_modules/node-hid/bin/darwin-x64-82/node-hid.node', 'obsolete prebuild fixture');
+  await asar.createPackageWithOptions(path.join(root, 'source'), path.join(root, 'resources/app.asar'), {unpack:'*.node'});
+  asar.uncache(path.join(root, 'resources/app.asar'));
+  assert.throws(() => inspectPackagedLegal(path.join(root, 'resources')), /Obsolete node-hid prebuild in ASAR/);
 });
 
 test('LedgerJS supplemental notice contains the exact common upstream license blob', () => {
@@ -340,4 +344,29 @@ test('retired USB event transport and libusb prebuild packages are not locked', 
   }
   assert.equal(pkg.dependencies['@ledgerhq/hw-transport-node-hid-noevents'], '6.27.5');
   assert.equal(lock.packages['node_modules/@ledgerhq/hw-transport-node-hid-noevents'].version, '6.27.5');
+});
+
+
+test('desktop packaging excludes only the obsolete node-hid Intel prebuild', () => {
+  const { getNodeModuleFileMatcher } = require('app-builder-lib/out/fileMatcher');
+  const root = path.resolve(__dirname, '..');
+  const configs = [
+    require('../package.json').build,
+    require('../desktop-app/windows-bluetooth.json'),
+    require('../desktop-app/macos-bluetooth.json'),
+    require('../desktop-app/macos-arm64-camera-test.json'),
+    require('../desktop-app/macos-arm64-release.cjs')
+  ];
+  const fileStat = {isDirectory: () => false};
+  for (const config of configs) {
+    const filter = getNodeModuleFileMatcher(root, root, s => s, {}, {
+      config, debugLogger: {isEnabled: false}
+    }).createFilter();
+    for (const prefix of ['node_modules/node-hid', 'node_modules/@ledgerhq/hw-transport-node-hid-noevents/node_modules/node-hid']) {
+      assert.equal(filter(path.join(root, prefix, 'bin/darwin-x64-82/node-hid.node'), fileStat), false);
+      for (const file of ['build/Release/HID.node', 'build/Release/HID_hidraw.node', 'hidapi/LICENSE.txt', 'nodehid.js']) {
+        assert.equal(filter(path.join(root, prefix, file), fileStat), true);
+      }
+    }
+  }
 });

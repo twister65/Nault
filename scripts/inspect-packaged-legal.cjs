@@ -37,6 +37,9 @@ function inspectPackagedLegal(resources, distributionRoot = path.dirname(resourc
   // retained as a runtime dependency (including nested/unpacked ASAR paths).
   const retired = archivePaths.filter(filename => /(^|\/)(?:musig-nano|hermes-channel)(?:\/|$)/i.test(filename));
   if (retired.length) throw new Error('Retired multisignature assets in ASAR: ' + retired.join(', '));
+  const obsoleteHid = archivePaths.filter(filename =>
+    /(?:^|\/)node_modules\/node-hid\/bin\/darwin-x64-82\/node-hid\.node$/i.test(filename));
+  if (obsoleteHid.length) throw new Error('Obsolete node-hid prebuild in ASAR: ' + obsoleteHid.join(', '));
 
   for (const filename of archivePaths) {
     const nativePath = filename.split('/').join(path.sep);

@@ -139,6 +139,7 @@
     "vitest": "5.1.2"
   },
   "build": {
+    "files": ["!**/node_modules/node-hid/bin/darwin-x64-82/node-hid.node"],
     "publish": {
       "provider": "github",
       "owner": "twister65",

@@ -869,3 +869,47 @@ configuration with proof of the prebuilt binary's linkage.
 Twenty-three legal/security Node tests pass with the new lock. Desktop
 TypeScript compilation passed. Final clean CI packaging and physical
 acceptance remain pending; no license-review pending flag is cleared.
+
+### Packaged HID acceptance and obsolete prebuild — 1 January 2027
+
+Maintainer-tested candidate c342f8f974a674378a6c9534b623aa0abeb73bee
+on Ubuntu with Electron 45.8.3: Chromium Vitest 82 files / 793 tests,
+Playwright 54/54, crypto compatibility 11/11, build checks 10/10,
+legal checks 15/15, 14 locales, and packaged native module load passed.
+Both Ledger Nano S Plus and Nano X USB were tested; detection, account
+read, hardware address verification, reconnection, application restart
+with local authentication and absence of native crash were confirmed
+by the maintainer. The diagnostic export confirms a successful
+reconnection. No production transaction is claimed.
+
+The maintainer inspected the four Linux x86-64 ELF modules in the
+unpacked application with file and readelf -d. Both node-hid 2.1.1
+(nested in LedgerJS) and 2.2.0 have a HID.node with dynamic NEEDED
+libusb-1.0.so.0 and a HID_hidraw.node with dynamic NEEDED libudev.so.1.
+All four also list libstdc++.so.6, libgcc_s.so.1 and libc.so.6; the
+nested hidraw module additionally lists the ELF dynamic loader.
+This confirms dynamic dependencies in these local binaries, not a
+complete linked-code inventory or a legal conclusion for every target.
+
+The same-commit GitHub Electron run 53145381001 and all applicable
+PR CI checks succeeded. Its packaged inventory artifacts 18403174602
+(Ubuntu) and 18403448522 (Windows) each list 317 package manifests, zero
+unreadable manifests, Electron and Chromium notices present, 64
+relocated identity candidates and three unresolved notice locations
+(@jsverse/utils, encode-utf8, lazy-val). These are separate issues:
+name/version relocation evidence is not an exact content match.
+No packaged manifest lacks an installed identity candidate.
+
+The local Linux package and both CI inventories also contain an
+obsolete 144352-byte Mach-O Intel module at the nested node-hid
+bin/darwin-x64-82/node-hid.node path; the CI copies have SHA-256
+1969f4bdc7a878811f3ca6a9147175c6dcae11f4c3795ac2db9c53789b862b70.
+The active node-hid implementation requests HID.node or HID_hidraw.node,
+not node-hid.node. Exclude only the obsolete prebuild from packaging
+(all normal and explicit test configs) and reject its presence in
+the actual ASAR inventory. Retain all active bindings and notices.
+The new matcher and ASAR rejection tests pass (16/16 legal tests).
+No runtime source or dependency versions change. Fresh packaging CI
+must verify the exclusion; physical Windows/macOS acceptance and
+final linked native and other artifact evidence are still outstanding.
+The draft publication block is unchanged.
