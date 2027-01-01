@@ -87,6 +87,43 @@ describe('AccountsComponent', () => {
         expect(account.balance.toNumber()).toBe(11);
     });
 
+    it('credits CoinGecko once for displayed account conversions and hides the credit without fiat or balances', () => {
+        const wallet = (component as any).walletService;
+        const account = {
+            id: 'nano_1111111111111111111111111111111111111111111111111111hifc8npp',
+            index: 0, frontier: null, secret: null, keyPair: null, addressBookName: null,
+            balance: new BigNumber(10), balanceRaw: new BigNumber('1e31'),
+            pending: new BigNumber(0), pendingRaw: new BigNumber(0),
+            balanceFiat: 2, pendingFiat: 0, receivePow: false
+        };
+        wallet.wallet.accounts.splice(0, wallet.wallet.accounts.length, account);
+        component.accounts = wallet.wallet.accounts;
+        wallet.wallet.balanceInitialized = true;
+        wallet.wallet.updatingBalance = false;
+        component.settings.settings.identiconsStyle = 'none';
+        component.settings.settings.displayCurrency = 'EUR';
+        vi.spyOn(wallet, 'isConfigured').mockReturnValue(false);
+        const links = () => fixture.nativeElement.querySelectorAll('a.market-data-attribution');
+        fixture.detectChanges();
+        expect(links().length).toBe(1);
+        expect(links()[0].getAttribute('href')).toBe('https://www.coingecko.com/en/api');
+        expect(links()[0].getAttribute('target')).toBe('_blank');
+        expect(links()[0].getAttribute('rel')).toBe('noopener noreferrer');
+        component.settings.settings.displayCurrency = '';
+        fixture.detectChanges();
+        expect(links().length).toBe(0);
+        component.settings.settings.displayCurrency = 'EUR';
+        wallet.wallet.updatingBalance = true;
+        fixture.detectChanges();
+        expect(links().length).toBe(0);
+        wallet.wallet.updatingBalance = false;
+        fixture.detectChanges();
+        expect(links().length).toBe(1);
+        wallet.wallet.accounts.length = 0;
+        fixture.detectChanges();
+        expect(links().length).toBe(0);
+    });
+
     it('should create', () => {
         expect(component).toBeTruthy();
     });
