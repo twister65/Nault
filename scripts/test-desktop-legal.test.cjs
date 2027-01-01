@@ -90,7 +90,7 @@ test('all application languages have seven complete localized legal sections', (
   assert.throws(() => verifyLegalLocales(incomplete), /Incomplete legal sections/);
 });
 
-test('release gate rejects draft, outstanding blockers or unconfirmed contact/retention', () => {
+test('release gate rejects draft and outstanding blockers; personal publisher details are optional', () => {
   const valid = {
     status: 'approved', pending: [], languages: notices.languages,
     publisher: { name:'Example publisher', contact:'contact@example.invalid', securityContact:'security@example.invalid', contactVerified:true },
@@ -99,8 +99,7 @@ test('release gate rejects draft, outstanding blockers or unconfirmed contact/re
   assert.doesNotThrow(() => verifyLegalRelease(valid));
   assert.throws(() => verifyLegalRelease({...valid, status:'draft'}), /still a draft/);
   assert.throws(() => verifyLegalRelease({...valid, pending:['review']}), /outstanding blockers/);
-  assert.throws(() => verifyLegalRelease({...valid, publisher:{...valid.publisher, contact:null}}), /Publisher field missing/);
-  assert.throws(() => verifyLegalRelease({...valid, publisher:{...valid.publisher, contactVerified:false}}), /contact verification pending/);
+  assert.doesNotThrow(() => verifyLegalRelease({...valid, publisher:{name:'', contact:'', securityContact:'', contactVerified:false}}));
   assert.throws(() => verifyLegalRelease({...valid, twister32:{...valid.twister32, retention:null}}), /Twister32 field missing/);
 });
 

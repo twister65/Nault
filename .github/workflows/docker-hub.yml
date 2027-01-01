@@ -72,6 +72,9 @@ jobs:
 
       - name: Build and load image for validation
         uses: docker/build-push-action@v7
+        id: docker_build
+        env:
+          BUILDX_METADATA_PROVENANCE: max
         with:
           context: .
           load: true
@@ -128,6 +131,74 @@ jobs:
           path: docker-runtime-review/
           retention-days: 14
           if-no-files-found: error
+
+      - name: Record BuildKit metadata for the exact loaded image
+        shell: bash
+        env:
+          BUILD_METADATA: ${{ steps.docker_build.outputs.metadata }}
+        run: |
+          set -euo pipefail
+          mkdir -p docker-security-review
+          printf '%s\n' "$BUILD_METADATA" > docker-security-review/build-metadata.json
+          cp docker-runtime-review/image.json docker-security-review/image.json
+          image_id="$(jq -er '.id' docker-security-review/image.json)"
+          jq -e --arg id "$image_id" '."containerimage.config.digest" == $id and (."buildx.build.provenance" | type == "object" and length > 0)' docker-security-review/build-metadata.json >/dev/null
+
+      - name: Generate SPDX SBOM from the exact local image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_IMAGE_SRC: docker
+        with:
+          version: v0.70.0
+          scan-type: image
+          image-ref: nault-ci:test
+          format: spdx-json
+          output: docker-security-review/sbom.spdx.json
+          cache: false
+          timeout: 10m
+
+      - name: Scan the same local image for vulnerabilities
+        shell: bash
+        run: |
+          set -euo pipefail
+          trivy --version > docker-security-review/trivy-version.txt
+          trivy image --image-src docker --scanners vuln --pkg-types os,library \
+            --ignorefile /dev/null --ignore-unfixed=false --exit-code 0 --format json \
+            --timeout 10m --output docker-security-review/vulnerabilities.json nault-ci:test
+          image_id="$(jq -er '.id' docker-security-review/image.json)"
+          test "$(docker image inspect --format '{{.Id}}' nault-ci:test)" = "$image_id"
+          jq -e --arg id "$image_id" '.Metadata.ImageID == $id and (.Results | type == "array")' docker-security-review/vulnerabilities.json >/dev/null
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          sbom = json.loads(Path('docker-security-review/sbom.spdx.json').read_text())
+          apk = json.loads(Path('docker-runtime-review/apk-packages.json').read_text())
+          assert sbom['spdxVersion'].startswith('SPDX-'), 'Not an SPDX document'
+          expected = {(p['name'], p['version']) for p in apk['packages']}
+          observed = {(p['name'], p['versionInfo']) for p in sbom['packages']
+                      if any(r.get('referenceLocator', '').startswith('pkg:apk/')
+                             for r in p.get('externalRefs', []))}
+          assert observed == expected, f'APK SBOM mismatch: missing={expected-observed}, extra={observed-expected}'
+          print(f'SPDX reconciled with {len(expected)} installed APK packages')
+          PY
+          jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "HIGH" or .Severity == "CRITICAL")] | length' docker-security-review/vulnerabilities.json > docker-security-review/high-critical-count.txt
+          (cd docker-security-review && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+
+      - name: Retain SBOM, scan and build metadata
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-security-review-${{ matrix.arch }}
+          path: docker-security-review/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Block release on high or critical Docker vulnerabilities
+        if: env.PUBLISH_REQUESTED == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat docker-security-review/high-critical-count.txt)" = 0
 
       # Compare both architecture inventories before reusing this source material.
       # Source evidence is collected once per validation run, not installed into the image.

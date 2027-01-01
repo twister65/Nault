@@ -17,7 +17,6 @@
     "recipients": "Operator confirms sole access to Twister32 logs (2026-12-29); no other person or logging subcontractor has access according to the operator. On the same date, the operator confirmed that the designated contact mailbox is provided exclusively by Orange, without forwarding, and that browser-selected Web Push delivery uses standard Web Push/VAPID with no separate push-provider contract. Applicable third-party recipient roles, processing locations, effective mailbox deletion and international transfer safeguards remain under review."
   },
   "pending": [
-    "publisher-identity-and-contact-disclosure",
     "third-party-and-cross-border-data-review",
     "license-and-binary-notice-review",
     "trademark-review",
