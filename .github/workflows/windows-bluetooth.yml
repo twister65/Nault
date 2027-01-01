@@ -53,7 +53,7 @@ jobs:
           $env:ELECTRON_RUN_AS_NODE = '1'
           $app = (Resolve-Path 'desktop-app/build-windows/win-unpacked/resources/app.asar').Path
           $env:NAULT_SMOKE_APP = $app
-          & 'desktop-app/build-windows/win-unpacked/Nault.exe' -e "const fs=require('fs'); const p=require('path'); const app=process.env.NAULT_SMOKE_APP; for(const f of ['dist/index.html','desktop-app/dist/desktop-app.js','desktop-app/dist/preload.js']) { if(!fs.existsSync(p.join(app,f))) throw Error('Missing '+f); } const r=require('module').createRequire(p.join(app,'package.json')); r('node-hid'); r('usb'); r('@ledgerhq/hw-transport-node-hid'); console.log('Packaged native modules loaded under Electron',process.versions.electron);"
+          & 'desktop-app/build-windows/win-unpacked/Nault.exe' -e "const fs=require('fs'); const p=require('path'); const app=process.env.NAULT_SMOKE_APP; for(const f of ['dist/index.html','desktop-app/dist/desktop-app.js','desktop-app/dist/preload.js']) { if(!fs.existsSync(p.join(app,f))) throw Error('Missing '+f); } const r=require('module').createRequire(p.join(app,'package.json')); r('node-hid'); r('@ledgerhq/hw-transport-node-hid-noevents'); console.log('Packaged native modules loaded under Electron',process.versions.electron);"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Record source revision and SHA256
         shell: pwsh

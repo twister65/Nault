@@ -24,7 +24,7 @@ test('all lodash installs resolve published patched release with valid npm integ
   assert.equal(manifest.overrides.lodash, '4.18.1');
   const copies = Object.entries(packages).filter(([name]) =>
     name === 'node_modules/lodash' || name.endsWith('/node_modules/lodash'));
-  assert.ok(copies.length > 0, 'lodash is required by Ledger HID and desktop services');
+  assert.ok(copies.length > 0, 'lodash is required by desktop services');
   for (const [path, pkg] of copies) {
     assert.equal(pkg.version, '4.18.1', path);
     assert.match(pkg.resolved || '', /^https:\/\/registry\.npmjs\.org\/lodash\/-\/lodash-4\.18\.1\.tgz$/, path);
@@ -32,9 +32,8 @@ test('all lodash installs resolve published patched release with valid npm integ
   }
 });
 
-test('Ledger HID / Electron settings consumers preserve their dependencies', () => {
+test('remaining Electron settings and packaging consumers preserve their dependencies', () => {
   const consumers = [
-    ['node_modules/@ledgerhq/hw-transport-node-hid', '6.27.5', '^4.17.21'],
     ['node_modules/@malept/flatpak-bundler', '0.4.0', '^4.17.15'],
     ['node_modules/electron-settings', '4.0.4', '^4.17.21']
   ];

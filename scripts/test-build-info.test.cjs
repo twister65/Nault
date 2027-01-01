@@ -57,7 +57,8 @@ test('remote-only desktop profile drops PoW scripts and copied assets; other pro
   const remote = remotePowIndex(html);
   assert.match(remote, /name="nault-pow-mode" content="remote-only"/);
   assert.doesNotMatch(remote, /assets\/lib\/pow\//);
-  assert.match(html, /assets\/lib\/pow\/startThreads.js/);
+  assert.match(html, /assets\/lib\/pow\/nano-webgl-pow.js/);
+  assert.doesNotMatch(html, /startThreads\.js/);
   const config = require('../angular.json').projects.nault.architect.build.configurations['macos-remote-pow'];
   assert.deepEqual(config.assets[0].ignore, ['lib/pow/**', 'lib/cpupow.js']);
   assert.ok(!config.assets.includes('src/pow.wasm'));
@@ -94,7 +95,7 @@ test('packaging verifies the actual local CPU worker and rejects a mismatched re
   try {
     const html = fs.readFileSync('src/index.html', 'utf8');
     fs.writeFileSync(path.join(dir, 'index.html'), html);
-    for (const asset of ['assets/lib/pow/startThreads.js', 'assets/lib/pow/nano-webgl-pow.js', 'assets/lib/cpupow.js', 'pow.wasm']) {
+    for (const asset of ['assets/lib/pow/nano-webgl-pow.js', 'assets/lib/cpupow.js']) {
       const file = path.join(dir, asset);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, '');
@@ -108,10 +109,12 @@ test('packaging verifies the actual local CPU worker and rejects a mismatched re
       assert.doesNotThrow(() => verifyDesktopPowTarget(platform, dir, {}));
       assert.throws(() => verifyDesktopPowTarget(platform, dir, restricted));
     }
+    fs.writeFileSync(path.join(dir, 'pow.wasm'), 'retired');
+    assert.throws(() => verifyDesktopPowTarget('linux', dir, {}), /Unexpected retired PoW asset/);
+    fs.rmSync(path.join(dir, 'pow.wasm'));
     fs.writeFileSync(path.join(dir, 'index.html'), remotePowIndex(html));
     assert.throws(() => verifyDesktopPowTarget('darwin', dir, restricted), /Unexpected local PoW asset/);
     fs.rmSync(path.join(dir, 'assets'), { recursive: true });
-    fs.rmSync(path.join(dir, 'pow.wasm'));
     fs.rmSync(worker);
     for (const platform of platforms) {
       assert.doesNotThrow(() => verifyDesktopPowTarget(platform, dir, restricted));

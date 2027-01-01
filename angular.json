@@ -26,7 +26,6 @@
             "assets": [
               "src/assets",
               { "glob": "LICENSE", "input": ".", "output": "assets/legal" },
-              "src/pow.wasm",
               "src/404.html",
               "src/manifest.webmanifest"
             ],

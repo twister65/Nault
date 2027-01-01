@@ -317,3 +317,27 @@ test('Nanoidenticons redistribution preserves MIT terms and original authorship 
   assert.match(section, /THE SOFTWARE IS PROVIDED "AS IS"/);
   assert.match(section, /ebf24dcfe39f18d4a01cc89f5f6c3f498e40bdbc/);
 });
+
+test('retired font formats are absent and modern font fallbacks remain', () => {
+  const fonts = path.join(__dirname, '../src/assets/fonts');
+  const files = fs.readdirSync(fonts);
+  assert.equal(files.length, 21);
+  for (const ext of ['.woff2', '.woff', '.ttf']) {
+    assert.equal(files.filter(name => name.endsWith(ext)).length, 7);
+  }
+  assert.ok(!files.some(name => /\\.(?:eot|svg)$/.test(name)));
+  const css = fs.readFileSync(path.join(__dirname, '../src/less/components/font.less'), 'utf8');
+  assert.doesNotMatch(css, /\\.(?:eot|svg)/);
+});
+
+test('retired USB event transport and libusb prebuild packages are not locked', () => {
+  const pkg = require('../package.json');
+  const lock = require('../package-lock.json');
+  for (const name of ['usb', '@ledgerhq/hw-transport-node-hid']) {
+    assert.ok(!pkg.dependencies[name]);
+    assert.ok(!Object.keys(lock.packages).some(location => location.endsWith('/' + name)));
+    assert.ok(!lock.dependencies[name]);
+  }
+  assert.equal(pkg.dependencies['@ledgerhq/hw-transport-node-hid-noevents'], '6.27.5');
+  assert.equal(lock.packages['node_modules/@ledgerhq/hw-transport-node-hid-noevents'].version, '6.27.5');
+});

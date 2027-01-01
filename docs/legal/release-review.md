@@ -808,3 +808,64 @@ records above remain as historical review evidence, not clearance of the
 removed binary. The build verifies the absence of the retired assets and
 the presence of both ordinary signing scripts. Reconfirm final packaged
 inventories before closing the aggregate license review.
+
+### Historical assets and exact package declarations — 1 January 2027
+
+- Removed 14 EOT/SVG font conversions and their CSS sources (IE and legacy
+  iOS only). All 21 inspected WOFF2, WOFF and TTF files are unchanged.
+- Removed the unused legacy Emscripten PoW scripts and two copies of its
+  WASM binary, the unused synchronous CPU method and commented worker code.
+  Active optimized local CPU Wasm, WebGL and remote PoW remain unchanged.
+  Local/remote renderer checks now reject the retired assets.
+- The adapted TweetNaCl nacl.js is byte-identical to the original Nault
+  source (Git blob 5bc03777904dcf368e1361274099931dda4e7188). Upstream
+  Nault's root MIT notice (blob 45d220b3c79cf2538bbdc35b386a71b58ef29d7e)
+  is retained. The TweetNaCl.js v0.13.3 README and nacl.js (blobs
+  11bd3472c258d185918be63abcdb89f187230889 and
+  b8edbbee692cdfaca53818a28f38ea33f5320a8b) identify the public-domain
+  port; the precise ancestor revision is still unverified. No crypto change.
+- Preserve exact installed MIT declarations and authors/repository credits
+  for @jsverse/utils, encode-utf8 and lazy-val in VENDORED-NOTICES.txt;
+  include standard MIT terms with explicit qualification. No separate
+  original notice was found; do not mark as resolved in the generator or
+  invent authors, copyright dates or text from an unrelated project.
+- Local production PWA build passed; emitted 21 font files and only
+  nano-webgl-pow.js in assets/lib/pow; local renderer check succeeded.
+  Build and crypto checks passed (21 tests); TypeScript spec compilation
+  passed. Browser/desktop CI and final artifact review remain required.
+
+Review of the actual native bindings continues separately; the aggregate
+license blocker and release gate remain in place.
+
+### Retired native USB event dependency — 1 January 2027
+
+The native Ledger worker imports node-hid and
+@ledgerhq/hw-transport-node-hid-noevents, not the event-based
+@ledgerhq/hw-transport-node-hid package or the direct usb package.
+The latter two were only referenced by dependency declarations and
+historical packaging/security smoke checks. WebHID, WebUSB, BLE, active
+Ledger native transport and its node-hid copies are unchanged.
+
+Before removal, both usb 1.9.2 and 2.0.3 shipped libusb 1.0.23 (nano
+11397) sources and prebuilt bindings. The installed usb 2.0.3 Linux x64
+glibc prebuild defined libusb_init and did not list libusb as a shared
+NEEDED library, showing that merely copying the LGPL notice was not a
+complete native distribution review. Removing the two unused dependency
+roots removes both usb packages and their prebuilds from the lockfile;
+npm offline lockfile resolution removed nine entries, adding none and
+changing no retained package version. Security checks and native module
+smoke tests now target the remaining consumers instead of loading the
+removed modules. This is not a removal of Ledger USB functionality.
+
+The remaining node-hid 2.1.1 and 2.2.0 contain HIDAPI with multiple
+license choices; all upstream choices/notices remain preserved. The
+source binding.gyp declares a static HIDAPI target and Linux system
+-lusb-1.0 linkage, macOS IOKit/CoreFoundation/AppKit and Windows setupapi.
+The actual packaged native binaries must still be checked for their
+linkage and license obligations, and real Ledger USB on Windows/Linux
+and Apple Silicon must be revalidated. Do not equate source build
+configuration with proof of the prebuilt binary's linkage.
+
+Twenty-three legal/security Node tests pass with the new lock. Desktop
+TypeScript compilation passed. Final clean CI packaging and physical
+acceptance remain pending; no license-review pending flag is cleared.

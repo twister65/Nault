@@ -112,7 +112,7 @@ ELECTRON_RUN_AS_NODE=1 "$binary" -e '
   const manifest = JSON.parse(fs.readFileSync(p.join(app, "package.json"), "utf8"));
   if (manifest.name !== "nault") throw Error("Expected release app identity");
   const req = require("module").createRequire(p.join(app, "package.json"));
-  req("node-hid"); req("usb"); req("@ledgerhq/hw-transport-node-hid-noevents");
+  req("node-hid"); req("@ledgerhq/hw-transport-node-hid-noevents");
   console.log("ARM64 Electron", process.versions.electron, "native modules OK");
 '
 ditto -x -k "$out/$base.zip" "$tmp/zip"

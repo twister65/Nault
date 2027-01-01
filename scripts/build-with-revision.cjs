@@ -46,7 +46,7 @@ function angularBuildArgs(config, commit, angularCliPath, version = releaseVersi
 }
 
 function remotePowIndex(html) {
-  for (const script of ['startThreads.js', 'nano-webgl-pow.js']) {
+  for (const script of ['nano-webgl-pow.js']) {
     const tag = `<script type="text/javascript" src="assets/lib/pow/${script}" async=""></script>`;
     if (!html.includes(tag)) throw new Error('Missing local PoW script: ' + script);
     html = html.replace(tag, '');

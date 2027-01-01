@@ -12,10 +12,6 @@ import { createPowWorker } from './local-pow-worker';
 import {UtilService} from './util.service';
 import {BehaviorSubject} from 'rxjs';
 
-// Emscripten exposes the PoW module on Window at runtime.
-const mod = (window as unknown as {
-  Module: { cwrap: (name: string, result: string, args: string[]) => (hash: string) => string };
-}).Module;
 export const baseThreshold = 'fffffff800000000'; // threshold since v21 epoch update
 const hardwareConcurrency = window.navigator.hardwareConcurrency || 2;
 const workerCount = Math.max(hardwareConcurrency - 1, 1);
@@ -690,23 +686,6 @@ export class PowService {
   }
 
   /**
-   * Generate PoW using CPU without workers (Not used)
-   */
-  getHashCPUSync(hash: string): Promise<string> {
-    if (!environment.localPow) return Promise.reject(workState.error);
-    const response = this.getDeferredPromise();
-
-    const PoW = mod.cwrap('launchPoW', 'string', ['string']);
-    const start = Date.now();
-    let work;
-    do { work = PoW(hash); } while (work === '0000000000000000');
-    console.log(`Synchronous CPU: Found work (${work}) for ${hash} after ${(Date.now() - start) / 1000} seconds`);
-
-    response.resolve(work);
-    return response.promise;
-  }
-
-  /**
    * Generate PoW using CPU and WebWorkers
    */
   async getHashCPUWorker(hash: string, multiplier: number): Promise<string> {
@@ -717,17 +696,6 @@ export class PowService {
     const response = this.getDeferredPromise();
 
     const start = Date.now();
-    // -- OLD CPU CODE THAT CANT DEFINE THRESHOLD-- //
-    /*
-    const NUM_THREADS = navigator.hardwareConcurrency < 4 ? navigator.hardwareConcurrency : 4;
-    const workers = window['pow_initiate'](NUM_THREADS, '/assets/lib/pow/');
-
-    window['pow_callback'](workers, hash, () => {}, (work) => {
-      console.log(`CPU Worker: Found work (${work}) for ${hash} after ${(Date.now() - start) / 1000} seconds [${NUM_THREADS} Workers]`);
-      response.resolve(work);
-    });
-    */
-
     // calculate threshold from multiplier
     const newThreshold = this.util.nano.difficultyFromMultiplier(multiplier, baseThreshold);
     const work = () => new Promise<void>((resolve, reject) => {

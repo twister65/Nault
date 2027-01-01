@@ -378,7 +378,6 @@ describe('PowService', () => {
             expect(gpu).not.toHaveBeenCalled();
             expect(pow.hasWorkerSupport()).toBe(false);
             expect(pow.hasWebGLSupport()).toBe(false);
-            await expect(pow.getHashCPUSync('F'.repeat(64))).rejects.toBe(workState.error);
             await expect(pow.getHashCPUWorker('F'.repeat(64), 1)).rejects.toBe(workState.error);
             await expect(pow.getHashWebGL('F'.repeat(64), 1)).rejects.toBe(workState.error);
         } finally {
