@@ -42,7 +42,9 @@ for (const [locale, width, marketLabel, monitorLabel, updateLabel] of [
     expect(linkBounds).not.toBeNull();
     expect(linkBounds!.y + linkBounds!.height).toBeLessThanOrEqual(bounds!.y + bounds!.height);
     if (width === 360) await page.locator('.mobile-top-bar .nav-button').click();
-    await page.locator('#form-horizontal-select').selectOption('');
+    const fiat = page.locator('#configure-fiat-currency');
+    await expect(fiat).toHaveValue('EUR');
+    await fiat.selectOption('');
     await page.getByRole('button', { name: new RegExp(updateLabel, 'i') }).click();
     await expect(market).toHaveCount(0);
     await page.goto('/representatives');

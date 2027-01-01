@@ -50,9 +50,9 @@
             <div class="uk-form-horizontal">
 
               <div class="uk-margin">
-                <label class="uk-form-label" for="form-horizontal-select">{{ 'configure-app.fiat-currency' | transloco }} <span uk-icon="icon: info;" uk-tooltip [title]="t('configure-app.change-the-currency-pair-used-when-showing-fiat-values')"></span></label>
+                <label class="uk-form-label" for="configure-fiat-currency">{{ 'configure-app.fiat-currency' | transloco }} <span uk-icon="icon: info;" uk-tooltip [title]="t('configure-app.change-the-currency-pair-used-when-showing-fiat-values')"></span></label>
                 <div class="uk-form-controls">
-                  <select class="uk-select" [(ngModel)]="selectedCurrency" id="form-horizontal-select">
+                  <select class="uk-select" [(ngModel)]="selectedCurrency" id="configure-fiat-currency">
                     @for (currency of currencies; track currency) {
                       <option [value]="currency.value">{{ currency.value === '' ? t(currency.name) : currency.name }}</option>
                     }
@@ -67,9 +67,9 @@
             <div class="uk-form-horizontal">
 
               <div class="uk-margin">
-                <label class="uk-form-label" for="form-horizontal-select">{{ 'configure-app.identicons' | transloco }}</label>
+                <label class="uk-form-label" for="configure-identicons">{{ 'configure-app.identicons' | transloco }}</label>
                 <div class="uk-form-controls">
-                  <select class="uk-select" [(ngModel)]="selectedIdenticonOption" id="form-horizontal-select">
+                  <select class="uk-select" [(ngModel)]="selectedIdenticonOption" id="configure-identicons">
                     @for (identiconOption of identiconOptions; track identiconOption) {
                       <option [value]="identiconOption.value">{{ t(identiconOption.name) }}</option>
                     }
@@ -565,9 +565,9 @@
             <div class="uk-form-horizontal">
 
               <div class="uk-margin">
-                <label class="uk-form-label" for="form-horizontal-select">{{ 'configure-app.server-configuration' | transloco }} <span uk-icon="icon: info;" uk-tooltip [title]="t('configure-app.change-which-server-is-used-to-communicate-with-the-nano')"></span></label>
+                <label class="uk-form-label" for="configure-server-node">{{ 'configure-app.server-configuration' | transloco }} <span uk-icon="icon: info;" uk-tooltip [title]="t('configure-app.change-which-server-is-used-to-communicate-with-the-nano')"></span></label>
                 <div class="uk-form-controls">
-                  <select class="uk-select" id="form-horizontal-select"
+                  <select class="uk-select" id="configure-server-node"
                     [ngModel]="selectedServerIsNode() ? selectedServer : ''"
                     (ngModelChange)="selectServerNode($event)">
                     <option value="">{{ 'configure-app.choose-server-node' | transloco }}</option>

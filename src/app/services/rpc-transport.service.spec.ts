@@ -74,14 +74,15 @@ describe('RPC network boundary', () => {
 
     for (const ranked of [false, true]) {
         for (const healthProbe of [false, true]) {
-            it('restricts Twister32 recovery to Nano.to (ranked=' + ranked + ', health=' + healthProbe + ')', async () => {
+            it('restricts Twister32 recovery to the ordered three-node group (ranked=' + ranked + ', health=' + healthProbe + ')', async () => {
                 const settings = new AppSettingsService({} as any);
                 const stored = localStorage.getItem(settings.storeKey);
                 const primary = 'https://twister32.changeip.net/proxy';
                 const backup = 'https://rpc.nano.to/';
+                const third = 'https://www.bitrequest.app:57918/';
                 settings.settings.serverName = 'twister32-rsnano';
                 settings.loadServerSettings();
-                if (ranked) settings.setRankedEndpoints(['https://rainstorm.city/api', backup, primary]);
+                if (ranked) settings.setRankedEndpoints(['https://rainstorm.city/api', third, backup, primary]);
                 const targets: string[] = [];
                 const spy = vi.spyOn(window, 'fetch').mockImplementation(input => {
                     const target = String(input);
@@ -101,7 +102,23 @@ describe('RPC network boundary', () => {
                     expect(targets).toEqual([primary, backup]);
                     expect(settings.settings.serverName).toBe('nano-to');
                     expect(settings.settings.serverWS).toBe('wss://ws.nano.to/');
-                    // Two failed endpoints cannot cascade to another public node.
+                    // A later failure of Nano.to and Twister32 may reach Bitrequest,
+                    // but must never contact another public or custom node.
+                    targets.length = 0;
+                    spy.mockImplementation(input => {
+                        const target = String(input);
+                        targets.push(target);
+                        if (target === third) return Promise.resolve(new Response(JSON.stringify(
+                            healthProbe ? { count: '225964139' } : { balances: {} })));
+                        return Promise.reject(new TypeError('Failed to fetch'));
+                    });
+                    if (healthProbe) await api.checkNodeAvailability(true);
+                    else await api.accountsBalances([]);
+                    expect(targets).toEqual([backup, primary, third]);
+                    expect(settings.settings.serverName).toBe('bitrequest');
+                    expect(settings.settings.serverWS).toBe('wss://bitrequest.app:57928/');
+
+                    // Even if all three are unavailable, the closed group never expands.
                     targets.length = 0;
                     spy.mockImplementation(input => {
                         targets.push(String(input));
@@ -109,8 +126,17 @@ describe('RPC network boundary', () => {
                     });
                     await expect(healthProbe ? api.checkNodeAvailability(true) :
                         api.accountsBalances([])).rejects.toBeDefined();
-                    expect(targets).toEqual([backup, primary]);
-                    expect(settings.settings.serverName).toBe('nano-to');
+                    expect(targets).toEqual([third, primary, backup]);
+                    expect(settings.settings.serverName).toBe('bitrequest');
+                    // A completed health ranking can veto an unavailable backup:
+                    // never send wallet requests to that endpoint.
+                    if (ranked) {
+                        settings.setRankedEndpoints(['https://rainstorm.city/api', backup, third]);
+                        targets.length = 0;
+                        await expect(healthProbe ? api.checkNodeAvailability(true) :
+                            api.accountsBalances([])).rejects.toBeDefined();
+                        expect(targets).toEqual([third, backup]);
+                    }
                 } finally {
                     spy.mockRestore();
                     if (stored === null) localStorage.removeItem(settings.storeKey);
