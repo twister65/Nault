@@ -135,14 +135,33 @@ jobs:
       - name: Record BuildKit metadata for the exact loaded image
         shell: bash
         env:
-          BUILD_METADATA: ${{ steps.docker_build.outputs.metadata }}
+          BUILD_IMAGE_ID: ${{ steps.docker_build.outputs.imageid }}
+          BUILD_DIGEST: ${{ steps.docker_build.outputs.digest }}
         run: |
           set -euo pipefail
           mkdir -p docker-security-review
-          printf '%s\n' "$BUILD_METADATA" > docker-security-review/build-metadata.json
           cp docker-runtime-review/image.json docker-security-review/image.json
           image_id="$(jq -er '.id' docker-security-review/image.json)"
-          jq -e --arg id "$image_id" '."containerimage.config.digest" == $id and (."buildx.build.provenance" | type == "object" and length > 0)' docker-security-review/build-metadata.json >/dev/null
+          test "$BUILD_IMAGE_ID" = "$image_id"
+          # build-push-action v7 writes --metadata-file under RUNNER_TEMP and
+          # removes it only in its post-job cleanup. Full provenance can exceed
+          # Linux MAX_ARG_STRLEN; never pass the JSON via an env variable.
+          python3 - <<'PY'
+          import json, os, shutil
+          from pathlib import Path
+          matches = []
+          for path in Path(os.environ['RUNNER_TEMP']).glob('docker-actions-toolkit-*/build-metadata-*.json'):
+              if not path.is_file():
+                  continue
+              data = json.loads(path.read_text())
+              if (data.get('containerimage.config.digest') == os.environ['BUILD_IMAGE_ID']
+                      and data.get('containerimage.digest') == os.environ['BUILD_DIGEST']):
+                  matches.append(path)
+          if len(matches) != 1:
+              raise SystemExit(f'Expected exactly one BuildKit metadata file for this build; found {len(matches)}')
+          shutil.copyfile(matches[0], 'docker-security-review/build-metadata.json')
+          PY
+          jq -e --arg id "$image_id" --arg digest "$BUILD_DIGEST" '."containerimage.config.digest" == $id and ."containerimage.digest" == $digest and (."buildx.build.provenance" | type == "object" and length > 0)' docker-security-review/build-metadata.json >/dev/null
 
       - name: Generate SPDX SBOM from the exact local image
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
