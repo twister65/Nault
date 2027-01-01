@@ -36,3 +36,24 @@ docker pull twister32/nault:2.0.0
 ```
 
 The tested image archives do not include BuildKit SBOM or provenance attestations; these and vulnerability scans remain explicit release-review tasks. No Docker Hub publication is needed to validate CI, and no Web Push notification or deployment hook is triggered by building/pushing these images.
+
+## Runtime third-party redistribution (review pending)
+
+The Nault renderer remains MIT-licensed; that does not remove obligations
+for the nginx/Alpine components in the distributed container. The validation
+workflow retains exact APK identities and original image license files for
+both platforms, plus an amd64 source-input review artifact for GPL/LGPL,
+MPL and custom-licensed origins. Inspect and compare both architecture
+inventories before relying on one source bundle. A successful CI job does
+not certify that all license notices or corresponding sources are complete.
+
+Before enabling publication, resolve the source/notice review in
+[release-review.md](legal/release-review.md). Prepare a durable,
+versioned source companion for the exact image (including required sources,
+patches, build/install scripts and copyright/license notices) in the same
+distribution channel, with clear source access directions alongside the
+binary, and verify public retrieval and checksums. The CI artifacts expire
+and must not be used as the public distribution mechanism. Document the
+published image/architecture digests and associated source archive digest.
+Do not enable publishing until the source and notice obligations and the
+separate security, provenance and SBOM checks have been reviewed.

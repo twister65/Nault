@@ -20,7 +20,7 @@ def inventory(text):
                 raise ValueError("Malformed APK installed database")
             key, value = line[0], line[2:]
             # File ownership and dependency fields may legitimately repeat.
-            if key not in {"P", "V", "A", "L", "o"}:
+            if key not in {"P", "V", "A", "L", "o", "c", "U"}:
                 continue
             if key in meta:
                 raise ValueError("Repeated APK package metadata: " + key)
@@ -34,6 +34,7 @@ def inventory(text):
         packages.append({
             "name": meta["P"], "version": meta["V"], "architecture": meta["A"],
             "declaredLicense": meta.get("L") or None, "origin": meta.get("o") or None,
+            "buildCommit": meta.get("c") or None, "upstreamUrl": meta.get("U") or None,
         })
     if not packages:
         raise ValueError("Empty APK installed database")
@@ -45,10 +46,13 @@ def inventory(text):
 
 class InventoryTests(unittest.TestCase):
     def test_multiple_records_and_file_entries(self):
-        actual = inventory("P:nginx\nV:1.30.5-r1\nA:x86_64\nL:BSD-2-Clause\no:nginx\nF:etc\nR:nginx.conf\nF:usr\nR:nginx\n\nP:musl\nV:1\nA:x86_64\n")
+        actual = inventory("P:nginx\nV:1.30.5-r1\nA:x86_64\nL:BSD-2-Clause\no:nginx\nc:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nU:https://nginx.org/\nF:etc\nR:nginx.conf\nF:usr\nR:nginx\n\nP:musl\nV:1\nA:x86_64\n")
         self.assertEqual([p["name"] for p in actual["packages"]], ["musl", "nginx"])
         self.assertEqual(actual["missingDeclaredLicense"], ["musl"])
         self.assertEqual(actual["packages"][1]["declaredLicense"], "BSD-2-Clause")
+        self.assertEqual(actual["packages"][1]["buildCommit"], "a" * 40)
+        self.assertEqual(actual["packages"][1]["upstreamUrl"], "https://nginx.org/")
+        self.assertIsNone(actual["packages"][0]["buildCommit"])
 
     def test_rejects_empty_or_incomplete_or_duplicate_records(self):
         for text in ("", "P:nginx\nV:1", "P:x\nP:y\nV:1\nA:noarch",

@@ -994,3 +994,78 @@ and corresponding-source obligations. Final image license/source
 review, SBOM, provenance and security reviews remain separate
 publication checks. No publication is authorized by this decision;
 the draft release gate remains unchanged.
+
+### Docker redistribution — exact source-input review, 1 January 2027
+
+Examined both installed APK databases from run 53149655892, not a generic
+Alpine package list. All 71 package identities (ignoring architecture),
+origin versions and recorded aports commits agree across architectures.
+65 packages (53 origins) have an aports commit; six nginx.org packages
+lack that field, and have a package-owned COPYRIGHT path under
+/usr/share/licenses. Those file paths are evidence of ownership, not
+yet verified notice contents. No equivalent license-file path was found
+in the APK ownership records for the other 65 packages by this check;
+this does not rule out texts elsewhere.
+
+22 packages, grouping into 15 source origins, have declarations containing
+GPL, LGPL, MPL or custom terms (including alternative licensing choices).
+The exact aports APKBUILD for each was retrieved from the Alpine Linux
+repository at its recorded commit, matched to the installed origin/version,
+and parsed without executing it. All 167 SHA-512 entries parsed successfully:
+
+| Origin | Version | Recorded aports commit | SHA-512 entries |
+| --- | --- | --- | ---: |
+| alpine-baselayout | 3.7.2-r1 | [60a7585bbab2](https://github.com/alpinelinux/aports/blob/60a7585bbab2fa0f762504eb617dbca90216e31f/main/alpine-baselayout/APKBUILD) | 14 |
+| aom | 3.14.1-r0 | [ca6a710df98a](https://github.com/alpinelinux/aports/blob/ca6a710df98ad5e2b596cf06b44cd82a5ceefc4e/main/aom/APKBUILD) | 3 |
+| apk-tools | 3.0.8-r0 | [4588b452722b](https://github.com/alpinelinux/aports/blob/4588b452722bd4800efdc6cce4f6e980e02a997f/main/apk-tools/APKBUILD) | 2 |
+| busybox | 1.37.0-r31 | [c3ef5d10e6ef](https://github.com/alpinelinux/aports/blob/c3ef5d10e6ef6528852c51f0564963e2f8c1be19/main/busybox/APKBUILD) | 75 |
+| ca-certificates | 20260909-r0 | [eb7078df3a16](https://github.com/alpinelinux/aports/blob/eb7078df3a16d666e8f7723f94bb92e00d4b9236/main/ca-certificates/APKBUILD) | 1 |
+| freetype | 2.14.3-r0 | [ad16b0afc1a3](https://github.com/alpinelinux/aports/blob/ad16b0afc1a315c4095a75ff72ebbe3cfa29b671/main/freetype/APKBUILD) | 5 |
+| geoip | 1.6.12-r6 | [6db81e6559d6](https://github.com/alpinelinux/aports/blob/6db81e6559d66572861f28962c24459c4a583da1/main/geoip/APKBUILD) | 1 |
+| gettext | 1.0-r0 | [a0b12dbf67fb](https://github.com/alpinelinux/aports/blob/a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391/main/gettext/APKBUILD) | 5 |
+| gcc | 15.2.0-r5 | [423a8ad043d0](https://github.com/alpinelinux/aports/blob/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/APKBUILD) | 45 |
+| libidn2 | 2.3.8-r0 | [8240e09aa2fd](https://github.com/alpinelinux/aports/blob/8240e09aa2fdd8f9979b2016be082273965aff0c/main/libidn2/APKBUILD) | 1 |
+| libunistring | 1.4.2-r0 | [30d9f1934038](https://github.com/alpinelinux/aports/blob/30d9f19340385b2cd16eaf1cc6a9a8b30c4afe1c/main/libunistring/APKBUILD) | 1 |
+| musl | 1.2.6-r2 | [f5640d3a10f6](https://github.com/alpinelinux/aports/blob/f5640d3a10f664c9119720c60515265d3d6f6d01/main/musl/APKBUILD) | 11 |
+| pax-utils | 1.3.9-r1 | [c61801eeacb3](https://github.com/alpinelinux/aports/blob/c61801eeacb3ffcd9c2025b09e402153bb93fb39/main/pax-utils/APKBUILD) | 1 |
+| xz | 5.8.4-r0 | [0c088d609f9f](https://github.com/alpinelinux/aports/blob/0c088d609f9fe69eedd6b4c7f4b99cdad847c20a/main/xz/APKBUILD) | 1 |
+| zstd | 1.5.7-r2 | [3c6e2ee2b16f](https://github.com/alpinelinux/aports/blob/3c6e2ee2b16f403d53eab39c4426eb61f003c322/main/zstd/APKBUILD) | 1 |
+
+These are verified recipe identities, **not downloaded or independently
+verified corresponding-source archives**. For the next validation run the
+APK report retains upstream URL and build commit; both architecture reports
+extract the actual base-image license files from a stopped container.
+A separate amd64-only validation step collects the 15 source candidates
+dynamically from the APK data. It attempts files at exact aports commits,
+then the matching Alpine release distfiles directory, and only retains
+SHA-512-matching inputs. Missing or invalid inputs are explicitly recorded,
+not substituted by newer versions. The collector does not execute recipes,
+extract archives or change the runtime. CI source artifacts expire after
+14 days and are not a public source distribution mechanism.
+
+Legal review basis: [GPLv2 §3](https://opensource.org/license/gpl-2.0),
+[GPLv3 §6](https://opensource.org/license/gpl-3.0),
+[LGPLv2.1 §§4–6](https://opensource.org/license/lgpl-2.1),
+[MPLv2 §3](https://www.mozilla.org/en-US/MPL/2.0/).
+Do not infer that a free distribution, unmodified base image, package
+metadata or source links alone satisfy these conditions. Preserve the MIT
+license of the independent Nault renderer; distinguish the separate runtime
+components and evaluate applicable linking/exception rules per component.
+For all redistributed components, review and preserve exact notice texts,
+including the custom AOM terms and multi-license components, and the six
+nginx.org package notices. The optional/alternative licenses are not
+silently selected or narrowed by the collection script.
+
+Before publishing: reconcile source identities on both architectures;
+review actual downloaded source material, package patches/configuration,
+build/install scripts, any additional required inputs, library replacement
+and applicable exceptions; resolve all gaps, and recover the original
+notices for permissive and other packages as well. Make the required
+corresponding source and notices durably available for the exact published
+binary image, at no extra charge with clear directions alongside the image
+(e.g. a matching source companion in the same Docker repository and a
+versioned GitHub release archive). Do not rely on expiring CI artifacts,
+unpinned URLs or a generic promise to provide sources. Verify actual public
+access and hashes as part of the future release procedure. No publication,
+licensing clearance or change to the draft release gate is made here.
+The separate Web Push backend image still requires its own inventory/review.
