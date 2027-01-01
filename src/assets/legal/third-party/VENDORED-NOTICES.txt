@@ -68,12 +68,38 @@ by Dmitry Chestnykh and Devi Mandiri; public domain; derived from TweetNaCl
 version 20140427. Source reference: http://tweetnacl.cr.yp.to/
 Exact revision and full adaptation provenance remain under review.
 
-Nanoidenticons 2.0.0
-Authors listed upstream: keerifox, Erin Dachtler, Alex Van de Sande.
+Nanoidenticons 2.0.0 (MIT attribution and redistribution notice)
+Copyright (c) keerifox. Authors credited in the upstream package manifest:
+keerifox, Erin Dachtler and Alex Van de Sande. Based on Blockies by
+download13 (upstream package credits Erin Dachtler and Alex Van de Sande).
 Source: https://github.com/keerifox/nanoidenticons/tree/79a6bc5cf3f1a462229611179e3f82b4f14507c1
-The distributed minified file exactly matches upstream Git blob
-ebf24dcfe39f18d4a01cc89f5f6c3f498e40bdbc. The package manifest declares MIT
-but the README declares WTFPL; no root license file was retrieved.
-The upstream license declaration conflict remains unresolved.
+Blockies source: https://github.com/download13/blockies
+The redistributed minified file matches upstream Git blob
+ebf24dcfe39f18d4a01cc89f5f6c3f498e40bdbc.
+The Nanoidenticons 2.0.0 package.json explicitly declares MIT. The README
+links to a different permissive license; the distribution retains the stricter
+MIT notice and original authorship credit without claiming exclusive licensing
+or contacting upstream. Neither repository has a standalone root LICENSE file
+at the revisions checked. The original source does not establish a more
+specific copyright year for Nanoidenticons.
+MIT license text (included for these MIT declarations):
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 These files do not establish complete licensing of all bundled components.

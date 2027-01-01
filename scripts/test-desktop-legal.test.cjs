@@ -302,3 +302,18 @@ test('vendored WebGL PoW notice preserves exact upstream MIT license', () => {
   assert.equal(createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex'),
     'd4c99d95f5a3eae69bd58a1b1880ddd1567faabf');
 });
+
+test('Nanoidenticons redistribution preserves MIT terms and original authorship credit', () => {
+  const text = fs.readFileSync(path.join(__dirname, '../src/assets/legal/third-party/VENDORED-NOTICES.txt'), 'utf8');
+  const section = text.split('Nanoidenticons 2.0.0 (MIT attribution and redistribution notice)\n')[1];
+  assert.ok(section, 'Nanoidenticons notice missing');
+  assert.match(section, /Copyright \(c\) keerifox/);
+  for (const author of ['Erin Dachtler', 'Alex Van de Sande', 'download13']) {
+    assert.ok(section.includes(author), `Missing original credit: ${author}`);
+  }
+  assert.match(section, /package\.json explicitly declares MIT/);
+  assert.match(section, /Permission is hereby granted, free of charge/);
+  assert.match(section, /The above copyright notice and this permission notice shall be included/);
+  assert.match(section, /THE SOFTWARE IS PROVIDED "AS IS"/);
+  assert.match(section, /ebf24dcfe39f18d4a01cc89f5f6c3f498e40bdbc/);
+});
