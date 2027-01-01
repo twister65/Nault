@@ -1,4 +1,11 @@
 {
+  "wallet-security": {
+    "restore": "Een wallet herstellen",
+    "restore-description": "Versleutelde back-up of migratie vanuit een andere wallet",
+    "migration-warning": "Voer alleen een herstelgeheim in om je eigen wallet te migreren. Vermijd indien mogelijk het klembord; het geheim blijft verborgen.",
+    "backup-help": "Download de versleutelde back-up en behoud toegang tot het wachtwoord. Zonder beide kan herstel onmogelijk zijn. Controleer de download voordat je bevestigt.",
+    "backup-confirm": "Ik heb de versleutelde back-up opgeslagen en heb toegang tot het wachtwoord."
+  },
   "wallet-guide": {
     "title": "Portemonneeassistent",
     "close": "Sluiten",
@@ -1057,7 +1064,7 @@
     "password-confirm-invalid": "Wachtwoordbevestiging komt niet overeen. Probeer het opnieuw.",
     "password-minimum": "Wachtwoord moet minimaal 12 tekens bevatten. Gebruik een lange, unieke wachtwoordzin.",
     "wallet-encryption-failed": "Kan deze portemonnee niet versleutelen en veilig opslaan. De eerder opgeslagen back-up is niet vervangen.",
-    "wallet-created": "Portemonnee succesvol aangemaakt! Bewaar uw herstelzaad of -zin veilig.",
+    "wallet-created": "Wallet aangemaakt. Bewaar de versleutelde back-up en het wachtwoord veilig.",
     "import-file-invalid": "Kan de importgegevens niet lezen. Zorg ervoor dat u het juiste bestand hebt geselecteerd.",
     "import-data-bad": "Ongeldige portemonnee-importgegevens.",
     "import-data-missing": "Geen importgegevens gevonden. Controleer uw link en probeer het opnieuw.",

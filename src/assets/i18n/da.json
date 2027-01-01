@@ -1,4 +1,11 @@
 {
+  "wallet-security": {
+    "restore": "Gendan en tegnebog",
+    "restore-description": "Krypteret sikkerhedskopi eller migrering fra en anden tegnebog",
+    "migration-warning": "Indtast kun en gendannelseshemmelighed for at migrere din egen tegnebog. Undgå om muligt udklipsholderen; hemmeligheden forbliver skjult.",
+    "backup-help": "Download den krypterede sikkerhedskopi, og bevar adgangen til adgangskoden. Uden begge kan gendannelse være umulig. Kontrollér download før bekræftelse.",
+    "backup-confirm": "Jeg har gemt den krypterede sikkerhedskopi og har adgang til adgangskoden."
+  },
   "wallet-guide": {
     "title": "Tegnebogsassistent",
     "close": "Luk",
@@ -1057,7 +1064,7 @@
     "password-confirm-invalid": "Adgangskodebekræftelse stemmer ikke overens. Prøv venligst igen.",
     "password-minimum": "Adgangskoden skal indeholde mindst 12 tegn. Brug en lang, unik adgangssætning.",
     "wallet-encryption-failed": "Kunne ikke kryptere og gemme denne tegnebog sikkert. Den tidligere lagrede sikkerhedskopi blev ikke erstattet.",
-    "wallet-created": "Tegnebog oprettet med succes! Opbevar dine gendannelsesfrø eller -sætninger sikkert.",
+    "wallet-created": "Tegnebogen er oprettet. Opbevar den krypterede sikkerhedskopi og adgangskoden sikkert.",
     "import-file-invalid": "Kan ikke læse importdataene. Sørg for, at du har valgt den korrekte fil.",
     "import-data-bad": "Ugyldige tegnebogsimportdata.",
     "import-data-missing": "Ingen importdata fundet. Tjek dit link og prøv igen.",

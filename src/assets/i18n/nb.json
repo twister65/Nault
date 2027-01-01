@@ -1,4 +1,11 @@
 {
+  "wallet-security": {
+    "restore": "Gjenopprett en lommebok",
+    "restore-description": "Kryptert sikkerhetskopi eller migrering fra en annen lommebok",
+    "migration-warning": "Oppgi en gjenopprettingshemmelighet bare for å migrere din egen lommebok. Unngå utklippstavlen om mulig; hemmeligheten forblir skjult.",
+    "backup-help": "Last ned den krypterte sikkerhetskopien og behold tilgang til passordet. Uten begge kan gjenoppretting være umulig. Kontroller nedlastingen før bekreftelse.",
+    "backup-confirm": "Jeg har lagret den krypterte sikkerhetskopien og har tilgang til passordet."
+  },
   "wallet-guide": {
     "title": "Lommebokassistent",
     "close": "Lukk",
@@ -1057,7 +1064,7 @@
     "password-confirm-invalid": "Passordbekreftelsen stemmer ikke. Vennligst prøv igjen.",
     "password-minimum": "Passord må inneholde minst 12 tegn. Bruk en lang, unik passordfrase.",
     "wallet-encryption-failed": "Kunne ikke kryptere og lagre denne lommeboken på en sikker måte. Den forrige lagrede sikkerhetskopien ble ikke erstattet.",
-    "wallet-created": "Lommebok opprettet! Hold utvinningsfrøet eller frasen trygt.",
+    "wallet-created": "Lommeboken er opprettet. Oppbevar den krypterte sikkerhetskopien og passordet trygt.",
     "import-file-invalid": "Kan ikke lese importdataene. Pass på at du har valgt riktig fil.",
     "import-data-bad": "Ugyldige lommebokimportdata.",
     "import-data-missing": "Fant ingen importdata. Sjekk linken din og prøv igjen.",

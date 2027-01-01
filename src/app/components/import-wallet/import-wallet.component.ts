@@ -4,7 +4,7 @@ import { inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import {ActivatedRoute, Router} from '@angular/router';
 import {NotificationService} from '../../services/notification.service';
-import { isLegacyWalletCiphertext, decryptWalletSecret } from '../../services/wallet-encryption';
+import { isLegacyWalletCiphertext, decryptWalletSecret, requireEncryptedWalletCiphertext } from '../../services/wallet-encryption';
 import {WalletService, WalletType} from '../../services/wallet.service';
 import {UtilService} from '../../services/util.service';
 import { parseWalletQr } from '../../services/wallet-qr-transfer';
@@ -68,6 +68,9 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
       if (!importBlob || (!importBlob.seed && !importBlob.privateKey && !importBlob.expandedKey)) {
         return this.importDataError(this.translocoService.translate('ui-notifications.import-data-link-bad'));
       }
+      const fields = ['seed', 'privateKey', 'expandedKey'].filter(field => Object.prototype.hasOwnProperty.call(importBlob, field));
+      if (fields.length !== 1) throw new Error('Invalid encrypted wallet');
+      requireEncryptedWalletCiphertext(importBlob[fields[0]]);
       this.validImportData = true;
       this.importData = importBlob;
       this.activePanel = 'import';

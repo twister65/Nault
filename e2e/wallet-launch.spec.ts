@@ -7,7 +7,7 @@ test('Nault by Twister boots into its actual wallet shell, not its loading place
   await expect(page).toHaveTitle('Nault by Twister');
 });
 
-test('New software wallet advances from password to 24 BIP39 recovery words under Vite', async ({ page }) => {
+test('New software wallet requires a downloaded encrypted backup without showing recovery words', async ({ page }) => {
   // Playwright creates a fresh browser context: no saved wallet or secret is reused.
   await page.goto('/configure-wallet');
   const setup = page.locator('app-configure-wallet');
@@ -18,8 +18,13 @@ test('New software wallet advances from password to 24 BIP39 recovery words unde
   await passwords.nth(1).fill('fictional-test-password-2026');
   await setup.locator('.uk-card-footer button').click();
   await expect(setup.locator('#create-wallet')).toBeVisible();
-  await expect(setup.locator('.mne-word')).toHaveCount(24);
-  // Deliberately do not copy, log, export, or complete creation of the random seed.
+  await expect(setup.locator('.mne-word, .new-wallet-seed, [ngxClipboard]')).toHaveCount(0);
+  await expect(setup.locator('#create-wallet')).toBeDisabled();
+  const download = page.waitForEvent('download');
+  await setup.locator('#download-encrypted-backup').click();
+  expect((await download).suggestedFilename()).toBe('nault-wallet-v1.nault');
+  await setup.locator('input[type=checkbox]').check();
+  await expect(setup.locator('#create-wallet')).toBeEnabled();
 });
 
 test('Send and Receive are disabled and direct routes redirect without a wallet', async ({ page }) => {
@@ -39,64 +44,28 @@ test('Send and Receive are disabled and direct routes redirect without a wallet'
   await expect(page).toHaveURL(/\/configure-wallet(?:[?#]|$)/);
 });
 
-test('Wallet setup offers five direct cards and preserves advanced recovery paths', async ({ page }) => {
+test('Wallet restoration groups external secrets and never reveals them', async ({ page }) => {
   await page.goto('/configure-wallet');
   const setup = page.locator('app-configure-wallet');
   const cards = setup.locator('button.wallet-option');
-  await expect(cards).toHaveCount(5);
-  await cards.nth(3).click();
-  const mask = setup.locator('.mnemonic-mask-toggle');
-  const secret = setup.locator('.mnemonic-secret-input');
-  await expect(mask).toBeChecked();
-  await expect(secret).toHaveAttribute('type', 'password');
-  await secret.fill('fictional test words');
-  await mask.uncheck();
-  await expect(setup.locator('textarea.mnemonic-secret-input')).toHaveValue('fictional test words');
-  await mask.check();
-  await expect(secret).toHaveAttribute('type', 'password');
-  await expect(secret).toHaveValue('fictional test words');
+  await expect(cards).toHaveCount(3);
+  await cards.nth(2).click();
+  await expect(setup.locator('input[type=file]')).toHaveCount(1);
+  await setup.locator('.migration-mnemonic').click();
+  await expect(setup.locator('.mnemonic-secret-input')).toHaveAttribute('type', 'password');
+  await expect(setup.locator('.mnemonic-mask-toggle, textarea.mnemonic-secret-input')).toHaveCount(0);
   await setup.locator('a').filter({ hasText: 'BIP39' }).click();
   await expect(setup.locator('input[maxlength="10"]')).toBeVisible();
-  await expect(setup.locator('.mnemonic-mask-toggle')).toBeChecked();
   await expect(setup.locator('.mnemonic-secret-input')).toHaveAttribute('type', 'password');
-  await setup.locator('.import-panel-navigation').click();
-  await expect(cards).toHaveCount(5);
-  await cards.nth(4).click();
-  await expect(setup.locator('input[type="file"]')).toHaveCount(1);
-  await setup.locator('.import-panel-navigation').click();
-  await cards.nth(2).click();
-  await expect(setup.locator('.advanced-private-key')).toBeVisible();
-  await expect(setup.locator('.advanced-expanded-key')).toBeVisible();
-  const keyMask = setup.locator('.recovery-secret-mask-toggle');
-  const keyInput = setup.locator('.recovery-secret-input');
-  await expect(keyMask).toBeChecked();
-  await expect(keyInput).toHaveAttribute('type', 'password');
-  await keyInput.fill('fictional test seed');
-  await keyMask.uncheck();
-  await expect(keyInput).toHaveAttribute('type', 'text');
-  await expect(keyInput).toHaveValue('fictional test seed');
-  await keyMask.check();
-  await expect(keyInput).toHaveAttribute('type', 'password');
-  await expect(keyInput).toHaveValue('fictional test seed');
-  await keyMask.uncheck();
-  await setup.locator('.advanced-expanded-key').click();
-  await expect(keyMask).toBeChecked();
-  await expect(keyInput).toHaveAttribute('type', 'password');
-  await keyInput.fill('fictional expanded key');
-  await keyMask.uncheck();
-  await expect(keyInput).toHaveAttribute('type', 'text');
-  await expect(keyInput).toHaveValue('fictional expanded key');
-  await setup.locator('.import-panel-navigation').click();
-  await cards.nth(2).click();
+  await setup.locator('.migration-seed').click();
+  const input = setup.locator('.recovery-secret-input');
+  await expect(input).toHaveAttribute('type', 'password');
+  await expect(setup.locator('.recovery-secret-mask-toggle')).toHaveCount(0);
   await setup.locator('.advanced-private-key').click();
-  await expect(keyMask).toBeChecked();
-  await expect(keyInput).toHaveAttribute('type', 'password');
-  await keyInput.fill('fictional private key');
-  await keyMask.uncheck();
-  await expect(keyInput).toHaveAttribute('type', 'text');
-  await expect(keyInput).toHaveValue('fictional private key');
-  await keyMask.check();
-  await expect(keyInput).toHaveAttribute('type', 'password');
+  await expect(input).toHaveAttribute('type', 'password');
+  await setup.locator('.migration-seed').click();
+  await setup.locator('.advanced-expanded-key').click();
+  await expect(input).toHaveAttribute('type', 'password');
 });
 
 test('Web QR shortcut enables wallet import on first launch with a camera', async ({ page }) => {
@@ -119,21 +88,24 @@ test('Web QR shortcut enables wallet import on first launch with a camera', asyn
   await expect(page).toHaveURL(/\/configure-wallet(?:[?#]|$)/);
   const setup = page.locator('app-configure-wallet');
   const cards = setup.locator('button.wallet-option');
-  await cards.nth(3).click();
+  await cards.nth(2).click();
+  await setup.locator('.migration-mnemonic').click();
   await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
   await setup.locator('a').filter({ hasText: 'BIP39' }).click();
   await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
   await setup.locator('.import-panel-navigation').click();
   await cards.nth(2).click();
+  await setup.locator('.migration-seed').click();
   await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
   await setup.locator('.advanced-private-key').click();
   await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
   await setup.locator('.import-panel-navigation').click();
   await cards.nth(2).click();
+  await setup.locator('.migration-seed').click();
   await setup.locator('.advanced-expanded-key').click();
   await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
   await setup.locator('.import-panel-navigation').click();
-  await cards.nth(4).click();
+  await cards.nth(2).click();
   await expect(setup.locator('.wallet-transfer-qr-button')).toBeEnabled();
 });
 
@@ -149,7 +121,7 @@ test('Import camera stays disabled when there is no video input', async ({ page 
     });
   });
   await page.goto('/configure-wallet');
-  await page.locator('app-configure-wallet button.wallet-option').nth(4).click();
+  await page.locator('app-configure-wallet button.wallet-option').nth(2).click();
   await expect(page.locator('.nano-card.is-wallet .balance-qr-button')).toBeDisabled();
   await expect(page.locator('app-configure-wallet .wallet-transfer-qr-button')).toBeDisabled();
 });
@@ -160,6 +132,7 @@ test('Recovery import requires valid seed format and a valid 24-word Nano checks
   const cards = setup.locator('button.wallet-option');
   const submit = setup.locator('.uk-card-footer button');
   await cards.nth(2).click();
+  await setup.locator('.migration-seed').click();
   const seed = setup.locator('.recovery-secret-input');
   await expect(submit).toBeDisabled();
   await seed.fill('a'.repeat(63));
@@ -173,7 +146,8 @@ test('Recovery import requires valid seed format and a valid 24-word Nano checks
   await seed.fill('aB09'.repeat(16));
   await expect(submit).toBeEnabled();
   await setup.locator('.import-panel-navigation').click();
-  await cards.nth(3).click();
+  await cards.nth(2).click();
+  await setup.locator('.migration-mnemonic').click();
   const mnemonic = setup.locator('.mnemonic-secret-input');
   await expect(submit).toBeDisabled();
   await mnemonic.fill(Array(23).fill('abandon').join(' '));

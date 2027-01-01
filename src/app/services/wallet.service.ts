@@ -625,9 +625,36 @@ export class WalletService {
     return code;
   }
 
+  /** Discover accounts and stage a portable encrypted backup without altering the live wallet. */
+  async prepareSoftwareMigrationQr(secret: string, password: string, kind: Exclude<WalletType, 'ledger'>): Promise<string> {
+    const indexes: number[] = [];
+    if (kind === 'seed') {
+      const bytes = this.util.hex.toUint8(secret);
+      try {
+        for (let offset = 0; offset < 20; offset += 10) {
+          const accounts = new Map<string, { index: number; publicKey: string }>();
+          for (let index = offset; index < offset + 10; index++) {
+            const accountSecret = this.util.account.generateAccountSecretKeyBytes(bytes, index);
+            const pair = this.util.account.generateAccountKeyPair(accountSecret);
+            const address = this.util.account.getPublicAccountID(pair.publicKey);
+            accounts.set(address, { index, publicKey: this.util.uint8.toHex(pair.publicKey).toUpperCase() });
+            accountSecret.fill(0);
+            pair.secretKey.fill(0);
+          }
+          const response = await this.api.accountsFrontiers([...accounts.keys()]).catch(() => null);
+          for (const [address, frontier] of Object.entries(response?.frontiers || {})) {
+            const account = accounts.get(address);
+            if (account && typeof frontier === 'string' && this.util.nano.isValidHash(frontier) && frontier !== account.publicKey) indexes.push(account.index);
+          }
+        }
+      } finally { bytes.fill(0); }
+    }
+    return encodeWalletQr(secret, password, kind, indexes.length ? indexes : [0]);
+  }
+
   /** Stage all cryptography and account derivation before touching the destination. */
   async importPortableWalletQr(code: string, password: string, replaceConfirmed: boolean,
-      stillActive: () => boolean): Promise<void> {
+      stillActive: () => boolean, refresh = true): Promise<void> {
     const canReplace = () => !this.isConfigured() || (replaceConfirmed && !this.isLocked());
     if (!canReplace() || this.passwordWriteInProgress || !stillActive()) throw new Error('Wallet replacement not authorized');
     const revision = this.walletSecurityRevision;
@@ -635,7 +662,7 @@ export class WalletService {
     const { transfer, secret } = await decryptWalletQr(code, password);
     // Transfer AAD is domain-separated; the stored wallet uses normal v2 AAD.
     await this.installSoftwareWallet(secret, password, transfer, () =>
-      stillActive() && canReplace() && revision === this.walletSecurityRevision && binding === this.walletCiphertext);
+      stillActive() && canReplace() && revision === this.walletSecurityRevision && binding === this.walletCiphertext, refresh);
   }
 
   private commitSoftwareBackup(backup: { type: WalletType; accounts: { id: string; index: number }[];

@@ -1,13 +1,14 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { Component, OnDestroy, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
-import { MIN_WALLET_PASSWORD_LENGTH, isStrongWalletPassword } from '../../services/wallet-encryption';
+import { MIN_WALLET_PASSWORD_LENGTH, isStrongWalletPassword, requireEncryptedWalletCiphertext } from '../../services/wallet-encryption';
 import {WalletService, NotificationService, RepresentativeService} from '../../services';
 import {ActivatedRoute, Router} from '@angular/router';
-import { entropyToMnemonic, mnemonicToEntropy, mnemonicToSeedHex, validateMnemonic } from '../../services/bip39-browser';
+import { mnemonicToEntropy, mnemonicToSeedHex, validateMnemonic } from '../../services/bip39-browser';
 import {LedgerService, LedgerStatus, getLedgerReadinessIssue} from '../../services/ledger.service';
 import {localizeNotificationMessage} from '../../services/notification-message';
 import {UtilService} from '../../services/util.service';
 import { wallet } from 'nanocurrency-web';
+import { encodeWalletQr, parseWalletQr, WALLET_QR_PREFIX } from '../../services/wallet-qr-transfer';
 import { TranslocoService } from '@jsverse/transloco';
 
 enum panels {
@@ -42,7 +43,7 @@ function validRecoveryHex(value: string, expanded = false): boolean {
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class ConfigureWalletComponent implements OnInit, OnDestroy {
+export class ConfigureWalletComponent implements OnDestroy {
   private destroyed = false;
   panels = panels;
   activePanel = panels.landing;
@@ -54,12 +55,10 @@ export class ConfigureWalletComponent implements OnInit, OnDestroy {
   isExpanded = false;
   keyString = '';
 
-  exampleSeed = '';
-  exampleMnemonicWords: string[] = [];
-
-  newWalletSeed = '';
-  newWalletMnemonic = '';
-  newWalletMnemonicLines: string[][] = [];
+  encryptedBackup = '';
+  backupDownloadStarted = false;
+  preparingBackup = false;
+  private setupBinding: string | null = null;
   creatingNewWallet = false;
   newPassword = '';
   readonly minimumPasswordLength = MIN_WALLET_PASSWORD_LENGTH;
@@ -188,55 +187,6 @@ export class ConfigureWalletComponent implements OnInit, OnDestroy {
       this.importPrivateKeyModel = navigationState.key;
       this.selectedImportOption = 'privateKey';
       this.isNewWallet = false;
-    }
-  }
-
-  async ngOnInit() {
-    const exampleSeedBytes = this.util.account.generateSeedBytes();
-    const exampleSeedFull = this.util.hex.fromUint8(exampleSeedBytes);
-
-    let exampleSeedTrimmed = '';
-    let trimIdx = 0;
-    do {
-      exampleSeedTrimmed = exampleSeedFull.slice(trimIdx, trimIdx + 6);
-      trimIdx += 2;
-    } while (
-        (trimIdx < 30)
-      && ( exampleSeedTrimmed.match(/^([0-9]+|[A-F]+)$/g) !== null )
-    );
-
-    // must have both letters and numbers
-    this.exampleSeed = exampleSeedTrimmed + '...';
-
-    // array of mnemonic words
-    this.exampleMnemonicWords = (await entropyToMnemonic(exampleSeedFull)).split(' ');
-  }
-
-  async importExistingWallet() {
-    this.notifications.sendInfo(this.translocoService.translate('ui-notifications.wallet-scanning'), {length: 7000});
-    try {
-      await this.walletService.createWalletFromSeed(this.importSeed);
-      // All new software-wallet data must be encrypted before reporting success.
-      await this.storePassword();
-      this.importSeed = '';
-      this.route.navigate(['accounts']);
-      this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.wallet-imported'), {length: 10000});
-      this.walletService.informNewWallet();
-    } catch {
-      this.notifications.sendError(this.translocoService.translate('ui-notifications.wallet-encryption-failed'));
-    }
-  }
-
-  async importSingleKeyWallet() {
-    try {
-      await this.walletService.createWalletFromSingleKey(this.keyString, this.isExpanded);
-      await this.storePassword();
-      this.route.navigate(['accounts']);
-      this.keyString = '';
-      this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.wallet-key-imported'));
-      this.walletService.informNewWallet();
-    } catch {
-      this.notifications.sendError(this.translocoService.translate('ui-notifications.wallet-encryption-failed'));
     }
   }
 
@@ -461,36 +411,65 @@ export class ConfigureWalletComponent implements OnInit, OnDestroy {
 
     // If a wallet already exists, confirm that the seed is saved
     const confirmed = await this.confirmWalletOverwrite();
-    if (!confirmed) return;
+    if (!confirmed) { this.clearSetupSecrets(); return; }
+    if (this.destroyed) return;
+    if (this.isConfigured() && this.walletService.isLocked()) {
+      this.clearSetupSecrets();
+      return this.notifications.sendWarning(this.translocoService.translate('ui-manage-wallet.unlock-export'));
+    }
+    this.setupBinding = this.walletService.getDeviceUnlockBinding();
+    this.clearImportFields();
     this.activePanel = panels.password;
   }
 
   async createNewWallet() {
     const seedBytes = this.util.account.generateSeedBytes();
-    this.newWalletSeed = this.util.hex.fromUint8(seedBytes);
-    this.newWalletMnemonic = await entropyToMnemonic(this.newWalletSeed);
-
-    // Split the seed up so we can show 4 per line
-    const words = this.newWalletMnemonic.split(' ');
-    const lines = [
-      words.slice(0, 4),
-      words.slice(4, 8),
-      words.slice(8, 12),
-      words.slice(12, 16),
-      words.slice(16, 20),
-      words.slice(20, 24),
-    ];
-    this.newWalletMnemonicLines = lines;
-
+    const seed = this.util.hex.fromUint8(seedBytes);
+    seedBytes.fill(0);
+    const password = this.walletPasswordModel;
+    const backup = await encodeWalletQr(seed, password, 'seed', [0]);
+    if (this.destroyed || this.activePanel !== panels.password || password !== this.walletPasswordModel ||
+        password !== this.walletPasswordConfirmModel) throw new Error('Setup cancelled');
+    this.encryptedBackup = backup;
     this.activePanel = panels.backup;
   }
 
+  downloadEncryptedBackup(): void {
+    if (!this.encryptedBackup || this.destroyed || this.creatingNewWallet) return;
+    try {
+      parseWalletQr(this.encryptedBackup);
+      const url = URL.createObjectURL(new Blob([this.encryptedBackup], { type: 'application/octet-stream' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'nault-wallet-v1.nault';
+      document.body.appendChild(link);
+      try { link.click(); this.backupDownloadStarted = true; }
+      finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    } catch {
+      this.notifications.sendError(this.translocoService.translate('wallet-qr.export-failed'));
+    }
+  }
+
+  private clearImportFields(): void {
+    this.importSeedModel = '';
+    this.importPrivateKeyModel = '';
+    this.importExpandedKeyModel = '';
+    this.importSeedMnemonicModel = '';
+    this.importSeedBip39MnemonicModel = '';
+    this.importSeedBip39MnemonicPasswordModel = '';
+  }
+
   private clearSetupSecrets() {
-    this.newWalletSeed = '';
-    this.newWalletMnemonic = '';
-    this.newWalletMnemonicLines = [];
+    this.encryptedBackup = '';
+    this.backupDownloadStarted = false;
     this.newPassword = '';
     this.hasConfirmedBackup = false;
+    this.setupBinding = null;
+    this.walletPasswordModel = '';
+    this.walletPasswordConfirmModel = '';
+    this.importSeed = '';
+    this.keyString = '';
+    this.clearImportFields();
   }
 
   ngOnDestroy() {
@@ -500,33 +479,40 @@ export class ConfigureWalletComponent implements OnInit, OnDestroy {
 
   async confirmNewSeed() {
     if (this.destroyed || this.creatingNewWallet) return;
-    if (!this.hasConfirmedBackup) {
+    if (!this.hasConfirmedBackup || !this.backupDownloadStarted || !this.encryptedBackup) {
       return this.notifications.sendWarning(this.translocoService.translate('ui-notifications.confirm-wallet-backup'));
     }
-    const seed = this.newWalletSeed;
+    const backup = this.encryptedBackup;
     this.creatingNewWallet = true;
     try {
-      await this.walletService.createNewWallet(seed, this.newPassword,
-        () => !this.destroyed && this.newWalletSeed === seed && this.hasConfirmedBackup);
+      await this.walletService.importPortableWalletQr(backup, this.newPassword, true,
+        () => !this.destroyed && this.encryptedBackup === backup && this.hasConfirmedBackup && this.backupDownloadStarted &&
+          this.walletService.getDeviceUnlockBinding() === this.setupBinding, false);
     } catch {
       this.clearSetupSecrets();
       if (!this.destroyed) {
-        this.activePanel = panels.password;
+        this.setPanel(panels.landing);
         this.notifications.sendError(this.translocoService.translate('ui-notifications.wallet-encryption-failed'));
       }
       return;
     } finally {
       this.creatingNewWallet = false;
     }
+    const created = this.isNewWallet;
     this.clearSetupSecrets();
     this.activePanel = panels.final;
-    this.saveNewWallet();
+    if (created) this.saveNewWallet();
+    else {
+      this.walletService.informNewWallet();
+      this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.wallet-imported'));
+    }
     void this.walletService.reloadBalances().catch(() => {
       this.notifications.sendWarning('Unable to refresh balances. Check your connection.');
     });
   }
 
   async saveWalletPassword() {
+    if (this.preparingBackup || this.destroyed) return;
     if (this.walletPasswordConfirmModel !== this.walletPasswordModel) {
       return this.notifications.sendError(this.translocoService.translate('ui-notifications.password-confirm-invalid'));
     }
@@ -534,39 +520,39 @@ export class ConfigureWalletComponent implements OnInit, OnDestroy {
       return this.notifications.sendWarning(this.translocoService.translate('ui-notifications.password-minimum'));
     }
 
-    if (this.isNewWallet) {
-      try {
-        // The mnemonic checksum uses async WebCrypto in the Vite browser build.
-        // Do not clear password fields or advance the wizard if it fails.
+    this.preparingBackup = true;
+    const password = this.walletPasswordModel;
+    try {
+      if (this.isNewWallet) {
         await this.createNewWallet();
-        if (this.destroyed) { this.clearSetupSecrets(); return; }
-      } catch {
-        this.newWalletSeed = '';
-        this.newWalletMnemonic = '';
-        this.newWalletMnemonicLines = [];
-        return this.notifications.sendError(this.translocoService.translate('ui-notifications.wallet-encryption-failed'));
+      } else {
+        const kind = this.selectedImportOption === 'seed' || this.selectedImportOption === 'mnemonic'
+          ? 'seed' : this.isExpanded ? 'expandedKey' : 'privateKey';
+        const backup = await this.walletService.prepareSoftwareMigrationQr(
+          kind === 'seed' ? this.importSeed : this.keyString, password, kind);
+        if (this.destroyed || this.activePanel !== panels.password || password !== this.walletPasswordModel ||
+            password !== this.walletPasswordConfirmModel) throw new Error('Setup cancelled');
+        this.encryptedBackup = backup;
+        this.activePanel = panels.backup;
       }
-    }
-
-    this.newPassword = this.walletPasswordModel;
-    this.walletPasswordModel = '';
-    this.walletPasswordConfirmModel = '';
-
-    if (!this.isNewWallet && (this.selectedImportOption === 'mnemonic' || this.selectedImportOption === 'seed')) {
-      await this.importExistingWallet();
-    } else if (!this.isNewWallet && (this.selectedImportOption === 'privateKey' || this.selectedImportOption === 'expandedKey'
-    || this.selectedImportOption === 'bip39-mnemonic')) {
-      await this.importSingleKeyWallet();
-    }
-  }
-
-  async storePassword(): Promise<void> {
-    await this.walletService.setSoftwareWalletPassword(this.newPassword);
-    this.newPassword = '';
+      if (this.destroyed) { this.clearSetupSecrets(); return; }
+      this.newPassword = password;
+      this.walletPasswordModel = '';
+      this.walletPasswordConfirmModel = '';
+      this.importSeed = '';
+      this.keyString = '';
+      this.clearImportFields();
+    } catch {
+      this.clearSetupSecrets();
+      if (!this.destroyed) {
+        this.setPanel(panels.landing);
+        this.notifications.sendError(this.translocoService.translate('ui-notifications.wallet-encryption-failed'));
+      }
+    } finally { this.preparingBackup = false; }
   }
 
   saveNewWallet() {
-    // The service already committed the encrypted backup.
+    // The service already committed the encrypted wallet.
     // Avoid a redundant second storage write that could falsely report a
     // failed creation after the first write succeeded.
     this.walletService.informNewWallet();
@@ -579,46 +565,52 @@ export class ConfigureWalletComponent implements OnInit, OnDestroy {
     this.maskSecret = true;
     this.activePanel = panel;
     if (panel === panels.landing) {
+      this.clearSetupSecrets();
       this.isNewWallet = true;
     } else if (panel === panels.import) {
       this.isNewWallet = false;
     }
   }
 
-  copiedNewWalletSeed() {
-    this.notifications.removeNotification('success-copied');
-    this.notifications.sendSuccess(
-      this.translocoService.translate('configure-wallet.new-wallet.successfully-copied-secret-recovery-seed'),
-      { identifier: 'success-copied' }
-    );
-  }
-
-  copiedNewWalletMnemonic() {
-    this.notifications.removeNotification('success-copied');
-    this.notifications.sendSuccess(
-      this.translocoService.translate('configure-wallet.new-wallet.successfully-copied-secret-recovery-mnemonic'),
-      { identifier: 'success-copied' }
-    );
+  selectRecoveryOption(option: string): void {
+    this.clearImportFields();
+    this.selectedImportOption = option;
   }
 
   importFromFile(files: FileList | null) {
     if (!files?.length) return;
 
     const file = files[0];
+    if (file.size > 1024 * 1024) return this.notifications.sendError(this.translocoService.translate('ui-notifications.import-file-invalid'));
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = () => {
+      if (this.destroyed || this.activePanel !== panels.import || this.selectedImportOption !== 'file') return;
       const fileData = reader.result;
       if (typeof fileData !== 'string') {
         return this.notifications.sendError(this.translocoService.translate('ui-notifications.import-file-invalid'));
       }
       try {
+        if (fileData.startsWith(WALLET_QR_PREFIX)) {
+          parseWalletQr(fileData);
+          void this.route.navigate(['import-wallet'], { info: { walletQr: fileData } });
+          return;
+        }
         const importData = JSON.parse(fileData);
         if ((!importData.seed && !importData.privateKey && !importData.expandedKey) ||
         (!importData.hasOwnProperty('accountsIndex') && !importData.hasOwnProperty('indexes'))) {
           return this.notifications.sendError(this.translocoService.translate('ui-notifications.import-data-bad'));
         }
 
-        const walletEncrypted = btoa(JSON.stringify(importData));
+        for (const field of ['seed', 'privateKey', 'expandedKey']) {
+          if (Object.prototype.hasOwnProperty.call(importData, field)) requireEncryptedWalletCiphertext(importData[field]);
+        }
+        const fields = ['seed', 'privateKey', 'expandedKey'].filter(field => Object.prototype.hasOwnProperty.call(importData, field));
+        if (fields.length !== 1) throw new Error('Invalid wallet file');
+        const field = fields[0];
+        const validIndex = (index: unknown) => typeof index === 'number' && Number.isInteger(index) && index >= 0 && index <= INDEX_MAX;
+        if (importData.indexes !== undefined && (!Array.isArray(importData.indexes) || !importData.indexes.every(validIndex))) throw new Error('Invalid indexes');
+        if (importData.accountsIndex !== undefined && !validIndex(importData.accountsIndex)) throw new Error('Invalid index');
+        const walletEncrypted = btoa(JSON.stringify({ [field]: importData[field], indexes: importData.indexes, accountsIndex: importData.accountsIndex }));
         this.route.navigate(['import-wallet'], { fragment: walletEncrypted });
       } catch (err) {
         this.notifications.sendError(this.translocoService.translate('ui-notifications.import-file-invalid'));

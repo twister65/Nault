@@ -1,4 +1,11 @@
 {
+  "wallet-security": {
+    "restore": "Restaurar uma carteira",
+    "restore-description": "Backup criptografado ou migração de outra carteira",
+    "migration-warning": "Insira um segredo de recuperação apenas para migrar sua própria carteira. Evite a área de transferência se possível; o segredo permanece oculto.",
+    "backup-help": "Baixe o backup criptografado e mantenha acesso à senha. Sem ambos, a recuperação pode ser impossível. Verifique o download antes de confirmar.",
+    "backup-confirm": "Salvei o backup criptografado e tenho acesso à senha."
+  },
   "wallet-guide": {
     "title": "Assistente da carteira",
     "close": "Fechar",
@@ -1057,7 +1064,7 @@
     "password-confirm-invalid": "A confirmação da senha não corresponde. Por favor, tente novamente.",
     "password-minimum": "A senha deve conter pelo menos 12 caracteres. Use uma senha longa e exclusiva.",
     "wallet-encryption-failed": "Não foi possível criptografar e salvar esta carteira com segurança. O backup armazenado anterior não foi substituído.",
-    "wallet-created": "Carteira criada com sucesso! Mantenha sua semente ou frase de recuperação segura.",
+    "wallet-created": "Carteira criada. Guarde o backup criptografado e a senha em segurança.",
     "import-file-invalid": "Não é possível ler os dados de importação. Certifique-se de selecionar o arquivo correto.",
     "import-data-bad": "Dados de importação de carteira inválidos.",
     "import-data-missing": "Nenhum dado de importação encontrado. Verifique seu link e tente novamente.",

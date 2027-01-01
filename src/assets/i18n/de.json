@@ -1,4 +1,11 @@
 {
+  "wallet-security": {
+    "restore": "Wallet wiederherstellen",
+    "restore-description": "Verschlüsselte Sicherung oder Migration aus einer anderen Wallet",
+    "migration-warning": "Geben Sie ein Wiederherstellungsgeheimnis nur zur Migration Ihrer eigenen Wallet ein. Vermeiden Sie nach Möglichkeit die Zwischenablage; das Geheimnis bleibt verborgen.",
+    "backup-help": "Laden Sie die verschlüsselte Sicherung herunter und bewahren Sie den Zugang zum Passwort auf. Ohne beides ist eine Wiederherstellung möglicherweise unmöglich. Prüfen Sie den Download vor der Bestätigung.",
+    "backup-confirm": "Ich habe die verschlüsselte Sicherung gespeichert und kann auf das Passwort zugreifen."
+  },
   "wallet-guide": {
     "title": "Wallet-Assistent",
     "close": "Schließen",
@@ -339,7 +346,7 @@
     "password-confirm-invalid": "Die Passwortbestätigung stimmt nicht überein. Bitte erneut versuchen.",
     "password-minimum": "Das Passwort muss mindestens 12 Zeichen lang sein. Verwenden Sie eine lange, eindeutige Passphrase.",
     "wallet-encryption-failed": "Dieses Wallet konnte nicht sicher verschlüsselt und gespeichert werden. Die bisherige Sicherung wurde nicht ersetzt.",
-    "wallet-created": "Wallet erfolgreich erstellt! Bewahren Sie Ihren Wiederherstellungs-Seed oder Ihre Phrase sicher auf.",
+    "wallet-created": "Wallet erfolgreich erstellt. Bewahren Sie die verschlüsselte Sicherung und das Passwort sicher auf.",
     "import-file-invalid": "Importdaten konnten nicht gelesen werden. Stellen Sie sicher, dass Sie die richtige Datei ausgewählt haben.",
     "import-data-bad": "Ungültige Wallet-Importdaten.",
     "import-data-missing": "Keine Importdaten gefunden. Überprüfen Sie den Link und versuchen Sie es erneut.",

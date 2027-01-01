@@ -1,4 +1,11 @@
 {
+  "wallet-security": {
+    "restore": "Restaurer un portefeuille",
+    "restore-description": "Sauvegarde chiffrée ou migration depuis un autre portefeuille",
+    "migration-warning": "Saisissez un secret uniquement pour migrer votre propre portefeuille. Évitez si possible le presse-papiers ; le secret reste masqué.",
+    "backup-help": "Téléchargez la sauvegarde chiffrée et conservez l'accès à son mot de passe. Sans les deux, la récupération peut être impossible. Vérifiez que le téléchargement est terminé avant de confirmer.",
+    "backup-confirm": "J’ai enregistré la sauvegarde chiffrée et je dispose de son mot de passe."
+  },
   "wallet-guide": {
     "title": "Assistant portefeuille",
     "close": "Fermer",
@@ -1003,7 +1010,7 @@
     "password-confirm-invalid": "La confirmation du mot de passe ne correspond pas. Réessayez.",
     "password-minimum": "Le mot de passe doit comporter au moins 12 caractères. Utilisez une phrase de passe longue et unique.",
     "wallet-encryption-failed": "Impossible de chiffrer et d’enregistrer ce portefeuille en toute sécurité. L’ancienne sauvegarde n’a pas été remplacée.",
-    "wallet-created": "Portefeuille créé avec succès ! Conservez votre seed ou phrase de récupération en lieu sûr.",
+    "wallet-created": "Portefeuille créé avec succès ! Conservez la sauvegarde chiffrée et son mot de passe en lieu sûr.",
     "import-file-invalid": "Impossible de lire les données d’importation. Vérifiez le fichier sélectionné.",
     "import-data-bad": "Données d’importation du portefeuille invalides.",
     "import-data-missing": "Aucune donnée d’importation trouvée. Vérifiez le lien et réessayez.",

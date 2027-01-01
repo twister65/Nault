@@ -1,4 +1,11 @@
 {
+  "wallet-security": {
+    "restore": "Palauta lompakko",
+    "restore-description": "Salattu varmuuskopio tai siirto toisesta lompakosta",
+    "migration-warning": "Anna palautussalaisuus vain oman lompakkosi siirtämiseksi. Vältä leikepöytää mahdollisuuksien mukaan; salaisuus pysyy piilossa.",
+    "backup-help": "Lataa salattu varmuuskopio ja säilytä pääsy salasanaan. Ilman molempia palautus voi olla mahdotonta. Tarkista lataus ennen vahvistamista.",
+    "backup-confirm": "Olen tallentanut salatun varmuuskopion ja minulla on pääsy salasanaan."
+  },
   "wallet-guide": {
     "title": "Lompakkoavustaja",
     "close": "Sulje",
@@ -1057,7 +1064,7 @@
     "password-confirm-invalid": "Salasanan vahvistus ei täsmää. Yritä uudelleen.",
     "password-minimum": "Salasanassa on oltava vähintään 12 merkkiä. Käytä pitkää, ainutlaatuista tunnuslausetta.",
     "wallet-encryption-failed": "Tätä lompakkoa ei voitu salata ja tallentaa turvallisesti. Aikaisempaa tallennettua varmuuskopiota ei vaihdettu.",
-    "wallet-created": "Lompakon luominen onnistui! Pidä palautussiemenesi tai lauseesi turvassa.",
+    "wallet-created": "Lompakko luotu. Säilytä salattu varmuuskopio ja salasana turvallisesti.",
     "import-file-invalid": "Tuontitietoja ei voi lukea. Varmista, että valitsit oikean tiedoston.",
     "import-data-bad": "Virheelliset lompakon tuontitiedot.",
     "import-data-missing": "Tuontitietoja ei löytynyt. Tarkista linkkisi ja yritä uudelleen.",

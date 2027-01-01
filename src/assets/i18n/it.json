@@ -1,4 +1,11 @@
 {
+  "wallet-security": {
+    "restore": "Ripristina un portafoglio",
+    "restore-description": "Backup cifrato o migrazione da un altro portafoglio",
+    "migration-warning": "Inserisci un segreto di recupero solo per migrare il tuo portafoglio. Evita gli appunti se possibile; il segreto rimane nascosto.",
+    "backup-help": "Scarica il backup cifrato e conserva l'accesso alla password. Senza entrambi il recupero potrebbe essere impossibile. Verifica il download prima di confermare.",
+    "backup-confirm": "Ho salvato il backup cifrato e posso accedere alla password."
+  },
   "wallet-guide": {
     "title": "Assistente del portafoglio",
     "close": "Chiudi",
@@ -1057,7 +1064,7 @@
     "password-confirm-invalid": "La conferma della password non corrisponde. Per favore riprova.",
     "password-minimum": "La password deve contenere almeno 12 caratteri. Utilizza una passphrase lunga e univoca.",
     "wallet-encryption-failed": "Impossibile crittografare e salvare in modo sicuro questo portafoglio. Il backup archiviato precedente non è stato sostituito.",
-    "wallet-created": "Portafoglio creato con successo! Mantieni il seme o la frase di recupero al sicuro.",
+    "wallet-created": "Portafoglio creato. Conserva il backup cifrato e la password in modo sicuro.",
     "import-file-invalid": "Impossibile leggere i dati di importazione. Assicurati di aver selezionato il file corretto.",
     "import-data-bad": "Dati di importazione del portafoglio non validi.",
     "import-data-missing": "Nessun dato di importazione trovato. Controlla il tuo collegamento e riprova.",

@@ -69,41 +69,6 @@
     @if (!walletService.isLedgerWallet()) {
       <div class="uk-card uk-card-default uk-margin">
         <div class="uk-card-header">
-          <h3 class="uk-card-title">{{ 'ui-manage-wallet.backup-title' | transloco }}</h3>
-        </div>
-        <div class="uk-card-body">
-          @if (wallet.locked && wallet.type === 'seed') {
-            <p>
-              <span uk-icon="icon: lock;"></span> {{ 'ui-manage-wallet.unlock-seed' | transloco }}
-            </p>
-          }
-          @if (wallet.locked && (wallet.type === 'privateKey' || wallet.type === 'expandedKey')) {
-            <p>
-              <span uk-icon="icon: lock;"></span> {{ 'ui-manage-wallet.unlock-key' | transloco }}
-            </p>
-          }
-          @if (!wallet.locked && wallet.type === 'seed' && seedMnemonicValue) {
-            <p>
-              {{ 'ui-manage-wallet.backup-mnemonic' | transloco }} <a [title]="('configure-wallet.new-wallet.copy-secret-recovery-mnemonic' | transloco)" ngxClipboard [cbContent]="seedMnemonicValue" (cbOnSuccess)="copied('mnemonic')" uk-tooltip>{{ 'ui-manage-wallet.click' | transloco }}</a> {{ 'ui-manage-wallet.copy-suffix' | transloco }}
-            </p>
-          }
-          @if (!wallet.locked && wallet.type === 'seed') {
-            <p>
-              {{ 'ui-manage-wallet.backup-seed' | transloco }} <a [title]="( 'configure-wallet.new-wallet.copy-secret-recovery-seed' | transloco )" ngxClipboard [cbContent]="wallet.seed" (cbOnSuccess)="copied('seed')" uk-tooltip>{{ 'ui-manage-wallet.click' | transloco }}</a> {{ 'ui-manage-wallet.copy-suffix' | transloco }}<br>
-            </p>
-          }
-          @if (!wallet.locked && (wallet.type === 'privateKey' || wallet.type === 'expandedKey')) {
-            <p>
-              {{ 'ui-manage-wallet.backup-key' | transloco }} <a [title]="'ui-wallet-setup.import-private-key' | transloco" ngxClipboard [cbContent]="wallet.seed" (cbOnSuccess)="copied('privateKey')" uk-tooltip>{{ 'ui-manage-wallet.click' | transloco }}</a> {{ 'ui-manage-wallet.copy-suffix' | transloco }}<br>
-            </p>
-          }
-        </div>
-      </div>
-    }
-
-    @if (!walletService.isLedgerWallet()) {
-      <div class="uk-card uk-card-default uk-margin">
-        <div class="uk-card-header">
           <h3 class="uk-card-title">{{ 'ui-manage-wallet.export-title' | transloco }}</h3>
         </div>
         @if (wallet.locked) {

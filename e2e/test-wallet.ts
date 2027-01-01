@@ -19,6 +19,9 @@ export async function createOfflineWallet(page: Page) {
   await passwords.nth(1).fill(password);
   await setup.locator('.uk-card-footer button').click();
   await expect(setup.locator('#create-wallet')).toBeVisible();
+  const download = page.waitForEvent('download');
+  await setup.locator('#download-encrypted-backup').click();
+  await download;
   await setup.locator('input[type=checkbox]').check();
   await setup.locator('#create-wallet').click();
   const accounts = setup.locator('button[routerlink="/accounts"]');

@@ -197,7 +197,7 @@ test.describe('French mobile guide', () => {
 
   test('shows both encrypted import options', async ({ page }) => {
     await page.goto('/configure-wallet');
-    const card = page.locator('button.wallet-option').filter({ hasText: 'Importer un portefeuille chiffré' });
+    const card = page.locator('button.wallet-option').filter({ hasText: 'Restaurer un portefeuille' });
     await expect(card).toContainText('QR code ou fichier Nault');
     await card.click();
     await expect(page.getByRole('heading', { name: 'Importer un portefeuille chiffré' })).toBeVisible();

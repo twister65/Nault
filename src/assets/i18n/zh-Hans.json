@@ -1,4 +1,11 @@
 {
+  "wallet-security": {
+    "restore": "恢复钱包",
+    "restore-description": "加密备份或从其他钱包迁移",
+    "migration-warning": "仅在迁移自己的钱包时输入恢复密钥。尽量避免使用剪贴板；密钥始终保持隐藏。",
+    "backup-help": "下载加密备份并妥善保管密码。缺少任意一项都可能无法恢复。确认前请检查下载已完成。",
+    "backup-confirm": "我已保存加密备份，并且可以使用密码。"
+  },
   "wallet-guide": {
     "title": "钱包助手",
     "close": "关闭",
@@ -1057,7 +1064,7 @@
     "password-confirm-invalid": "密码确认不匹配。请再试一次。",
     "password-minimum": "密码必须包含至少 12 个字符。使用长而独特的密码。",
     "wallet-encryption-failed": "无法加密并安全保存此钱包。先前存储的备份未被替换。",
-    "wallet-created": "钱包创建成功！确保您的恢复种子或短语安全。",
+    "wallet-created": "钱包已创建。请妥善保管加密备份和密码。",
     "import-file-invalid": "无法读取导入数据。确保您选择了正确的文件。",
     "import-data-bad": "钱包导入数据无效。",
     "import-data-missing": "未找到导入数据。检查您的链接并重试。",
