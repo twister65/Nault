@@ -279,3 +279,16 @@ test('LedgerJS supplemental notice contains the exact common upstream license bl
     assert.ok(sections[0].includes('=== @ledgerhq/' + name + ' ===\nDeclared license: Apache-2.0'));
   }
 });
+
+test('vendored WebGL PoW notice preserves exact upstream MIT license', () => {
+  const { createHash } = require('node:crypto');
+  const text = fs.readFileSync(path.join(__dirname, '../src/assets/legal/third-party/VENDORED-NOTICES.txt'), 'utf8').replace(/\r\n/g, '\n');
+  const marker = 'Original MIT notice, reproduced unchanged:\n\n';
+  const parts = text.split(marker);
+  assert.equal(parts.length, 2);
+  const end = parts[1].indexOf('\nBLAKE.js 1.0.1');
+  assert.ok(end > 0);
+  const bytes = Buffer.from(parts[1].slice(0, end), 'utf8');
+  assert.equal(createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex'),
+    'd4c99d95f5a3eae69bd58a1b1880ddd1567faabf');
+});

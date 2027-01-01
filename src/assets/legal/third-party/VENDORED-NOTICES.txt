@@ -40,4 +40,40 @@ The brand kit separately licenses its typefaces; no font files are imported by
 this change. No official Simplified Chinese badge is listed; that locale uses
 the existing local symbol and translated text instead.
 
+
+Nano WebGL PoW (adapted from upstream 1.1.0)
+Source: https://github.com/numtel/nano-webgl-pow/tree/abb88b7180b2f13d64d0609b09c4b56240a5fae5
+Original upstream LICENSE blob: d4c99d95f5a3eae69bd58a1b1880ddd1567faabf
+The bundled script changes the default threshold scope and GPU dimensions.
+Original MIT notice, reproduced unchanged:
+
+Copyright 2018 numtel <ben@latenightsketches.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+BLAKE.js 1.0.1 (adapted BLAKE2b)
+Original source: https://github.com/dcposch/blakejs/tree/3f1e9b9fb74e60b7ee9a4eed6f777773630660fb
+The versioned upstream manifest and README declare CC0 1.0, not the MIT
+license introduced upstream later. See CC0-1.0.txt.
+The local source header credits DC and the RFC 7693 reference implementation.
+This is source attribution, not byte-identical release verification.
+
+TweetNaCl JavaScript (adapted)
+The local source retains the following original attribution: ported in 2014
+by Dmitry Chestnykh and Devi Mandiri; public domain; derived from TweetNaCl
+version 20140427. Source reference: http://tweetnacl.cr.yp.to/
+Exact revision and full adaptation provenance remain under review.
+
+Nanoidenticons 2.0.0
+Authors listed upstream: keerifox, Erin Dachtler, Alex Van de Sande.
+Source: https://github.com/keerifox/nanoidenticons/tree/79a6bc5cf3f1a462229611179e3f82b4f14507c1
+The distributed minified file exactly matches upstream Git blob
+ebf24dcfe39f18d4a01cc89f5f6c3f498e40bdbc. The package manifest declares MIT
+but the README declares WTFPL; no root license file was retrieved.
+The upstream license declaration conflict remains unresolved.
+
 These files do not establish complete licensing of all bundled components.

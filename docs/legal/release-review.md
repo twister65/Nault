@@ -753,3 +753,38 @@ artifacts will confirm that the three remaining notice gaps appear in the
 packaged report on both platforms. This does not resolve native linked-library
 provenance, remaining assets, final installers, Docker image or other legal
 review items. Draft and publication gate remain unchanged.
+
+### Vendored JavaScript and MuSig provenance — 1 January 2027
+
+Reviewed four vendored libraries separately from npm SBOM results:
+
+| Asset | Evidence | Review status |
+| --- | --- | --- |
+| `pow/nano-webgl-pow.js` | [Upstream 1.1.0 revision abb88b7](https://github.com/numtel/nano-webgl-pow/tree/abb88b7180b2f13d64d0609b09c4b56240a5fae5); manifest MIT, original LICENSE blob d4c99d95f5a3eae69bd58a1b1880ddd1567faabf. A source diff shows threshold scope, GPU dimensions (256 × 2 to 256 × 4) and whitespace changes. | Exact original MIT notice added to VENDORED-NOTICES; no runtime change. |
+| `blake2b/blake2b.js` | Local header identifies BLAKE.js 1.0.1 and upstream [release commit 3f1e9b9](https://github.com/dcposch/blakejs/tree/3f1e9b9fb74e60b7ee9a4eed6f777773630660fb); package.json (blob f958c83b7d9f9188bcffa9d74761fd423dcb2b3c) and README (blob df1f4239b72586918c1b5fc43bd3c014b13bd521) both declare CC0. Current upstream MIT license from 2022 is not evidence for the 1.0.1 source. | Version-specific upstream attribution added, referring to the existing CC0 text. Adapted local file is not an exact release copy. |
+| `tweetnacl/nacl.js` | Local source credits Dmitry Chestnykh and Devi Mandiri (2014), public domain, TweetNaCl 20140427. | Attribution added; exact upstream revision and modifications still need review. |
+| `nanoidenticons.min.js` | Exact Git blob ebf24dcfe39f18d4a01cc89f5f6c3f498e40bdbc matches [upstream revision 79a6bc5](https://github.com/keerifox/nanoidenticons/tree/79a6bc5cf3f1a462229611179e3f82b4f14507c1), manifest version 2.0.0. Manifest declares MIT, README declares WTFPL; neither LICENSE, LICENSE.md nor LICENSE.txt was retrieved. | Preserve source credit; obtain clarification and applicable original notice. Do not select one declaration arbitrarily. |
+
+**New unresolved release evidence: MuSig.** The distributed
+`assets/lib/musig-nano/musig_nano.wasm.b64` file (SHA-256
+`998d1667482772a00ce91d51ab8399d24463dbee3e20495a5f22189e4ce6f82f`
+of the Base64 file, not decoded WASM) has a historical build script specifying
+[PlasmaPower/musig-nano revision 7ab8c8d](https://github.com/PlasmaPower/musig-nano/tree/7ab8c8d0dcc604cab72f0d28e6ec5ca19851b156),
+Rust 1.49.0, wasm32-wasi and the wasm feature. The pinned Cargo.toml
+(blob 62b17a036ea21c67973b16befed1744cc3a17c4c) identifies Lee Bousfield,
+version 0.1.0, publish=false and does not declare a license. README and
+src/lib.rs were retrieved but do not supply a license notice; LICENSE,
+LICENSE-MIT and LICENSE-APACHE were not retrieved at the pinned revision.
+Cargo.lock is available (blob 7d0b0e665a0b3a31c9e5903a3ca5011b01ddc447),
+but dependencies' licenses cannot establish permission for MuSig itself.
+The build script identifies intended source, not a reproducible binary match.
+
+This is an absence of verified redistribution evidence, not a finding of
+infringement. Obtain explicit upstream licensing evidence for the pinned
+source (including linked Rust dependencies and runtime), or evaluate a
+separate, tested removal/replacement with publisher approval. Do not alter
+multisignature behavior in this notice-only change.
+
+Remaining assets include historical EOT/SVG fonts, legacy Emscripten PoW
+assets and linked native components. No new legal item has been marked
+cleared. The draft and publication block remain in effect.
