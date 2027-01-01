@@ -39,6 +39,7 @@ describe('AccountDetailsComponent', () => {
             const details = balanceFixture.componentInstance;
             details.settings.settings.serverAPI = 'https://example.invalid/rpc';
             details.settings.settings.identiconsStyle = 'none';
+            details.settings.settings.language = 'fr';
             details.accountID = 'nano_1111111111111111111111111111111111111111111111111111hifc8npp';
             details.account = { balance: '50000000000000000000000000000000', pending: '1250000000000000000000000000000', balanceFiat: 0 };
             balanceFixture.detectChanges();
@@ -52,6 +53,11 @@ describe('AccountDetailsComponent', () => {
             details.account.balance = '0';
             balanceFixture.detectChanges();
             expect(text('.account-amounts-primary-confirmed')).toBe('0 Ӿ');
+            details.settings.settings.language = 'en';
+            details.account.balance = '50000000000000000000000000000000';
+            balanceFixture.detectChanges();
+            expect(text('.account-amounts-primary-confirmed')).toBe('Ӿ50');
+            expect(text('.incoming-label .text-full')).toBe('+Ӿ1.25');
             balanceFixture.destroy();
         } finally {
             init.mockRestore();

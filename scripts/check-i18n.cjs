@@ -192,16 +192,18 @@ assert.ok(
   merchantMarkup.includes('viewBox="0 0 620 820"'),
   'Merchant amount input must contain a visible double-stroke SVG'
 );
-assert.equal(
-  (merchantMarkup.match(/class="merchant-mode-currency-symbol"/g) || []).length,
-  3,
-  'Only numeric amount displays should show the Unicode currency sign (no orphan sign)'
-);
-assert.equal(
-  (merchantMarkup.match(/role="img" aria-label="nano">Ӿ<\/span>/g) || []).length,
-  3,
-  'All numeric amount prefixes must use accessible Nano U+04FE glyphs'
-);
+// Each numeric display has mutually exclusive prefix/suffix branches with
+// the same locale and accessible label. There must be no orphan currency mark.
+const merchantMarker = side => new RegExp(
+  'class="merchant-mode-currency-symbol nano-symbol-affix' + (side === 'before' ? ' nano-symbol-prefix' : '') +
+  '" role="img" aria-label="nano" \\*ngIf="settings\\.settings\\.language \\| nanoSymbol:\'' + side + '\' as symbol">\\{\\{ symbol \\}\\}</span>', 'g');
+assert.equal((merchantMarkup.match(merchantMarker('before')) || []).length, 3);
+assert.equal((merchantMarkup.match(merchantMarker('after')) || []).length, 3);
+assert.equal((merchantMarkup.match(/class="merchant-mode-currency-symbol[^"]*"/g) || []).length, 6);
+assert.equal((merchantMarkup.match(new RegExp(
+  merchantMarker('before').source + '\\s*<span\\s+class="merchant-mode-amount-integer"[\\s\\S]*?</span>\\s*<span\\s+class="merchant-mode-amount-fractional"[\\s\\S]*?</span>\\s*<span ' +
+  merchantMarker('after').source, 'g')) || []).length, 3,
+  'Each merchant currency mark must surround a numeric amount');
 for (const language of ['en', ...languages]) {
   const labels = read(language)['ui-receive'];
   assert.ok(
@@ -218,10 +220,11 @@ assert.equal(read('en')['ui-receive']['merchant-accepted-badge-alt'], 'Nano acce
 assert.equal(read('zh-Hant')['ui-receive']['merchant-accepted-badge-alt'], '這裏接受 Nano');
 for (const key of ['merchant-summary-requested', 'merchant-summary-paid']) {
   assert.ok(
-    merchantMarkup.includes("('ui-receive." + key + "' | transloco) + ': Ӿ '"),
-    'Copied payment summary should prefix amounts with U+04FE: ' + key
+    merchantMarkup.includes("('ui-receive." + key + "' | transloco) + ': ' + (settings.settings.language | nanoSymbol:'before')"),
+    'Copied payment summary should use localized Nano symbol placement: ' + key
   );
 }
+assert.equal((merchantMarkup.match(/\+ \(settings\.settings\.language \| nanoSymbol:'after'\)/g) || []).length, 2);
 // Distinct translations prevent an accidental English-only dictionary masquerading
 // as Hong Kong Chinese while allowing untranslatable product names and URLs.
 const zhHK = flatten(read('zh-Hant'));

@@ -34,6 +34,8 @@ for (const [locale, width, marketLabel, monitorLabel, updateLabel] of [
     const fiatAmount = card.locator('.fiat-amount');
     await expect(fiatAmount).toHaveText(locale === 'fr' ? '0,00 €' : '€0.00');
     await expect(card.locator('.primary .amount-container .nano-amount-symbol')).toHaveText('Ӿ');
+    const primary = card.locator('.primary .amount-container');
+    await expect(primary).toHaveText(locale === 'fr' ? '0 Ӿ' : 'Ӿ0');
     await expect(market).toBeVisible();
     await expect(market).toHaveText(marketLabel);
     await expect(market).toHaveAttribute('href', marketUrl);
@@ -74,9 +76,12 @@ test('fiat and currency symbol change with the selected language and currency wi
   await page.goto('/configure-app');
   const amount = page.locator('.nav-container .nano-card.is-wallet .fiat-amount');
   await expect(amount).toHaveText('€0.00');
+  const primary = page.locator('.nav-container .nano-card.is-wallet .primary .amount-container');
+  await expect(primary).toHaveText('Ӿ0');
   await page.locator('#languageselector').selectOption('fr');
   await page.getByRole('button', { name: /Update Display Settings/i }).click();
   await expect(amount).toHaveText('0,00 €');
+  await expect(primary).toHaveText('0 Ӿ');
   await page.locator('#configure-fiat-currency').selectOption('USD');
   await page.getByRole('button', { name: /mettre à jour l'affichage/i }).click();
   await expect(amount).toHaveText('0,00 $US');

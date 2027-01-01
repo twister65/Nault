@@ -67,7 +67,7 @@
                 <select id="form-horizontal-select" class="uk-select" [(ngModel)]="pendingAccountModel" (change)="onSelectedAccountChange(pendingAccountModel)">
                   <option [value]="0">{{ 'ui-receive.all-accounts' | transloco }}</option>
                   @for (account of accounts; track account) {
-                    <option [value]="account.id">{{account.addressBookName ? account.addressBookName + ' - ' : '#' + account.index + ' - ' }} {{ account.id | squeeze }} ({{ account.balance | rai: 'mnano,true' | amountsplit: 0 }}{{ account.balance | rai: 'mnano,true' | amountsplit: 1 }} Ӿ)</option>
+                    <option [value]="account.id">{{account.addressBookName ? account.addressBookName + ' - ' : '#' + account.index + ' - ' }} {{ account.id | squeeze }} ({{ settings.settings.language | nanoSymbol:'before' }}{{ account.balance | rai: 'mnano,true' | amountsplit: 0 }}{{ account.balance | rai: 'mnano,true' | amountsplit: 1 }}{{ settings.settings.language | nanoSymbol:'after' }})</option>
                   }
                 </select>
               </div>
@@ -283,9 +283,10 @@
                 </ng-template>
                 <td class="amount-column uk-text-middle uk-text-muted" [title]="('ui-receive-extra.incoming' | transloco) + ( (pending.amountRaw && (pending.amountRaw > 0) ) ? ( ', +' + ( pending.amountRaw.toString(10) ) + ' raw' ) : '' )">
                   <span class="uk-text-small">{{ 'ui-receive.ready-to-receive' | transloco }}</span><br>
+                  <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
                   <span class="amount-integer">{{ pending.amount | rai: 'mnano,true' | amountsplit: 0 }}</span>
                   <span class="amount-fractional">{{ pending.amount | rai: 'mnano,true' | amountsplit: 1 }}</span>
-                  <span class="currency-name">Ӿ</span>
+                  <span class="currency-name nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
                   <div class="compact-actions-date">
                     <ng-template [ngTemplateOutlet]="transactionActions"></ng-template>
                   </div>
@@ -316,7 +317,7 @@
               <thead>
                 <tr class="uk-alert uk-alert-primary missing-accounts-hint">
                   <td colspan="4" style="text-align: center;"><span uk-icon="icon: info"></span> {{ 'ui-receive-extra.min-prefix' | transloco }} @if (( util.nano.mnanoToRaw(this.settings.settings.minimumReceive).toFixed().length > 24 )) {
-                  <a class="hint-action" routerLink="/configure-app" routerLinkActive="active">{{ util.nano.mnanoToRaw(this.settings.settings.minimumReceive).toFixed() | rai: 'mnano,true' | amountsplit: 0 }}{{ util.nano.mnanoToRaw(this.settings.settings.minimumReceive).toFixed() | rai: 'mnano,true' | amountsplit: 1 }} Ӿ</a>
+                  <a class="hint-action" routerLink="/configure-app" routerLinkActive="active">{{ settings.settings.language | nanoSymbol:'before' }}{{ util.nano.mnanoToRaw(this.settings.settings.minimumReceive).toFixed() | rai: 'mnano,true' | amountsplit: 0 }}{{ util.nano.mnanoToRaw(this.settings.settings.minimumReceive).toFixed() | rai: 'mnano,true' | amountsplit: 1 }}{{ settings.settings.language | nanoSymbol:'after' }}</a>
                 } @else {
                   <a class="hint-action" routerLink="/configure-app" routerLinkActive="active">{{ util.nano.mnanoToRaw(this.settings.settings.minimumReceive).toFixed() }} raw</a>
                 }{{ 'ui-receive-extra.min-suffix' | transloco }}</td>
@@ -498,13 +499,14 @@
           </div>
           @if ((amountNano !== '')) {
             <p class="uk-text-large uk-text-primary uk-margin-remove-top">
-              <span class="merchant-mode-currency-symbol" role="img" aria-label="nano">Ӿ</span>
+              <span class="merchant-mode-currency-symbol nano-symbol-affix nano-symbol-prefix" role="img" aria-label="nano" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
               <span
                 class="merchant-mode-amount-integer"
               >{{ merchantModeRawRequestedQR | rai: 'mnano,true' | amountsplit: 0 }}</span>
               <span
                 class="merchant-mode-amount-fractional"
               >{{ merchantModeRawRequestedQR | rai: 'mnano,true' | amountsplit: 1 }}</span>
+              <span class="merchant-mode-currency-symbol nano-symbol-affix" role="img" aria-label="nano" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
             </p>
           }
           <p class="text-half-muted merchant-mode-pay-to" [class.merchant-mode-pay-to-no-amount]="amountNano === ''">{{ 'ui-receive.merchant-to' | transloco }}</p>
@@ -555,13 +557,14 @@
                   [class.uk-text-success]="prompt.moreThanRequested"
                   [class.uk-text-warning]="prompt.lessThanRequested"
                   >
-                  <span class="merchant-mode-currency-symbol" role="img" aria-label="nano">Ӿ</span>
+                  <span class="merchant-mode-currency-symbol nano-symbol-affix nano-symbol-prefix" role="img" aria-label="nano" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
                   <span
                     class="merchant-mode-amount-integer"
                   >{{ prompt.amountRaw | rai: 'mnano,true' | amountsplit: 0 }}</span>
                   <span
                     class="merchant-mode-amount-fractional"
                   >{{ prompt.amountRaw | rai: 'mnano,true' | amountsplit: 1 }}</span>
+                  <span class="merchant-mode-currency-symbol nano-symbol-affix" role="img" aria-label="nano" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
                 </p>
                 @if (prompt.amountHiddenRaw.gt(0)) {
                   <div
@@ -633,13 +636,14 @@
         @if ((inMerchantModePaymentComplete === true)) {
           <p class="uk-text-large uk-margin-remove-bottom uk-text-success">{{ 'general.blockactions.received' | transloco }}</p>
           <p class="uk-text-large uk-text-success uk-margin-remove-top">
-            <span class="merchant-mode-currency-symbol" role="img" aria-label="nano">Ӿ</span>
+            <span class="merchant-mode-currency-symbol nano-symbol-affix nano-symbol-prefix" role="img" aria-label="nano" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
             <span
               class="merchant-mode-amount-integer"
             >{{ merchantModeRawReceivedTotal | rai: 'mnano,true' | amountsplit: 0 }}</span>
             <span
               class="merchant-mode-amount-fractional"
             >{{ merchantModeRawReceivedTotal | rai: 'mnano,true' | amountsplit: 1 }}</span>
+            <span class="merchant-mode-currency-symbol nano-symbol-affix" role="img" aria-label="nano" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
           </p>
           @if (merchantModeRawReceivedTotalHiddenRaw.gt(0)) {
             <div
@@ -656,13 +660,15 @@
               type="button"
               ngxClipboard
             [cbContent]="(
-                  ('ui-receive.merchant-summary-requested' | transloco) + ': Ӿ '
+                  ('ui-receive.merchant-summary-requested' | transloco) + ': ' + (settings.settings.language | nanoSymbol:'before')
                 + ( merchantModeRawRequestedTotal | rai: 'mnano,true' | amountsplit: 0 )
                 + ( merchantModeRawRequestedTotal | rai: 'mnano,true' | amountsplit: 1 )
+                + (settings.settings.language | nanoSymbol:'after')
                 + '\n\n'
-                + ('ui-receive.merchant-summary-paid' | transloco) + ': Ӿ '
+                + ('ui-receive.merchant-summary-paid' | transloco) + ': ' + (settings.settings.language | nanoSymbol:'before')
                 + ( merchantModeRawReceivedTotal | rai: 'mnano,true' | amountsplit: 0 )
                 + ( merchantModeRawReceivedTotal | rai: 'mnano,true' | amountsplit: 1 )
+                + (settings.settings.language | nanoSymbol:'after')
                 + '\n\n'
                 + ('ui-receive.merchant-summary-transactions' | transloco) + ':'
                 + '\n- '

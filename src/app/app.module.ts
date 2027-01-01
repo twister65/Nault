@@ -37,6 +37,7 @@ import { AccountDetailsComponent } from './components/account-details/account-de
 import { TransactionDetailsComponent } from './components/transaction-details/transaction-details.component';
 import {PriceService} from './services/price.service';
 import { FiatPipe } from './pipes/fiat.pipe';
+import { NanoSymbolPipe } from './pipes/nano-symbol.pipe';
 import { AmountSplitPipe } from './pipes/amount-split.pipe';
 import { ImportWalletComponent } from './components/import-wallet/import-wallet.component';
 import { NanoAccountIdComponent } from './components/helpers/nano-account-id/nano-account-id.component';
@@ -106,6 +107,7 @@ export class DiagnosticErrorHandler extends ErrorHandler {
         TransactionDetailsComponent,
         FiatPipe,
         AmountSplitPipe,
+        NanoSymbolPipe,
         ImportWalletComponent,
         NanoAccountIdComponent,
         NanoIdenticonComponent,
