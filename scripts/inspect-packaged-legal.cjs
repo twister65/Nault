@@ -33,6 +33,11 @@ function inspectPackagedLegal(resources, distributionRoot = path.dirname(resourc
   const nativeModules = [];
   const unreadableManifests = [];
   const archivePaths = asar.listPackage(archive).map(normalize).sort();
+  // The retired signer must not be copied to the packaged application or
+  // retained as a runtime dependency (including nested/unpacked ASAR paths).
+  const retired = archivePaths.filter(filename => /(^|\/)(?:musig-nano|hermes-channel)(?:\/|$)/i.test(filename));
+  if (retired.length) throw new Error('Retired multisignature assets in ASAR: ' + retired.join(', '));
+
   for (const filename of archivePaths) {
     const nativePath = filename.split('/').join(path.sep);
     const stat = asar.statFile(archive, nativePath, false);

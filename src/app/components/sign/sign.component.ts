@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import BigNumber from 'bignumber.js';
 import {AddressBookService, AddressBookEntry} from '../../services/address-book.service';
 import {BehaviorSubject} from 'rxjs';
@@ -16,13 +16,8 @@ import * as bip39 from 'bip39';
 import * as bip39Wallet from 'nanocurrency-web';
 import { QrModalService } from '../../services/qr-modal.service';
 import type {QRType} from '../qr-modal/qr-modal.component';
-import hermes from 'hermes-channel';
-import { MusigService } from '../../services/musig.service';
-import { environment } from 'environments/environment';
 
 const INDEX_MAX = 4294967295;
-// navigation source for cancel command (excluding camera source because too complicated to fix)
-enum navSource {'remote', 'multisig'}
 @Component({
     selector: 'app-sign',
     templateUrl: './sign.component.html',
@@ -57,7 +52,7 @@ export class SignComponent implements OnInit {
   txTypeMessage = '';
   confirmingTransaction = false;
   shouldGenWork = false;
-  signTypes: string[] = ['Internal Wallet or Ledger', 'Seed or Mnemonic+Index', 'Private or Expanded Key', 'Multisig'];
+  signTypes: string[] = ['Internal Wallet or Ledger', 'Seed or Mnemonic+Index', 'Private or Expanded Key'];
   signTypeSelected: string = this.signTypes[0];
   signatureAccount = '';
   signatureMessage = '';
@@ -86,35 +81,6 @@ export class SignComponent implements OnInit {
   ];
   selectedThreshold = this.thresholds[0].value;
   selectedThresholdOld = this.selectedThreshold;
-  navigationSource = navSource.remote;
-
-  /**
-   MULTISIG
-   */
-  multisigLink = this.getMultisigLink(); // link to be shared to other multisig participants
-  participants = 2;
-  validParticipants = true;
-  savedParticipants = 0;
-  tabData: string[] = [];
-  tabListenerActive = false;
-  tabCount: number | null = null;
-  inputMultisigData: string[] = [];
-  multisigAccount = '';
-  outputMultisigData = '';
-  activeStep = 1;
-  inputAdd = '';
-  validInputAdd = false;
-  isInputAddDisabled = false;
-  tabMode = false;
-  tabChecked = false; // if multi-tab mode enabled
-  blockHash = '';
-  remoteTabInit = false;
-  qrModal: any = null;
-  qrCodeImageOutput: string | null = null;
-  showAddBox = false;
-  isDesktop = environment.desktop;
-  // END MULTISIG
-
   constructor(
     private router: ActivatedRoute,
     private routerService: Router,
@@ -127,57 +93,16 @@ export class SignComponent implements OnInit {
     private api: ApiService,
     private util: UtilService,
     private qrModalService: QrModalService,
-    private musigService: MusigService,
     public price: PriceService) { }
 
-  @ViewChild('dataAddFocus') _el!: ElementRef<HTMLElement>;
-
   async ngOnInit() {
-    const UIkit = (window as unknown as {UIkit: {modal(selector: string): {show(): void; hide(): void}}}).UIkit;
-    const qrModal = UIkit.modal('#qr-code-modal');
-    this.qrModal = qrModal;
-
     const params = this.router.snapshot.queryParams;
+    // Never reinterpret an old multisignature link as an ordinary signing request.
+    if (Object.prototype.hasOwnProperty.call(params, 'participants')) {
+      this.notificationService.sendWarning('Multisignature is no longer supported in Nault by Twister.', {length: 0});
+      return;
+    }
     this.signTypeSelected = this.walletService.isConfigured() ? this.signTypes[0] : this.signTypes[1];
-
-    // Multisig tab listening functions
-    hermes.on('tab-ping', (data) => {
-      console.log('Tab was pinged');
-      if (this.blockHash === data[0]) {
-        // Init step for remote tab
-        this.remoteTabInit = true;
-        this.tabMode = true;
-        this.tabChecked = true;
-        this.participants = parseInt(data[2], 10);
-        this.tabListener(false); // start in passive mode
-        this.multiSign();
-      } else {
-        console.log('Non-matching block hash: This: ' + this.blockHash + ' - Remote: ' + data[0]);
-        // When having 3 or more tabs, sometime one of the tabs are pinged twice for unknown reason
-        // and results in this false positive warning. Some cached herms data in the pipeline?
-        this.notificationService.sendWarning('Tab was pinged but the block hash does not match');
-      }
-    });
-
-    // Dual tab mode for auto signing
-    hermes.on('sign-remote', (data) => {
-      console.log('Receiving data from other tab: ' + data);
-      if (!this.tabData.includes(data[1])) {
-        this.tabData.push(data[1]);
-      }
-    });
-
-    // Multi-tab mode checkbox
-    hermes.on('multi-tab', (data) => {
-      console.log('Multi-tab mode enabled');
-      this.tabChecked = data;
-    });
-
-    // Multi-tab mode participant changes
-    hermes.on('participants', (data) => {
-      console.log('Participant count changed');
-      this.participants = data;
-    });
 
     let shouldGetFromAccount = false;
 
@@ -203,14 +128,6 @@ export class SignComponent implements OnInit {
 
       this.shouldSign = params.sign === '1' ? true : false;
       this.shouldGenWork = this.currentBlock.work === '' && !this.shouldSign;
-
-      // check if multisig
-      if (params.participants) {
-        this.signTypeSelected = this.signTypes[3];
-        this.participants = parseInt(params.participants, 10);
-        this.participantChange(this.participants);
-        this.navigationSource = navSource.multisig;
-      }
 
       // check if both new block and previous block hashes matches (balances has not been tampered with) and have valid parameters
       if (this.previousBlock && this.verifyBlock(this.currentBlock) && this.verifyBlock(this.previousBlock)) {
@@ -280,12 +197,6 @@ export class SignComponent implements OnInit {
       return;
     }
 
-    // Extract block hash (used with multisig)
-    if (!this.currentBlock) return;
-    const block: StateBlock = {account: this.currentBlock.account, link: this.currentBlock.link, previous: this.currentBlock.previous,
-      representative: this.currentBlock.representative, balance: this.currentBlock.balance, signature: '', work: ''};
-    this.blockHash = this.util.hex.fromUint8(this.util.nano.hashStateBlock(block));
-
     this.addressBookService.loadAddressBook();
 
     // do this last since it can technically get stuck or take some time if connection is bad
@@ -304,29 +215,9 @@ export class SignComponent implements OnInit {
     }
   }
 
-  setFocus() {
-    this.showAddBox = true;
-    // Auto set focus to the box (but must be rendered first!)
-    setTimeout(() => { this._el.nativeElement.focus(); }, 200);
-  }
-
-  removeSelectedData(data: string) {
-    this.inputMultisigData.splice(this.inputMultisigData.indexOf(data), 1);
-    if (this.savedParticipants > 0) {
-      this.savedParticipants = this.savedParticipants - 1;
-      this.isInputAddDisabled = false;
-    }
-  }
-
-  // abort and navigate back
+  // Abort and navigate back to ordinary remote signing.
   cancel() {
-    switch (this.navigationSource) {
-      case navSource.remote:
-        this.routerService.navigate(['remote-signing']);
-        break;
-      case navSource.multisig:
-        this.routerService.navigate(['multisig']);
-    }
+    this.routerService.navigate(['remote-signing']);
   }
 
   verifyBlock(block: StateBlock) {
@@ -367,7 +258,6 @@ export class SignComponent implements OnInit {
   signTypeChange() {
     this.signatureMessage = '';
     this.signatureMessageSuccess = '';
-    let params = this.paramsString;
 
     switch (this.signTypeSelected) {
       // wallet
@@ -388,13 +278,8 @@ export class SignComponent implements OnInit {
         this.privkeyChange(this.sourcePriv);
         break;
 
-      case this.signTypes[3]:
-        this.privkeyChangeMulti(this.sourcePriv);
-        params = this.paramsString + '&participants=' + this.participants;
-        this.multisigLink = this.getMultisigLink();
-        break;
     }
-    this.setURLParams(params);
+    this.setURLParams(this.paramsString);
   }
 
   powChange() {
@@ -453,11 +338,14 @@ export class SignComponent implements OnInit {
   }
 
   // Create signature for the block
-  async confirmTransaction(signature = '') {
+  async confirmTransaction() {
     const currentBlock = this.currentBlock;
     const txType = this.txType;
     if (!currentBlock || txType === null) {
       return this.notificationService.sendWarning('No valid block is available for signing.');
+    }
+    if (!this.signTypes.includes(this.signTypeSelected)) {
+      return this.notificationService.sendWarning('Unsupported signing method.');
     }
     let walletAccount: (Pick<WalletAccount, 'keyPair'> & Partial<Pick<WalletAccount, 'id' | 'index'>>) | undefined = this.walletAccount;
     let isLedger = this.walletService.isLedgerWallet();
@@ -477,7 +365,7 @@ export class SignComponent implements OnInit {
 
     // using seed or private key
     if ((this.signTypeSelected === this.signTypes[1] && !this.validSeed) || (this.signTypeSelected === this.signTypes[2]
-      && !this.validPrivkey) || (this.signTypeSelected === this.signTypes[3] && !this.validPrivkey)) {
+      && !this.validPrivkey)) {
         return this.notificationService.sendWarning('Could not find a valid private key to sign with.');
       }
     if (this.signTypeSelected === this.signTypes[1] || this.signTypeSelected === this.signTypes[2]) {
@@ -489,62 +377,25 @@ export class SignComponent implements OnInit {
       walletAccount = {keyPair: {secretKey: this.util.hex.toUint8(this.privateKey), expanded: this.privateKeyExpanded}};
     }
 
-    if (this.signTypeSelected !== this.signTypes[3] && !walletAccount) {
+    if (!walletAccount) {
       return this.notificationService.sendWarning('No signing account is available.');
     }
     this.confirmingTransaction = true;
 
-    // sign the block (if not multisig)
-    let block: StateBlock;
-    if (this.signTypeSelected !== this.signTypes[3]) {
-      if (!walletAccount) {
-        this.confirmingTransaction = false;
-        return this.notificationService.sendWarning('No signing account is available.');
-      }
-      const signedBlock = await this.nanoBlock.signOfflineBlock(walletAccount, currentBlock,
-        this.previousBlock, txType, this.shouldGenWork, this.selectedThreshold, isLedger);
-      if (signedBlock === null) {
-        this.confirmingTransaction = false;
-        return this.notificationService.sendWarning('Signing failed or proof of work was cancelled.');
-      }
-      block = signedBlock;
-      console.log('Signature: ' + block.signature || 'Error');
-      console.log('Work: ' + block.work || 'Not applied');
+    // Sign the block with the existing software or Ledger implementation.
+    const signedBlock = await this.nanoBlock.signOfflineBlock(walletAccount, currentBlock,
+      this.previousBlock, txType, this.shouldGenWork, this.selectedThreshold, isLedger);
+    if (signedBlock === null) {
+      this.confirmingTransaction = false;
+      return this.notificationService.sendWarning('Signing failed or proof of work was cancelled.');
+    }
+    const block = signedBlock;
+    console.log('Signature: ' + block.signature || 'Error');
+    console.log('Work: ' + block.work || 'Not applied');
 
-      if (!block.signature) {
-        this.confirmingTransaction = false;
-        return this.notificationService.sendError('The block could not be signed!', {length: 0});
-      }
-    } else {
-      // Multisig signature
-      block = currentBlock;
-
-      // Check if aggregated multisig account matches the account we want to sign
-      if (block.account !== this.multisigAccount) {
-        return this.notificationService.sendError('The private keys does not match the multisig account you want to sign!', {length: 0});
-      }
-      // Check the given signature format
-      if (!this.util.nano.isValidSignature(signature)) {
-        return this.notificationService.sendError('The multi-signature was invalid!', {length: 0});
-      }
-      block.signature = signature;
-      const openEquiv = this.txType === TxType.open;
-      // Start precomputing the work...
-      if (this.shouldGenWork) {
-        // For open blocks which don't have a frontier, use the public key of the account
-        const workBlock = openEquiv ? this.util.account.getAccountPublicKey(this.multisigAccount) : block.previous;
-        if (!this.workPool.workExists(workBlock)) {
-          this.notificationService.sendInfo(`Generating Proof of Work...`, { identifier: 'pow', length: 0 });
-        }
-
-        const tempWork = await this.workPool.getWork(workBlock, this.selectedThreshold);
-        if (tempWork !== null && tempWork.length === 16 ) {
-          block.work = tempWork;
-        }
-        this.notificationService.removeNotification('pow');
-        this.workPool.removeFromCache(workBlock);
-      }
-      this.resetMultisig();
+    if (!block.signature) {
+      this.confirmingTransaction = false;
+      return this.notificationService.sendError('The block could not be signed!', {length: 0});
     }
 
     this.qrString = null;
@@ -834,18 +685,11 @@ export class SignComponent implements OnInit {
           this.sourcePriv = data.content;
           if (this.signTypeSelected === this.signTypes[2]) {
             this.privkeyChange(data.content);
-          } else if (this.signTypeSelected === this.signTypes[3]) {
-            this.privkeyChangeMulti(data.content);
           }
           break;
       }
     }, () => {}
     );
-  }
-
-  async generateOutputQR() {
-    const qrCode = await QRCode.toDataURL(`${this.outputMultisigData}`, { errorCorrectionLevel: 'M', scale: 16 });
-    this.qrCodeImageOutput = qrCode;
   }
 
   // Replace the address bar content
@@ -858,310 +702,4 @@ export class SignComponent implements OnInit {
       }
     }
   }
-
-  /**
-   * MULTISIG
-   */
-
-  privkeyChangeMulti(input: string) {
-    const privKey = this.convertPrivateKey(input);
-    if (privKey !== null) {
-      if (this.util.nano.isValidHash(privKey)) {
-        this.validPrivkey = true;
-        this.privateKey = privKey;
-        this.signatureMessage = '';
-        return;
-      } else {
-        this.signatureMessage = 'Invalid private key';
-      }
-    } else {
-      this.signatureMessage = '';
-    }
-    this.signatureMessageSuccess = '';
-    this.validPrivkey = false;
-    this.privateKey = '';
-  }
-
-  // Start signing procedure using multiple tabs
-  runMultiTabs() {
-    console.log('Starting automatic tab signing');
-    // Ping other tabs and make sure enough of them respond and with correct hash
-    this.tabCount = 1;
-    hermes.on('tab-pong', (data) => {
-      console.log('Tab ' + this.tabCount + ' responded');
-      if (this.blockHash === data[0]) {
-        this.tabCount = (this.tabCount ?? 0) + 1;
-        if (this.tabCount === this.participants) {
-          hermes.off('tab-pong'); // unsubscribe
-          // Start the process
-          console.log('Starting step 1 from local tab');
-          this.tabListener(false); // start in passive mode to wait for signing process
-          // Init step
-          this.multiSign();
-        }
-      }
-    });
-    this.tabMode = true,
-    console.log('Send ping to other tabs');
-    hermes.send('tab-ping', [this.blockHash, '', this.participants]);
-    // Set a timeout
-    setTimeout(() => {  this.checkTabs(); }, 5000);
-  }
-
-  checkTabs() {
-    if (this.tabCount && this.tabCount < this.participants) {
-      hermes.off('tab-pong'); // unsubscribe
-      return this.notificationService.sendWarning('Make sure you have enough tabs running with the same block hash');
-    }
-  }
-
-  // Checking input tab data and act when enough data is available for the current active step
-  tabListener(activate = false) {
-    this.tabListenerActive = activate ? true : this.tabListenerActive;
-    if (this.tabListenerActive) {
-      const stepData: string[] = [];
-      for (const data of this.tabData) {
-        if (data.substring(0, 1) === (this.activeStep - 1).toString()) {
-          stepData.push(data);
-        }
-      }
-      // Enough data for this step
-      if (stepData.length >= this.participants - 1) {
-        this.tabListenerActive = false;
-        // Input the data and let the automation start
-        for (const data of stepData) {
-          this.inputAdd = data; // emulate user input
-          this.inputAddChange(data);
-        }
-      }
-    }
-
-    if (this.tabMode) {
-      setTimeout(() => {  this.tabListener(); }, 200);
-    }
-  }
-
-  resetMultisig() {
-    this.participants = 2;
-    this.validParticipants = true;
-    this.savedParticipants = 0;
-    this.tabData = [];
-    this.tabListenerActive = false;
-    this.tabCount = null;
-    this.inputMultisigData = [];
-    this.multisigAccount = '';
-    this.outputMultisigData = '';
-    this.qrCodeImageOutput = null;
-    this.activeStep = 1;
-    this.inputAdd = '';
-    this.validInputAdd = false;
-    this.isInputAddDisabled = false;
-    this.tabMode = false;
-    this.tabChecked = false;
-    this.remoteTabInit = false;
-    this.privateKey = '';
-    this.sourcePriv = '';
-    this.validPrivkey = false;
-    this.confirmingTransaction = false;
-    this.showAddBox = false;
-
-    this.setURLParams(this.paramsString + '&participants=' + this.participants);
-    this.multisigLink = this.getMultisigLink();
-    this.musigService.resetMusig();
-    hermes.off('tab-pong'); // unsubscribe
-  }
-  // activating multi-tab mode
-  tabModeCheck() {
-    hermes.send('multi-tab', this.tabChecked);
-    if (this.tabChecked) {
-      hermes.send('participants', this.participants);
-      hermes.send('hash', this.blockHash);
-    }
-  }
-
-  // number of participants changes
-  participantChange(index: string | number) {
-    if (this.util.string.isNumeric(index) && Number(index) >= 2 && Number(index) < 1000) {
-      this.validParticipants = true;
-      this.participants = parseInt(String(index), 10);
-      this.setURLParams(this.paramsString + '&participants=' + index);
-      this.multisigLink = this.getMultisigLink();
-    } else {
-      this.validParticipants = false;
-    }
-
-    if (this.validParticipants) {
-      if (this.tabChecked) {
-        hermes.send('participants', this.participants);
-      }
-    } else {
-      this.signatureMessage = '';
-      this.signatureMessageSuccess = '';
-    }
-  }
-
-  // generate shared data to be sent to other participants
-  getMultisigLink() {
-    return 'nanosign:{"block":' + JSON.stringify(this.currentBlock) +
-    ',"previous":' + JSON.stringify(this.previousBlock) +  ',"participants":' + this.participants + '}';
-  }
-
-  // the field for input data has changed
-  inputAddChange(hashString: string) {
-    const hashFull = hashString.substring(2);
-    let valid = true;
-    if (hashFull.length === 64) {
-      if (!this.util.nano.isValidHash(hashFull)) {
-        valid = false;
-      }
-    } else if (hashFull.length === 128) {
-      if (!this.util.nano.isValidHash(hashFull.substring(0, 64)) || !this.util.nano.isValidHash(hashFull.substring(64, 128))) {
-        valid = false;
-      }
-    } else {
-      valid = false;
-    }
-    const step = parseInt(hashString.substring(0, 1), 10);
-    let correctStep = true;
-    if (step !== this.activeStep - 1) {
-      correctStep = false;
-    }
-
-    if (!valid || !correctStep) {
-      this.validInputAdd = false;
-      if (hashString !== '') {
-        if (!correctStep) {
-          console.log('Wrong input for this step. Expected step ' + (this.activeStep - 1));
-          this.notificationService.removeNotification('wrong-input');
-          this.notificationService.sendWarning('Wrong input for this step. Expected step ' + (this.activeStep - 1), {identifier: 'wrong-input'});
-        }
-      }
-      return;
-    }
-    this.validInputAdd = true;
-    // Automatic tab mode is running, go ahead with the next step
-    if (this.tabMode) {
-      this.addMultisigInputData();
-    }
-  }
-
-  // append input data to complete data
-  addMultisigInputData() {
-    if (!this.validInputAdd) {
-      this.notificationService.sendWarning('Data not in valid format');
-      return;
-    }
-    if (this.outputMultisigData.includes(this.inputAdd.substring(2).toUpperCase())) {
-      this.notificationService.sendWarning('Don\'t add your own output');
-      return;
-    }
-    if (this.inputMultisigData.includes(this.inputAdd.substring(2).toUpperCase())) {
-      this.notificationService.sendWarning('Data already added');
-      return;
-    }
-    if (this.savedParticipants >= this.participants) {
-      this.notificationService.sendWarning('You already have all data needed given number of participants');
-    }
-
-    this.inputMultisigData.push(this.inputAdd.toUpperCase());
-    this.savedParticipants = this.savedParticipants + 1;
-    this.inputAdd = '';
-    this.showAddBox = false;
-    this.validInputAdd = false;
-    if (this.savedParticipants === this.participants - 1) {
-      this.isInputAddDisabled = true;
-      // Automatic tab mode is running, go ahead with the next step
-      if (this.tabMode) {
-        this.tabListenerActive = false; // pause processing input data
-        this.multiSign();
-      }
-    }
-  }
-
-  // copy data to be shared
-  copyUrl() {
-    const dummy = document.createElement('input');
-    document.body.appendChild(dummy);
-    dummy.setAttribute('value', this.multisigLink);
-    dummy.select();
-    const success = document.execCommand('copy');
-    document.body.removeChild(dummy);
-
-    if (success) {
-      this.notificationService.sendSuccess('Successfully copied multisig URL to clipboard!');
-    } else {
-      this.notificationService.sendError('Failed to copy multisig URL to clipboard!');
-    }
-  }
-
-  startMultisig() {
-    if (this.validPrivkey) {
-      if (this.tabChecked) {
-        this.runMultiTabs();
-      } else {
-        this.multiSign();
-      }
-    } else {
-      this.notificationService.sendWarning('Invalid private key!');
-    }
-  }
-
-  multiSign() {
-    const result = this.musigService.runMultiSign(this.privateKey, this.blockHash, this.inputMultisigData);
-    // used for validation when the final nano block is created
-    if (result && result.multisig !== '') {
-      this.multisigAccount = result.multisig;
-    }
-
-    if (result?.stage === 0 && this.privateKey !== null && this.privateKey !== '') {
-      console.log('Started multisig using block hash: ' + this.blockHash);
-      // Combine output with public key
-      const output = this.activeStep + ':' + this.util.hex.fromUint8(result.outbuf.subarray(33)) +
-        this.util.account.derivePublicKey(this.privateKey);
-      this.activeStep = this.activeStep + 1;
-      this.outputMultisigData = output.toUpperCase();
-      this.generateOutputQR();
-      this.multisigAccount = ''; // reset for this new run
-
-      // If using multi-tabs, send back the result
-      if (this.tabMode) {
-        if (this.remoteTabInit) {
-          this.remoteTabInit = false;
-          console.log('Responding with pong');
-          this.tabListenerActive = true; // resume processing input data
-          hermes.send('tab-pong', [this.blockHash, this.outputMultisigData]);
-          hermes.send('sign-remote', [this.blockHash, this.outputMultisigData]);
-        } else {
-          console.log('Sending signing data');
-          this.tabListenerActive = true; // resume processing input data
-          hermes.send('sign-remote', [this.blockHash, this.outputMultisigData]);
-        }
-      }
-    } else if (result) {
-      // Finished
-      if (result.stage === 3) {
-        this.inputMultisigData = [];
-        this.outputMultisigData = '';
-        this.qrCodeImageOutput = null;
-        this.tabMode = false;
-        this.tabListenerActive = false;
-        this.confirmTransaction(this.util.hex.fromUint8(result.outbuf.subarray(1)));
-      } else {
-        this.outputMultisigData = this.activeStep + ':' + this.util.hex.fromUint8(result.outbuf.subarray(1));
-        this.generateOutputQR();
-        this.inputMultisigData = [];
-        this.isInputAddDisabled = false;
-        this.savedParticipants = 0;
-        this.inputAdd = '';
-        this.validInputAdd = false;
-        this.activeStep = this.activeStep + 1;
-        // If using dual tabs, send back the result
-        if (this.tabMode) {
-          this.tabListenerActive = true; // resume processing input data
-          hermes.send('sign-remote', [this.blockHash, this.outputMultisigData]);
-        }
-      }
-    }
-  }
-  // END MULTISIG
 }

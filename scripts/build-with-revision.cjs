@@ -74,6 +74,20 @@ function requiresRemotePow(config, platform = process.platform, env = process.en
     env.NAULT_MACOS_REMOTE_POW === '1');
 }
 
+// A removed optional signer must not survive as a copied asset in any renderer.
+function verifySigningAssets(output) {
+  const assert = require('node:assert/strict');
+  const html = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
+  for (const script of ['assets/lib/tweetnacl/nacl.js', 'assets/lib/blake2b/blake2b.js']) {
+    assert.ok(html.includes(script) && fs.existsSync(path.join(output, script)), 'Missing ordinary Nano signing asset: ' + script);
+  }
+  assert.ok(!fs.existsSync(path.join(output, 'assets/lib/musig-nano')), 'Unexpected retired multisignature assets');
+  for (const name of fs.readdirSync(output).filter(name => name.endsWith('.js'))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(output, name), 'utf8'), /musig_nano\.wasm|musig_aggregate_public_keys|hermes-channel/,
+      'Unexpected retired multisignature implementation in '+name);
+  }
+}
+
 function main() {
   const config = process.argv[2] || '';
   if (config && config !== 'production' && config !== 'desktop') {
@@ -121,6 +135,7 @@ function main() {
     console.error('Angular build interrupted by', child.signal);
     process.exit(1);
   }
+  if (child.status === 0) verifySigningAssets(path.join(root, 'dist'));
   if (child.status === 0 && config === 'desktop') {
     require('./generate-desktop-legal.cjs').generateDesktopLegal(root);
   }
@@ -128,4 +143,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow, deploymentPreviewIndex };
+module.exports = { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow, deploymentPreviewIndex, verifySigningAssets };

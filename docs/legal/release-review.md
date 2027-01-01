@@ -788,3 +788,23 @@ multisignature behavior in this notice-only change.
 Remaining assets include historical EOT/SVG fonts, legacy Emscripten PoW
 assets and linked native components. No new legal item has been marked
 cleared. The draft and publication block remain in effect.
+
+### Retired multisignature implementation — 1 January 2027
+
+The publisher explicitly approved removing MuSig Nano from v2.0.0 rather
+than redistributing it with unresolved license evidence. Existing multisig
+users must use an independently obtained compatible multisignature wallet
+(such as upstream Nault, subject to availability) with their original
+participating keys. This change does not migrate wallets, export keys,
+redirect requests to external sites or change on-chain accounts.
+
+Remove the historical Rust/WASM binary and build script, the dedicated
+route/component/service, participant-based signing flow and cross-tab
+hermes-channel dependency. Old participant parameters in both deep links
+and direct sign URLs are rejected, not silently converted to ordinary
+signing requests. Ordinary remote signing, software-wallet key derivation,
+TweetNaCl/BLAKE2b and Ledger signing remain supported. Source provenance
+records above remain as historical review evidence, not clearance of the
+removed binary. The build verifies the absence of the retired assets and
+the presence of both ordinary signing scripts. Reconfirm final packaged
+inventories before closing the aggregate license review.

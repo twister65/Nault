@@ -39,12 +39,6 @@ export class RemoteSignService {
           p_signature: data.previous.signature,
         }};
       }
-      // include multisig if exists
-      if (data.participants) {
-        paramsSign = {...paramsSign, ...{
-          participants: data.participants,
-        }};
-      }
       this.router.navigate(['sign'], { queryParams: paramsSign});
     } catch (error) {
       this.notifcationService.sendWarning('Block sign data detected but not correct format.', { length: 5000 });
@@ -87,7 +81,9 @@ export class RemoteSignService {
   checkSignBlock(stringdata: string) {
     try {
       const data = JSON.parse(stringdata);
-      console.log(data);
+      if (!data || typeof data !== 'object' || Object.prototype.hasOwnProperty.call(data, 'participants')) {
+        return false;
+      }
 
       return (this.util.account.isValidAccount(data.block.account) &&
         (data.previous ? this.util.account.isValidAccount(data.previous.account) : true) &&

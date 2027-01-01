@@ -262,6 +262,16 @@ test('packaged inventory distinguishes ASAR files from installed-only entries an
   assert.match(report.nativeModules[0].sha256, /^[a-f0-9]{64}$/);
   assert.equal(report.runtimeNotices[0].present, true);
   assert.equal(report.runtimeNotices[1].present, false);
+  write('source/dist/assets/lib/musig-nano/musig_nano.wasm.b64', 'retired fixture');
+  await asar.createPackageWithOptions(path.join(root, 'source'), path.join(root, 'resources/app.asar'), {unpack:'*.node'});
+  asar.uncache(path.join(root, 'resources/app.asar'));
+  assert.throws(() => inspectPackagedLegal(path.join(root, 'resources')), /Retired multisignature assets in ASAR/);
+  fs.rmSync(path.join(root, 'source/dist'), {recursive: true});
+  write('source/node_modules/hermes-channel/package.json', {name:'hermes-channel', version:'0.0.6'});
+  await asar.createPackageWithOptions(path.join(root, 'source'), path.join(root, 'resources/app.asar'), {unpack:'*.node'});
+  asar.uncache(path.join(root, 'resources/app.asar'));
+  assert.throws(() => inspectPackagedLegal(path.join(root, 'resources')), /Retired multisignature assets in ASAR/);
+
 });
 
 test('LedgerJS supplemental notice contains the exact common upstream license blob', () => {

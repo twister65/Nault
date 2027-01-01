@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow, deploymentPreviewIndex } = require('./build-with-revision.cjs');
+const { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow, deploymentPreviewIndex, verifySigningAssets } = require('./build-with-revision.cjs');
 
 const shaA = 'ABCDEF1234567890ABCDEF1234567890ABCDEF12';
 const shaB = '1234567890abcdef1234567890abcdef12345678';
@@ -138,4 +138,26 @@ test('Vercel link previews use the project host without changing the public wall
   assert.throws(() => deploymentPreviewIndex(html, {
     VERCEL: '1', VERCEL_PROJECT_PRODUCTION_URL: 'bad.example/" onclick="alert(1)'
   }), /Missing valid Vercel/);
+});
+
+test('renderer must retain ordinary Nano signing assets and reject retired multisignature assets or bundle', t => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'nault-signing-assets-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  const assets = ['assets/lib/tweetnacl/nacl.js', 'assets/lib/blake2b/blake2b.js'];
+  for (const asset of assets) {
+    fs.mkdirSync(path.dirname(path.join(root, asset)), {recursive: true});
+    fs.writeFileSync(path.join(root, asset), 'fixture');
+  }
+  fs.writeFileSync(path.join(root, 'index.html'), assets.map(s => '<script src="' + s + '"></script>').join(''));
+  verifySigningAssets(root);
+  fs.mkdirSync(path.join(root, 'assets/lib/musig-nano'));
+  assert.throws(() => verifySigningAssets(root), /Unexpected retired multisignature assets/);
+  fs.rmdirSync(path.join(root, 'assets/lib/musig-nano'));
+  fs.writeFileSync(path.join(root, 'main.js'), 'musig_nano.wasm.b64');
+  assert.throws(() => verifySigningAssets(root), /Unexpected retired multisignature implementation/);
+  fs.unlinkSync(path.join(root, 'main.js'));
+  fs.unlinkSync(path.join(root, assets[0]));
+  assert.throws(() => verifySigningAssets(root), /Missing ordinary Nano signing asset/);
 });

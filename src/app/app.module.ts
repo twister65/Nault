@@ -62,7 +62,6 @@ import { InstallWidgetComponent } from './components/install-widget/install-widg
 import { QrModalComponent } from './components/qr-modal/qr-modal.component';
 import { QrModalService } from './services/qr-modal.service';
 import { NgbModule, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
-import {MusigService} from './services/musig.service';
 
 // QR code module
 import { ZXingScannerModule } from '@zxing/ngx-scanner';
@@ -71,7 +70,6 @@ import { ConverterComponent } from './components/converter/converter.component';
 import { QrGeneratorComponent } from './components/qr-generator/qr-generator.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { environment } from '../environments/environment';
-import { MultisigComponent } from './components/multisig/multisig.component';
 import { KeygeneratorComponent } from './components/keygenerator/keygenerator.component';
 import { NanoTransactionMobileComponent } from './components/helpers/nano-transaction-mobile/nano-transaction-mobile.component';
 import { TranslocoRootModule } from './transloco/transloco-root.module';
@@ -125,7 +123,6 @@ export class DiagnosticErrorHandler extends ErrorHandler {
         ConverterComponent,
         QrGeneratorComponent,
         InstallWidgetComponent,
-        MultisigComponent,
         KeygeneratorComponent,
         NanoTransactionMobileComponent,
         NoPaddingZerosPipe
@@ -160,7 +157,6 @@ export class DiagnosticErrorHandler extends ErrorHandler {
         NgbActiveModal,
         QrModalService,
         DeeplinkService,
-        MusigService,
         NoPaddingZerosPipe,
         provideHttpClient(withXhr(), withInterceptorsFromDi())
     ] })
