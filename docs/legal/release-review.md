@@ -13,7 +13,7 @@ contextual evidence, not a policy for that separate service.
 
 ## Publication blockers
 
-- [x] Publisher identity and designated contact verified by the maintainer on 29 December 2026: Olivier LAVERRE, `twister32@orange.fr` (receipt and reply confirmed). Keep private GitHub vulnerability reporting as an alternative where available.
+- [ ] Publisher identity and contact disclosure: receipt and reply were verified by the maintainer on 29 December 2026. At the maintainer's request the previously designated personal details are no longer included in the draft notice or this distributed review (1 January 2027). Establish an appropriate identity/contact disclosure and verify it before approval. Keep private GitHub vulnerability reporting as an alternative where available.
 - [x] Twister32 logging, retention, access, rotation/deletion, backups and legal-basis technical review accepted by the operator on 31 December 2026, within the documented scope. Effective deletion and residual diagnostics are recurring controls; third-party recipient/transfer assessment remains a separate blocker.
 - [ ] Confirm actual egress, recipient roles and international transfers; review the privacy
   terms of all active nodes/providers. No blanket assertion of anonymous requests.
@@ -227,10 +227,9 @@ and populates the factual log inventory and configured retention fields. These
 are observed settings, not a guarantee of effective deletion or comprehensive
 anonymization. The `twister32-log-inventory-and-retention` blocker remains open
 until residual categories (including application data) and effective retention
-are checked. The scheduled USB system backup succeeded on 29 December. The publisher explicitly confirmed on 29 December 2026 the public identity Olivier LAVERRE, receiving and replying via the designated contact, exclusive hosting of Twister32 RPC/WebSocket/PoW/Web Push on Debian-salon in France, and sole access to Twister32 logs. Third-party recipient classification and transfer review remain open; the operator separately approved the documented legal-basis assessment.
+are checked. The scheduled USB system backup succeeded on 29 December. The publisher explicitly confirmed on 29 December 2026 the previously designated identity, receiving and replying via the designated contact, exclusive hosting of Twister32 RPC/WebSocket/PoW/Web Push on Debian-salon in France, and sole access to Twister32 logs. Third-party recipient classification and transfer review remain open; the operator separately approved the documented legal-basis assessment.
 
-The publisher's confirmed name is displayed with the localized publisher label.
-The publisher identity/contact blocker is resolved. Approval requires confirmation of remaining processing facts, review of the final wording in all
+The publisher's name was previously displayed with the localized publisher label. The historical identity/contact verification is superseded by the 1 January 2027 disclosure decision below; this blocker is reopened. Approval requires confirmation of remaining processing facts, review of the final wording in all
 14 languages, and resolution of the outstanding license, trademark and
 regulatory review items. The draft banner and release gate remain in force;
 a successful merge does not by itself approve these notices.
@@ -1140,3 +1139,9 @@ outstanding. Do not publish from this draft.
 Run [53152447782](https://github.com/twister65/Nault/actions/runs/53152447782) succeeded on both architectures at PR head `695efbd46ac12a9dc50f58190bd1df9a5cb1e940`; actual image revision is PR merge commit `812e6af70acd5d53714335ceb70695472f32b10d`. All applicable workflows succeeded (Angular 21 skipped). Publication and image export were skipped. Retrieved runtime artifacts 18407157035 (amd64), 18406069158 (arm64) and source artifact 18406848271; all three ZIP SHA-256 digests match GitHub metadata. Independently verified 15 + 15 + 297 SHA-256 manifest entries, 136 source SHA-512 entries and 147 packaging-file SHA-256 and Git blob SHA-1 identities against the included report. All 13 aports candidates report inputs verified with no gaps. Both runtime inventories contain 21 APK packages, no missing declared licenses, and identical package records ignoring architecture. All other runtime evidence files, including nginx COPYRIGHT and renderer notices, match byte-for-byte except the architecture-specific APK database, package report, image metadata and checksum manifest.
 
 This closes the fresh slim CI and archive integrity checks only. The nginx.org package is outside the aports collection; exact nginx source/packaging, upstream notice completeness, corresponding-source sufficiency, durable public distribution, final security/SBOM/provenance and separate backend review remain open. No source recipe was executed. CI artifacts expire 15 January 2027. Keep draft and release gate unchanged; no publication or deployment.
+
+### Publisher disclosure — maintainer request, 1 January 2027
+
+Remove the personal name and email from the draft application notice metadata and the independent-developer-in-France attribution from all 14 localized introductions. The existing conditional display omits the corresponding rows when the fields are empty. Do not retain the former personal identity/contact in this distributed review. Historical mailbox verification does not establish a replacement public contact.
+
+Reopen `publisher-identity-and-contact-disclosure` in the draft release gate, in addition to the five existing pending items. GDPR Articles 13 and 14 require identification and contact details of the controller where applicable; see [CNIL, Chapter III](https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre3). Before approving or publishing, establish an appropriate identity and contact mechanism and verify the applicable legal requirements. No change to operational hosting disclosures, security reporting policy, or release approval. Earlier statements of completed identity/contact disclosure are historical only.
