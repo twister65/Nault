@@ -181,9 +181,8 @@
                     class="account-amounts-primary-confirmed"
                     [title]="( (account && account.balanceRaw && account.balanceRaw.gt(0) ) ? ( '+' + ( account.balanceRaw.toString(10)  ) + ' raw' ) : '' )"
                   >
-                    <span class="amount-currency-symbol xno-symbol"></span>
-                    <span class="amount-integer">{{ !account ? 0 : (account.balance || 0 | rai: 'mnano,true') | amountsplit: 0 }}</span>
-                    <span class="amount-fractional">{{ !account ? 0 : (account.balance || 0 | rai: 'mnano,true') | amountsplit: 1 }}</span>
+                    <span class="amount-integer">{{ (account?.balance || 0) | rai: 'mnano,true' | amountsplit: 0 }}</span>
+                    <span class="amount-fractional">{{ (account?.balance || 0) | rai: 'mnano,true' | amountsplit: 1 }}</span><span class="amount-currency-symbol">&nbsp;Ӿ</span>
                   </div>
                   <div
                     *ngIf="account && account.pending && (account.pending > 0)"
@@ -193,9 +192,8 @@
                     <div class="text-snippet">{{ 'general.new' | transloco }}</div>
                     <div class="text-full">
                       <div class="amount-sign">+</div>
-                      <div class="amount-currency-symbol xno-symbol"></div>
                       <div class="amount-integer">{{ account.pending | rai: 'mnano,true' | amountsplit: 0 }}</div>
-                      <div class="amount-fractional">{{ account.pending | rai: 'mnano,true' | amountsplit: 1 }}</div>
+                      <div class="amount-fractional">{{ account.pending | rai: 'mnano,true' | amountsplit: 1 }}</div><span class="amount-currency-symbol">&nbsp;Ӿ</span>
                     </div>
                   </div>
                 </div>
