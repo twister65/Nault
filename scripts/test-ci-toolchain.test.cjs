@@ -35,7 +35,7 @@ test('CI and Docker pin and verify the Debian-salon toolchain', () => {
   assert.match(steps[2].run, /test "\$\(npm --version\)" = "12\.2\.3"/);
   const docker = read('Dockerfile');
   assert.match(docker, /^FROM node:24\.22\.1-bookworm@sha256:[a-f0-9]{64} AS build$/m);
-  assert.match(docker, /^FROM nginx:1\.30\.5-alpine@sha256:[a-f0-9]{64}$/m);
+  assert.match(docker, /^FROM nginx:1\.30\.5-alpine-slim@sha256:[a-f0-9]{64}$/m);
   assert.match(docker, /npm install --global --ignore-scripts --no-audit --no-fund npm@12\.2\.3/);
   assert.match(docker, /test "\$\(node --version\)" = "v24\.22\.1"/);
   assert.match(docker, /test "\$\(npm --version\)" = "12\.2\.3"/);

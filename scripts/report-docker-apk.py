@@ -44,7 +44,23 @@ def inventory(text):
             "missingDeclaredLicense": [p["name"] for p in packages if p["declaredLicense"] is None]}
 
 
+def validate_runtime(report):
+    names = {p["name"] for p in report["packages"]}
+    if (not {"nginx", "musl"} <= names or {"nodejs", "npm"} & names
+            or any(name.startswith("nginx-module-") for name in names)):
+        raise ValueError("Unexpected slim runtime package inventory")
+
+
 class InventoryTests(unittest.TestCase):
+    def test_slim_runtime_rejects_optional_nginx_modules_and_build_tools(self):
+        def fixture(*names):
+            return {"packages": [{"name": n} for n in names]}
+        validate_runtime(fixture("nginx", "musl"))
+        for name in ("nginx-module-acme", "nginx-module-njs", "npm", "nodejs"):
+            with self.assertRaises(ValueError):
+                validate_runtime(fixture("nginx", "musl", name))
+
+
     def test_multiple_records_and_file_entries(self):
         actual = inventory("P:nginx\nV:1.30.5-r1\nA:x86_64\nL:BSD-2-Clause\no:nginx\nc:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nU:https://nginx.org/\nF:etc\nR:nginx.conf\nF:usr\nR:nginx\n\nP:musl\nV:1\nA:x86_64\n")
         self.assertEqual([p["name"] for p in actual["packages"]], ["musl", "nginx"])
@@ -67,9 +83,7 @@ if __name__ == "__main__":
         unittest.main(argv=[sys.argv[0]])
     elif len(sys.argv) == 3:
         report = inventory(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
-        names = {p["name"] for p in report["packages"]}
-        if not {"nginx", "musl"} <= names or {"nodejs", "npm"} & names:
-            raise SystemExit("Unexpected runtime package inventory")
+        validate_runtime(report)
         pathlib.Path(sys.argv[2]).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(f"Inventoried {len(report['packages'])} APK packages; "
               f"{len(report['missingDeclaredLicense'])} without declared license")

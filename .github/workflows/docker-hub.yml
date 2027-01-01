@@ -114,9 +114,7 @@ jobs:
           # alone does not demonstrate that a copyright/notice text is included.
           mkdir docker-runtime-review/base-license-files
           docker cp "$container:/usr/share/licenses/." docker-runtime-review/base-license-files/
-          for package in nginx nginx-module-acme nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt; do
-            test -s "docker-runtime-review/base-license-files/$package/COPYRIGHT"
-          done
+          test -s docker-runtime-review/base-license-files/nginx/COPYRIGHT
           docker cp "$container:/usr/share/nginx/html/3rdpartylicenses.txt" docker-runtime-review/renderer-licenses.txt
           docker cp "$container:/usr/share/nginx/html/assets/legal/LICENSE" docker-runtime-review/LICENSE
           docker cp "$container:/usr/share/nginx/html/assets/legal/third-party" docker-runtime-review/third-party
@@ -131,10 +129,12 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-      # The current pinned amd64 and arm64 APK origin/version/commit lists agree.
+      # Compare both architecture inventories before reusing this source material.
       # Source evidence is collected once per validation run, not installed into the image.
-      - name: Collect exact Alpine source inputs for license review
+      - name: Collect all exact Alpine source inputs and packaging files for license review
         if: matrix.arch == 'amd64' && env.PUBLISH_REQUESTED != 'true'
+        env:
+          APORTS_API_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail

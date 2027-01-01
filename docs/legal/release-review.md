@@ -1069,3 +1069,68 @@ unpinned URLs or a generic promise to provide sources. Verify actual public
 access and hashes as part of the future release procedure. No publication,
 licensing clearance or change to the draft release gate is made here.
 The separate Web Push backend image still requires its own inventory/review.
+
+### Verified full-image archives and migration to official Alpine Slim — 1 January 2027
+
+Docker run [53151021744](https://github.com/twister65/Nault/actions/runs/53151021744)
+succeeded. Retrieved artifacts 18406301600 (amd64 runtime), 18406012183
+(arm64 runtime) and 18406481205 (amd64 source). Their published ZIP SHA-256
+digests matched; all 20 + 20 runtime and 183 source checksum entries passed.
+The 167 source inputs independently matched the SHA-512 entries of the 15
+exact recipes and the actual installed package identities on both platforms.
+The source archive was 135826892 bytes; the corresponding-source review
+remains open, including package installation and trigger scripts outside the
+checksum lists. The six actual nginx COPYRIGHT files matched byte-for-byte
+across architectures. nginx-module-acme 1.30.5.0.4.1-r1 declared BSD-like
+in APK metadata, but its packaged COPYRIGHT and the exact upstream
+[v0.4.1 Cargo.toml](https://github.com/nginx/nginx-acme/blob/v0.4.1/Cargo.toml)
+identify Apache-2.0. Do not equate APK declarations with exhaustive
+license or statically linked dependency evidence.
+
+The maintainer approved switching to the official nginx:1.30.5-alpine-slim
+variant because the existing Nault nginx.conf does not load or use the
+optional ACME, GeoIP, image-filter, njs or XSLT modules. No nginx
+configuration or application source changes are necessary for the candidate.
+The Node build-stage reference and installed npm toolchain remain unchanged.
+
+On 1 January 2027 independently retrieved the Docker Hub tag metadata and
+canonical OCI registry manifest bytes and SHA-256 verified the index,
+both platform manifests, configuration and all seven compressed layer
+blobs per platform (not merely the tag string).
+
+- Index: sha256:32463212baf0e7d91aded2e9b843a4f2b9e017804b8c9d5bae7b51dcef64389c
+- linux/amd64: sha256:1dcab0ce2a09f2f162804e5d06198736fd064d757e024d64f11d6bd57ee753f0
+- linux/arm64: sha256:dc9c92072e79cb8afd2659380b6bdf16ad718c0710b3c9a6b1b57e0ab25836dd
+
+The verified base layers each contain Alpine 3.24.2, nginx 1.30.5-r1
+and 21 APK packages (14 origins; 13 aports plus nginx.org), all with
+declared license fields. The two metadata sets agree ignoring architecture.
+The Nginx COPYRIGHT file matches the previous full variant exactly
+(SHA-256 4f72e2bccf0bcd839dd447ab6f359336f428caa1987a9afec2bc9ade5711658a).
+The five optional nginx modules are absent, reducing the base APK inventory
+by 50 packages (70.4%). All 21 retained package records match the full
+variant, with no added or changed package identities. Compressed base layer sizes are 5736488 and 6093227
+bytes for amd64/arm64 respectively, not complete Nault image sizes.
+The new digest supersedes the earlier full Alpine reference; those earlier
+results remain historical evidence only. No current security certification
+is implied.
+
+The new workflow checks actual slim runtime contents, fails if optional
+nginx-module packages or Node/npm are present, extracts the retained nginx
+notice, and collects all 13 aports origins including permissive packages.
+The source collector now retrieves the exact tracked recipe directory from
+the contents API, verifies Git blob identities and records SHA-256,
+including install/trigger files not listed among source checksums. No
+recipes or downloaded scripts are executed. The Alpine base metapackage
+generates its package from APKBUILD without a separate source list; no
+generic checksum bypass was added. The exact 13 recipes and directory
+listings were retrieved and parsed locally: 136 SHA-512 source entries and
+147 tracked packaging files (overlapping, not additive); the fresh CI is
+needed to retrieve/verify every file for the new candidate. The official
+nginx.org package is listed separately for review.
+
+All local fixture and toolchain tests passed (5 source, 3 APK, 3 CI
+toolchain tests). Final Nault image and integration smoke tests on both
+architectures, the source/notice and durable distribution review,
+security/SBOM/provenance, backend review and approval gates are still
+outstanding. Do not publish from this draft.

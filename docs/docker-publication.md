@@ -42,8 +42,9 @@ The tested image archives do not include BuildKit SBOM or provenance attestation
 The Nault renderer remains MIT-licensed; that does not remove obligations
 for the nginx/Alpine components in the distributed container. The validation
 workflow retains exact APK identities and original image license files for
-both platforms, plus an amd64 source-input review artifact for GPL/LGPL,
-MPL and custom-licensed origins. Inspect and compare both architecture
+both platforms, plus an amd64 source-input review artifact for all Alpine origins,
+including permissive packages and tracked packaging files. The separate
+nginx.org package is reviewed using its original package notice. Inspect and compare both architecture
 inventories before relying on one source bundle. A successful CI job does
 not certify that all license notices or corresponding sources are complete.
 
