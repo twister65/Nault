@@ -692,3 +692,64 @@ Next: inspect these reports and final archives; verify native binary provenance,
 remaining versioned notices and licenses of other assets; audit the Docker base
 image and final macOS package. Publication remains blocked; no legal-review
 pending item is cleared by this partial evidence.
+
+### Versioned LedgerJS and Transloco notices — 1 January 2027
+
+Reviewed the four downloadable inventories of the successful
+[Electron run 53116668035](https://github.com/twister65/Nault/actions/runs/53116668035)
+(commit `29e2d6a`). Linux/Windows staging ASARs each contained 325 npm manifests,
+none unreadable. Sixty-four locations on each platform differed from the
+installed SBOM paths, but every manifest had at least one exact name/version
+candidate in the installed SBOM. This is consistent with dependency relocation,
+not proof of identical files. After name/version correlation, twelve distinct
+packaged libraries still had missing notice evidence. The report now records
+identity candidates and propagates unresolved notice reasons from them, keeping
+exact-path mismatches separate from notice gaps; it does not assert byte-level
+identity. Electron and Chromium notices were present and nonempty. The native
+module lists contained 30/27 installed ASAR or unpacked files (Linux/Windows),
+including cross-platform libusb prebuilds and older Darwin node-hid files.
+
+Nine of the twelve packaged libraries now have versioned supplemental license
+evidence in the distributed NPM-SUPPLEMENTAL-NOTICES.txt:
+
+- LedgerJS: devices 7.0.2, errors 6.11.0, and all six transports at 6.27.5.
+  Each individual upstream `@ledgerhq/<package>@<version>` tag was queried
+  for its package manifest and the common `libs/ledgerjs/LICENSE`. The
+  manifest name, version and Apache-2.0 declaration matched; all eight
+  license files share Git blob `8f71f43fee3f78649d238238cbde51e6d7055c82`.
+  Preserve that exact upstream text once, linked from each versioned entry.
+  No separate NOTICE or package-specific LICENSE was retrieved at the checked
+  package, ledgerjs or (for NOTICE) repository root paths; this is a search
+  result, not a guarantee of upstream absence. The Git blob is verified by
+  a regression test. The installed gitHead could not be resolved in the
+  ledger-live repository; the individual tags establish the license/version
+  evidence instead. The unrelated old ledgerjs repository at that ref reports
+  6.0.0-alpha.5 manifests, so was not used as the release source.
+- Transloco utils 8.4.0: verified published-version manifest and root MIT
+  license at [release commit 029ea692](https://github.com/jsverse/transloco/commit/029ea69286bde20de624a8c55949c87352bc2fb6).
+  The license blob is `8408e3fcf5801e2c96338cef9ee2f8c679760690`.
+  A second release commit b2b52b3 has the identical license and manifest blobs.
+  The original copyright is retained.
+
+Three packaged libraries remain unresolved:
+
+| Package | Evidence | Missing |
+| --- | --- | --- |
+| @jsverse/utils 1.0.0-beta.5 | Installed manifest declares MIT and names Shahar Kazaz as author; the declared jsverse/utils source repository did not return a readable manifest/license. | Exact upstream copyright/license notice. |
+| encode-utf8 1.0.3 | [Release commit b8e591da](https://github.com/LinusU/encode-utf8/commit/b8e591da66e5942caa59cf7b1922d91b95ed49ea), package manifest declares MIT; installed and upstream README do not contain a full license notice. | Original copyright and full license notice; LICENSE, license and LICENSE.md were not retrieved at the release ref. |
+| lazy-val 1.0.5 | Installed and available upstream package manifest declares MIT and names Vladimir Krivosheev as author; readme contains no license notice. | Original copyright and full license notice; versioned source license not established. |
+
+Do not invent copyright dates/owners or treat the generic MIT text and authors
+listed in package manifests as proof of the original notice. Obtain maintainer
+confirmation or evaluate a separately tested replacement if no published
+notice can be established. No maintainer contact was initiated and no dependency
+was changed in this review.
+
+Local generation with the exact branch lockfile, available Linux installation
+and prior Angular CI notice file reports 1,031 installed, 48 unresolved (three
+non-dev paths), 144 absent, 24 supplemented paths, and 14 native notices.
+Eleven desktop legal tests and translation validation passed. The new CI
+artifacts will confirm that the three remaining notice gaps appear in the
+packaged report on both platforms. This does not resolve native linked-library
+provenance, remaining assets, final installers, Docker image or other legal
+review items. Draft and publication gate remain unchanged.

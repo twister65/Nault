@@ -222,27 +222,60 @@ test('packaged inventory distinguishes ASAR files from installed-only entries an
   write('source/node_modules/example/package.json', {name:'example', version:'1.0.0'});
   write('source/node_modules/example/LICENSE', 'example notice');
   write('source/node_modules/example/build/example.node', 'native fixture');
+  write('source/node_modules/relocated/package.json', {name:'relocated', version:'1.0.0'});
   write('source/node_modules/unknown/package.json', {name:'unknown', version:'1.0.0'});
   write('source/node_modules/example/test/package.json', {name:'not-a-dependency'});
   write('resources/legal/SBOM.cdx.json', {components:[
     {'bom-ref':'node_modules/example',name:'example',version:'1.0.0'},
-    {'bom-ref':'node_modules/build-tool',name:'build-tool',version:'1.0.0'}
+    {'bom-ref':'node_modules/build-tool',name:'build-tool',version:'1.0.0'},
+    {'bom-ref':'node_modules/parent/node_modules/relocated',name:'relocated',version:'1.0.0'},
+    {'bom-ref':'node_modules/other/node_modules/relocated',name:'relocated',version:'1.0.0'},
+    {'bom-ref':'node_modules/relocated',name:'relocated',version:'2.0.0'}
   ]});
   write('resources/legal/license-review.json', {unresolved:[
-    {location:'node_modules/example',reason:'notice review'}
+    {location:'node_modules/example',reason:'notice review'},
+    {location:'node_modules/parent/node_modules/relocated',reason:'candidate notice review'},
+    {location:'node_modules/relocated',reason:'different version — must not inherit'}
   ]});
   write('LICENSE.electron.txt', 'Electron fixture');
   await asar.createPackageWithOptions(path.join(root, 'source'), path.join(root, 'resources/app.asar'), {unpack:'*.node'});
   const report = inspectPackagedLegal(path.join(root, 'resources'));
-  assert.equal(report.packages.length, 2);
+  assert.equal(report.packages.length, 3);
   assert.equal(report.packages[0].matchesInstalled, true);
   assert.deepEqual(report.packages[0].rootNoticeFiles, ['node_modules/example/LICENSE']);
   assert.deepEqual(report.packages[0].reviewReasons, ['notice review']);
-  assert.deepEqual(report.unresolvedPackagedLocations, ['node_modules/example', 'node_modules/unknown']);
-  assert.deepEqual(report.installedLocationsWithoutPackagedManifest, ['node_modules/build-tool']);
+  const relocated = report.packages.find(p => p.name === 'relocated');
+  assert.equal(relocated.matchesInstalled, false);
+  assert.deepEqual(relocated.installedCandidates, [
+    'node_modules/parent/node_modules/relocated', 'node_modules/other/node_modules/relocated'
+  ]);
+  assert.deepEqual(relocated.reviewReasons, ['candidate notice review']);
+  assert.deepEqual(report.unresolvedPackagedLocations, ['node_modules/example', 'node_modules/relocated', 'node_modules/unknown']);
+  assert.deepEqual(report.relocatedCandidateLocations, ['node_modules/relocated']);
+  assert.deepEqual(report.locationsWithoutInstalledIdentity, ['node_modules/unknown']);
+  assert.deepEqual(report.unresolvedNoticeLocations, ['node_modules/example', 'node_modules/relocated']);
+  assert.deepEqual(report.installedLocationsWithoutPackagedManifest, [
+    'node_modules/build-tool', 'node_modules/parent/node_modules/relocated', 'node_modules/other/node_modules/relocated'
+  ]);
   assert.equal(report.nativeModules.length, 1);
   assert.equal(report.nativeModules[0].storage, 'app.asar.unpacked');
   assert.match(report.nativeModules[0].sha256, /^[a-f0-9]{64}$/);
   assert.equal(report.runtimeNotices[0].present, true);
   assert.equal(report.runtimeNotices[1].present, false);
+});
+
+test('LedgerJS supplemental notice contains the exact common upstream license blob', () => {
+  const { createHash } = require('node:crypto');
+  const text = fs.readFileSync(path.join(__dirname, '../src/assets/legal/third-party/NPM-SUPPLEMENTAL-NOTICES.txt'), 'utf8').replace(/\r\n/g, '\n');
+  const marker = '--- LedgerJS common upstream license text ---\n\n';
+  const sections = text.split(marker);
+  assert.equal(sections.length, 2);
+  const bytes = Buffer.from(sections[1], 'utf8');
+  assert.equal(createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex'),
+    '8f71f43fee3f78649d238238cbde51e6d7055c82');
+  for (const name of ['devices@7.0.2', 'errors@6.11.0', 'hw-transport@6.27.5',
+    'hw-transport-node-hid@6.27.5', 'hw-transport-node-hid-noevents@6.27.5',
+    'hw-transport-web-ble@6.27.5', 'hw-transport-webhid@6.27.5', 'hw-transport-webusb@6.27.5']) {
+    assert.ok(sections[0].includes('=== @ledgerhq/' + name + ' ===\nDeclared license: Apache-2.0'));
+  }
 });
