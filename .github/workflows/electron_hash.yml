@@ -88,6 +88,22 @@ jobs:
         run: xvfb-run -a node scripts/test-desktop-camera.cjs
       - name: Package without publishing
         run: npm run desktop:local
+      - name: Inspect packaged Electron license inventory
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux) resources=desktop-app/build/linux-unpacked/resources ;;
+            Windows) resources=desktop-app/build/win-unpacked/resources ;;
+            *) exit 1 ;;
+          esac
+          node scripts/inspect-packaged-legal.cjs "$resources" dist/legal/packaged-license-review.json
+      - name: Preserve packaged Electron license inventory
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-packaged-legal-inventory-${{ matrix.os }}
+          if-no-files-found: error
+          retention-days: 14
+          path: dist/legal/packaged-license-review.json
       - name: Verify packaged Windows local-capable PoW assets
         if: runner.os == 'Windows'
         env:

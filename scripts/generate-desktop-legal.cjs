@@ -14,11 +14,20 @@ function generateDesktopLegal(projectRoot = root, dist = path.join(projectRoot, 
   const output = path.join(dist, 'legal');
   const components = [];
   const unresolved = [];
+  const supplemental = [];
+  const nestedNativeNotices = [];
+  const supplementalPath = 'src/assets/legal/third-party/NPM-SUPPLEMENTAL-NOTICES.txt';
+  const supplementalText = fs.readFileSync(path.join(projectRoot, supplementalPath), 'utf8');
+  // Only an exact name, version and declared license match can resolve the
+  // package-root gap. The checked-in text includes its versioned provenance.
+  const supplementalKeys = new Set([...supplementalText.matchAll(
+    /^=== ([^\r\n]+) ===\r?\nDeclared license: ([^\r\n]+)\r?\nSource: [^\r\n]+\r?\n\r?\n(?=\S)/gm
+  )].map(match => JSON.stringify([match[1], match[2]])));
   const absent = [];
   const notices = [
     'Nault third-party notices — installed dependency inventory',
     'This is not a binary-derived SBOM or a complete license clearance.',
-    'Package-root notices are preserved below; review native and vendored assets separately.',
+    'Package-root, reviewed supplemental and selected nested native notices are preserved below.',
     'See docs/legal/release-review.md for review scope and remaining manual checks.',
   ];
   for (const [location, entry] of Object.entries(lock.packages || {}).sort(([a],[b]) => a.localeCompare(b, 'en'))) {
@@ -54,6 +63,27 @@ function generateDesktopLegal(projectRoot = root, dist = path.join(projectRoot, 
       .filter(f => f.isFile() && noticeFile.test(f.name))
       .map(f => f.name).sort();
     const texts = [];
+    // Native npm packages contain independent vendored libraries. Preserve
+    // their explicit license paths, not arbitrary nested node_modules files.
+    const nativeFiles = name === 'node-hid' ? [
+      'hidapi/LICENSE.txt', 'hidapi/LICENSE-bsd.txt', 'hidapi/LICENSE-orig.txt', 'hidapi/LICENSE-gpl3.txt'
+    ] : name === 'usb' ? ['libusb/COPYING'] : [];
+    for (const file of nativeFiles) {
+      const candidate = path.join(realDir, file);
+      if (!fs.existsSync(candidate) || !fs.statSync(candidate).isFile() ||
+          !isInside(realDir, fs.realpathSync(candidate))) {
+        unresolved.push({ location, reason: 'Nested native notice missing: ' + file });
+        continue;
+      }
+      const buffer = fs.readFileSync(candidate);
+      const content = buffer.toString('utf8');
+      if (!buffer.length || buffer.length > 4 * 1024 * 1024 || buffer.includes(0) || content.includes('\uFFFD')) {
+        unresolved.push({ location, reason: 'Unreadable nested native notice: ' + file });
+        continue;
+      }
+      nestedNativeNotices.push({ location, file });
+      notices.push('\n=== Native library notice: ' + name + '@' + version + ' (' + location + '/' + file + ') ===', content);
+    }
     for (const file of files) {
       const buffer = fs.readFileSync(path.join(realDir, file));
       // Never silently substitute a binary or enormous file for a text notice.
@@ -70,9 +100,13 @@ function generateDesktopLegal(projectRoot = root, dist = path.join(projectRoot, 
     }
     // Preserve all installed notices, including build tools that may contribute
     // renderer code. Missing notices are evidence to review, not inferred licenses.
-    if (!license || !texts.length) unresolved.push({
-      location, reason: !license ? 'No declared license' : 'No package-root notice found'
-    });
+    if (!license || !texts.length) {
+      if (license && supplementalKeys.has(JSON.stringify([name + '@' + version, license]))) {
+        supplemental.push({ location, name, version, license, source: supplementalPath });
+      } else {
+        unresolved.push({ location, reason: !license ? 'No declared license' : 'No package-root notice found' });
+      }
+    }
     if (texts.length) notices.push('\n=== ' + name + '@' + version + ' (' + location + ') ===',
       ...texts);
   }
@@ -91,6 +125,7 @@ function generateDesktopLegal(projectRoot = root, dist = path.join(projectRoot, 
     'src/assets/legal/third-party/Apache-2.0.txt',
     'src/assets/legal/third-party/CC0-1.0.txt',
     'src/assets/legal/third-party/NANO-MERCHANT-BADGES.sha256',
+    supplementalPath,
   ]) {
     notices.push('\n=== Vendored asset notice: ' + asset + ' ===', fs.readFileSync(path.join(projectRoot, asset), 'utf8'));
   }
@@ -108,11 +143,11 @@ function generateDesktopLegal(projectRoot = root, dist = path.join(projectRoot, 
   }, null, 2) + '\n');
   fs.writeFileSync(path.join(output, 'license-review.json'), JSON.stringify({
     scope: 'Installed lockfile entries, including development dependencies; not binary-derived',
-    unresolved, absent
+    unresolved, absent, supplemental, nestedNativeNotices
   }, null, 2) + '\n');
   console.log('Desktop legal inventory: ' + components.length + ' installed entries, ' +
     unresolved.length + ' review items, ' + absent.length + ' absent dependencies');
-  return { components, unresolved, absent };
+  return { components, unresolved, absent, supplemental, nestedNativeNotices };
 }
 if (require.main === module) generateDesktopLegal();
 module.exports = { generateDesktopLegal };

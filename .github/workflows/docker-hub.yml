@@ -110,7 +110,7 @@ jobs:
           # Verify the actual runtime image serves the original and vendored license files.
           curl --fail --silent --show-error http://127.0.0.1:8080/assets/legal/LICENSE --output /tmp/nault-license
           cmp LICENSE /tmp/nault-license
-          for file in VENDORED-NOTICES.txt UIkit-3.9.4-LICENSE.txt Montserrat-7.200-OFL.txt Apache-2.0.txt CC0-1.0.txt NANO-MERCHANT-BADGES.sha256; do
+          for file in VENDORED-NOTICES.txt UIkit-3.9.4-LICENSE.txt Montserrat-7.200-OFL.txt Apache-2.0.txt CC0-1.0.txt NANO-MERCHANT-BADGES.sha256 NPM-SUPPLEMENTAL-NOTICES.txt; do
             curl --fail --silent --show-error "http://127.0.0.1:8080/assets/legal/third-party/$file" --output /tmp/nault-license
             cmp "src/assets/legal/third-party/$file" /tmp/nault-license
           done

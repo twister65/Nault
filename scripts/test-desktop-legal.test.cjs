@@ -21,6 +21,9 @@ test('collects installed package notices, preserves the root license and reports
     'node_modules/example': { version: '1.0.0' },
     'node_modules/tool': { version: '2.0.0', dev: true },
     'node_modules/optional': { version: '3.0.0', optional: true },
+    'node_modules/reviewed': { version: '1.0.0' },
+    'node_modules/other/node_modules/reviewed': { version: '2.0.0' },
+    'node_modules/usb': { version: '2.0.3' },
   } });
   write('LICENSE', 'original MIT copyright');
   write('src/assets/legal/notices.json', { status: 'draft' });
@@ -33,25 +36,38 @@ test('collects installed package notices, preserves the root license and reports
   write('src/assets/legal/third-party/Apache-2.0.txt', 'Apache font license');
   write('src/assets/legal/third-party/CC0-1.0.txt', 'CC0 badge license');
   write('src/assets/legal/third-party/NANO-MERCHANT-BADGES.sha256', 'badge hashes');
+  write('src/assets/legal/third-party/NPM-SUPPLEMENTAL-NOTICES.txt',
+    '=== reviewed@1.0.0 ===\nDeclared license: MIT\nSource: test source\n\nExact copyright and permission notice\n');
   write('dist/3rdpartylicenses.txt', 'Angular license');
+  write('node_modules/reviewed/package.json', {name:'reviewed', version:'1.0.0', license:'MIT'});
+  write('node_modules/other/node_modules/reviewed/package.json', {name:'reviewed', version:'2.0.0', license:'MIT'});
+  write('node_modules/usb/package.json', {name:'usb', version:'2.0.3', license:'MIT'});
+  write('node_modules/usb/LICENSE', 'USB root notice');
+  write('node_modules/usb/libusb/COPYING', 'libusb independent license');
   write('node_modules/example/package.json', {name:'example', version:'1.0.0', license:'MIT'});
   write('node_modules/example/LICENSE-MIT', 'preserve exact license');
   write('node_modules/example/NOTICE', 'preserve attribution');
   write('node_modules/tool/package.json', {name:'tool', version:'2.0.0'});
   const result = generateDesktopLegal(root);
-  assert.equal(result.components.length, 2);
+  assert.equal(result.components.length, 5);
   assert.deepEqual(result.absent, ['node_modules/optional']);
   assert.ok(result.unresolved.some(x => x.location === 'node_modules/tool'));
+  assert.deepEqual(result.supplemental.map(x => x.location), ['node_modules/reviewed']);
+  assert.ok(result.unresolved.some(x => x.location === 'node_modules/other/node_modules/reviewed'));
+  assert.ok(!result.unresolved.some(x => x.location === 'node_modules/reviewed'));
+  assert.deepEqual(result.nestedNativeNotices, [{location:'node_modules/usb', file:'libusb/COPYING'}]);
   const read = file => fs.readFileSync(path.join(root, 'dist/legal', file), 'utf8');
   assert.equal(read('LICENSE'), 'original MIT copyright');
   const notice = read('THIRD-PARTY-NOTICES.txt');
-  for (const phrase of ['preserve exact license','preserve attribution','Angular license','DOMPurify notice','Directory notice','Vendored attribution','UIkit MIT','Montserrat OFL','Apache font license','CC0 badge license','badge hashes']) {
+  for (const phrase of ['preserve exact license','preserve attribution','Angular license','DOMPurify notice','Directory notice','Vendored attribution','UIkit MIT','Montserrat OFL','Apache font license','CC0 badge license','badge hashes','Exact copyright and permission notice','libusb independent license']) {
     assert.ok(notice.includes(phrase));
   }
   const sbom = JSON.parse(read('SBOM.cdx.json'));
   assert.equal(sbom.bomFormat, 'CycloneDX');
-  assert.equal(sbom.components.length, 2);
+  assert.equal(sbom.components.length, 5);
   assert.ok(sbom.components.find(x => x.name === 'tool').properties.some(x => x.value === 'true'));
+  fs.rmSync(path.join(root, 'node_modules/usb/libusb/COPYING'));
+  assert.ok(generateDesktopLegal(root).unresolved.some(x => x.reason === 'Nested native notice missing: libusb/COPYING'));
   // An installed mismatch must not silently produce a misleading SBOM.
   write('node_modules/example/package.json', {name:'example', version:'9.0.0', license:'MIT'});
   assert.throws(() => generateDesktopLegal(root), /Installed version differs from lock/);
@@ -188,7 +204,45 @@ test('all production renderers include root and vendored legal assets', () => {
     assert.ok(assets.some(a => a && a.glob === 'LICENSE' && a.input === '.' && a.output === 'assets/legal'));
     assert.ok(assets.some(a => a === 'src/assets' || (a.input === 'src/assets' && a.output === 'assets')));
   }
-  for (const file of ['VENDORED-NOTICES.txt', 'UIkit-3.9.4-LICENSE.txt', 'Montserrat-7.200-OFL.txt', 'Apache-2.0.txt', 'CC0-1.0.txt', 'NANO-MERCHANT-BADGES.sha256']) {
+  for (const file of ['VENDORED-NOTICES.txt', 'UIkit-3.9.4-LICENSE.txt', 'Montserrat-7.200-OFL.txt', 'Apache-2.0.txt', 'CC0-1.0.txt', 'NANO-MERCHANT-BADGES.sha256', 'NPM-SUPPLEMENTAL-NOTICES.txt']) {
     assert.ok(fs.readFileSync(path.join(__dirname, '../src/assets/legal/third-party', file), 'utf8').trim());
   }
+});
+
+test('packaged inventory distinguishes ASAR files from installed-only entries and preserves review gaps', async t => {
+  const asar = require('@electron/asar');
+  const { inspectPackagedLegal } = require('./inspect-packaged-legal.cjs');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nault-packaged-legal-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const write = (location, content) => {
+    const file = path.join(root, location);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content));
+  };
+  write('source/node_modules/example/package.json', {name:'example', version:'1.0.0'});
+  write('source/node_modules/example/LICENSE', 'example notice');
+  write('source/node_modules/example/build/example.node', 'native fixture');
+  write('source/node_modules/unknown/package.json', {name:'unknown', version:'1.0.0'});
+  write('source/node_modules/example/test/package.json', {name:'not-a-dependency'});
+  write('resources/legal/SBOM.cdx.json', {components:[
+    {'bom-ref':'node_modules/example',name:'example',version:'1.0.0'},
+    {'bom-ref':'node_modules/build-tool',name:'build-tool',version:'1.0.0'}
+  ]});
+  write('resources/legal/license-review.json', {unresolved:[
+    {location:'node_modules/example',reason:'notice review'}
+  ]});
+  write('LICENSE.electron.txt', 'Electron fixture');
+  await asar.createPackageWithOptions(path.join(root, 'source'), path.join(root, 'resources/app.asar'), {unpack:'*.node'});
+  const report = inspectPackagedLegal(path.join(root, 'resources'));
+  assert.equal(report.packages.length, 2);
+  assert.equal(report.packages[0].matchesInstalled, true);
+  assert.deepEqual(report.packages[0].rootNoticeFiles, ['node_modules/example/LICENSE']);
+  assert.deepEqual(report.packages[0].reviewReasons, ['notice review']);
+  assert.deepEqual(report.unresolvedPackagedLocations, ['node_modules/example', 'node_modules/unknown']);
+  assert.deepEqual(report.installedLocationsWithoutPackagedManifest, ['node_modules/build-tool']);
+  assert.equal(report.nativeModules.length, 1);
+  assert.equal(report.nativeModules[0].storage, 'app.asar.unpacked');
+  assert.match(report.nativeModules[0].sha256, /^[a-f0-9]{64}$/);
+  assert.equal(report.runtimeNotices[0].present, true);
+  assert.equal(report.runtimeNotices[1].present, false);
 });

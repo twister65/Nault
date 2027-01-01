@@ -633,3 +633,62 @@ Maintainer-reported Ubuntu-11400 Chromium tests: targeted Vitest 4 files / 144 t
 A local HAR captured 113 entries. At 04:46:20 CET, Twister32 RPC requests failed from localhost (CORS) and Nano.to succeeded. At 04:53:30, after blocking Nano.to, wallet balance reads succeeded on Bitrequest; at 04:55:07 all three RPC paths failed; at 04:55:41, after unblocking Nano.to and blocking Bitrequest, wallet balance reads succeeded on Nano.to. In this capture Nano.to returned 19 successful RPC POSTs and two HTTP 101 WebSocket handshakes; Bitrequest returned 18 successful RPC POSTs and three HTTP 101 handshakes. This supports automatic RPC recovery and WebSocket reconnection in the observed directions, not actual delivery of WebSocket events, a real Twister32 outage or recovery to Twister32 on its authorized origin. No proactive failback, signed-block replay, production changes, or raw wallet/HAR data are claimed or retained in this review. Recipient roles, privacy/transfer assurance and actual production recovery remain separate checks.
 
 The 14 draft network-disclosure sections now include the local-versus-remote PoW wording from `docs/windows-remote-pow.md` (#207/#208), including absence of mining remuneration, no external PoW-provider transmission of work parameters during local computation, and continuing necessary Nano network exchanges. Existing remote-provider and API-key disclosures are retained. The other sections, draft status and five pending legal identifiers are unchanged. Nine legal Node tests passed in an isolated fixture using the existing checkout's assets and 14 locale files; the release guard rejected the draft as expected. Translation/legal review, fresh CI and notarization of the final macOS candidate remain open.
+
+### Targeted npm/native notice completion — 1 January 2027
+
+Baseline: both CI license-inventory archives from Electron run
+[53112958600](https://github.com/twister65/Nault/actions/runs/53112958600),
+commit `7ea90ad7`, contained 27 non-dev-marked package-root notice gaps (20
+distinct names). Linux had 1,031 installed entries and 72 total gaps; Windows
+had 1,025 entries and 68 total gaps. All installed components declared a license.
+The matching extracted Angular license file SHA-256 was
+`7fc66539c53e705a808bf572e23b4cb932e0e3659c8ee710339829e75aec56cd`.
+Neither nanocurrency nor hash-wasm appeared in these inventories.
+
+The new distributed `assets/legal/third-party/NPM-SUPPLEMENTAL-NOTICES.txt`
+preserves complete notices for eight exact package versions. Sources:
+
+- imurmurhash 0.1.4 and isarray 1.0.0: installed README license sections.
+- byte-base64 1.1.0: original complete MIT header in lib.js.
+- hw-app-nano 1.3.0: installed copyright/Apache header in lib/api.js.flow;
+  the companion Apache-2.0.txt is already distributed.
+- node-hid 2.1.1: original permissive notice in src/HID.cc (both installed
+  nested copies have identical source file SHA-256).
+- @zxing/ngx-scanner 22.0.1, ngx-clipboard 16.0.0 and ngx-window-token 7.0.0:
+  exact upstream tag license files; immutable Git blob digests and tag URLs are
+  recorded alongside the texts.
+
+The generator matches supplemental notices on exact package name, version and
+declared license; it records them separately from package-root notices and never
+substitutes a generic license based just on SPDX metadata. It additionally copies
+the four original HIDAPI notice/license-choice files for each node-hid installation
+and libusb/COPYING for each usb installation. The license choices are preserved,
+not interpreted as proof of the license selected for any prebuilt binary; libusb
+linkage and applicable source/relinking obligations still require review.
+
+Local generation with the exact branch lockfile and available installed Linux
+dependencies (using the previous CI Angular license file, not a fresh renderer
+build) observed 1,031 installed entries, 63 unresolved items (18 non-dev-marked),
+144 absent entries, nine supplemented lockfile paths and 14 nested native notice
+files. The 18 remaining non-dev paths represent 12 distinct names: the two
+@jsverse helpers, eight @ledgerhq package names (including repeated errors),
+encode-utf8 and lazy-val. Exact upstream revision notices were not established
+for those remaining entries; do not mark them cleared. Forty-five dev-marked
+gaps remain; check actual bundled output rather than assuming non-distribution.
+
+An independent packaged-ASAR report is now generated in Linux and Windows CI
+after packaging. It identifies packaged npm manifests, correlates them with the
+installed SBOM/review, hashes native modules inside the ASAR or its unpacked
+tree, and records the presence and hashes of Electron and Chromium notices.
+Its absence-of-manifest list does not prove a component is absent from bundled
+renderer JS. It is not a binary-derived SBOM for linked shared libraries or the
+whole OS/container, and the report covers the staging application directory,
+not independently extracted final installers. A fixture verifies the
+distinction between installed-only and packaged dependencies. For local macOS
+use the same script with the packaged .app/Contents/Resources directory and an
+output path, optionally supplying .app/Contents as the third argument.
+
+Next: inspect these reports and final archives; verify native binary provenance,
+remaining versioned notices and licenses of other assets; audit the Docker base
+image and final macOS package. Publication remains blocked; no legal-review
+pending item is cleared by this partial evidence.
