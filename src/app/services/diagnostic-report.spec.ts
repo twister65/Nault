@@ -1,8 +1,7 @@
 import { expect, vi } from 'vitest';
 import { buildDiagnosticReport, classifyEnvironment, DiagnosticBuffer,
   DIAGNOSTIC_CODES, formatDiagnosticText, installDiagnosticListeners,
-  clearDiagnostics, MAX_DIAGNOSTIC_EVENTS, DiagnosticCode, buildDiagnosticIssueUrl,
-  MAX_DIAGNOSTIC_ISSUE_URL_LENGTH, readBrowserVersion } from './diagnostic-report';
+  clearDiagnostics, MAX_DIAGNOSTIC_EVENTS, DiagnosticCode, readBrowserVersion } from './diagnostic-report';
 
 const metadata = {
   desktop: false, nault: '1.20.0', angular: '22.3.3', electron: null,
@@ -72,24 +71,12 @@ describe('Privacy-preserving diagnostic report', () => {
     clearDiagnostics();
   });
 
-  it('prefills the exact safe report on the fixed GitHub URL without truncation', () => {
+  it('preserves the full bounded local report for manual export', () => {
     const buffer = new DiagnosticBuffer();
-    buffer.record('rpc-network-failed');
-    const report = buildDiagnosticReport(metadata, buffer);
-    const value = buildDiagnosticIssueUrl(report);
-    expect(value).not.toBeNull();
-    const url = new URL(value!);
-    expect(url.origin + url.pathname).toBe('https://github.com/twister65/Nault/issues/new');
-    expect(url.searchParams.get('template')).toBe('bug_report.md');
-    expect(url.searchParams.get('title')).toBe('Nault error report');
-    expect(url.searchParams.get('body')).toContain(formatDiagnosticText(report));
-    expect(url.searchParams.get('body')).toContain('## Describe the bug');
-    expect(url.searchParams.get('body')).toContain('Do not include wallet data, secrets or screenshots');
-    expect(value!.length).toBeLessThanOrEqual(MAX_DIAGNOSTIC_ISSUE_URL_LENGTH);
     for (let i = 0; i < MAX_DIAGNOSTIC_EVENTS; i++) buffer.record('ledger-ble-reconnect-failed');
-    const longReport = buildDiagnosticReport(metadata, buffer);
-    expect(buildDiagnosticIssueUrl(longReport)).toBeNull();
-    expect(longReport.events.length).toBe(MAX_DIAGNOSTIC_EVENTS);
+    const report = buildDiagnosticReport(metadata, buffer);
+    expect(report.events.length).toBe(MAX_DIAGNOSTIC_EVENTS);
+    expect(formatDiagnosticText(report)).toContain(MAX_DIAGNOSTIC_EVENTS + '. [+');
   });
 
   it('records bounded relative seconds and only numeric observed HTTP failure status', () => {
