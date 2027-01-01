@@ -1134,3 +1134,9 @@ toolchain tests). Final Nault image and integration smoke tests on both
 architectures, the source/notice and durable distribution review,
 security/SBOM/provenance, backend review and approval gates are still
 outstanding. Do not publish from this draft.
+
+### Slim Docker candidate — verified CI archives, 1 January 2027
+
+Run [53152447782](https://github.com/twister65/Nault/actions/runs/53152447782) succeeded on both architectures at PR head `695efbd46ac12a9dc50f58190bd1df9a5cb1e940`; actual image revision is PR merge commit `812e6af70acd5d53714335ceb70695472f32b10d`. All applicable workflows succeeded (Angular 21 skipped). Publication and image export were skipped. Retrieved runtime artifacts 18407157035 (amd64), 18406069158 (arm64) and source artifact 18406848271; all three ZIP SHA-256 digests match GitHub metadata. Independently verified 15 + 15 + 297 SHA-256 manifest entries, 136 source SHA-512 entries and 147 packaging-file SHA-256 and Git blob SHA-1 identities against the included report. All 13 aports candidates report inputs verified with no gaps. Both runtime inventories contain 21 APK packages, no missing declared licenses, and identical package records ignoring architecture. All other runtime evidence files, including nginx COPYRIGHT and renderer notices, match byte-for-byte except the architecture-specific APK database, package report, image metadata and checksum manifest.
+
+This closes the fresh slim CI and archive integrity checks only. The nginx.org package is outside the aports collection; exact nginx source/packaging, upstream notice completeness, corresponding-source sufficiency, durable public distribution, final security/SBOM/provenance and separate backend review remain open. No source recipe was executed. CI artifacts expire 15 January 2027. Keep draft and release gate unchanged; no publication or deployment.
