@@ -1,13 +1,13 @@
 {
   "status": "draft",
-  "lastReviewed": "2026-12-31",
+  "lastReviewed": "2027-01-01",
   "publisher": {
-    "name": "Olivier LAVERRE",
-    "contact": "twister32@orange.fr",
-    "securityContact": "twister32@orange.fr",
+    "name": "",
+    "contact": "",
+    "securityContact": "",
     "country": "FR",
     "type": "individual",
-    "contactVerified": true
+    "contactVerified": false
   },
   "twister32": {
     "retention": "Reported configuration: Apache daily rotation with 14 archives (not a strict maximum age); journald MaxRetentionSec=180day, MaxFileSec=1day. Apache and persistent journal contents excluded from USB system backup; historical copies logically deleted after authorization. The scheduled USB system backup succeeded on 2026-12-29 and again on 2026-12-31 (Result=success, ExecMainStatus=0). The operator accepted the bounded log inventory and retention review on 2026-12-31, with recurring checks for actual deletion ages, residual diagnostic necessity, backups, purge failures and mailbox deletion. The 180-day journal deletion threshold has not yet been reached in the observed history. Application data retention is not established by these settings. Web Push schema v5 (backend PR #9) deployed and verified on Debian-salon on 2026-12-29: 180-day historical notification cutoff, startup and 60-second checks while running; 24-hour delivery TTL; active subscriptions until revocation or invalidation; minimal technically necessary deduplication markers; global release fingerprints without subscription links have no scheduled expiry. Aged deployment metadata is removed after its last outbox reference is removed. Daily SQLite copies on the USB drive are atomically replaced at the next successful backup; both production and test schema v5 backups were verified on 2026-12-29. Logical deletion is not physical SSD erasure. Contact correspondence policy approved by the operator on 2026-12-29: maximum 180 days after request closure unless a legal obligation or unresolved security incident requires longer retention. The operator confirmed responsibility for manual deletion by the deadline on 2026-12-29; effective deletion has not been verified.",
@@ -17,6 +17,7 @@
     "recipients": "Operator confirms sole access to Twister32 logs (2026-12-29); no other person or logging subcontractor has access according to the operator. On the same date, the operator confirmed that the designated contact mailbox is provided exclusively by Orange, without forwarding, and that browser-selected Web Push delivery uses standard Web Push/VAPID with no separate push-provider contract. Applicable third-party recipient roles, processing locations, effective mailbox deletion and international transfer safeguards remain under review."
   },
   "pending": [
+    "publisher-identity-and-contact-disclosure",
     "third-party-and-cross-border-data-review",
     "license-and-binary-notice-review",
     "trademark-review",
@@ -33,7 +34,7 @@
       "sections": [
         {
           "title": "Éditeur et distribution",
-          "body": "Nault by Twister est une version dérivée (fork) du projet libre Nault, sous licence MIT, maintenue par un développeur indépendant en France (Twister32). Les présentes informations légales concernent exclusivement cette version et les services exploités par son éditeur. Elles ne s’appliquent pas au projet Nault d’origine et ne constituent pas une déclaration de conformité de celui-ci. Cette version est gratuite, sans commission, abonnement ni affiliation rémunérée au bénéfice de l’éditeur. Le dépôt officiel et ses versions sont disponibles sur https://github.com/twister65/Nault ; les seuls canaux de distribution officiels sont GitHub et un dépôt d’images Docker. Nault by Twister n’est pas affilié aux fournisseurs tiers."
+          "body": "Nault by Twister est une version dérivée (fork) du projet libre Nault, sous licence MIT. Les présentes informations légales concernent exclusivement cette version et les services exploités par son éditeur. Elles ne s’appliquent pas au projet Nault d’origine et ne constituent pas une déclaration de conformité de celui-ci. Cette version est gratuite, sans commission, abonnement ni affiliation rémunérée au bénéfice de l’éditeur. Le dépôt officiel et ses versions sont disponibles sur https://github.com/twister65/Nault ; les seuls canaux de distribution officiels sont GitHub et un dépôt d’images Docker. Nault by Twister n’est pas affilié aux fournisseurs tiers."
         },
         {
           "title": "Portefeuille et conditions d’utilisation",
@@ -71,7 +72,7 @@
       "sections": [
         {
           "title": "Publisher and distribution",
-          "body": "Nault by Twister is an MIT-licensed fork of the original open-source Nault project, maintained by an independent developer in France (Twister32). These legal notices apply exclusively to this fork and the services operated by its publisher. They do not apply to the original project or make any statement about its compliance. It is free of charge, without commissions, subscriptions or paid affiliations benefiting the publisher. The official source and releases are available at https://github.com/twister65/Nault; the only official distribution channels are GitHub and a Docker image repository. Nault by Twister is not affiliated with third-party providers."
+          "body": "Nault by Twister is an MIT-licensed fork of the original open-source Nault project. These legal notices apply exclusively to this fork and the services operated by its publisher. They do not apply to the original project or make any statement about its compliance. It is free of charge, without commissions, subscriptions or paid affiliations benefiting the publisher. The official source and releases are available at https://github.com/twister65/Nault; the only official distribution channels are GitHub and a Docker image repository. Nault by Twister is not affiliated with third-party providers."
         },
         {
           "title": "Wallet and terms of use",
@@ -109,7 +110,7 @@
       "sections": [
         {
           "title": "Herausgeber und Vertrieb",
-          "body": "Nault by Twister ist eine MIT-lizenzierte Abspaltung (Fork) des ursprünglichen Open-Source-Projekts Nault, die von einem unabhängigen Entwickler in Frankreich (Twister32) gepflegt wird. Diese rechtlichen Hinweise gelten ausschließlich für diese Version und die vom Herausgeber betriebenen Dienste. Sie gelten nicht für das ursprüngliche Projekt und treffen keine Aussage über dessen Rechtskonformität. Es ist kostenlos, ohne Provisionen, Abonnements oder vergütete Partnerschaften zugunsten des Herausgebers. Offizieller Quellcode und Veröffentlichungen: https://github.com/twister65/Nault; die einzigen offiziellen Vertriebswege sind GitHub und ein Docker-Image-Repository. Nault by Twister ist nicht mit Drittanbietern verbunden."
+          "body": "Nault by Twister ist eine MIT-lizenzierte Abspaltung (Fork) des ursprünglichen Open-Source-Projekts Nault. Diese rechtlichen Hinweise gelten ausschließlich für diese Version und die vom Herausgeber betriebenen Dienste. Sie gelten nicht für das ursprüngliche Projekt und treffen keine Aussage über dessen Rechtskonformität. Es ist kostenlos, ohne Provisionen, Abonnements oder vergütete Partnerschaften zugunsten des Herausgebers. Offizieller Quellcode und Veröffentlichungen: https://github.com/twister65/Nault; die einzigen offiziellen Vertriebswege sind GitHub und ein Docker-Image-Repository. Nault by Twister ist nicht mit Drittanbietern verbunden."
         },
         {
           "title": "Wallet und Nutzungsbedingungen",
@@ -147,7 +148,7 @@
       "sections": [
         {
           "title": "Editor y distribución",
-          "body": "Nault by Twister es una versión derivada (fork) del proyecto original de código abierto Nault, con licencia MIT y mantenida por un desarrollador independiente en Francia (Twister32). Estos avisos legales se aplican exclusivamente a esta versión y a los servicios operados por su editor. No se aplican al proyecto original ni constituyen una declaración sobre su cumplimiento normativo. Es gratuito, sin comisiones, suscripciones ni afiliaciones remuneradas en beneficio del editor. Código y versiones oficiales: https://github.com/twister65/Nault; los únicos canales oficiales de distribución son GitHub y un repositorio de imágenes Docker. Nault by Twister no está afiliado a proveedores externos."
+          "body": "Nault by Twister es una versión derivada (fork) del proyecto original de código abierto Nault, con licencia MIT. Estos avisos legales se aplican exclusivamente a esta versión y a los servicios operados por su editor. No se aplican al proyecto original ni constituyen una declaración sobre su cumplimiento normativo. Es gratuito, sin comisiones, suscripciones ni afiliaciones remuneradas en beneficio del editor. Código y versiones oficiales: https://github.com/twister65/Nault; los únicos canales oficiales de distribución son GitHub y un repositorio de imágenes Docker. Nault by Twister no está afiliado a proveedores externos."
         },
         {
           "title": "Monedero y condiciones de uso",
@@ -185,7 +186,7 @@
       "sections": [
         {
           "title": "Editore e distribuzione",
-          "body": "Nault by Twister è una versione derivata (fork) del progetto open source originale Nault, con licenza MIT e mantenuta da uno sviluppatore indipendente in Francia (Twister32). Queste informazioni legali riguardano esclusivamente questa versione e i servizi gestiti dal suo editore. Non si applicano al progetto originale né costituiscono una dichiarazione sulla sua conformità normativa. È gratuito, senza commissioni, abbonamenti o affiliazioni remunerate a favore dell’editore. Sorgenti e versioni ufficiali: https://github.com/twister65/Nault; gli unici canali ufficiali di distribuzione sono GitHub e un repository di immagini Docker. Nault by Twister non è affiliato ai fornitori terzi."
+          "body": "Nault by Twister è una versione derivata (fork) del progetto open source originale Nault, con licenza MIT. Queste informazioni legali riguardano esclusivamente questa versione e i servizi gestiti dal suo editore. Non si applicano al progetto originale né costituiscono una dichiarazione sulla sua conformità normativa. È gratuito, senza commissioni, abbonamenti o affiliazioni remunerate a favore dell’editore. Sorgenti e versioni ufficiali: https://github.com/twister65/Nault; gli unici canali ufficiali di distribuzione sono GitHub e un repository di immagini Docker. Nault by Twister non è affiliato ai fornitori terzi."
         },
         {
           "title": "Portafoglio e condizioni d’uso",
@@ -223,7 +224,7 @@
       "sections": [
         {
           "title": "Editor e distribuição",
-          "body": "Nault by Twister é uma versão derivada (fork) do projeto original de código aberto Nault, sob licença MIT, mantida por um desenvolvedor independente na França (Twister32). Estas informações legais se aplicam exclusivamente a esta versão e aos serviços operados por seu editor. Não se aplicam ao projeto original nem constituem uma declaração sobre sua conformidade legal. É gratuito, sem comissões, assinaturas ou afiliações remuneradas em benefício do editor. Código e versões oficiais: https://github.com/twister65/Nault; os únicos canais oficiais de distribuição são o GitHub e um repositório de imagens Docker. Nault by Twister não é afiliado aos provedores terceiros."
+          "body": "Nault by Twister é uma versão derivada (fork) do projeto original de código aberto Nault, sob licença MIT. Estas informações legais se aplicam exclusivamente a esta versão e aos serviços operados por seu editor. Não se aplicam ao projeto original nem constituem uma declaração sobre sua conformidade legal. É gratuito, sem comissões, assinaturas ou afiliações remuneradas em benefício do editor. Código e versões oficiais: https://github.com/twister65/Nault; os únicos canais oficiais de distribuição são o GitHub e um repositório de imagens Docker. Nault by Twister não é afiliado aos provedores terceiros."
         },
         {
           "title": "Carteira e termos de uso",
@@ -261,7 +262,7 @@
       "sections": [
         {
           "title": "Udgiver og distribution",
-          "body": "Nault by Twister er en MIT-licenseret videreudvikling (fork) af det oprindelige open source-projekt Nault, vedligeholdt af en uafhængig udvikler i Frankrig (Twister32). Disse juridiske oplysninger gælder udelukkende denne version og de tjenester, som udgiveren driver. De gælder ikke det oprindelige projekt og udgør ikke en erklæring om dets overholdelse af lovgivningen. Det er gratis uden provisioner, abonnementer eller betalte samarbejder til fordel for udgiveren. Officiel kildekode og udgivelser: https://github.com/twister65/Nault; de eneste officielle distributionskanaler er GitHub og et Docker-image-repository. Nault by Twister er ikke tilknyttet tredjepartsleverandører."
+          "body": "Nault by Twister er en MIT-licenseret videreudvikling (fork) af det oprindelige open source-projekt Nault. Disse juridiske oplysninger gælder udelukkende denne version og de tjenester, som udgiveren driver. De gælder ikke det oprindelige projekt og udgør ikke en erklæring om dets overholdelse af lovgivningen. Det er gratis uden provisioner, abonnementer eller betalte samarbejder til fordel for udgiveren. Officiel kildekode og udgivelser: https://github.com/twister65/Nault; de eneste officielle distributionskanaler er GitHub og et Docker-image-repository. Nault by Twister er ikke tilknyttet tredjepartsleverandører."
         },
         {
           "title": "Wallet og brugsvilkår",
@@ -299,7 +300,7 @@
       "sections": [
         {
           "title": "Utgiver og distribusjon",
-          "body": "Nault by Twister er en MIT-lisensiert videreutvikling (fork) av det opprinnelige åpen kildekode-prosjektet Nault, vedlikeholdt av en uavhengig utvikler i Frankrike (Twister32). Disse juridiske opplysningene gjelder utelukkende denne versjonen og tjenestene som utgiveren driver. De gjelder ikke det opprinnelige prosjektet og utgjør ingen erklæring om dets etterlevelse av regelverket. Det er gratis, uten provisjoner, abonnementer eller betalte tilknytninger til fordel for utgiveren. Offisiell kildekode og utgivelser: https://github.com/twister65/Nault; de eneste offisielle distribusjonskanalene er GitHub og et Docker-image-repositorium. Nault by Twister er ikke tilknyttet tredjepartsleverandører."
+          "body": "Nault by Twister er en MIT-lisensiert videreutvikling (fork) av det opprinnelige åpen kildekode-prosjektet Nault. Disse juridiske opplysningene gjelder utelukkende denne versjonen og tjenestene som utgiveren driver. De gjelder ikke det opprinnelige prosjektet og utgjør ingen erklæring om dets etterlevelse av regelverket. Det er gratis, uten provisjoner, abonnementer eller betalte tilknytninger til fordel for utgiveren. Offisiell kildekode og utgivelser: https://github.com/twister65/Nault; de eneste offisielle distribusjonskanalene er GitHub og et Docker-image-repositorium. Nault by Twister er ikke tilknyttet tredjepartsleverandører."
         },
         {
           "title": "Lommebok og bruksvilkår",
@@ -337,7 +338,7 @@
       "sections": [
         {
           "title": "Uitgever en distributie",
-          "body": "Nault by Twister is een afgeleide versie (fork) van het oorspronkelijke open-sourceproject Nault, onder de MIT-licentie en onderhouden door een onafhankelijke ontwikkelaar in Frankrijk (Twister32). Deze juridische informatie geldt uitsluitend voor deze versie en de diensten die de uitgever beheert. Zij geldt niet voor het oorspronkelijke project en vormt geen verklaring over de naleving van regelgeving door dat project. Het is gratis, zonder commissies, abonnementen of betaalde affiliaties ten gunste van de uitgever. Officiële broncode en releases: https://github.com/twister65/Nault; de enige officiële distributiekanalen zijn GitHub en een Docker-image-repository. Nault by Twister is niet verbonden aan externe aanbieders."
+          "body": "Nault by Twister is een afgeleide versie (fork) van het oorspronkelijke open-sourceproject Nault, onder de MIT-licentie. Deze juridische informatie geldt uitsluitend voor deze versie en de diensten die de uitgever beheert. Zij geldt niet voor het oorspronkelijke project en vormt geen verklaring over de naleving van regelgeving door dat project. Het is gratis, zonder commissies, abonnementen of betaalde affiliaties ten gunste van de uitgever. Officiële broncode en releases: https://github.com/twister65/Nault; de enige officiële distributiekanalen zijn GitHub en een Docker-image-repository. Nault by Twister is niet verbonden aan externe aanbieders."
         },
         {
           "title": "Wallet en gebruiksvoorwaarden",
@@ -375,7 +376,7 @@
       "sections": [
         {
           "title": "Julkaisija ja jakelu",
-          "body": "Nault by Twister on alkuperäisestä avoimen lähdekoodin Nault-projektista haarautettu MIT-lisensoitu versio (fork), jota ylläpitää itsenäinen kehittäjä Ranskassa (Twister32). Nämä oikeudelliset tiedot koskevat yksinomaan tätä versiota ja sen julkaisijan ylläpitämiä palveluita. Ne eivät koske alkuperäistä projektia eivätkä ole kannanotto sen lainmukaisuuteen. Se on maksuton, eikä julkaisija saa provisioita, tilausmaksuja tai kumppanuuspalkkioita. Virallinen lähdekoodi ja julkaisut: https://github.com/twister65/Nault; ainoat viralliset jakelukanavat ovat GitHub ja Docker-konttikuvarepositorio. Nault by Twister ei ole sidoksissa kolmansien osapuolten palveluntarjoajiin."
+          "body": "Nault by Twister on alkuperäisestä avoimen lähdekoodin Nault-projektista haarautettu MIT-lisensoitu versio (fork). Nämä oikeudelliset tiedot koskevat yksinomaan tätä versiota ja sen julkaisijan ylläpitämiä palveluita. Ne eivät koske alkuperäistä projektia eivätkä ole kannanotto sen lainmukaisuuteen. Se on maksuton, eikä julkaisija saa provisioita, tilausmaksuja tai kumppanuuspalkkioita. Virallinen lähdekoodi ja julkaisut: https://github.com/twister65/Nault; ainoat viralliset jakelukanavat ovat GitHub ja Docker-konttikuvarepositorio. Nault by Twister ei ole sidoksissa kolmansien osapuolten palveluntarjoajiin."
         },
         {
           "title": "Lompakko ja käyttöehdot",
@@ -413,7 +414,7 @@
       "sections": [
         {
           "title": "発行者と配布",
-          "body": "Nault by Twister は、オープンソースの元プロジェクト Nault から派生したフォークで、MIT ライセンスの下、フランスの独立開発者（Twister32）が維持しています。本法的情報は、この派生版と発行者が運営するサービスにのみ適用されます。元のプロジェクトには適用されず、その法令遵守状況を示すものではありません。無料であり、発行者に利益をもたらす手数料、購読料、有償アフィリエイトはありません。公式ソースとリリースは https://github.com/twister65/Nault で提供され、公式配布チャネルは GitHub と Docker イメージリポジトリのみです。Nault by Twister は外部事業者と提携していません。"
+          "body": "Nault by Twister は、オープンソースの元プロジェクト Nault から派生した MIT ライセンスのフォークです。本法的情報は、この派生版と発行者が運営するサービスにのみ適用されます。元のプロジェクトには適用されず、その法令遵守状況を示すものではありません。無料であり、発行者に利益をもたらす手数料、購読料、有償アフィリエイトはありません。公式ソースとリリースは https://github.com/twister65/Nault で提供され、公式配布チャネルは GitHub と Docker イメージリポジトリのみです。Nault by Twister は外部事業者と提携していません。"
         },
         {
           "title": "ウォレットと利用条件",
@@ -451,7 +452,7 @@
       "sections": [
         {
           "title": "배포자 및 배포",
-          "body": "Nault by Twister는 원래의 오픈 소스 프로젝트 Nault에서 파생된 포크로, MIT 라이선스에 따라 프랑스의 독립 개발자(Twister32)가 유지 관리합니다. 이 법적 고지는 이 파생 버전과 배포자가 운영하는 서비스에만 적용됩니다. 원본 프로젝트에 적용되지 않으며 원본 프로젝트의 규정 준수 여부를 나타내지 않습니다. 무료이며 배포자에게 이익이 되는 수수료, 구독료 또는 유료 제휴가 없습니다. 공식 소스 및 릴리스는 https://github.com/twister65/Nault 에서 제공되며 공식 배포 채널은 GitHub와 Docker 이미지 저장소로 한정됩니다. Nault by Twister는 외부 제공업체와 제휴하지 않습니다."
+          "body": "Nault by Twister는 원래의 오픈 소스 프로젝트 Nault에서 파생된 MIT 라이선스의 포크입니다. 이 법적 고지는 이 파생 버전과 배포자가 운영하는 서비스에만 적용됩니다. 원본 프로젝트에 적용되지 않으며 원본 프로젝트의 규정 준수 여부를 나타내지 않습니다. 무료이며 배포자에게 이익이 되는 수수료, 구독료 또는 유료 제휴가 없습니다. 공식 소스 및 릴리스는 https://github.com/twister65/Nault 에서 제공되며 공식 배포 채널은 GitHub와 Docker 이미지 저장소로 한정됩니다. Nault by Twister는 외부 제공업체와 제휴하지 않습니다."
         },
         {
           "title": "지갑 및 이용 조건",
@@ -489,7 +490,7 @@
       "sections": [
         {
           "title": "发布者与分发",
-          "body": "Nault by Twister 是源自原始开源项目 Nault 的派生版本（fork），采用 MIT 许可证，由法国独立开发者（Twister32）维护。本法律信息仅适用于此派生版本及其发布者运营的服务，不适用于原始项目，也不代表对原始项目合规性的声明。软件完全免费，发布者不收取佣金、订阅费或有偿推广收益。官方源码及版本见 https://github.com/twister65/Nault；官方分发渠道仅限 GitHub 和 Docker 镜像仓库。Nault by Twister 与第三方服务提供商无隶属关系。"
+          "body": "Nault by Twister 是源自原始开源项目 Nault 的派生版本（fork），采用 MIT 许可证。本法律信息仅适用于此派生版本及其发布者运营的服务，不适用于原始项目，也不代表对原始项目合规性的声明。软件完全免费，发布者不收取佣金、订阅费或有偿推广收益。官方源码及版本见 https://github.com/twister65/Nault；官方分发渠道仅限 GitHub 和 Docker 镜像仓库。Nault by Twister 与第三方服务提供商无隶属关系。"
         },
         {
           "title": "钱包和使用条款",
@@ -527,7 +528,7 @@
       "sections": [
         {
           "title": "發佈者與分發",
-          "body": "Nault by Twister 是源自原始開放源碼專案 Nault 的衍生版本（fork），採用 MIT 授權，由法國獨立開發者（Twister32）維護。本法律資訊僅適用於此衍生版本及其發佈者營運的服務，不適用於原始專案，亦不代表對原始專案合規性的聲明。軟件完全免費，發佈者不收取佣金、訂閱費或有償聯盟推廣收益。官方源碼及版本見 https://github.com/twister65/Nault；官方分發渠道僅限 GitHub 及 Docker 映像檔儲存庫。Nault by Twister 與第三方服務供應商並無隸屬關係。"
+          "body": "Nault by Twister 是源自原始開放源碼專案 Nault 的衍生版本（fork），採用 MIT 授權。本法律資訊僅適用於此衍生版本及其發佈者營運的服務，不適用於原始專案，亦不代表對原始專案合規性的聲明。軟件完全免費，發佈者不收取佣金、訂閱費或有償聯盟推廣收益。官方源碼及版本見 https://github.com/twister65/Nault；官方分發渠道僅限 GitHub 及 Docker 映像檔儲存庫。Nault by Twister 與第三方服務供應商並無隸屬關係。"
         },
         {
           "title": "錢包及使用條款",
