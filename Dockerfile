@@ -21,5 +21,9 @@ RUN GITHUB_SHA="$GITHUB_SHA" NODE_OPTIONS=--openssl-legacy-provider npm run wall
 
 # Only the compiled web assets are included in the runtime image.
 FROM nginx:1.30.9-alpine-slim@sha256:2192246648c6f5e77d39051cc572201eca0eb006a4bad0347eeab4768415b682
+# Refresh the remaining affected Alpine packages from the signed v3.24 repositories.
+# Pin the reviewed versions available for both amd64 and arm64; fail closed if unavailable.
+RUN apk add --no-cache --upgrade \
+    busybox=1.37.0-r35 busybox-binsh=1.37.0-r35 ssl_client=1.37.0-r35 zlib=1.4-r0
 COPY .docker/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /usr/src/app/dist /usr/share/nginx/html
