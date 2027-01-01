@@ -31,19 +31,31 @@ export interface RpcServerOption {
   isLocal?: boolean;
 }
 
-// Explicit Twister32/Nano.to selections form a closed recovery pair. Other
-// explicitly selected nodes and the opt-in "The best" mode retain their policy.
-// Check before sending a retry and again before committing a server change.
+// The maintainer's explicit recovery group is closed and ordered. Public
+// metadata ranking still vetoes unhealthy endpoints, but may not reorder
+// these three recipients by latency or PoW availability.
+const orderedRecoveryNodes = [
+  { value: 'twister32-rsnano', api: 'https://twister32.changeip.net/proxy', ws: 'wss://twister32.changeip.net/ws' },
+  { value: 'nano-to', api: 'https://rpc.nano.to/', ws: 'wss://ws.nano.to/' },
+  { value: 'bitrequest', api: 'https://www.bitrequest.app:57918/', ws: 'wss://bitrequest.app:57928/' }
+];
+
 export function allowsRpcFallback(sourceName: string, target: RpcServerOption): boolean {
   if (target.failoverTarget === false) return false;
-  if (sourceName === 'twister32-rsnano') {
-    return !target.isLocal && target.value === 'nano-to' && target.api === 'https://rpc.nano.to/';
+  if (orderedRecoveryNodes.some(node => node.value === sourceName)) {
+    return !target.isLocal && !target.auth && !target.authRequired &&
+      orderedRecoveryNodes.some(node => node.value !== sourceName &&
+        node.value === target.value && node.api === target.api && node.ws === target.ws);
   }
-  if (sourceName === 'nano-to') {
-    return !target.isLocal && target.value === 'twister32-rsnano' &&
-      target.api === 'https://twister32.changeip.net/proxy';
-  }
-  return true;
+  // Existing manually selected community nodes do not gain a new automatic
+  // recipient. The explicit "The best" mode can use the full public registry.
+  return sourceName === 'random' || (target.value !== 'bitrequest' &&
+    target.api !== 'https://www.bitrequest.app:57918/');
+}
+
+export function orderRpcFallbackEndpoints(sourceName: string, endpoints: string[]): string[] {
+  if (!orderedRecoveryNodes.some(node => node.value === sourceName)) return endpoints;
+  return orderedRecoveryNodes.filter(node => endpoints.includes(node.api)).map(node => node.api);
 }
 
 export interface AppSettings {

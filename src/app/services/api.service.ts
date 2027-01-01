@@ -5,7 +5,7 @@ import { catchError, map, takeUntil, timeout } from 'rxjs/operators';
 import { EMPTY, Subject, concat, firstValueFrom, timer } from 'rxjs';
 import { HttpHeaders } from '@angular/common/http';
 import {NodeService} from './node.service';
-import {AppSettingsService, allowsRpcFallback} from './app-settings.service';
+import {AppSettingsService, allowsRpcFallback, orderRpcFallbackEndpoints} from './app-settings.service';
 import { TxType } from './util.service';
 import { DesktopService } from './desktop.service';
 
@@ -283,8 +283,9 @@ export class ApiService {
       // only proven or explicitly unverified (insufficient peers) candidates
       // may be selected; never fall back randomly to a known lagging node.
       const ranked = this.appSettings.getRankedFallbackEndpoints?.(apiUrl);
-      endpoints.push(...(ranked === null || ranked === undefined
-        ? candidates : ranked.filter(endpoint => candidates.includes(endpoint))));
+      const eligible = ranked === null || ranked === undefined
+        ? candidates : ranked.filter(endpoint => candidates.includes(endpoint));
+      endpoints.push(...orderRpcFallbackEndpoints(settings.serverName, eligible));
     }
     // For eligible public nodes, exhaust both multi-account receivable RPC
     // names on the same endpoint before rotating to another node.

@@ -506,6 +506,39 @@ describe('ApiService bounded secure requests', () => {
         expect(settings.activateFailover).toHaveBeenCalledWith('random', 'https://a.invalid/rpc', 'https://c.invalid/rpc');
     });
 
+    it('tries Nano.to before Bitrequest even if the health ranking prefers Bitrequest', async () => {
+        const { api, http, settings } = setup('twister32-rsnano');
+        const twister = 'https://twister32.changeip.net/proxy';
+        const nano = 'https://rpc.nano.to/';
+        const bitrequest = 'https://www.bitrequest.app:57918/';
+        settings.settings.serverAPI = twister;
+        (settings.settings as any).serverAuth = null;
+        const make = (value: string, api: string, ws: string) => ({
+            value, api, ws, auth: null, shouldRandom: false, allowFailover: true, failoverTarget: undefined
+        });
+        settings.serverOptions = [
+            make('twister32-rsnano', twister, 'wss://twister32.changeip.net/ws'),
+            make('bitrequest', bitrequest, 'wss://bitrequest.app:57928/'),
+            make('nano-to', nano, 'wss://ws.nano.to/'),
+            make('rainstorm', 'https://rainstorm.city/api', 'wss://rainstorm.city/websocket')
+        ];
+        settings.getRankedFallbackEndpoints.mockReturnValue([bitrequest, 'https://rainstorm.city/api', nano]);
+        http.post.mockReturnValueOnce(throwError({ status: 503 }))
+            .mockReturnValueOnce(throwError({ status: 503 }))
+            .mockReturnValueOnce(of({ balances: {} }));
+        expect(await api.accountsBalances([])).toEqual({ balances: {} });
+        expect(vi.mocked(http.post).mock.calls.map(args => args[0])).toEqual([twister, nano, bitrequest]);
+        expect(settings.activateFailover).toHaveBeenCalledWith('twister32-rsnano', twister, bitrequest);
+        // When Nano.to responds, the same wallet read must never reach Bitrequest.
+        http.post.mockClear();
+        settings.activateFailover.mockClear();
+        http.post.mockReturnValueOnce(throwError({ status: 503 }))
+            .mockReturnValueOnce(of({ balances: {} }));
+        expect(await api.accountsBalances([])).toEqual({ balances: {} });
+        expect(vi.mocked(http.post).mock.calls.map(args => args[0])).toEqual([twister, nano]);
+        expect(settings.activateFailover).toHaveBeenCalledWith('twister32-rsnano', twister, nano);
+    });
+
     it('never retries the selected node or duplicated/disabled/unsafe fallback targets', async () => {
         const { api, http, settings } = setup('spynano');
         settings.serverOptions.push({ api: 'https://a.invalid/rpc', ws: 'wss://a.invalid/ws', auth: null, value: 'duplicate', shouldRandom: false, allowFailover: true, failoverTarget: undefined }, { api: 'https://spy.invalid/proxy', ws: 'wss://spy.invalid/ws', auth: null, value: 'spynano', shouldRandom: false, allowFailover: true, failoverTarget: false }, { api: 'http://192.0.2.10:7076', ws: 'ws://192.0.2.10:7078', auth: null, value: 'unsafe', shouldRandom: false, allowFailover: true, failoverTarget: undefined });

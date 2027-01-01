@@ -3,7 +3,7 @@ import { ComponentTestModule, isolateConstructorIO } from '../../testing/compone
 import { TestBed, inject } from '@angular/core/testing';
 
 import { environment } from '../../environments/environment';
-import { AppSettingsService } from './app-settings.service';
+import { AppSettingsService, allowsRpcFallback, orderRpcFallbackEndpoints } from './app-settings.service';
 import { DEFAULT_REPRESENTATIVE } from './default-representative';
 
 describe('AppSettingsService', () => {
@@ -356,6 +356,24 @@ describe('AppSettingsService', () => {
         expect(nanoTo?.allowFailover).toBe(true);
     }));
 
+    it('registers Bitrequest as an unauthenticated RPC/WSS backup, not a PoW provider', inject([AppSettingsService], (service: AppSettingsService) => {
+        const bitrequest = service.serverOptions.find(node => node.value === 'bitrequest')!;
+        expect(bitrequest).toMatchObject({
+            api: 'https://www.bitrequest.app:57918/', ws: 'wss://bitrequest.app:57928/',
+            auth: null, shouldRandom: false, allowFailover: true
+        });
+        expect(bitrequest.work).toBeUndefined();
+        expect(allowsRpcFallback('twister32-rsnano', bitrequest)).toBe(true);
+        expect(allowsRpcFallback('nano-to', bitrequest)).toBe(true);
+        expect(allowsRpcFallback('rainstorm', bitrequest)).toBe(false);
+        expect(allowsRpcFallback('random', bitrequest)).toBe(true);
+        expect(allowsRpcFallback('twister32-rsnano', { ...bitrequest, ws: 'wss://other.invalid/' })).toBe(false);
+        expect(allowsRpcFallback('twister32-rsnano', { ...bitrequest, isLocal: true })).toBe(false);
+        expect(orderRpcFallbackEndpoints('twister32-rsnano', [bitrequest.api!, 'https://rpc.nano.to/']))
+            .toEqual(['https://rpc.nano.to/', bitrequest.api]);
+        expect(orderRpcFallbackEndpoints('twister32-rsnano', [bitrequest.api!])).toEqual([bitrequest.api]);
+    }));
+
     it('retains SomeNano while removing the temporary SpyNano test server from production', inject([AppSettingsService], (service: AppSettingsService) => {
         const someNano = service.serverOptions.find(option => option.value === 'somenano');
         expect(someNano?.name).toBe('SomeNano');
@@ -384,9 +402,13 @@ describe('AppSettingsService', () => {
         expect(onFailover).toHaveBeenCalledWith({ previousName: 'Twister32 RsNano', nextName: 'Nano.to' });
         expect(service.activateFailover('twister32-rsnano', previous, 'https://nanoslo.0x.no/proxy')).toBe(false);
         expect(onFailover).toHaveBeenCalledTimes(1);
-        // A later failure of Nano.to must not expand the automatic recipient pool.
+        // A later failure of Nano.to may use Bitrequest, but never other community nodes.
         expect(service.activateFailover('nano-to', 'https://rpc.nano.to/', 'https://rainstorm.city/api')).toBe(false);
-        expect(service.activateFailover('nano-to', 'https://rpc.nano.to/', previous)).toBe(true);
+        expect(service.activateFailover('nano-to', 'https://rpc.nano.to/', 'https://www.bitrequest.app:57918/')).toBe(true);
+        expect(service.settings.serverName).toBe('bitrequest');
+        expect(service.settings.serverWS).toBe('wss://bitrequest.app:57928/');
+        expect(service.activateFailover('bitrequest', service.settings.serverAPI!, 'https://rainstorm.city/api')).toBe(false);
+        expect(service.activateFailover('bitrequest', service.settings.serverAPI!, previous)).toBe(true);
         expect(service.settings.serverAPI).toBe(previous);
     }));
 
