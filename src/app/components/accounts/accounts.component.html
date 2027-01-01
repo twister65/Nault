@@ -85,7 +85,7 @@
                     </span>
                   </div>
                   <div class="account-amounts-converted uk-width-1-1 text-half-muted">
-                    {{ account.balanceFiat | fiat: settings.settings.displayCurrency }}
+                    {{ account.balanceFiat | fiat: settings.settings.displayCurrency : settings.settings.language }}
                   </div>
                 } @else if (walletService.wallet.updatingBalance) {
                   <div class="account-amounts-primary uk-width-1-1">

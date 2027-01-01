@@ -31,6 +31,9 @@ for (const [locale, width, marketLabel, monitorLabel, updateLabel] of [
     if (width === 360) await page.locator('.mobile-top-bar .nav-button').click();
     const card = page.locator('.nav-container .nano-card.is-wallet');
     const market = card.locator('.market-data-attribution');
+    const fiatAmount = card.locator('.fiat-amount');
+    await expect(fiatAmount).toHaveText(locale === 'fr' ? '0,00 €' : '€0.00');
+    await expect(card.locator('.primary .amount-container .nano-amount-symbol')).toHaveText('Ӿ');
     await expect(market).toBeVisible();
     await expect(market).toHaveText(marketLabel);
     await expect(market).toHaveAttribute('href', marketUrl);
@@ -60,3 +63,25 @@ for (const [locale, width, marketLabel, monitorLabel, updateLabel] of [
     expect(attributionRequests).toEqual([]);
   });
 }
+
+test('fiat and currency symbol change with the selected language and currency without reloading', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('nanovault-appsettings')) {
+      localStorage.setItem('nanovault-appsettings', JSON.stringify({ language: 'en', serverName: 'offline', displayCurrency: 'EUR' }));
+    }
+  });
+  await page.route('https://api.coingecko.com/**', route => route.fulfill({ json: { market_data: { current_price: { eur: 1, usd: 1, jpy: 100 } } }, headers: { 'Access-Control-Allow-Origin': '*' } }));
+  await page.goto('/configure-app');
+  const amount = page.locator('.nav-container .nano-card.is-wallet .fiat-amount');
+  await expect(amount).toHaveText('€0.00');
+  await page.locator('#languageselector').selectOption('fr');
+  await page.getByRole('button', { name: /Update Display Settings/i }).click();
+  await expect(amount).toHaveText('0,00 €');
+  await page.locator('#configure-fiat-currency').selectOption('USD');
+  await page.getByRole('button', { name: /mettre à jour l'affichage/i }).click();
+  await expect(amount).toHaveText('0,00 $US');
+  await page.locator('#languageselector').selectOption('ja');
+  await page.locator('#configure-fiat-currency').selectOption('JPY');
+  await page.getByRole('button', { name: /mettre à jour l'affichage/i }).click();
+  await expect(amount).toHaveText('￥0');
+});

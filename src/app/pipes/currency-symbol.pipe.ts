@@ -1,16 +1,11 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import {CurrencyPipe} from '@angular/common';
+import { currencyFormatter } from './fiat.pipe';
 
-@Pipe({
-    name: 'currencySymbol',
-    standalone: false
-})
-export class CurrencySymbolPipe extends CurrencyPipe implements PipeTransform {
-
-  // This pipe simply shows the currency symbol ($, BTC, etc) and removes any numeric values
-  transform(value: any, args?: any): any {
-    const currency = super.transform(0, value, 'symbol', '1.0-2');
-    return (currency ?? '').replace(/[0-9]/g, '');
+@Pipe({ name: 'currencySymbol', standalone: false })
+export class CurrencySymbolPipe implements PipeTransform {
+  transform(currency: string, language = 'en-US'): string {
+    if (!currency) return '';
+    return currencyFormatter(currency, language)?.formatToParts(0)
+      .find(part => part.type === 'currency')?.value ?? '';
   }
-
 }

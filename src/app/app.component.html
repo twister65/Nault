@@ -25,7 +25,7 @@
             <div class="balance primary">
               {{ wallet.selectedAccount.balance | rai: 'mnano,true' | amountsplit: 0 }}{{ wallet.selectedAccount.balance | rai: 'mnano,true' | amountsplit: 1 }} Ӿ
             </div>
-            <div class="balance converted">{{ wallet.selectedAccount.balanceFiat | fiat: settings.settings.displayCurrency }}</div>
+            <div class="balance converted">{{ wallet.selectedAccount.balanceFiat | fiat: settings.settings.displayCurrency : settings.settings.language }}</div>
           </ng-container>
           <ng-template #balanceLoading>
             <div class="balance loading">
@@ -42,7 +42,7 @@
         <div class="balance-column">
           <ng-container *ngIf="(walletService.wallet.updatingBalance === false) else balanceLoading">
             <div class="balance primary">{{ wallet.balance | rai: 'mnano,true' | amountsplit: 0 }}{{ wallet.balance | rai: 'mnano,true' | amountsplit: 1 }} Ӿ</div>
-            <div class="balance converted">{{ wallet.balanceFiat | fiat: settings.settings.displayCurrency }}</div>
+            <div class="balance converted">{{ wallet.balanceFiat | fiat: settings.settings.displayCurrency : settings.settings.language }}</div>
           </ng-container>
           <ng-template #balanceLoading>
             <div class="balance loading">
@@ -66,7 +66,7 @@
                 </span>
                 {{ account.balance | rai: 'mnano,true' | amountsplit: 0 }}{{ account.balance | rai: 'mnano,true' | amountsplit: 1 }} Ӿ
               </div>
-              <div class="balance converted">{{ account.balanceFiat | fiat: settings.settings.displayCurrency }}</div>
+              <div class="balance converted">{{ account.balanceFiat | fiat: settings.settings.displayCurrency : settings.settings.language }}</div>
             </ng-container>
             <ng-template #balanceLoading>
               <div class="balance loading">
@@ -127,18 +127,18 @@
                   <div class="account-balances">
                     <ng-container *ngIf="( ( node.status && (wallet.balanceInitialized === true) ) || !isConfigured() ) else balancesLoading">
                       <div class="balance-container primary">
-                        <div class="currency-name"><span class="xno-symbol" role="img" aria-label="Ӿ"></span></div>
+                        <div class="currency-name"><span class="xno-symbol" aria-hidden="true"></span></div>
                         <div class="amount-container">
                           <div class="amount-integer">{{ (wallet.selectedAccount !== null ? wallet.selectedAccount.balance : wallet.balance) | rai: 'mnano,true' | amountsplit: 0 }}</div>
                           <div class="amount-fractional">{{ (wallet.selectedAccount !== null ? wallet.selectedAccount.balance : wallet.balance) | rai: 'mnano,true' | amountsplit: 1 }}</div>
+                          <span class="nano-amount-symbol">Ӿ</span>
                           <div class="amount-updating" *ngIf="wallet.updatingBalance && isConfigured()"><div uk-spinner="ratio: 0.5;"></div></div>
                         </div>
                       </div>
                       <div class="balance-container converted" *ngIf="settings.settings.displayCurrency">
                         <div class="currency-name"><span class="estimate-symbol">~</span>{{ settings.settings.displayCurrency }}</div>
                         <div class="amount-container">
-                          <div class="amount-integer">{{ (wallet.selectedAccount !== null ? wallet.selectedAccount.balanceFiat : wallet.balanceFiat) | fiat: settings.settings.displayCurrency | amountsplit: 0 }}</div>
-                          <div class="amount-fractional">{{ (wallet.selectedAccount !== null ? wallet.selectedAccount.balanceFiat : wallet.balanceFiat) | fiat: settings.settings.displayCurrency | amountsplit: 1 }}</div>
+                          <div class="amount-integer fiat-amount">{{ (wallet.selectedAccount !== null ? wallet.selectedAccount.balanceFiat : wallet.balanceFiat) | fiat: settings.settings.displayCurrency : settings.settings.language }}</div>
                         </div>
                       </div>
                       @if (settings.settings.displayCurrency) {
@@ -182,17 +182,17 @@
                     </div>
                     <div class="account-balances">
                       <div class="balance-container primary">
-                        <div class="currency-name"><span class="xno-symbol" role="img" aria-label="Ӿ"></span></div>
+                        <div class="currency-name"><span class="xno-symbol" aria-hidden="true"></span></div>
                         <div class="amount-container">
                           <div class="amount-integer">{{ (wallet.selectedAccount ? wallet.selectedAccount.pending : wallet.pending) | rai: 'mnano,true' | amountsplit: 0 }}</div>
                           <div class="amount-fractional">{{ (wallet.selectedAccount ? wallet.selectedAccount.pending : wallet.pending) | rai: 'mnano,true' | amountsplit: 1 }}</div>
+                          <span class="nano-amount-symbol">Ӿ</span>
                         </div>
                       </div>
                       <div class="balance-container converted" *ngIf="settings.settings.displayCurrency">
                         <div class="currency-name"><span class="estimate-symbol">~</span>{{ settings.settings.displayCurrency }}</div>
                         <div class="amount-container">
-                          <div class="amount-integer">{{ (wallet.selectedAccount ? wallet.selectedAccount.pendingFiat : wallet.pendingFiat) | fiat: settings.settings.displayCurrency | amountsplit: 0 }}</div>
-                          <div class="amount-fractional">{{ (wallet.selectedAccount ? wallet.selectedAccount.pendingFiat : wallet.pendingFiat) | fiat: settings.settings.displayCurrency | amountsplit: 1 }}</div>
+                          <div class="amount-integer fiat-amount">{{ (wallet.selectedAccount ? wallet.selectedAccount.pendingFiat : wallet.pendingFiat) | fiat: settings.settings.displayCurrency : settings.settings.language }}</div>
                         </div>
                       </div>
                     </div>

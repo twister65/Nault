@@ -129,7 +129,7 @@
                         @if (settings.settings.displayCurrency) {
                           <div class="uk-width-1-1" style="margin-top: 10px;">
                             <div class="uk-width-1-1 uk-inline">
-                              <a class="uk-form-icon uk-link-reset uk-link-muted fiat-currency-ticker" uk-tooltip [title]="'ui-send.last-price' | transloco: { price: (price.price.lastPrice | fiat: settings.settings.displayCurrency) }">{{ settings.settings.displayCurrency | currencySymbol }}</a>
+                              <a class="uk-form-icon uk-link-reset uk-link-muted fiat-currency-ticker" uk-tooltip [title]="'ui-send.last-price' | transloco: { price: (price.price.lastPrice | fiat: settings.settings.displayCurrency : settings.settings.language) }">{{ settings.settings.displayCurrency | currencySymbol: settings.settings.language }}</a>
                               <input [(ngModel)]="amountFiat" (input)="syncNanoPrice()" style="padding-left: 52px !important;" class="uk-input" id="form-horizontal-text-fiat" type="number" step="any" [placeholder]="'ui-send.amount-placeholder' | transloco: { currency: settings.settings.displayCurrency }">
                             </div>
                           </div>
@@ -177,10 +177,10 @@
                 <div class="uk-text-small text-half-muted" style="margin: 2px 0 -2px 0;">+{{ amountExtraRaw.toString(10) }} raw</div>
               }
               @if (settings.settings.displayCurrency) {
-                <div style="margin: 8px 0 -1px 0;" class="text-half-muted">{{ amountFiat | fiat: settings.settings.displayCurrency }}</div>
+                <div style="margin: 8px 0 -1px 0;" class="text-half-muted">{{ amountFiat | fiat: settings.settings.displayCurrency : settings.settings.language }}</div>
               }
               @if (settings.settings.displayCurrency) {
-                <div style="margin: 1px 0 -1px 0;" class="uk-text-muted">{{ price.price.lastPrice | fiat: settings.settings.displayCurrency }} / Ӿ</div>
+                <div style="margin: 1px 0 -1px 0;" class="uk-text-muted">{{ price.price.lastPrice | fiat: settings.settings.displayCurrency : settings.settings.language }} / Ӿ</div>
               }
             </div>
           </div>

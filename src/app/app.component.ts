@@ -89,6 +89,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   @HostListener('window:focus')
   onQrCameraFocus(): void {
+    this.refreshSystemTheme();
     void this.refreshQrCameraAvailability();
   }
 
@@ -106,10 +107,15 @@ export class AppComponent implements OnInit, OnDestroy {
   showAccountsDropdown = false;
   private systemThemeQuery?: MediaQueryList;
   private readonly refreshSystemTheme = (): void => {
-    const dark = this.systemThemeQuery?.matches ?? false;
+    // A PWA may resume without receiving a media-query change event. Read
+    // the current browser preference again rather than relying on its old MQL.
+    const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
     document.body.classList.toggle('dark-mode', dark);
     document.body.classList.toggle('light-mode', !dark);
   };
+  @HostListener('window:pageshow')
+  onThemePageShow(): void { this.refreshSystemTheme(); }
+
   private readonly appearance = inject(AppearanceService);
   searchData = '';
   showPowVaultUnlock = false;
@@ -439,7 +445,11 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.systemThemeQuery?.removeEventListener('change', this.refreshSystemTheme);
+    if (this.systemThemeQuery?.removeEventListener) {
+      this.systemThemeQuery.removeEventListener('change', this.refreshSystemTheme);
+    } else {
+      this.systemThemeQuery?.removeListener?.(this.refreshSystemTheme);
+    }
     this.stopPwaUpdateMonitor();
     this.appearance.stop();
     this.qrCamera.stop();
@@ -574,7 +584,11 @@ export class AppComponent implements OnInit, OnDestroy {
   async ngOnInit() {
     // Electron nativeTheme follows the OS; the same media query also works in a PWA.
     this.systemThemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
-    this.systemThemeQuery?.addEventListener('change', this.refreshSystemTheme);
+    if (this.systemThemeQuery?.addEventListener) {
+      this.systemThemeQuery.addEventListener('change', this.refreshSystemTheme);
+    } else {
+      this.systemThemeQuery?.addListener?.(this.refreshSystemTheme);
+    }
     this.refreshSystemTheme();
     // Cosmetic only, independent of wallet capabilities and permissions.
     this.appearance.start();

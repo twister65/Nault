@@ -42,7 +42,7 @@
                 </div>
               }
               <div class="account-amounts-converted uk-width-1-1 text-half-muted">
-                {{ totalTrackedBalanceFiat | fiat: appSettings.settings.displayCurrency }}
+                {{ totalTrackedBalanceFiat | fiat: appSettings.settings.displayCurrency : appSettings.settings.language }}
               </div>
             </div>
           }
@@ -131,7 +131,7 @@
                                 }
                               </div>
                               <div class="account-amounts-converted uk-width-1-1 text-half-muted">
-                                {{ $safeNavigationMigration(accounts[addressBook.account]?.balanceFiat) | fiat: appSettings.settings.displayCurrency }}
+                                {{ $safeNavigationMigration(accounts[addressBook.account]?.balanceFiat) | fiat: appSettings.settings.displayCurrency : appSettings.settings.language }}
                               </div>
                             } @else {
                               <div class="account-amounts-primary uk-width-1-1">

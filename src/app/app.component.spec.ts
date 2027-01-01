@@ -59,6 +59,32 @@ describe('AppComponent', () => {
             ]
         }).compileComponents();
     }));
+    it('reads the current theme again on focus and page restoration without a media change event', () => {
+        const app = TestBed.inject(AppComponent);
+        const originalClasses = document.body.className;
+        let dark = true;
+        vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: dark })));
+        const camera = vi.spyOn(app, 'refreshQrCameraAvailability').mockResolvedValue(undefined);
+        try {
+            app.onThemePageShow();
+            expect(document.body.classList.contains('dark-mode')).toBe(true);
+            expect(document.body.classList.contains('light-mode')).toBe(false);
+            dark = false;
+            app.onQrCameraFocus();
+            expect(document.body.classList.contains('light-mode')).toBe(true);
+            expect(document.body.classList.contains('dark-mode')).toBe(false);
+            expect(camera).toHaveBeenCalledOnce();
+            dark = true;
+            app.onThemePageShow();
+            expect(document.body.classList.contains('dark-mode')).toBe(true);
+            expect(document.body.classList.contains('light-mode')).toBe(false);
+        } finally {
+            vi.unstubAllGlobals();
+            camera.mockRestore();
+            document.body.className = originalClasses;
+        }
+    });
+
     it('automatically attempts the enrolled software passkey and requires password after cancellation', async () => {
         const app = TestBed.inject(AppComponent);
         const wallet = app.walletService;
