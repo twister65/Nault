@@ -961,3 +961,36 @@ or vulnerability scan. The base references are pinned to observed CI
 evidence, not independently certified or current-security-approved.
 The self-hosted backend has its own distribution review; this change
 does not publish either image or change the release gate.
+
+### Maintainer decision and pinned Docker runtime review — 1 January 2027
+
+The maintainer explicitly accepted retaining @jsverse/utils 1.0.0-beta.5,
+encode-utf8 1.0.3 and lazy-val 1.0.5, with the recorded MIT declarations,
+available attribution and standard terms. This resolves whether to
+replace the dependencies, not the underlying evidence gaps: original
+separate notices remain unverified. Retain the unresolved notice
+locations in the generated inventory and do not claim independent
+legal clearance. No dependency or runtime change is made.
+
+Docker validation run 53149655892 succeeded on both amd64 and arm64
+with the pinned base references. Runtime inventory artifacts
+18405103812 (amd64) and 18405992016 (arm64) were retrieved and all 14
+recorded checksums verified in each. Both images report Alpine 3.24.2,
+nginx 1.30.5-r1, 71 installed APK packages and zero missing declared
+license fields. The name/version/origin/license sets agree across
+architectures. The extracted renderer license inventory is identical;
+the root license, vendored legal files and Dockerfile match the
+repository copies. Neither runtime contains Node.js or npm. The
+recorded build revision is 0c36a0cc7061cb43cda404167cf2cb89d7f9540e
+(the PR merge build revision, not the branch head).
+
+- amd64 image ID: sha256:88d006b80a5fc8e4cf2c76f321ba4a9674a8f5e5246a4ec84eef917ea12e17bb
+- arm64 image ID: sha256:7e8423f51de9c15fcfc901d3f058f38fb22061953b8179051e40cd0888f40f6a
+
+These locally built image IDs are not published registry manifest
+digests. APK declarations include GPL/LGPL and custom terms; their
+presence in the inventory does not establish fulfillment of notice
+and corresponding-source obligations. Final image license/source
+review, SBOM, provenance and security reviews remain separate
+publication checks. No publication is authorized by this decision;
+the draft release gate remains unchanged.
