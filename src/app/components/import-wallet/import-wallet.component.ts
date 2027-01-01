@@ -37,7 +37,7 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
   }
   get canImport(): boolean {
     return (!this.legacy || this.migration.valid(this.walletPassword)) && this.validImportData && !this.importBusy && !!this.walletPassword &&
-      (!this.portableImport || !this.walletService.isConfigured() || (this.replaceConfirmed && !this.walletService.isLocked()));
+      (!this.walletService.isConfigured() || (this.replaceConfirmed && !this.walletService.isLocked()));
   }
 
   constructor(private route: ActivatedRoute, private notifications: NotificationService, public walletService: WalletService,
@@ -138,7 +138,8 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
       this.notifications.sendInfo(this.translocoService.translate('ui-notifications.wallet-loading'));
       saving = true;
       const imported = await this.walletService.loadImportedWallet(decryptedSecret, current,
-        this.importData.accountsIndex || 0, this.importData.indexes || null, walletType, secret, replacement, () => !this.destroyed);
+        this.importData.accountsIndex || 0, this.importData.indexes || null, walletType, secret, replacement, () => !this.destroyed &&
+          (!this.walletService.isConfigured() || (this.replaceConfirmed && !this.walletService.isLocked())));
       if (!imported) {
         return this.notifications.sendError(this.translocoService.translate('ui-notifications.wallet-import-failed'));
       }

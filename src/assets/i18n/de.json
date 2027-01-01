@@ -1,5 +1,7 @@
 {
   "wallet-security": {
+    "kdf-upgrade-password": "Entsperren Sie die Wallet einmal mit dem Passwort statt dem Passkey, um die Verschlüsselung zu aktualisieren. Die Geräteentsperrung bleibt bis dahin erhalten.",
+    "kdf-upgrade-device-reset": "Wallet-Verschlüsselung aktualisiert. Richten Sie die Geräteentsperrung bei Bedarf erneut ein.",
     "restore": "Wallet wiederherstellen",
     "restore-description": "Verschlüsselte Sicherung oder Migration aus einer anderen Wallet",
     "migration-warning": "Geben Sie ein Wiederherstellungsgeheimnis nur zur Migration Ihrer eigenen Wallet ein. Vermeiden Sie nach Möglichkeit die Zwischenablage; das Geheimnis bleibt verborgen.",

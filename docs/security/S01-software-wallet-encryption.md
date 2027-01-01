@@ -8,7 +8,7 @@
 
 The legacy `CryptoJS.AES.encrypt(secret, password)` format uses a low-cost password derivation method and does not authenticate the ciphertext. A copy of local storage enables offline attacks.
 
-New writes use a versioned `nault:v2:<base64(JSON)>` envelope with a random 16-byte salt, PBKDF2-HMAC-SHA-256 with **600,000 iterations**, AES-256-GCM via WebCrypto, a random 12-byte nonce, and a 128-bit authentication tag. The wallet type (`seed`, `privateKey`, `expandedKey`) is included in the authenticated data. The passphrase must be **at least 12 characters long**; recommend a long, unique passphrase.
+Historical v2 writes used a versioned `nault:v2:<base64(JSON)>` envelope with a random 16-byte salt, PBKDF2-HMAC-SHA-256 with **600,000 iterations**, AES-256-GCM via WebCrypto, a random 12-byte nonce, and a 128-bit authentication tag. The wallet type (`seed`, `privateKey`, `expandedKey`) is included in the authenticated data. The passphrase must be **at least 12 characters long**; recommend a long, unique passphrase.
 
 If secure WebCrypto is unavailable, parameters are unknown, the password is too short, data is corrupted, the ciphertext is malformed, or the wallet type is incorrect: **fail closed**, without writing plaintext or creating new legacy-encrypted data.
 
@@ -50,3 +50,6 @@ Keep an offline recovery seed or an **actually verified** legacy export before m
 7. Restoration of the original v1 backup with its legacy password, recovering the same accounts: passed.
 
 **Remaining work:** Actual Android/PWA checks; separate private-key/expanded-key and URL/QR scenarios if not already covered; and a final cryptographic risk review before any potential merge into `master`. Android-test was deployed at commit `7fcb8b0` with the user's explicit approval. This report does not authorize a merge into `master`.
+
+
+**v2.0.0 follow-up:** see [wallet-secret-non-disclosure.md](wallet-secret-non-disclosure.md) for the v3 Argon2id format and automatic migration design. The v2 acceptance record above is historical.

@@ -1,5 +1,7 @@
 {
   "wallet-security": {
+    "kdf-upgrade-password": "Para actualizar el cifrado, desbloquea la cartera una vez con la contraseña en lugar de la clave de acceso. El desbloqueo del dispositivo se conserva hasta entonces.",
+    "kdf-upgrade-device-reset": "Cifrado actualizado. Configura de nuevo el desbloqueo del dispositivo si deseas seguir utilizándolo.",
     "restore": "Restaurar una cartera",
     "restore-description": "Copia cifrada o migración desde otra cartera",
     "migration-warning": "Introduce un secreto de recuperación solo para migrar tu propia cartera. Evita el portapapeles si es posible; el secreto permanece oculto.",

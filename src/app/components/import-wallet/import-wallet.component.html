@@ -37,7 +37,7 @@
         <div class="uk-card-body">
           <p>{{ 'wallet-qr.password-help' | transloco }}</p>
           @if (hostname && !portableImport) { <p class="uk-text-meta">{{ hostname }}</p> }
-          @if (portableImport && walletService.isConfigured()) {
+          @if (walletService.isConfigured()) {
             @if (walletService.isLocked()) {
               <p class="uk-text-warning">{{ 'wallet-qr.unlock-destination' | transloco }}</p>
             }

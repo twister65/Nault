@@ -1,5 +1,7 @@
 {
   "wallet-security": {
+    "kdf-upgrade-password": "Lås opp lommeboken én gang med passordet i stedet for tilgangsnøkkelen for å oppgradere krypteringen. Enhetsopplåsing beholdes frem til da.",
+    "kdf-upgrade-device-reset": "Krypteringen er oppgradert. Konfigurer enhetsopplåsing på nytt hvis du vil fortsette å bruke den.",
     "restore": "Gjenopprett en lommebok",
     "restore-description": "Kryptert sikkerhetskopi eller migrering fra en annen lommebok",
     "migration-warning": "Oppgi en gjenopprettingshemmelighet bare for å migrere din egen lommebok. Unngå utklippstavlen om mulig; hemmeligheten forblir skjult.",

@@ -1,5 +1,7 @@
 {
   "wallet-security": {
+    "kdf-upgrade-password": "Per aggiornare la cifratura, sblocca il portafoglio una volta con la password anziché la passkey. Lo sblocco del dispositivo viene mantenuto fino ad allora.",
+    "kdf-upgrade-device-reset": "Cifratura aggiornata. Configura nuovamente lo sblocco del dispositivo se desideri continuare a usarlo.",
     "restore": "Ripristina un portafoglio",
     "restore-description": "Backup cifrato o migrazione da un altro portafoglio",
     "migration-warning": "Inserisci un segreto di recupero solo per migrare il tuo portafoglio. Evita gli appunti se possibile; il segreto rimane nascosto.",

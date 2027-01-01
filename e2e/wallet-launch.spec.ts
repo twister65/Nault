@@ -246,3 +246,34 @@ test('A restored Ledger profile enrolls a local credential and requires it after
   await unlockWalletAtStartup(page, password);
   await expect(page.locator('app-about-nault')).toBeVisible();
 });
+
+test('PBKDF2 wallet migrates atomically to Argon2id at password startup, preserving its accounts', async ({ page }) => {
+  test.setTimeout(120_000);
+  // Public synthetic fixture generated independently with Node native crypto.
+  const { fixtureV2, fixturePassword } = await import('../src/app/services/wallet-encryption-fixtures');
+  const accounts = [
+    { id: 'nano_3ic3r4et6fgcmip4f1ifztcqhzb5uw8niid4aaw44gta5miarq3sqrsujuwt', index: 0 },
+    { id: 'nano_38h4mjcfyifijpir97bxxtu8p36jwy4a7co1stkain3tofxyh54cdib7o39f', index: 1 },
+  ];
+  await page.addInitScript(({ ciphertext, accounts }) => {
+    localStorage.setItem('nanovault-appsettings', JSON.stringify({ serverName: 'offline', powSource: 'server' }));
+    if (!localStorage.getItem('nanovault-wallet')) {
+      localStorage.setItem('nanovault-wallet', JSON.stringify({ type: 'seed', ciphertext, locked: true, accounts, selectedAccountId: accounts[1].id }));
+    }
+  }, { ciphertext: fixtureV2, accounts });
+  await page.goto('/');
+  const form = page.locator('.startup-wallet-overlay form');
+  await expect(form).toBeVisible();
+  await form.locator('#startup-wallet-password').fill('incorrect fixture password');
+  await form.locator('button[type=submit]').click();
+  await expect(form.getByRole('alert')).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nanovault-wallet')!).ciphertext)).toBe(fixtureV2);
+  await unlockWalletAtStartup(page, fixturePassword);
+  const upgraded = await page.evaluate(() => JSON.parse(localStorage.getItem('nanovault-wallet')!));
+  expect(upgraded.ciphertext).toMatch(/^nault:v3:/);
+  expect(upgraded.accounts).toEqual(accounts);
+  expect(upgraded.selectedAccountId).toBe(accounts[1].id);
+  await page.reload();
+  await unlockWalletAtStartup(page, fixturePassword);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nanovault-wallet')!).ciphertext)).toBe(upgraded.ciphertext);
+});

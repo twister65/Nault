@@ -1,5 +1,7 @@
 {
   "wallet-security": {
+    "kdf-upgrade-password": "To upgrade your wallet encryption, unlock it once with your password instead of the passkey. Your current device unlock is preserved until then.",
+    "kdf-upgrade-device-reset": "Wallet encryption upgraded. Set up device unlock again if you want to keep using it.",
     "restore": "Restore a wallet",
     "restore-description": "Encrypted backup or migration from another wallet",
     "migration-warning": "Enter a recovery secret only to migrate your own wallet. Avoid the clipboard when possible; the secret is never shown.",

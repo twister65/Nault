@@ -1,5 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LedgerAppAccessService } from './ledger-app-access.service';
+
+vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
 
 describe('LedgerAppAccessService', () => {
   const password = 'a unique local Nault password';
@@ -9,7 +11,7 @@ describe('LedgerAppAccessService', () => {
 
   it('creates an independent encrypted credential and verifies only the correct password', async () => {
     const binding = await access.enroll(password);
-    expect(binding).toMatch(/^nault:v2:/);
+    expect(binding).toMatch(/^nault:v3:/);
     expect(binding).not.toContain(password);
     expect(access.binding).toBe(binding);
     expect(await access.verify(password)).toBe(true);

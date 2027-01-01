@@ -1,5 +1,7 @@
 {
   "wallet-security": {
+    "kdf-upgrade-password": "Ontgrendel de wallet eenmaal met het wachtwoord in plaats van de passkey om de versleuteling bij te werken. Apparaatontgrendeling blijft tot dan behouden.",
+    "kdf-upgrade-device-reset": "Versleuteling bijgewerkt. Stel apparaatontgrendeling opnieuw in als je die wilt blijven gebruiken.",
     "restore": "Een wallet herstellen",
     "restore-description": "Versleutelde back-up of migratie vanuit een andere wallet",
     "migration-warning": "Voer alleen een herstelgeheim in om je eigen wallet te migreren. Vermijd indien mogelijk het klembord; het geheim blijft verborgen.",

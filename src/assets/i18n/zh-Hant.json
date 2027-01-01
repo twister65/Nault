@@ -1,5 +1,7 @@
 {
   "wallet-security": {
+    "kdf-upgrade-password": "若要升級錢包加密，請使用密碼而非通行密鑰解鎖一次。在此之前，裝置解鎖功能保持可用。",
+    "kdf-upgrade-device-reset": "錢包加密已升級。如需繼續使用裝置解鎖，請重新設定。",
     "restore": "復原錢包",
     "restore-description": "加密備份或從其他錢包遷移",
     "migration-warning": "僅在遷移自己的錢包時輸入復原密鑰。盡量避免使用剪貼簿；密鑰始終保持隱藏。",

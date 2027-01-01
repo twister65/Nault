@@ -188,6 +188,7 @@ export class AppComponent implements OnInit, OnDestroy {
     if (!this.startupWalletRequired() || this.startupWalletBusy()) return;
     if (this.startupLedger()) { await this.unlockStartupLedgerWithPassword(); return; }
     const legacy = this.walletService.isLegacySoftwareWallet();
+    const upgradingDevice = this.walletService.needsWalletKdfUpgrade() && this.deviceUnlock.has('wallet');
     if (!legacy && !this.startupWalletPassword) return;
     const migration = this.startupMigration;
     if (legacy && !migration.valid(this.startupWalletPassword)) return;
@@ -196,6 +197,9 @@ export class AppComponent implements OnInit, OnDestroy {
     try {
       if (await this.walletService.unlockWallet(this.startupWalletPassword, legacy ? migration.password : undefined,
           () => this.startupWalletRequired() && migration === this.startupMigration)) {
+        if (upgradingDevice && !this.walletService.needsWalletKdfUpgrade()) {
+          this.notifications.sendWarning(this.translate.translate('wallet-security.kdf-upgrade-device-reset'));
+        }
         this.finishStartupWalletAuthentication();
       } else {
         this.startupWalletError.set('ui-notifications.wallet-password-incorrect');
@@ -265,8 +269,11 @@ export class AppComponent implements OnInit, OnDestroy {
       }
       if (!this.startupWalletRequired() || binding !== this.walletService.getDeviceUnlockBinding() ||
           !await this.walletService.unlockWallet(password, undefined,
-            () => this.startupWalletRequired() && binding === this.walletService.getDeviceUnlockBinding())) {
+            () => this.startupWalletRequired() && binding === this.walletService.getDeviceUnlockBinding(), true)) {
         throw new Error('Wallet changed or authentication failed');
+      }
+      if (this.walletService.needsWalletKdfUpgrade()) {
+        this.notifications.sendWarning(this.translate.translate('wallet-security.kdf-upgrade-password'));
       }
       this.finishStartupWalletAuthentication();
     } catch {

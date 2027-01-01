@@ -271,6 +271,7 @@ export class WalletWidgetComponent implements OnInit {
   async unlockWallet() {
     const form = this.migration;
     const legacy = this.walletService.isLegacySoftwareWallet();
+    const upgradingDevice = this.walletService.needsWalletKdfUpgrade() && this.deviceUnlock.has('wallet');
     if (this.deviceUnlockBusy || !this.mayAttemptUnlock || (legacy && !form.valid(this.unlockPassword))) {
       return;
     }
@@ -293,6 +294,9 @@ export class WalletWidgetComponent implements OnInit {
     }
     if (form !== this.migration) return;
     if (unlocked) {
+      if (upgradingDevice && !this.walletService.needsWalletKdfUpgrade()) {
+        this.notificationService.sendWarning(this.translocoService.translate('wallet-security.kdf-upgrade-device-reset'));
+      }
       this.notificationService.sendSuccess(this.translocoService.translate('ui-notifications.wallet-unlocked'));
       this.modal.hide();
       if (!legacy && this.unlockPassword.trim().length < 12) {
@@ -323,10 +327,13 @@ export class WalletWidgetComponent implements OnInit {
       const stillActive = () => this.unlockModalOpen && form === this.migration &&
         binding === this.walletService.getDeviceUnlockBinding();
       if (!stillActive()) return;
-      if (!this.wallet.locked || !await this.walletService.unlockWallet(password, undefined, stillActive)) {
+      if (!this.wallet.locked || !await this.walletService.unlockWallet(password, undefined, stillActive, true)) {
         throw new Error('Device unlock did not match the current wallet');
       }
       this.modal.hide();
+      if (this.walletService.needsWalletKdfUpgrade()) {
+        this.notificationService.sendWarning(this.translocoService.translate('wallet-security.kdf-upgrade-password'));
+      }
       this.notificationService.sendSuccess(this.translocoService.translate('ui-notifications.wallet-unlocked'));
     } catch {
       // Cancellation or unsupported PRF must never bypass the password dialog.

@@ -1,5 +1,7 @@
 {
   "wallet-security": {
+    "kdf-upgrade-password": "Päivitä salaus avaamalla lompakko kerran salasanalla pääsyavaimen sijaan. Laitteen lukituksen avaus säilyy siihen asti.",
+    "kdf-upgrade-device-reset": "Salaus päivitetty. Määritä laitteen lukituksen avaus uudelleen, jos haluat jatkaa sen käyttöä.",
     "restore": "Palauta lompakko",
     "restore-description": "Salattu varmuuskopio tai siirto toisesta lompakosta",
     "migration-warning": "Anna palautussalaisuus vain oman lompakkosi siirtämiseksi. Vältä leikepöytää mahdollisuuksien mukaan; salaisuus pysyy piilossa.",

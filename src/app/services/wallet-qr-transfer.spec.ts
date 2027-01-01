@@ -1,6 +1,10 @@
-import { expect } from 'vitest';
+import { expect, vi } from 'vitest';
 import { decryptWalletQr, encodeWalletQr, parseWalletQr, WALLET_QR_PREFIX } from './wallet-qr-transfer';
 import { decryptWalletSecret, encryptWalletSecret } from './wallet-encryption';
+
+import { fixturePassword, fixtureSecret, fixtureV2Transfer } from './wallet-encryption-fixtures';
+
+vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
 
 describe('Portable encrypted wallet QR', () => {
   const seed = '00'.repeat(32); // public test vector, never use for funds
@@ -9,6 +13,11 @@ describe('Portable encrypted wallet QR', () => {
 
   beforeAll(async () => {
     code = await encodeWalletQr(seed, password, 'seed', [0, 7, 42]);
+  });
+
+  it('reads the original PBKDF2 transfer format', async () => {
+    const code = WALLET_QR_PREFIX + JSON.stringify({ kind: 'seed', indexes: [0, 7], ciphertext: fixtureV2Transfer });
+    expect((await decryptWalletQr(code, fixturePassword)).secret).toBe(fixtureSecret);
   });
 
   it('authenticates the secret, wallet kind and all account indexes', async () => {

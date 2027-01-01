@@ -9,6 +9,8 @@ import { TxType } from './util.service';
 import { ApiService } from './api.service';
 import { fakeAsync, tick, flushMicrotasks } from '@angular/core/testing';
 
+vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
+
 describe('WalletService rejected Ledger auto-receive (0x6985)', () => {
     function setup() {
         const rejected$ = new Subject<{
@@ -1058,7 +1060,7 @@ describe('WalletService new-wallet setup without RPC dependency', () => {
         expect(saved.type).toBe('seed');
         expect(saved.locked).toBe(true);
         expect(saved.accounts).toEqual([{ id: 'nano_test_only', index: 0 }]);
-        expect(saved.ciphertext).toMatch(/^nault:v2:/);
+        expect(saved.ciphertext).toMatch(/^nault:v3:/);
         expect(JSON.stringify(saved)).not.toContain(seed);
         expect(JSON.stringify(saved)).not.toContain(password);
         expect(await decryptWalletSecret(saved.ciphertext, password, 'seed')).toBe(seed);

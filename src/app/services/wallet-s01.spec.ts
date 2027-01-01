@@ -2,7 +2,11 @@ import { expect, vi } from "vitest";
 import * as CryptoJS from "crypto-js";
 import { BehaviorSubject } from 'rxjs';
 import { WalletService } from './wallet.service';
-import { isModernWalletCiphertext } from './wallet-encryption';
+import { isModernWalletCiphertext, decryptWalletSecret } from './wallet-encryption';
+
+import { fixturePassword, fixtureSecret, fixtureV2 } from './wallet-encryption-fixtures';
+
+vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
 
 describe('S-01 WalletService persistence', () => {
     const sample = '0'.repeat(64);
@@ -65,7 +69,7 @@ describe('S-01 WalletService persistence', () => {
         expect(localStorage.getItem(deviceKey)).toBeNull();
     });
 
-    it('does not redirect a v2 QR to an incompatible upstream app', async () => {
+    it('does not redirect a modern QR to an incompatible upstream app', async () => {
         await service.setSoftwareWalletPassword(pass);
         const currentIsPublicHttps = window.location.protocol === 'https:' &&
             !!window.location.hostname &&
@@ -98,11 +102,11 @@ describe('Mandatory legacy migration', () => {
     const storeKey = 'legacy-migration-test';
     const ciphertext = CryptoJS.AES.encrypt(sample, original).toString();
 
-    function locked(type = 'seed') {
-        localStorage.setItem(storeKey, ciphertext);
+    function locked(type = 'seed', stored = ciphertext) {
+        localStorage.setItem(storeKey, stored);
         return Object.assign(Object.create(WalletService.prototype), {
-            storeKey, walletCiphertext: ciphertext,
-            wallet: { type, seed: ciphertext, locked: true, locked$: new BehaviorSubject(true),
+            storeKey, walletCiphertext: stored,
+            wallet: { type, seed: stored, locked: true, locked$: new BehaviorSubject(true),
                 password: '', accounts: [{ index: 7, id: 'public-test-account' }] },
             util: { hex: { toUint8: () => new Uint8Array(32) }, account: {
                 generateAccountSecretKeyBytes: () => new Uint8Array(32),
@@ -136,15 +140,42 @@ describe('Mandatory legacy migration', () => {
         expect(localStorage.getItem(storeKey)).toBe(ciphertext);
     });
 
+    it('automatically upgrades v2 after password authentication, preserving the secret and indexes', async () => {
+        const service = locked('seed', fixtureV2);
+        expect(await service.unlockWallet(fixturePassword)).toBe(true);
+        const saved = JSON.parse(localStorage.getItem(storeKey)!);
+        expect(saved.ciphertext).toMatch(/^nault:v3:/);
+        expect(saved.accounts[0].index).toBe(7);
+        expect(await decryptWalletSecret(saved.ciphertext, fixturePassword, 'seed')).toBe(fixtureSecret);
+        expect(service.wallet.password).toBe(fixturePassword);
+    });
+
+    it('preserves a v2 passkey-only session until the user can manually enter the password', async () => {
+        const service = locked('seed', fixtureV2);
+        expect(await service.unlockWallet(fixturePassword, undefined, () => true, true)).toBe(true);
+        expect(service.walletCiphertext).toBe(fixtureV2);
+        expect(JSON.parse(localStorage.getItem(storeKey)!).ciphertext).toBe(fixtureV2);
+    });
+
+    it('never replaces v2 on cancelled migration or failed storage', async () => {
+        const service = locked('seed', fixtureV2);
+        expect(await service.unlockWallet(fixturePassword, undefined, () => false)).toBe(false);
+        expect(localStorage.getItem(storeKey)).toBe(fixtureV2);
+        vi.spyOn(service, 'commitSoftwareBackup').mockImplementation(() => { throw new Error('quota'); });
+        await expect(service.unlockWallet(fixturePassword)).rejects.toThrow();
+        expect(service.wallet.locked).toBe(true);
+        expect(localStorage.getItem(storeKey)).toBe(fixtureV2);
+    });
+
     for (const kind of ['seed', 'privateKey', 'expandedKey']) {
-        it('commits v2 before unlocking ' + kind + ' and requires only the new password afterwards', async () => {
+        it('commits v3 before unlocking ' + kind + ' and requires only the new password afterwards', async () => {
             const service = locked(kind);
             let atUnlock = '';
             service.wallet.locked$.subscribe((value: boolean) => {
                 if (!value) atUnlock = JSON.parse(localStorage.getItem(storeKey)!).ciphertext;
             });
             expect(await service.unlockWallet(original, replacement)).toBe(true);
-            expect(atUnlock).toMatch(/^nault:v2:/);
+            expect(atUnlock).toMatch(/^nault:v3:/);
             expect(service.wallet.seed).toBe(sample);
             expect(service.wallet.password).toBe(replacement);
             expect(JSON.parse(localStorage.getItem(storeKey)!).accounts[0].index).toBe(7);

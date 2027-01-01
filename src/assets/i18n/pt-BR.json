@@ -1,5 +1,7 @@
 {
   "wallet-security": {
+    "kdf-upgrade-password": "Para atualizar a criptografia, desbloqueie a carteira uma vez com a senha em vez da chave de acesso. O desbloqueio do dispositivo é preservado até lá.",
+    "kdf-upgrade-device-reset": "Criptografia atualizada. Configure novamente o desbloqueio do dispositivo se desejar continuar usando-o.",
     "restore": "Restaurar uma carteira",
     "restore-description": "Backup criptografado ou migração de outra carteira",
     "migration-warning": "Insira um segredo de recuperação apenas para migrar sua própria carteira. Evite a área de transferência se possível; o segredo permanece oculto.",
