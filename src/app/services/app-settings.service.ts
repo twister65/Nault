@@ -115,7 +115,7 @@ export class AppSettingsService {
     serverAuth: null,
     minimumReceive: '0.000001',
     walletVersion: 1,
-    identiconsStyle: 'nanoidenticons',
+    identiconsStyle: 'none',
   };
 
   // GitHub is the source of truth for this read-only registry. Angular packages
@@ -530,7 +530,7 @@ export class AppSettingsService {
       serverAuth: null,
       minimumReceive: '0.000001',
       walletVersion: 1,
-      identiconsStyle: 'nanoidenticons',
+      identiconsStyle: 'none',
     };
   }
 

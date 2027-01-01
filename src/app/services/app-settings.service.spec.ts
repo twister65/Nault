@@ -19,6 +19,30 @@ describe('AppSettingsService', () => {
         expect(service).toBeTruthy();
     }));
 
+    it('defaults to no identicons on first launch and after reset, preserving saved choices', inject([AppSettingsService], (service: AppSettingsService) => {
+        const previous = localStorage.getItem(service.storeKey);
+        const nodes = localStorage.getItem('nanovault-rpc-local-nodes');
+        try {
+            expect(service.settings.identiconsStyle).toBe('none');
+            service.clearAppSettings();
+            service.loadAppSettings('fr-FR');
+            expect(service.settings.identiconsStyle).toBe('none');
+            for (const style of ['nanoidenticons', 'natricon', 'none']) {
+                service.setAppSetting('identiconsStyle', style);
+                service.loadAppSettings('fr-FR');
+                expect(service.settings.identiconsStyle).toBe(style);
+            }
+            service.setAppSetting('identiconsStyle', 'nanoidenticons');
+            service.clearAppSettings();
+            expect(service.settings.identiconsStyle).toBe('none');
+        } finally {
+            if (previous === null) localStorage.removeItem(service.storeKey);
+            else localStorage.setItem(service.storeKey, previous);
+            if (nodes === null) localStorage.removeItem('nanovault-rpc-local-nodes');
+            else localStorage.setItem('nanovault-rpc-local-nodes', nodes);
+        }
+    }));
+
     it('retires the saved manual theme without changing unrelated preferences', inject([AppSettingsService], (service: AppSettingsService) => {
         const previous = localStorage.getItem(service.storeKey);
         try {
