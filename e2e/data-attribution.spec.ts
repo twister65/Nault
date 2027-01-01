@@ -4,8 +4,8 @@ const marketUrl = 'https://www.coingecko.com/en/api';
 const monitorUrl = 'https://nanonode.de/';
 
 for (const [locale, width, marketLabel, monitorLabel, updateLabel] of [
-  ['en', 1280, 'Data provided by CoinGecko', 'Representative monitoring: Nanonode.de', 'Update Display Settings'],
-  ['fr', 360, 'Données fournies par CoinGecko', 'Surveillance des représentants : Nanonode.de', "Mettre à jour l'affichage"],
+  ['en', 1280, 'Price provided by CoinGecko', 'Representative monitoring: Nanonode.de', 'Update Display Settings'],
+  ['fr', 360, 'Cours fourni par CoinGecko', 'Surveillance des représentants : Nanonode.de', "Mettre à jour l'affichage"],
 ] as const) {
   test('data sources are locally rendered links and the balance credit follows fiat: ' + locale, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

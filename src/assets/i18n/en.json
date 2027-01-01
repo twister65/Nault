@@ -1,6 +1,6 @@
 {
   "data-sources": {
-    "market-data": "Data provided by CoinGecko",
+    "market-data": "Price provided by CoinGecko",
     "representative-monitor": "Representative monitoring: Nanonode.de"
   },
   "wallet-guide": {

@@ -1,6 +1,6 @@
 {
   "data-sources": {
-    "market-data": "Gegevens verstrekt door CoinGecko",
+    "market-data": "Koers verstrekt door CoinGecko",
     "representative-monitor": "Monitoring van vertegenwoordigers: Nanonode.de"
   },
   "wallet-guide": {

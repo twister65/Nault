@@ -1,6 +1,6 @@
 {
   "data-sources": {
-    "market-data": "데이터 제공: CoinGecko",
+    "market-data": "시세 제공: CoinGecko",
     "representative-monitor": "대표자 모니터링: Nanonode.de"
   },
   "wallet-guide": {

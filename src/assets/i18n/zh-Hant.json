@@ -1,6 +1,6 @@
 {
   "data-sources": {
-    "market-data": "資料由 CoinGecko 提供",
+    "market-data": "價格由 CoinGecko 提供",
     "representative-monitor": "代表節點監控：Nanonode.de"
   },
   "wallet-guide": {

@@ -1,6 +1,6 @@
 {
   "data-sources": {
-    "market-data": "Tiedot tarjoaa CoinGecko",
+    "market-data": "Kurssin tarjoaa CoinGecko",
     "representative-monitor": "Edustajien seuranta: Nanonode.de"
   },
   "wallet-guide": {
