@@ -20,6 +20,6 @@ ARG GITHUB_SHA
 RUN GITHUB_SHA="$GITHUB_SHA" NODE_OPTIONS=--openssl-legacy-provider npm run wallet:build
 
 # Only the compiled web assets are included in the runtime image.
-FROM nginx:1.30.5-alpine-slim@sha256:32463212baf0e7d91aded2e9b843a4f2b9e017804b8c9d5bae7b51dcef64389c
+FROM nginx:1.30.9-alpine-slim@sha256:2192246648c6f5e77d39051cc572201eca0eb006a4bad0347eeab4768415b682
 COPY .docker/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /usr/src/app/dist /usr/share/nginx/html
