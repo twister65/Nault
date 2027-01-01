@@ -27,7 +27,7 @@ function resolveCommitSha(env = process.env, fallback = readGitCommit) {
   return isFullSha(gitSha) ? gitSha.toLowerCase() : null;
 }
 
-function angularBuildArgs(config, commit, angularCliPath, version = releaseVersion, remotePow = false) {
+function angularBuildArgs(config, commit, angularCliPath, version = releaseVersion, remotePow = false, diagnostics = false) {
   if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
     throw new Error('Invalid release version in package.json.');
   }
@@ -42,6 +42,7 @@ function angularBuildArgs(config, commit, angularCliPath, version = releaseVersi
   // a moving GitHub branch HEAD at runtime or load a separate JSON asset.
   args.push('--define', `__NAULT_BUILD_COMMIT__=${JSON.stringify(commit)}`);
   args.push('--define', `__NAULT_BUILD_VERSION__=${JSON.stringify(version)}`);
+  args.push('--define', `__NAULT_DEV_DIAGNOSTICS__=${diagnostics === true}`);
   return args;
 }
 
@@ -74,6 +75,10 @@ function requiresRemotePow(config, platform = process.platform, env = process.en
     env.NAULT_MACOS_REMOTE_POW === '1');
 }
 
+function diagnosticsEnabled(env = process.env) {
+  return env.NAULT_DEV_DIAGNOSTICS === '1';
+}
+
 function main() {
   const config = process.argv[2] || '';
   if (config && config !== 'production' && config !== 'desktop') {
@@ -87,7 +92,9 @@ function main() {
   const angularCli = require.resolve('@angular/cli/bin/ng.js');
   const remotePow = requiresRemotePow(config);
   console.log('Nault PoW build mode:', remotePow ? 'remote-only' : 'local-capable');
-  const args = angularBuildArgs(config, sha, angularCli, releaseVersion, remotePow);
+  const diagnostics = diagnosticsEnabled();
+  console.log('Nault development diagnostics:', diagnostics ? 'enabled' : 'disabled');
+  const args = angularBuildArgs(config, sha, angularCli, releaseVersion, remotePow, diagnostics);
   let directory;
   let child;
   try {
@@ -128,4 +135,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow, deploymentPreviewIndex };
+module.exports = { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow, deploymentPreviewIndex, diagnosticsEnabled };

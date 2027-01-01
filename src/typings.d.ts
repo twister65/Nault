@@ -66,3 +66,6 @@ declare module 'hw-app-nano' {
 declare const __NAULT_BUILD_COMMIT__: string | null;
 // The same package.json version is embedded into PWA and Electron bundles.
 declare const __NAULT_BUILD_VERSION__: string | null;
+
+// Explicit build-time opt-in; absent in normal releases and isolated tests.
+declare const __NAULT_DEV_DIAGNOSTICS__: boolean;

@@ -17,7 +17,8 @@
             },
             "index": "src/index.html",
             "define": {
-              "__NAULT_BUILD_COMMIT__": "null"
+              "__NAULT_BUILD_COMMIT__": "null",
+              "__NAULT_DEV_DIAGNOSTICS__": "false"
             },
             "tsConfig": "src/tsconfig.app.json",
             "polyfills": [
@@ -124,6 +125,11 @@
                 "src/manifest.webmanifest"
               ]
             },
+            "diagnostics": {
+              "define": {
+                "__NAULT_DEV_DIAGNOSTICS__": "true"
+              }
+            },
             "testing": {
               "fileReplacements": [
                 {
@@ -153,6 +159,9 @@
             },
             "desktop": {
               "buildTarget": "nault:build:desktop"
+            },
+            "diagnostics": {
+              "buildTarget": "nault:build:diagnostics"
             }
           }
         },
