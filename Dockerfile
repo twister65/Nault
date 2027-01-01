@@ -1,5 +1,5 @@
 # Build with the same exact Node.js/npm toolchain as CI and Debian-salon.
-FROM node:24.22.1-bookworm AS build
+FROM node:24.22.1-bookworm@sha256:d862bb5d082c5ae0210ac07e8c0344cb8cf7bef6d78e9b8c50c179da923108ea AS build
 WORKDIR /usr/src/app
 ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -20,6 +20,6 @@ ARG GITHUB_SHA
 RUN GITHUB_SHA="$GITHUB_SHA" NODE_OPTIONS=--openssl-legacy-provider npm run wallet:build
 
 # Only the compiled web assets are included in the runtime image.
-FROM nginx:1.30.5-alpine
+FROM nginx:1.30.5-alpine@sha256:0985e772fb9f729e6fa0980da05fca5d9c468e870eed43071545afa9d2e27d94
 COPY .docker/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /usr/src/app/dist /usr/share/nginx/html

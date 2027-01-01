@@ -94,6 +94,36 @@ jobs:
           test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' 'nault-ci:test')" = "linux/$ARCH"
           test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' 'nault-ci:test')" = "$GITHUB_SHA"
 
+      - name: Inventory runtime packages and legal files from the exact image
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p docker-runtime-review
+          docker image inspect nault-ci:test | jq '.[0] | {
+            id: .Id, os: .Os, architecture: .Architecture,
+            revision: .Config.Labels["org.opencontainers.image.revision"],
+            rootfsLayers: .RootFS.Layers
+          }' > docker-runtime-review/image.json
+          cp Dockerfile docker-runtime-review/Dockerfile
+          # Create a stopped container only: do not run the image or contact a network.
+          container="$(docker create --network none nault-ci:test)"
+          trap 'docker rm "$container" >/dev/null' EXIT
+          docker cp "$container:/lib/apk/db/installed" docker-runtime-review/apk-installed.txt
+          docker cp "$container:/etc/alpine-release" docker-runtime-review/alpine-release.txt
+          docker cp "$container:/usr/share/nginx/html/3rdpartylicenses.txt" docker-runtime-review/renderer-licenses.txt
+          docker cp "$container:/usr/share/nginx/html/assets/legal/LICENSE" docker-runtime-review/LICENSE
+          docker cp "$container:/usr/share/nginx/html/assets/legal/third-party" docker-runtime-review/third-party
+          python3 scripts/report-docker-apk.py --self-test
+          python3 scripts/report-docker-apk.py docker-runtime-review/apk-installed.txt docker-runtime-review/apk-packages.json
+          (cd docker-runtime-review && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - name: Retain Docker runtime license evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-runtime-review-${{ matrix.arch }}
+          path: docker-runtime-review/
+          retention-days: 14
+          if-no-files-found: error
+
       - name: Test nginx, application assets and SPA routing
         shell: bash
         run: |

@@ -913,3 +913,51 @@ No runtime source or dependency versions change. Fresh packaging CI
 must verify the exclusion; physical Windows/macOS acceptance and
 final linked native and other artifact evidence are still outstanding.
 The draft publication block is unchanged.
+
+### Post-exclusion packaged inventories and Docker evidence — 1 January 2027
+
+All applicable CI checks on PR head 280b8e09c71f7aa2efbe51a7748f9294cc9599bf
+passed. Angular 21 was skipped as expected. The Electron run 53148366561
+produced packaged inventory artifacts 18405292428 (Ubuntu) and
+18405905383 (Windows). Both were retrieved and inspected:
+317 manifests each, zero unreadable manifests, Electron and Chromium
+notices present, four Linux/two Windows active HID modules, and no
+obsolete Intel node-hid prebuild. Independent confirmation of the
+exclusion is complete for these CI packages. Windows imported library
+and hardware checks and actual notarized macOS artifact review remain
+open. There are 64 relocated package identity candidates per package
+inventory, not 64 additional missing notices. Only three packaged
+locations report missing root notices: @jsverse/utils 1.0.0-beta.5,
+encode-utf8 1.0.3 and lazy-val 1.0.5. All are exact installed identity
+matches. The committed MIT declarations/credits and text remain
+qualified as original separate notices were not recovered. Do not
+substitute unrelated licenses or remove these gaps merely to make
+the report green. Their respective runtime parents are Transloco
+8.4.0, qrcode 1.5.0 and electron-updater 6.8.12 (lazy-val also used
+by packaging tools); avoid unreviewed transitive replacements.
+
+Docker validation run 53148366487 passed for amd64 and arm64. Retrieved
+BuildKit history records 18404779996 (amd64) and 18404074354 (arm64)
+include SLSA build provenance with GITHUB_SHA
+d517274654239060c4f80e8dc0a4534008e8d09f (PR merge build revision,
+different from PR head). Both record the same base reference digests:
+
+- node:24.22.1-bookworm: sha256:d862bb5d082c5ae0210ac07e8c0344cb8cf7bef6d78e9b8c50c179da923108ea
+- nginx:1.30.5-alpine: sha256:0985e772fb9f729e6fa0980da05fca5d9c468e870eed43071545afa9d2e27d94
+
+The Dockerfile now pins those observed digests while preserving both
+version tags. Fresh CI must demonstrate resolution on both target
+architectures. The ordinary validation run now retains an artifact
+per architecture containing the actual image ID, revision, layer
+identities, Dockerfile, installed APK database and package-declaration
+report, Alpine version, served renderer/license files and checksums.
+Collection uses a stopped container with no network. The APK fixture
+tests and toolchain static checks passed locally. The report lists
+missing declared licenses without inventing substitutes, rejects
+malformed records, verifies nginx/musl presence and rejects Node/npm
+runtime packages. This is initial runtime inventory evidence, not a
+full image SBOM, source-offer analysis, signed provenance attestation,
+or vulnerability scan. The base references are pinned to observed CI
+evidence, not independently certified or current-security-approved.
+The self-hosted backend has its own distribution review; this change
+does not publish either image or change the release gate.
