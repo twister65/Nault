@@ -1,4 +1,15 @@
 {
+  "wallet-security": {
+    "crypto-in-progress": "加密运算正在进行… 可能需要一些时间，尤其是在移动设备上。请稍候。",
+    "kdf-upgrade-password": "若要升级钱包加密，请使用密码而不是通行密钥解锁一次。在此之前，设备解锁功能保持可用。",
+    "kdf-upgrade-device-reset": "钱包加密已升级。如需继续使用设备解锁，请重新设置。",
+    "restore": "恢复钱包",
+    "restore-description": "加密备份或从其他钱包迁移",
+    "migration-warning": "仅在迁移自己的钱包时输入恢复密钥。尽量避免使用剪贴板；密钥始终保持隐藏。粘贴后，Nault 会尝试清空剪贴板，但不会清除剪贴板历史记录。",
+    "clipboard-clear-failed": "无法清空剪贴板。请手动清空剪贴板及其历史记录（如有）。",
+    "backup-help": "下载加密备份并妥善保管密码。缺少任意一项都可能无法恢复。确认前请检查下载已完成。",
+    "backup-confirm": "我已保存加密备份，并且可以使用密码。"
+  },
   "wallet-guide": {
     "title": "钱包助手",
     "close": "关闭",
@@ -10,7 +21,7 @@
       "restore": "恢复备份",
       "save": "如何保存文件？",
       "file": "Nault 文件",
-      "words": "助记词或种子",
+      "words": "迁移助记词或种子",
       "qr": "二维码",
       "ledger-windows": "Windows 上的 Ledger Nano X 蓝牙连接 (Desktop)",
       "ledger-pairing": "已配对，但连接失败",
@@ -20,17 +31,20 @@
       "pow-unavailable": "工作量证明（PoW）不可用",
       "pow-nano-to": "使用 Nano.to 作为备用方案",
       "pow-still-unavailable": "PoW 仍然不可用",
-      "pow-custom-server": "配置自定义 PoW 服务器"
+      "pow-custom-server": "配置自定义 PoW 服务器",
+      "create": "创建钱包",
+      "security": "加密与钱包迁移",
+      "ledger-setup": "配置或替换 Ledger"
     },
     "reply": {
       "start": "您想做什么？",
       "transfer": "如果仍能访问钱包，请先备份。否则请使用已有的备份。",
-      "backup": "关闭指南。使用二维码直接转移钱包，或导出文件进行离线备份。两者都使用钱包密码加密，请勿分享。 管理钱包 → 导出钱包 → 导出为二维码 / 导出为文件",
-      "restore": "替换钱包之前，请确保可以恢复当前钱包。您有什么类型的备份？",
+      "backup": "解锁软件钱包。在“管理钱包” > “导出钱包”中选择“导出为文件”进行离线备份，或在可用时选择“导出为二维码”直接转移。两者均使用钱包密码加密。请勿分享。",
+      "restore": "替换现有软件钱包前，请先解锁并确认拥有可恢复的加密备份。您有什么类型的备份？",
       "save": "请离线保存加密文件，并单独保管密码。核对恢复的地址之前，请保留旧设备上的数据。",
-      "file": "关闭指南，在钱包配置中导入文件。仅在 Nault 中输入密码，然后核对地址。",
-      "words": "关闭指南，在钱包配置中选择相应格式。请避开他人视线，仅在 Nault 中输入机密信息，然后核对地址。",
-      "qr": "关闭指南，在钱包配置中选择导入加密钱包，再选择从二维码导入。扫描导出钱包的二维码，仅在 Nault 中输入密码。",
+      "file": "在“配置钱包” > “恢复钱包”中选择“从文件导入”。选择 .nault 文件或兼容的旧 .json 备份。Nault 会自动识别受支持的加密格式。仅在 Nault 中输入原密码并核对地址。",
+      "words": "在“配置钱包” > “恢复钱包”中，选择您自己的外部钱包（如 Natrium）的种子或助记词格式。仅在 Nault 中输入秘密信息，切勿在助手中输入。设置密码，保存加密备份并核对地址。",
+      "qr": "在“配置钱包” > “恢复钱包”中选择“从二维码导入”（如可用）。扫描加密二维码，仅在 Nault 中输入原密码并核对地址。无法扫描时请使用文件。",
       "ledger-windows": "Nault Desktop (Electron) — 本指南适用于 Windows 上的 Ledger Nano X。Nano S Plus 使用 USB 而非蓝牙。您遇到了什么问题？",
       "ledger-pairing": "如果 Windows 显示 Nano X 已配对，但 Nault 无法通过身份验证，请先阅读以下步骤。关闭 Nault 和其他 Ledger 应用。拔掉 USB 数据线，解锁 Nano X 并启用蓝牙。在 Windows 设置 > 蓝牙和设备中删除旧的 Nano X 配对记录，然后从 Ledger 主屏幕重新配对。仅当两个屏幕上的代码一致时才确认。打开 Nano 应用，重启 Nault 并选择通过蓝牙重新连接。如果转账中断，请先查看历史记录再重新发送。",
       "ledger-busy": "如果已有连接操作正在进行，请完全关闭 Nault 及其他 Ledger 应用。关闭 Windows 蓝牙约 10 秒，关闭 Nano X 电源，然后重新开启蓝牙和 Ledger。解锁设备、打开 Nano 应用、重启 Nault，并仅尝试一次重新连接。如果仍失败，请按照配对步骤操作。",
@@ -39,7 +53,10 @@
       "pow-unavailable": "请检查互联网连接。发布新的 Nano 区块需要 PoW。在“可用的最佳选择”模式下，如果有已解锁的有效 API 密钥，Nault 会先尝试 Nano.to，然后尝试公共提供商 Twister32。仅支持远程 PoW 的版本不支持回退到本地 CPU/GPU PoW。您可以配置 Nano.to 而无需更改钱包 RPC 服务器。 在 PWA 和兼容的桌面应用中，可显式选择本地 CPU 或 GPU/WebGL；在检测到的移动平台上，自动 WebGL 回退已禁用。",
       "pow-nano-to": "关闭指南。打开应用程序设置 > 钱包设置 > PoW 来源，选择“外部 - Nano.to（API 密钥）”。Nano.to 是独立服务。请使用已在 Nault 之外获得的 API 密钥。Nault 不销售密钥或额度。仅将 API 密钥输入 Nault 的加密 PoW 保险库并保存，或解锁现有保险库并选择有效密钥。保存钱包设置。切勿分享密钥，也不要将钱包种子或密码用作 API 密钥。",
       "pow-still-unavailable": "检查当前 PoW 提供商、网络连接、Nano.to 密钥是否有效以及可用额度。必要时在重启后解锁 PoW 保险库。不要猜测密码：连续三次错误会删除 PoW 保险库及保存的密钥。如果所有远程提供商都失败，请在可用时选择本地 CPU/GPU PoW，否则等待提供商恢复。重新发送中断的交易前先查看历史记录，避免重复发送。不要因 PoW 故障重置或恢复钱包。",
-      "pow-custom-server": "关闭指南。打开应用程序设置 > 钱包设置 > PoW 来源，选择“外部 - 自定义服务器”。在工作服务器中输入兼容 Nano work_generate 的端点 HTTPS 地址（例如 https://pow.example.com/pow）。在 PWA 中，服务器必须允许来自应用来源的请求（CORS）。不要在 URL 中包含凭据。更新钱包设置，并在发送工作请求后检查活跃 PoW 提供商。钱包 RPC 服务器不会改变。如果所选 RPC 节点支持 PoW，也可选择“外部 - 选定的服务器”。仅支持远程 PoW 的版本拒绝用于 PoW 的 localhost 和字面回环地址，但支持独立的网络服务器。重新发送中断的交易前请查看历史记录。"
+      "pow-custom-server": "关闭指南。打开应用程序设置 > 钱包设置 > PoW 来源，选择“外部 - 自定义服务器”。在工作服务器中输入兼容 Nano work_generate 的端点 HTTPS 地址（例如 https://pow.example.com/pow）。在 PWA 中，服务器必须允许来自应用来源的请求（CORS）。不要在 URL 中包含凭据。更新钱包设置，并在发送工作请求后检查活跃 PoW 提供商。钱包 RPC 服务器不会改变。如果所选 RPC 节点支持 PoW，也可选择“外部 - 选定的服务器”。仅支持远程 PoW 的版本拒绝用于 PoW 的 localhost 和字面回环地址，但支持独立的网络服务器。重新发送中断的交易前请查看历史记录。",
+      "create": "在“配置钱包”中选择“新钱包”。设置强密码，下载加密的 .nault 文件并确认已保存。Nault 不显示种子或助记词。请将文件与密码分开保存。",
+      "security": "新软件钱包和备份使用 AES-256-GCM 与 Argon2id v1.3。使用密码解锁旧 PBKDF2 钱包以完成迁移；如有提示，请重新注册通行密钥。移动设备上的加密可能较慢。恢复备份仍需密码。 已配置的钱包启动时需要身份验证。若已注册兼容的通行密钥，可使用它进行验证；在兼容的 Mac 上，Secure Enclave 保护用于解密软件钱包的私钥。",
+      "ledger-setup": "解锁现有软件钱包，再选择“配置钱包” > “使用 Ledger”。确保已备份后才确认替换。Nano S Plus 使用 USB；Nano X 在受支持的平台上使用 USB 或蓝牙。仅在 Ledger 设备上输入 PIN，并在设备屏幕验证交易。"
     }
   },
   "diagnostic-report": {
@@ -65,6 +82,7 @@
     "unlock-destination": "替换前请先解锁当前钱包。",
     "export-failed": "无法生成安全二维码，请改用文件导出。",
     "import-failed": "无法导入二维码。请检查密码和数据；现有钱包未被替换。",
+    "file-import-failed": "无法导入文件。请检查密码和数据；现有钱包未被替换。",
     "ledger-replace": "导入软件钱包会替换当前 Ledger 配置。之后可以重新连接 Ledger。"
   },
   "device-unlock": {
@@ -581,14 +599,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "一个安全的nano开源钱包",
     "advanced-security-features": {
-      "1": "支持 Ledger Nano S / Nano X 硬件钱包",
-      "2": "可选的软件钱包设备认证解锁（在支持的设备上使用 Touch ID、指纹、面部识别或 PIN 码）。",
-      "3": "密码以加密形式（AES-256-GCM）保存在本地安全保险库中，绝不会以明文存储。",
+      "1": "支持 Ledger Nano S、Nano S Plus 和 Nano X 硬件钱包。",
+      "2": "可选的本地解锁通行密钥（支持时使用 Touch ID、指纹、面部识别或 PIN 码）。它不能替代备份。",
+      "3": "新建的软件钱包和备份使用 AES-256-GCM 和 Argon2id。现有 PBKDF2 钱包在使用密码成功解锁后迁移。",
       "4": "无论是否使用 Ledger，打开已配置的钱包时均须进行身份验证。",
       "secure-enclave": "macOS（兼容的 Mac）：Secure Enclave 保护解密所需的私钥。",
       "webauthn-prf": "Web 应用（PWA）：在设备支持的情况下，WebAuthn PRF 在安全的用户身份验证后派生解密密钥。",
-      "nault-includes": "Nault 包括多个增强安全性的选项：",
-      "title": "高级安全功能"
+      "nault-includes": "Nault by Twister 包括多个增强安全性的选项：",
+      "title": "高级安全功能",
+      "secret-recovery": "创建钱包时不显示种子或恢复短语；从外部钱包迁移时以掩码形式输入秘密信息。",
+      "encrypted-recovery": "创建或外部迁移时必须保存加密恢复文件（.nault），也支持加密二维码传输。"
     },
     "any-device-anywhere": {
       "1": "Nault 是一款可在大多数桌面和手持设备上使用的 Web 应用程序。",
@@ -879,7 +899,7 @@
     "private-note": "私钥只提供对一个帐户的访问。",
     "private-multi": "要导入多帐户恢复种子，",
     "click-here": "点击这里",
-    "file-description": "如果您使用密码导出了钱包，请使用下方两个按钮之一导入钱包。",
+    "file-description": "请选择备份文件或扫描加密二维码。支持的加密格式（包括兼容的旧备份）会被自动识别。",
     "seed-description": "在下面输入您的秘密恢复种子。",
     "mnemonic-description": "在下面输入您的秘密恢复短语。",
     "mnemonic-ledger": "如果它来自 Ledger 或其他多币种钱包，请选择",
@@ -1054,7 +1074,7 @@
     "password-confirm-invalid": "密码确认不匹配。请再试一次。",
     "password-minimum": "密码必须包含至少 12 个字符。使用长而独特的密码。",
     "wallet-encryption-failed": "无法加密并安全保存此钱包。先前存储的备份未被替换。",
-    "wallet-created": "钱包创建成功！确保您的恢复种子或短语安全。",
+    "wallet-created": "钱包已创建。请妥善保管加密备份和密码。",
     "import-file-invalid": "无法读取导入数据。确保您选择了正确的文件。",
     "import-data-bad": "钱包导入数据无效。",
     "import-data-missing": "未找到导入数据。检查您的链接并重试。",

@@ -1,4 +1,15 @@
 {
+  "wallet-security": {
+    "crypto-in-progress": "Kryptografischer Vorgang läuft… Dies kann besonders auf mobilen Geräten einen Moment dauern. Bitte warten.",
+    "kdf-upgrade-password": "Entsperren Sie die Wallet einmal mit dem Passwort statt dem Passkey, um die Verschlüsselung zu aktualisieren. Die Geräteentsperrung bleibt bis dahin erhalten.",
+    "kdf-upgrade-device-reset": "Wallet-Verschlüsselung aktualisiert. Richten Sie die Geräteentsperrung bei Bedarf erneut ein.",
+    "restore": "Wallet wiederherstellen",
+    "restore-description": "Verschlüsselte Sicherung oder Migration aus einer anderen Wallet",
+    "migration-warning": "Geben Sie ein Wiederherstellungsgeheimnis nur zur Migration Ihrer eigenen Wallet ein. Vermeiden Sie nach Möglichkeit die Zwischenablage; das Geheimnis bleibt verborgen. Nach dem Einfügen versucht Nault, die Zwischenablage zu leeren; ein vorhandener Verlauf wird nicht gelöscht.",
+    "clipboard-clear-failed": "Die Zwischenablage konnte nicht geleert werden. Löschen Sie sie und gegebenenfalls ihren Verlauf manuell.",
+    "backup-help": "Laden Sie die verschlüsselte Sicherung herunter und bewahren Sie den Zugang zum Passwort auf. Ohne beides ist eine Wiederherstellung möglicherweise unmöglich. Prüfen Sie den Download vor der Bestätigung.",
+    "backup-confirm": "Ich habe die verschlüsselte Sicherung gespeichert und kann auf das Passwort zugreifen."
+  },
   "wallet-guide": {
     "title": "Wallet-Assistent",
     "close": "Schließen",
@@ -10,7 +21,7 @@
       "restore": "Sicherung wiederherstellen",
       "save": "Wie bewahre ich die Datei auf?",
       "file": "Nault-Datei",
-      "words": "Wiederherstellungsphrase oder Seed",
+      "words": "Wiederherstellungsphrase oder Seed migrieren",
       "qr": "QR-Code",
       "ledger-windows": "Ledger Nano X per Bluetooth® unter Windows (Desktop)",
       "ledger-pairing": "Bereits gekoppelt, aber Verbindung schlägt fehl",
@@ -20,17 +31,20 @@
       "pow-unavailable": "Proof of Work (PoW) nicht verfügbar",
       "pow-nano-to": "Nano.to als Ausweichlösung verwenden",
       "pow-still-unavailable": "PoW weiterhin nicht verfügbar",
-      "pow-custom-server": "Benutzerdefinierten PoW-Server konfigurieren"
+      "pow-custom-server": "Benutzerdefinierten PoW-Server konfigurieren",
+      "create": "Wallet erstellen",
+      "security": "Verschlüsselung und Wallet-Migration",
+      "ledger-setup": "Ledger einrichten oder ersetzen"
     },
     "reply": {
       "start": "Was möchtest du tun?",
       "transfer": "Wenn du noch Zugriff hast, sichere zuerst deine Wallet. Verwende sonst eine vorhandene Sicherung.",
-      "backup": "Schließe die Hilfe. Übertrage die Wallet per QR-Code oder sichere sie als Datei. Beide Exporte sind mit dem Wallet-Passwort verschlüsselt. Halte sie geheim. Wallet verwalten → Wallet exportieren → Als QR-Code exportieren / Als Datei exportieren",
-      "restore": "Prüfe vor dem Ersetzen, ob du deine Wallet wiederherstellen kannst. Welche Sicherung hast du?",
+      "backup": "Entsperren Sie Ihr Software-Wallet. Unter „Wallet verwalten“ > „Wallet exportieren“ wählen Sie „Als Datei exportieren“ für die Offline-Sicherung oder, falls verfügbar, „Als QR-Code exportieren“ für den direkten Transfer. Beide Exporte sind mit Ihrem Wallet-Passwort verschlüsselt. Halten Sie sie geheim.",
+      "restore": "Entsperren Sie das bestehende Software-Wallet vor dem Ersetzen und prüfen Sie, ob eine verwendbare verschlüsselte Sicherung vorliegt. Welche Sicherung haben Sie?",
       "save": "Bewahre die verschlüsselte Datei offline und das Passwort separat auf. Behalte das alte Gerät, bis du die wiederhergestellten Adressen geprüft hast.",
-      "file": "Schließe die Hilfe. Importiere die Datei in der Wallet-Einrichtung. Gib das Passwort nur in Nault ein. Prüfe die Adressen.",
-      "words": "Schließe die Hilfe. Wähle in der Wallet-Einrichtung das passende Format. Gib die geheimen Daten unbeobachtet und nur in Nault ein. Prüfe die Adressen.",
-      "qr": "Schließe die Hilfe. Importiere in der Wallet-Einrichtung eine verschlüsselte Wallet per QR-Code. Scanne den Exportcode und gib das Passwort nur in Nault ein.",
+      "file": "Unter „Wallet einrichten“ > „Wallet wiederherstellen“ wählen Sie „Aus Datei importieren“. Wählen Sie die .nault-Datei oder eine kompatible ältere .json-Sicherung. Nault erkennt das unterstützte Verschlüsselungsformat automatisch. Geben Sie das ursprüngliche Passwort nur in Nault ein und prüfen Sie Ihre Adressen.",
+      "words": "Unter „Wallet einrichten“ > „Wallet wiederherstellen“ wählen Sie das Seed- oder Phrasenformat Ihres eigenen externen Wallets (z. B. Natrium). Geben Sie das Geheimnis nur in Nault, nicht im Assistenten ein. Legen Sie ein Passwort fest, sichern Sie die verschlüsselte Datei und prüfen Sie die Adressen.",
+      "qr": "Unter „Wallet einrichten“ > „Wallet wiederherstellen“ wählen Sie, falls verfügbar, „Aus QR-Code importieren“. Scannen Sie den verschlüsselten QR-Code und geben Sie das ursprüngliche Passwort nur in Nault ein. Prüfen Sie die Adressen; nutzen Sie andernfalls die Datei.",
       "ledger-windows": "Nault Desktop (Electron) — Diese Hilfe gilt für den Ledger Nano X unter Windows. Der Nano S Plus verwendet USB, nicht Bluetooth. Welches Problem liegt vor?",
       "ledger-pairing": "Wenn Windows den Nano X als gekoppelt anzeigt, Nault ihn aber nicht authentifizieren kann, lesen Sie zuerst diese Schritte. Schließen Sie Nault und andere Ledger-Apps. Trennen Sie das USB-Kabel, entsperren Sie den Nano X und aktivieren Sie Bluetooth. Entfernen Sie unter Windows-Einstellungen > Bluetooth und Geräte die alte Kopplung des Nano X und koppeln Sie ihn erneut vom Startbildschirm des Ledger aus. Bestätigen Sie nur bei übereinstimmenden Codes auf beiden Anzeigen. Öffnen Sie die Nano-App, starten Sie Nault erneut und wählen Sie die Bluetooth-Wiederverbindung. Prüfen Sie nach einer unterbrochenen Überweisung den Verlauf, bevor Sie erneut senden.",
       "ledger-busy": "Wenn bereits eine Verbindung hergestellt wird, schließen Sie Nault vollständig sowie andere Ledger-Apps. Deaktivieren Sie Bluetooth in Windows etwa 10 Sekunden lang, schalten Sie den Nano X aus und danach Bluetooth und den Ledger wieder ein. Entsperren Sie ihn, öffnen Sie die Nano-App, starten Sie Nault erneut und versuchen Sie einmal, die Verbindung wiederherzustellen. Falls dies fehlschlägt, folgen Sie den Kopplungsschritten.",
@@ -39,7 +53,10 @@
       "pow-unavailable": "Prüfen Sie die Internetverbindung. PoW ist nötig, um einen neuen Nano-Block zu veröffentlichen. Bei „Beste verfügbare Option“ versucht Nault zuerst Nano.to mit einem aktiven, entsperrten API-Schlüssel, danach den öffentlichen Anbieter Twister32. Builds mit ausschließlich externem PoW unterstützen kein lokales CPU/GPU-PoW als Ausweichlösung. Bei einem Ausfall können Sie Nano.to konfigurieren, ohne den Wallet-RPC-Server zu wechseln. In der PWA und kompatiblen Desktop-Anwendungen lässt sich lokales CPU- oder GPU/WebGL-PoW ausdrücklich wählen; die automatische WebGL-Ausweichlösung ist auf erkannten Mobilplattformen deaktiviert.",
       "pow-nano-to": "Schließen Sie den Assistenten. Öffnen Sie App-Einstellungen > Wallet-Einstellungen > PoW-Quelle und wählen Sie „Extern – Nano.to (API-Schlüssel)“. Nano.to ist ein unabhängiger Dienst. Verwenden Sie einen API-Schlüssel, den Sie bereits außerhalb von Nault erhalten haben. Nault verkauft weder Schlüssel noch Guthaben. Speichern Sie nur den API-Schlüssel verschlüsselt im PoW-Tresor von Nault oder entsperren Sie den vorhandenen Tresor und wählen Sie einen aktiven Schlüssel. Speichern Sie die Wallet-Einstellungen. Teilen Sie den Schlüssel niemals und verwenden Sie weder den Seed noch das Wallet-Passwort als API-Schlüssel.",
       "pow-still-unavailable": "Prüfen Sie den aktiven PoW-Anbieter, Internetverbindung, Gültigkeit des Nano.to-Schlüssels und Guthaben. Entsperren Sie den PoW-Tresor bei Bedarf nach dem Neustart. Raten Sie das Passwort nicht: Drei falsche Versuche in Folge löschen den PoW-Tresor und seine Schlüssel. Wenn alle externen Anbieter ausfallen, wählen Sie nach Möglichkeit lokales CPU/GPU-PoW; andernfalls warten Sie auf einen verfügbaren Anbieter. Prüfen Sie vor dem Wiederholen einer unterbrochenen Überweisung den Verlauf. Setzen Sie das Wallet wegen eines PoW-Fehlers nicht zurück und stellen Sie es nicht wieder her.",
-      "pow-custom-server": "Schließen Sie den Assistenten. Öffnen Sie App-Einstellungen > Wallet-Einstellungen > PoW-Quelle und wählen Sie „Extern – benutzerdefinierter Server“. Geben Sie unter Work-Server die HTTPS-URL eines kompatiblen Nano-work_generate-Endpunkts ein (z. B. https://pow.example.com/pow). In einer PWA muss der Server Anfragen vom Ursprung der App erlauben (CORS). Geben Sie keine Zugangsdaten in der URL an. Aktualisieren Sie die Wallet-Einstellungen und prüfen Sie nach einer PoW-Anfrage den aktiven Anbieter. Der Wallet-RPC-Server bleibt unverändert. Alternativ wählen Sie „Extern – ausgewählter Server“, wenn der RPC-Knoten PoW unterstützt. Builds mit ausschließlich externem PoW lehnen localhost und wörtliche Loopback-Adressen für PoW ab; ein separater Netzwerkserver wird unterstützt. Prüfen Sie vor dem Wiederholen einer unterbrochenen Überweisung den Verlauf."
+      "pow-custom-server": "Schließen Sie den Assistenten. Öffnen Sie App-Einstellungen > Wallet-Einstellungen > PoW-Quelle und wählen Sie „Extern – benutzerdefinierter Server“. Geben Sie unter Work-Server die HTTPS-URL eines kompatiblen Nano-work_generate-Endpunkts ein (z. B. https://pow.example.com/pow). In einer PWA muss der Server Anfragen vom Ursprung der App erlauben (CORS). Geben Sie keine Zugangsdaten in der URL an. Aktualisieren Sie die Wallet-Einstellungen und prüfen Sie nach einer PoW-Anfrage den aktiven Anbieter. Der Wallet-RPC-Server bleibt unverändert. Alternativ wählen Sie „Extern – ausgewählter Server“, wenn der RPC-Knoten PoW unterstützt. Builds mit ausschließlich externem PoW lehnen localhost und wörtliche Loopback-Adressen für PoW ab; ein separater Netzwerkserver wird unterstützt. Prüfen Sie vor dem Wiederholen einer unterbrochenen Überweisung den Verlauf.",
+      "create": "Unter „Wallet einrichten“ wählen Sie „Neues Wallet“. Legen Sie ein starkes Passwort fest, laden Sie die verschlüsselte .nault-Datei herunter und bestätigen Sie die Sicherung. Seed und Wiederherstellungsphrase werden nicht angezeigt. Datei und Passwort getrennt aufbewahren.",
+      "security": "Neue Software-Wallets und Sicherungen verwenden AES-256-GCM und Argon2id v1.3. Entsperren Sie ältere PBKDF2-Wallets zur Migration mit dem Passwort; registrieren Sie den Passkey bei Aufforderung neu. Auf Mobilgeräten kann die Verschlüsselung länger dauern. Zur Wiederherstellung ist weiterhin das Passwort erforderlich. Ein eingerichtetes Wallet erfordert beim Start eine Authentifizierung. Mit einem registrierten kompatiblen Passkey können Sie sich authentifizieren; auf kompatiblen Macs schützt die Secure Enclave den privaten Schlüssel zur Entschlüsselung des Software-Wallets.",
+      "ledger-setup": "Entsperren Sie ein bestehendes Software-Wallet vor „Wallet einrichten“ > „Ledger verwenden“. Bestätigen Sie den Ersatz erst nach der Sicherung. Nano S Plus nutzt USB, Nano X USB oder Bluetooth auf unterstützten Plattformen. PIN nur am Ledger eingeben und Transaktionen auf dessen Display prüfen."
     }
   },
   "diagnostic-report": {
@@ -65,6 +82,7 @@
     "unlock-destination": "Entsperren Sie die aktuelle Wallet vor dem Austausch.",
     "export-failed": "Sicherer QR-Code konnte nicht erstellt werden. Exportieren Sie stattdessen eine Datei.",
     "import-failed": "QR-Import fehlgeschlagen. Prüfen Sie Passwort und Daten; die bestehende Wallet wurde nicht ersetzt.",
+    "file-import-failed": "Dateiimport fehlgeschlagen. Prüfen Sie Passwort und Daten; die bestehende Wallet wurde nicht ersetzt.",
     "ledger-replace": "Der Import einer Software-Wallet ersetzt die aktuelle Ledger-Konfiguration. Sie können Ledger später erneut verbinden."
   },
   
@@ -336,7 +354,7 @@
     "password-confirm-invalid": "Die Passwortbestätigung stimmt nicht überein. Bitte erneut versuchen.",
     "password-minimum": "Das Passwort muss mindestens 12 Zeichen lang sein. Verwenden Sie eine lange, eindeutige Passphrase.",
     "wallet-encryption-failed": "Dieses Wallet konnte nicht sicher verschlüsselt und gespeichert werden. Die bisherige Sicherung wurde nicht ersetzt.",
-    "wallet-created": "Wallet erfolgreich erstellt! Bewahren Sie Ihren Wiederherstellungs-Seed oder Ihre Phrase sicher auf.",
+    "wallet-created": "Wallet erfolgreich erstellt. Bewahren Sie die verschlüsselte Sicherung und das Passwort sicher auf.",
     "import-file-invalid": "Importdaten konnten nicht gelesen werden. Stellen Sie sicher, dass Sie die richtige Datei ausgewählt haben.",
     "import-data-bad": "Ungültige Wallet-Importdaten.",
     "import-data-missing": "Keine Importdaten gefunden. Überprüfen Sie den Link und versuchen Sie es erneut.",
@@ -659,14 +677,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "Ein sicheres Open-Source-Wallet für Nano",
     "advanced-security-features": {
-      "1": "Unterstützung für die Hardware-Wallets Ledger Nano S / Nano X",
-      "2": "Optionales Entsperren der Software-Wallet über die Authentifizierung Ihres Geräts (Touch ID, Fingerabdruck, Gesichtserkennung oder PIN, sofern unterstützt).",
-      "3": "Das Passwort wird verschlüsselt (AES-256-GCM) in einem lokalen Tresor gespeichert, niemals im Klartext.",
+      "1": "Unterstützung für die Hardware-Wallets Ledger Nano S, Nano S Plus und Nano X.",
+      "2": "Optionaler Passkey zum lokalen Entsperren (Touch ID, Fingerabdruck, Gesichtserkennung oder PIN, sofern unterstützt). Er ersetzt keine Sicherung.",
+      "3": "Neue Software-Wallets und Sicherungen verwenden AES-256-GCM und Argon2id. Bestehende PBKDF2-Wallets werden nach erfolgreichem Entsperren mit dem Passwort migriert.",
       "4": "Verpflichtende Authentifizierung beim Öffnen einer eingerichteten Wallet, mit oder ohne Ledger.",
       "secure-enclave": "macOS (kompatible Macs): Die Secure Enclave schützt den für die Entschlüsselung erforderlichen privaten Schlüssel.",
       "webauthn-prf": "Web-App (PWA): WebAuthn PRF leitet den Entschlüsselungsschlüssel nach sicherer Benutzerauthentifizierung ab, sofern das Gerät dies unterstützt.",
-      "nault-includes": "Nault bietet mehrere Möglichkeiten für zusätzliche Sicherheit:",
-      "title": "Erweiterte Sicherheitsfunktionen"
+      "nault-includes": "Nault by Twister bietet mehrere Möglichkeiten für zusätzliche Sicherheit:",
+      "title": "Erweiterte Sicherheitsfunktionen",
+      "secret-recovery": "Erstellung ohne Anzeige des Seeds oder der Wiederherstellungsphrase; maskierte Eingabe von Geheimnissen bei externer Migration.",
+      "encrypted-recovery": "Bei Erstellung oder externer Migration ist eine verschlüsselte Wiederherstellungsdatei (.nault) erforderlich. Verschlüsselte QR-Übertragung wird ebenfalls unterstützt."
     },
     "any-device-anywhere": {
       "1": "Nault ist eine Webanwendung, die auf den meisten Desktop- und Mobilgeräten genutzt werden kann.",
@@ -985,7 +1005,7 @@
     "private-note": "Ein privater Schlüssel gewährt Zugriff auf genau ein Konto.",
     "private-multi": "Um stattdessen einen Wiederherstellungs-Seed für mehrere Konten zu importieren,",
     "click-here": "hier klicken",
-    "file-description": "Wenn du deine Wallet mit einem Passwort exportiert hast, verwende zum Importieren eine der beiden Schaltflächen unten.",
+    "file-description": "Wählen Sie eine Sicherungsdatei oder scannen Sie einen verschlüsselten QR-Code. Unterstützte Verschlüsselungsformate, einschließlich kompatibler älterer Sicherungen, werden automatisch erkannt.",
     "seed-description": "Geben Sie unten Ihren geheimen Wiederherstellungs-Seed ein.",
     "mnemonic-description": "Geben Sie unten Ihre geheime Wiederherstellungsphrase ein.",
     "mnemonic-ledger": "Wenn sie von einer Ledger oder einem anderen Multiwährungs-Wallet stammt, wählen Sie",
