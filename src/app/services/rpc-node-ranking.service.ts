@@ -64,7 +64,8 @@ export class RpcNodeRankingService {
     // Nano.to requires a separately unlocked paid PoW credential. Never
     // issue anonymous synthetic work_generate for its public RPC registry
     // entry (and do not mark the usable wallet RPC as a failed PoW node).
-    if (new URL(url).hostname === 'rpc.nano.to') {
+    // Bitrequest is approved only for RPC/WSS, not automatic work probes.
+    if (new URL(url).hostname === 'rpc.nano.to' || new URL(url).hostname === 'www.bitrequest.app') {
       return { health: 'unverified', rttMs: null };
     }
     const cached = this.powCache.get(url);
@@ -213,7 +214,7 @@ export class RpcNodeRankingService {
   // PoW may still work when the separate block_count endpoint is refused.
   getExternalPoWTargets(): Array<{ api: string; workUrl: string }> {
     const candidates = this.settings.serverOptions.filter(node =>
-      !node.isLocal && node.allowFailover && node.failoverTarget !== false &&
+      !node.isLocal && node.value !== 'bitrequest' && node.allowFailover && node.failoverTarget !== false &&
       !!node.api && !!node.ws && !node.auth
     ).map(node => ({ node, measurement: this.measurements.find(m => m.api === node.api) }))
       .filter(entry => entry.measurement &&

@@ -9,7 +9,7 @@
     "output": "desktop-app/build-macos-camera-test",
     "buildResources": "desktop-app/assets"
   },
-  "files": ["dist/**/*", "desktop-app/dist/**/*", "package.json"],
+  "files": ["dist/**/*", "desktop-app/dist/**/*", "package.json", "!**/node_modules/node-hid/bin/darwin-x64-82/node-hid.node"],
   "npmRebuild": false,
   "publish": null,
   "protocols": [],

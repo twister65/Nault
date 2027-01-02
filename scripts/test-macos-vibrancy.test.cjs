@@ -195,8 +195,12 @@ test('all Electron platforms follow native system appearance without renderer th
   assert.equal((main.match(/nativeTheme\.themeSource\s*=/g) || []).length, 1);
   assert.doesNotMatch(main + preload, /app-mac-theme/);
   assert.match(renderer, /matchMedia\?\.\('\(prefers-color-scheme: dark\)'\)/);
-  assert.match(renderer, /systemThemeQuery\?\.addEventListener\('change', this\.refreshSystemTheme\)/);
-  assert.match(renderer, /systemThemeQuery\?\.removeEventListener\('change', this\.refreshSystemTheme\)/);
+  assert.match(renderer, /if \(this\.systemThemeQuery\?\.addEventListener\) \{\s+this\.systemThemeQuery\.addEventListener\('change', this\.refreshSystemTheme\);\s+\} else \{\s+this\.systemThemeQuery\?\.addListener\?\.\(this\.refreshSystemTheme\);/);
+  assert.match(renderer, /if \(this\.systemThemeQuery\?\.removeEventListener\) \{\s+this\.systemThemeQuery\.removeEventListener\('change', this\.refreshSystemTheme\);\s+\} else \{\s+this\.systemThemeQuery\?\.removeListener\?\.\(this\.refreshSystemTheme\);/);
+  assert.match(renderer, /refreshSystemTheme = \(\): void => \{[\s\S]*?const dark = window\.matchMedia\?\.\('\(prefers-color-scheme: dark\)'\)\.matches/);
+  assert.match(renderer, /@HostListener\('window:focus'\)\s+onQrCameraFocus\(\): void \{\s+this\.refreshSystemTheme\(\);/);
+  assert.match(renderer, /@HostListener\('window:pageshow'\)\s+onThemePageShow\(\): void \{ this\.refreshSystemTheme\(\); \}/);
+  assert.match(renderer, /@HostListener\('document:visibilitychange'\) onNetworkVisibilityChange\(\): void \{\s+if \(document\.visibilityState !== 'visible'\) return;\s+this\.onQrCameraFocus\(\);/);
   assert.match(main, /previousDark !== dark/);
 });
 

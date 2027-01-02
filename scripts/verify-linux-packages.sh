@@ -28,6 +28,15 @@ grep -Eq '^Categories=.*Office' "$desktop_file"
 grep -Eq '^StartupWMClass=cc\.nault$' "$desktop_file"
 test -n "$(find "$tmp/deb/usr/share/icons" -type f -name '*.png' -print -quit)"
 dpkg-deb -f "$deb" Package Version Architecture
+# Check the actual DEB payload, not just the build directory.
+legal_root="$(find "$tmp/deb" -type f -path '*/resources/legal/THIRD-PARTY-NOTICES.txt' -print -quit)"
+test -n "$legal_root"
+resource_dir="$(dirname "$(dirname "$legal_root")")"
+cmp LICENSE "$resource_dir/LICENSE"
+for legal_file in THIRD-PARTY-NOTICES.txt SBOM.cdx.json notices.json license-review.json; do
+  test -s "$resource_dir/legal/$legal_file"
+  cmp "dist/legal/$legal_file" "$resource_dir/legal/$legal_file"
+done
 
 # Materialize archive manifests first. With pipefail, grep -q can close
 # stdout before tar finishes reading the valid archive (SIGPIPE / exit 2).
@@ -38,4 +47,11 @@ grep -Eq '/usr/share/icons/.+\.png$' "$tmp/rpm-files.txt"
 grep -Eq '(^|/)usr/share/applications/cc\.nault\.desktop$' "$tmp/pacman-files.txt"
 grep -Eq '(^|/)usr/share/icons/.+\.png$' "$tmp/pacman-files.txt"
 
-echo "Linux AppImage, DEB, RPM, and Pacman launchers are present."
+# The two other native archive manifests must include the same legal files.
+for manifest in "$tmp/rpm-files.txt" "$tmp/pacman-files.txt"; do
+  grep -Eq '(^|/)resources/LICENSE$' "$manifest"
+  for legal_file in THIRD-PARTY-NOTICES.txt SBOM.cdx.json notices.json license-review.json; do
+    grep -F "/resources/legal/$legal_file" "$manifest" >/dev/null
+  done
+done
+echo "Linux release artifacts and native package launchers/legal resources checked."

@@ -135,9 +135,10 @@
               }
               @if (isReceivableTransaction || isSendTransaction || isReceiveTransaction) {
                 <div class="amount">
+                  <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
                   <span class="amount-integer">{{ transaction.amount | rai: 'mnano,true' | amountsplit: 0 }}</span>
-                  <span class="amount-fractional">{{ transaction.amount | rai: 'mnano,true' | amountsplit: 1 }}</span>
-                  <span class="currency-name">Ӿ</span>
+                  <span class="amount-fractional">{{ transaction.amount | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language }}</span>
+                  <span class="currency-name nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
                 </div>
               }
             </div>

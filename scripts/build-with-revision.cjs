@@ -47,7 +47,7 @@ function angularBuildArgs(config, commit, angularCliPath, version = releaseVersi
 }
 
 function remotePowIndex(html) {
-  for (const script of ['startThreads.js', 'nano-webgl-pow.js']) {
+  for (const script of ['nano-webgl-pow.js']) {
     const tag = `<script type="text/javascript" src="assets/lib/pow/${script}" async=""></script>`;
     if (!html.includes(tag)) throw new Error('Missing local PoW script: ' + script);
     html = html.replace(tag, '');
@@ -73,6 +73,20 @@ function deploymentPreviewIndex(html, env = process.env) {
 function requiresRemotePow(config, platform = process.platform, env = process.env) {
   return config === 'desktop' && (env.NAULT_WINDOWS_REMOTE_POW === '1' ||
     env.NAULT_MACOS_REMOTE_POW === '1');
+}
+
+// A removed optional signer must not survive as a copied asset in any renderer.
+function verifySigningAssets(output) {
+  const assert = require('node:assert/strict');
+  const html = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
+  for (const script of ['assets/lib/tweetnacl/nacl.js', 'assets/lib/blake2b/blake2b.js']) {
+    assert.ok(html.includes(script) && fs.existsSync(path.join(output, script)), 'Missing ordinary Nano signing asset: ' + script);
+  }
+  assert.ok(!fs.existsSync(path.join(output, 'assets/lib/musig-nano')), 'Unexpected retired multisignature assets');
+  for (const name of fs.readdirSync(output).filter(name => name.endsWith('.js'))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(output, name), 'utf8'), /musig_nano\.wasm|musig_aggregate_public_keys|hermes-channel/,
+      'Unexpected retired multisignature implementation in '+name);
+  }
 }
 
 function diagnosticsEnabled(env = process.env) {
@@ -128,6 +142,7 @@ function main() {
     console.error('Angular build interrupted by', child.signal);
     process.exit(1);
   }
+  if (child.status === 0) verifySigningAssets(path.join(root, 'dist'));
   if (child.status === 0 && config === 'desktop') {
     require('./generate-desktop-legal.cjs').generateDesktopLegal(root);
   }
@@ -135,4 +150,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow, deploymentPreviewIndex, diagnosticsEnabled };
+module.exports = { resolveCommitSha, angularBuildArgs, remotePowIndex, requiresRemotePow, deploymentPreviewIndex, verifySigningAssets, diagnosticsEnabled };

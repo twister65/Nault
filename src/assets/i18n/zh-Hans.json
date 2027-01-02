@@ -128,7 +128,6 @@
     "copy-senders-address": "复制发件人地址",
     "copy-transaction-id": "复制交易ID",
     "donate-to-representative": "捐赠给代表",
-    "enable-remote-signing-multisig": "启用远程签名/多重签名",
     "external-address": "外部地址",
     "loading-incoming-transactions": "正在加载传入交易...",
     "loading-transactions": "正在加载交易...",
@@ -139,7 +138,8 @@
     "this-change-has-not-yet-been-confirmed-by-the-network": "此变更尚未得到网络确认",
     "this-transaction-has-not-yet-been-confirmed-by-the-network": "此交易尚未得到网络确认",
     "transactions": "交易",
-    "view-transaction-details": "查看交易明细"
+    "view-transaction-details": "查看交易明细",
+    "enable-remote-signing": "启用远程签名"
   },
   "accounts": {
     "account-address-confirmed-on-ledger": "Ledger 上确认的账户地址",
@@ -682,7 +682,6 @@
     "advanced-tools": "高级工具",
     "wallet-sweeper": "钱包扫地机",
     "remote-signing": "远程签名",
-    "multi-signature": "多重签名",
     "keypair-generator": "密钥对生成器",
     "unit-converter": "单位换算",
     "qr-generator": "二维码生成器",
@@ -1177,5 +1176,9 @@
     "update-signing-active": "在应用更新之前完成 Ledger 确认。",
     "update-activation-failed": "更新无法激活。重新启动 Nault 以重试。",
     "server-unavailable": "所选服务器没有响应。尝试另一个 Nano 节点。"
+  },
+  "data-sources": {
+    "market-data": "价格由 CoinGecko 提供",
+    "representative-monitor": "代表节点监控：Nanonode.de"
   }
 }

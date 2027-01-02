@@ -128,7 +128,6 @@
     "copy-senders-address": "보낸 사람 주소 복사",
     "copy-transaction-id": "거래 ID 복사",
     "donate-to-representative": "대표자에게 기부",
-    "enable-remote-signing-multisig": "원격 서명/다중 서명 활성화",
     "external-address": "외부 주소",
     "loading-incoming-transactions": "들어오는 거래 로드 중...",
     "loading-transactions": "거래 로드 중...",
@@ -139,7 +138,8 @@
     "this-change-has-not-yet-been-confirmed-by-the-network": "이 변경 사항은 아직 네트워크에서 확인되지 않았습니다.",
     "this-transaction-has-not-yet-been-confirmed-by-the-network": "이 거래는 아직 네트워크에서 확인되지 않았습니다.",
     "transactions": "거래",
-    "view-transaction-details": "거래 세부정보 보기"
+    "view-transaction-details": "거래 세부정보 보기",
+    "enable-remote-signing": "원격 서명"
   },
   "accounts": {
     "account-address-confirmed-on-ledger": "Ledger에서 확인된 계정 주소",
@@ -682,7 +682,6 @@
     "advanced-tools": "고급 도구",
     "wallet-sweeper": "지갑 청소부",
     "remote-signing": "원격 서명",
-    "multi-signature": "다중 서명",
     "keypair-generator": "키 쌍 생성기",
     "unit-converter": "단위 변환기",
     "qr-generator": "QR 생성기",
@@ -1177,5 +1176,9 @@
     "update-signing-active": "업데이트를 적용하기 전에 Ledger 확인을 완료하세요.",
     "update-activation-failed": "업데이트를 활성화할 수 없습니다. 다시 시도하려면 Nault를 다시 시작하세요.",
     "server-unavailable": "선택한 서버가 응답하지 않습니다. 다른 Nano 노드를 사용해 보세요."
+  },
+  "data-sources": {
+    "market-data": "시세 제공: CoinGecko",
+    "representative-monitor": "대표자 모니터링: Nanonode.de"
   }
 }

@@ -89,6 +89,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   @HostListener('window:focus')
   onQrCameraFocus(): void {
+    this.refreshSystemTheme();
     void this.refreshQrCameraAvailability();
   }
 
@@ -106,10 +107,15 @@ export class AppComponent implements OnInit, OnDestroy {
   showAccountsDropdown = false;
   private systemThemeQuery?: MediaQueryList;
   private readonly refreshSystemTheme = (): void => {
-    const dark = this.systemThemeQuery?.matches ?? false;
+    // A PWA may resume without receiving a media-query change event. Read
+    // the current browser preference again rather than relying on its old MQL.
+    const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
     document.body.classList.toggle('dark-mode', dark);
     document.body.classList.toggle('light-mode', !dark);
   };
+  @HostListener('window:pageshow')
+  onThemePageShow(): void { this.refreshSystemTheme(); }
+
   private readonly appearance = inject(AppearanceService);
   searchData = '';
   showPowVaultUnlock = false;
@@ -446,7 +452,11 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.systemThemeQuery?.removeEventListener('change', this.refreshSystemTheme);
+    if (this.systemThemeQuery?.removeEventListener) {
+      this.systemThemeQuery.removeEventListener('change', this.refreshSystemTheme);
+    } else {
+      this.systemThemeQuery?.removeListener?.(this.refreshSystemTheme);
+    }
     this.stopPwaUpdateMonitor();
     this.appearance.stop();
     this.qrCamera.stop();
@@ -581,7 +591,11 @@ export class AppComponent implements OnInit, OnDestroy {
   async ngOnInit() {
     // Electron nativeTheme follows the OS; the same media query also works in a PWA.
     this.systemThemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
-    this.systemThemeQuery?.addEventListener('change', this.refreshSystemTheme);
+    if (this.systemThemeQuery?.addEventListener) {
+      this.systemThemeQuery.addEventListener('change', this.refreshSystemTheme);
+    } else {
+      this.systemThemeQuery?.addListener?.(this.refreshSystemTheme);
+    }
     this.refreshSystemTheme();
     // Cosmetic only, independent of wallet capabilities and permissions.
     this.appearance.start();
@@ -778,7 +792,7 @@ export class AppComponent implements OnInit, OnDestroy {
     try {
       await this.updateFiatPrices();
     } catch (_error) {
-      if (!this.walletService.isConfigured()) {
+      if (this.settings.settings.displayCurrency === '' || !this.walletService.isConfigured()) {
         this.notifications.removeNotification('price-adblock');
         return;
       }
@@ -788,7 +802,7 @@ export class AppComponent implements OnInit, OnDestroy {
       const offline = (typeof navigator !== 'undefined' && !navigator.onLine) ||
         this.nodeService.internetRecoveryPending ||
         (await this.desktop.isNetworkOnline()) === false;
-      if (!offline && this.walletService.isConfigured()) {
+      if (!offline && this.settings.settings.displayCurrency !== '' && this.walletService.isConfigured()) {
         this.notifications.sendWarning(`There was an issue retrieving latest nano price. Ensure your AdBlocker is disabled on this page then reload to see accurate FIAT values.`,
           { length: 0, identifier: 'price-adblock' });
       }
@@ -1099,9 +1113,13 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.fiatRefreshInFlight) return;
     this.fiatRefreshInFlight = true;
     try {
-      const displayCurrency = this.settings.getAppSetting('displayCurrency') || 'USD';
-      await this.price.getPrice(displayCurrency);
-      this.walletService.reloadFiatBalances();
+      // The empty string is the user's explicit opt-out. getAppSetting()
+      // normalizes falsy values to null, so read the stored setting directly.
+      const displayCurrency = this.settings.settings.displayCurrency ?? 'USD';
+      if (displayCurrency !== '') {
+        await this.price.getPrice(displayCurrency);
+        this.walletService.reloadFiatBalances();
+      }
       this.notifications.removeNotification('price-adblock');
     } finally {
       this.fiatRefreshInFlight = false;

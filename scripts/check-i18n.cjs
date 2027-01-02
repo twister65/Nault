@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 
 const directory = path.join(__dirname, '..', 'src', 'assets', 'i18n');
 const read = language => JSON.parse(fs.readFileSync(path.join(directory, language + '.json'), 'utf8'));
@@ -144,32 +145,39 @@ assert.doesNotMatch(
   merchantMarkup, /ui-receive\.merchant-send-xno|class="merchant-mode-nano-circle-badge"/,
   'Legacy merchant heading and old tiny circle badge must be removed'
 );
-const badgeUrlMatches = [...receiveSource.matchAll(/https:\/\/[^\s"'`]+\.svg/g)].map(match => match[0]);
-const hasOfficialBadgeUrl = badgeUrlMatches.some(urlText => {
-  try {
-    const parsed = new URL(urlText);
-    return (
-      parsed.protocol === 'https:' &&
-      parsed.host === 'assets.nano.org' &&
-      parsed.pathname.startsWith('/img/badges/blue-') &&
-      parsed.pathname.endsWith('-var1.svg')
-    );
-  } catch {
-    return false;
-  }
-});
-assert.ok(
-  hasOfficialBadgeUrl &&
-  receiveSource.includes('const NANO_MERCHANT_BADGE_CODES') &&
-  receiveSource.includes("ko: ['kr', 'ko']") &&
-  receiveSource.includes("ja: ['jp', 'ja']") &&
-  receiveSource.includes("'pt-BR': ['pt-br', 'br']") &&
-  receiveSource.includes("'zh-Hant': ['zh-hk']") &&
-  receiveSource.includes("'zh-Hans': ['zh-cn', 'cn']") &&
-  receiveSource.includes("merchantModeBadgeCandidateIndex++") &&
-  merchantMarkup.includes('(error)="merchantModeHandleBadgeLoadError()"'),
-  'Use locale-specific official Nano badges with resilient translated fallback'
-);
+const localBadgeCodes = {
+  en: 'en', fr: 'fr', es: 'es', de: 'de', 'zh-Hant': 'zh-hk',
+  nb: 'no', da: 'dk', nl: 'nl', fi: 'fi', 'pt-BR': 'pt-br',
+  it: 'it', ja: 'jp', ko: 'kr',
+};
+const esc = key => /^[a-z]+$/.test(key) ? key : "'" + key + "'";
+assert.ok(receiveSource.includes('const NANO_MERCHANT_BADGE_CODES'));
+assert.ok(receiveSource.includes('assets/img/merchant-badges/blue-'));
+assert.doesNotMatch(receiveSource, /https:\/\/assets\.nano\.org/);
+assert.ok(merchantMarkup.includes('@if (merchantModeAcceptedBadgeUrl && !merchantModeAcceptedBadgeLoadFailed)'));
+assert.ok(merchantMarkup.includes('(error)="merchantModeHandleBadgeLoadError()"'));
+assert.ok(merchantMarkup.includes('href="https://nano.org"') && merchantMarkup.includes('rel="noopener noreferrer"'));
+assert.deepEqual([...Object.keys(localBadgeCodes), 'zh-Hans'].sort(), ['en', ...languages].sort());
+const badgeDir = path.join(__dirname, '../src/assets/img/merchant-badges');
+const hashFile = path.join(__dirname, '../src/assets/legal/third-party/NANO-MERCHANT-BADGES.sha256');
+const hashes = fs.readFileSync(hashFile, 'utf8').trim().split('\n');
+const badgeFiles = Object.values(localBadgeCodes).map(code => `blue-${code}-var1.svg`).sort();
+assert.deepEqual(fs.readdirSync(badgeDir).sort(), badgeFiles);
+assert.equal(hashes.length, badgeFiles.length);
+for (const [locale, code] of Object.entries(localBadgeCodes)) {
+  assert.ok(receiveSource.includes(`${esc(locale)}: '${code}'`), locale + ': incorrect badge mapping');
+  const name = `blue-${code}-var1.svg`;
+  const content = fs.readFileSync(path.join(badgeDir, name));
+  const sha = createHash('sha256').update(content).digest('hex');
+  assert.ok(hashes.includes(`${sha}  ${name}`), name + ': official badge hash mismatch');
+  assert.match(content.toString(), /^<svg(?:\s|>)/, name + ': invalid SVG');
+}
+const badgeAssets = require('../ngsw-config.json').assetGroups;
+const prefetchIndex = badgeAssets.findIndex(group => group.name === 'merchant-badges');
+assert.ok(prefetchIndex >= 0 && prefetchIndex < badgeAssets.findIndex(group => group.name === 'assets'));
+assert.equal(badgeAssets[prefetchIndex].installMode, 'prefetch');
+assert.deepEqual(badgeAssets[prefetchIndex].resources.files,
+  ['/assets/img/merchant-badges/*.svg', '/assets/img/nano-circle-badge-blue.svg']);
 assert.ok(
   merchantMarkup.includes('src="assets/img/nano-circle-badge-blue.svg"') &&
   merchantMarkup.includes('merchantModeAcceptedBadgeLoadFailed'),
@@ -184,16 +192,18 @@ assert.ok(
   merchantMarkup.includes('viewBox="0 0 620 820"'),
   'Merchant amount input must contain a visible double-stroke SVG'
 );
-assert.equal(
-  (merchantMarkup.match(/class="merchant-mode-currency-symbol"/g) || []).length,
-  3,
-  'Only numeric amount displays should show the Unicode currency sign (no orphan sign)'
-);
-assert.equal(
-  (merchantMarkup.match(/role="img" aria-label="nano">Ӿ<\/span>/g) || []).length,
-  3,
-  'All numeric amount prefixes must use accessible Nano U+04FE glyphs'
-);
+// Each numeric display has mutually exclusive prefix/suffix branches with
+// the same locale and accessible label. There must be no orphan currency mark.
+const merchantMarker = side => new RegExp(
+  'class="merchant-mode-currency-symbol nano-symbol-affix' + (side === 'before' ? ' nano-symbol-prefix' : '') +
+  '" role="img" aria-label="nano" \\*ngIf="settings\\.settings\\.language \\| nanoSymbol:\'' + side + '\' as symbol">\\{\\{ symbol \\}\\}</span>', 'g');
+assert.equal((merchantMarkup.match(merchantMarker('before')) || []).length, 3);
+assert.equal((merchantMarkup.match(merchantMarker('after')) || []).length, 3);
+assert.equal((merchantMarkup.match(/class="merchant-mode-currency-symbol[^"]*"/g) || []).length, 6);
+assert.equal((merchantMarkup.match(new RegExp(
+  merchantMarker('before').source + '\\s*<span\\s+class="merchant-mode-amount-integer"[\\s\\S]*?</span>\\s*<span\\s+class="merchant-mode-amount-fractional"[\\s\\S]*?</span>\\s*<span ' +
+  merchantMarker('after').source, 'g')) || []).length, 3,
+  'Each merchant currency mark must surround a numeric amount');
 for (const language of ['en', ...languages]) {
   const labels = read(language)['ui-receive'];
   assert.ok(
@@ -210,10 +220,11 @@ assert.equal(read('en')['ui-receive']['merchant-accepted-badge-alt'], 'Nano acce
 assert.equal(read('zh-Hant')['ui-receive']['merchant-accepted-badge-alt'], '這裏接受 Nano');
 for (const key of ['merchant-summary-requested', 'merchant-summary-paid']) {
   assert.ok(
-    merchantMarkup.includes("('ui-receive." + key + "' | transloco) + ': Ӿ '"),
-    'Copied payment summary should prefix amounts with U+04FE: ' + key
+    merchantMarkup.includes("('ui-receive." + key + "' | transloco) + ': ' + (settings.settings.language | nanoSymbol:'before')"),
+    'Copied payment summary should use localized Nano symbol placement: ' + key
   );
 }
+assert.equal((merchantMarkup.match(/\+ \(settings\.settings\.language \| nanoSymbol:'after'\)/g) || []).length, 2);
 // Distinct translations prevent an accidental English-only dictionary masquerading
 // as Hong Kong Chinese while allowing untranslatable product names and URLs.
 const zhHK = flatten(read('zh-Hant'));

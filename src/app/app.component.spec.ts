@@ -59,6 +59,32 @@ describe('AppComponent', () => {
             ]
         }).compileComponents();
     }));
+    it('reads the current theme again on focus and page restoration without a media change event', () => {
+        const app = TestBed.inject(AppComponent);
+        const originalClasses = document.body.className;
+        let dark = true;
+        vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: dark })));
+        const camera = vi.spyOn(app, 'refreshQrCameraAvailability').mockResolvedValue(undefined);
+        try {
+            app.onThemePageShow();
+            expect(document.body.classList.contains('dark-mode')).toBe(true);
+            expect(document.body.classList.contains('light-mode')).toBe(false);
+            dark = false;
+            app.onQrCameraFocus();
+            expect(document.body.classList.contains('light-mode')).toBe(true);
+            expect(document.body.classList.contains('dark-mode')).toBe(false);
+            expect(camera).toHaveBeenCalledOnce();
+            dark = true;
+            app.onThemePageShow();
+            expect(document.body.classList.contains('dark-mode')).toBe(true);
+            expect(document.body.classList.contains('light-mode')).toBe(false);
+        } finally {
+            vi.unstubAllGlobals();
+            camera.mockRestore();
+            document.body.className = originalClasses;
+        }
+    });
+
     it('automatically attempts the enrolled software passkey and requires password after cancellation', async () => {
         const app = TestBed.inject(AppComponent);
         const wallet = app.walletService;
@@ -301,6 +327,38 @@ describe('AppComponent', () => {
         app.ngOnDestroy();
         tick(app.fiatTimeout);
         expect(price).toHaveBeenCalledTimes(2);
+    }));
+
+    it('does not request CoinGecko on startup or periodic refresh while fiat display is disabled', fakeAsync(() => {
+        const app = TestBed.inject(AppComponent);
+        app.settings.settings.serverAPI = 'https://example.test/proxy';
+        app.settings.settings.displayCurrency = '';
+        const price = vi.spyOn(app.price, 'getPrice').mockResolvedValue(1);
+
+        void (app as any).loadInitialFiatPrice();
+        tick(0);
+        tick(app.fiatTimeout * 2);
+        expect(price).not.toHaveBeenCalled();
+
+        // The timer remains available when the user re-enables fiat prices.
+        app.settings.settings.displayCurrency = 'EUR';
+        tick(app.fiatTimeout);
+        expect(price).toHaveBeenCalledExactlyOnceWith('EUR');
+
+        app.settings.settings.displayCurrency = '';
+        tick(app.fiatTimeout);
+        expect(price).toHaveBeenCalledTimes(1);
+        app.ngOnDestroy();
+    }));
+
+    it('keeps the USD default for an absent fiat setting without overriding the explicit opt-out', fakeAsync(() => {
+        const app = TestBed.inject(AppComponent);
+        (app.settings.settings as any).displayCurrency = undefined;
+        const price = vi.spyOn(app.price, 'getPrice').mockResolvedValue(1);
+        void app.updateFiatPrices();
+        tick(0);
+        expect(price).toHaveBeenCalledExactlyOnceWith('USD');
+        app.ngOnDestroy();
     }));
 
     it('keeps a failed FIAT price request silent on first launch without a wallet', fakeAsync(() => {

@@ -128,7 +128,6 @@
     "copy-senders-address": "Kopier avsenderens adresse",
     "copy-transaction-id": "Kopiér transaksjons-ID",
     "donate-to-representative": "Doner til representant",
-    "enable-remote-signing-multisig": "Aktiver ekstern signering / Multisig",
     "external-address": "Ekstern adresse",
     "loading-incoming-transactions": "Laster inn innkommende transaksjoner...",
     "loading-transactions": "Laster inn transaksjoner...",
@@ -139,7 +138,8 @@
     "this-change-has-not-yet-been-confirmed-by-the-network": "Denne endringen er ennå ikke bekreftet av nettverket",
     "this-transaction-has-not-yet-been-confirmed-by-the-network": "Denne transaksjonen er ennå ikke bekreftet av nettverket",
     "transactions": "Transaksjoner",
-    "view-transaction-details": "Se transaksjonsdetaljer"
+    "view-transaction-details": "Se transaksjonsdetaljer",
+    "enable-remote-signing": "Aktiver ekstern signering"
   },
   "accounts": {
     "account-address-confirmed-on-ledger": "Kontoadresse bekreftet på Ledger",
@@ -682,7 +682,6 @@
     "advanced-tools": "Avanserte verktøy",
     "wallet-sweeper": "Lommebokfeiemaskin",
     "remote-signing": "Fjernsignering",
-    "multi-signature": "Multisignatur",
     "keypair-generator": "Nøkkelpargenerator",
     "unit-converter": "Enhetsomformer",
     "qr-generator": "QR Generator",
@@ -1177,5 +1176,9 @@
     "update-signing-active": "Fullfør Ledger-bekreftelsen før du tar i bruk oppdateringen.",
     "update-activation-failed": "Oppdateringen kunne ikke aktiveres. Start Nault på nytt for å prøve igjen.",
     "server-unavailable": "Den valgte serveren svarte ikke. Prøv en annen Nano-node."
+  },
+  "data-sources": {
+    "market-data": "Kurs levert av CoinGecko",
+    "representative-monitor": "Overvåking av representanter: Nanonode.de"
   }
 }

@@ -35,10 +35,9 @@ test('all resolved tar-fs copies are patched, with trusted lockfile metadata', (
   }
 });
 
-test('both Ledger HID transports and node-hid native installer resolve patched tar-fs', () => {
+test('the active Ledger HID transport and node-hid native installer resolve patched tar-fs', () => {
   const installers = [
     ['node_modules/prebuild-install', '7.1.2'],
-    ['node_modules/@ledgerhq/hw-transport-node-hid/node_modules/prebuild-install', '6.1.4'],
     ['node_modules/@ledgerhq/hw-transport-node-hid-noevents/node_modules/prebuild-install', '6.1.4']
   ];
   for (const [path, version] of installers) {
@@ -53,6 +52,6 @@ test('both Ledger HID transports and node-hid native installer resolve patched t
   }
   assert.match(manifest.devDependencies.electron, /^45\.[0-9]+\.[0-9]+$/);
   assert.equal(manifest.devDependencies.electron, packages['node_modules/electron'].version);
-  assert.equal(manifest.dependencies['@ledgerhq/hw-transport-node-hid'], '^6.27.1');
-  assert.equal(packages['node_modules/@ledgerhq/hw-transport-node-hid']?.version, '6.27.5');
+  assert.equal(manifest.dependencies['@ledgerhq/hw-transport-node-hid-noevents'], '6.27.5');
+  assert.equal(packages['node_modules/@ledgerhq/hw-transport-node-hid-noevents']?.version, '6.27.5');
 });

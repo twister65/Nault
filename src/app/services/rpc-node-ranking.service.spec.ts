@@ -194,6 +194,19 @@ describe('RpcNodeRankingService', () => {
             .toBe('unverified');
     });
 
+    it('checks Bitrequest RPC health without adding it to automatic PoW discovery', async () => {
+        const { ranking, settings, transport } = setup({ alpha: '200', beta: '200' });
+        settings.serverOptions.push({
+            name: 'Bitrequest', value: 'bitrequest', api: 'https://www.bitrequest.app:57918/',
+            ws: 'wss://bitrequest.app:57928/', auth: null, shouldRandom: false, allowFailover: true
+        });
+        await ranking.refresh();
+        const requests = vi.mocked(transport.post).mock.calls.filter(args => args[0] === 'https://www.bitrequest.app:57918/');
+        expect(requests.map(args => args[1].action)).toEqual(['block_count']);
+        expect(ranking.measurements.find(node => node.value === 'bitrequest')?.powHealth).toBe('unverified');
+        expect(ranking.getExternalPoWTargets().map(node => node.api)).not.toContain('https://www.bitrequest.app:57918/');
+    });
+
     it('checks the dedicated /pow URL without sending wallet data or authorization', async () => {
         const { ranking, settings, transport } = setup({ alpha: '200', beta: '200' });
         settings.serverOptions[0].work = 'https://alpha.example/pow';

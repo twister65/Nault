@@ -14,8 +14,9 @@ notices, and does not change wallet formats, protocols or network endpoints.
 
 ## Logo source and generated assets
 
-The maintainer approved the open cobalt shield and tornado on 29 December 2026.
-The original approved artwork is `branding/nault-by-twister.png`. The generator
+The maintainer approved the cobalt shield and tornado on 29 December 2026,
+and requested closing the shield on 1 January 2027 to avoid suggesting a security breach.
+The revised artwork is `branding/nault-by-twister.png`. The generator
 removes its presentation background to produce `branding/nault-by-twister-transparent.png`
 and a simplified transparent SVG adaptation of the same symbol. Regenerate the favicon, PWA, Electron,
 Linux and SVG variants with `node scripts/generate-brand-icons.cjs` (Node.js

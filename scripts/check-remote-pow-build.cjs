@@ -22,12 +22,17 @@ function verifyLocalPowBuild(root) {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.doesNotMatch(html, /name=["']nault-pow-mode["']\s+content=["']remote-only["']/,
     'Local-capable PoW renderer required');
-  for (const script of ['startThreads.js', 'nano-webgl-pow.js']) {
+  for (const script of ['nano-webgl-pow.js']) {
     assert.ok(html.includes('assets/lib/pow/' + script), 'Missing local PoW script: ' + script);
   }
-  for (const asset of ['assets/lib/pow/startThreads.js', 'assets/lib/pow/nano-webgl-pow.js', 'assets/lib/cpupow.js', 'pow.wasm']) {
+  for (const asset of ['assets/lib/pow/nano-webgl-pow.js', 'assets/lib/cpupow.js']) {
     assert.ok(fs.existsSync(path.join(root, asset)), 'Missing local PoW asset: ' + asset);
   }
+  for (const asset of ['pow.wasm', 'assets/lib/pow/pow.wasm', 'assets/lib/pow/pow.js',
+    'assets/lib/pow/startThreads.js', 'assets/lib/pow/thread.js']) {
+    assert.ok(!fs.existsSync(path.join(root, asset)), 'Unexpected retired PoW asset: ' + asset);
+  }
+  assert.doesNotMatch(html, /assets\/lib\/pow\/startThreads\.js/);
   const workers = fs.readdirSync(root).filter(name => /^worker-[A-Z0-9]+\.js$/.test(name));
   assert.ok(workers.some(name => {
     const source = fs.readFileSync(path.join(root, name), 'utf8');

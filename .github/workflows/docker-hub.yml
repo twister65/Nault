@@ -72,6 +72,9 @@ jobs:
 
       - name: Build and load image for validation
         uses: docker/build-push-action@v7
+        id: docker_build
+        env:
+          BUILDX_METADATA_PROVENANCE: max
         with:
           context: .
           load: true
@@ -94,6 +97,151 @@ jobs:
           test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' 'nault-ci:test')" = "linux/$ARCH"
           test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' 'nault-ci:test')" = "$GITHUB_SHA"
 
+      - name: Inventory runtime packages and legal files from the exact image
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p docker-runtime-review
+          docker image inspect nault-ci:test | jq '.[0] | {
+            id: .Id, os: .Os, architecture: .Architecture,
+            revision: .Config.Labels["org.opencontainers.image.revision"],
+            rootfsLayers: .RootFS.Layers
+          }' > docker-runtime-review/image.json
+          cp Dockerfile docker-runtime-review/Dockerfile
+          # Create a stopped container only: do not run the image or contact a network.
+          container="$(docker create --network none nault-ci:test)"
+          trap 'docker rm "$container" >/dev/null' EXIT
+          docker cp "$container:/lib/apk/db/installed" docker-runtime-review/apk-installed.txt
+          docker cp "$container:/etc/alpine-release" docker-runtime-review/alpine-release.txt
+          # Preserve the actual base-image license files; an APK license declaration
+          # alone does not demonstrate that a copyright/notice text is included.
+          mkdir docker-runtime-review/base-license-files
+          docker cp "$container:/usr/share/licenses/." docker-runtime-review/base-license-files/
+          test -s docker-runtime-review/base-license-files/nginx/COPYRIGHT
+          docker cp "$container:/usr/share/nginx/html/3rdpartylicenses.txt" docker-runtime-review/renderer-licenses.txt
+          docker cp "$container:/usr/share/nginx/html/assets/legal/LICENSE" docker-runtime-review/LICENSE
+          docker cp "$container:/usr/share/nginx/html/assets/legal/third-party" docker-runtime-review/third-party
+          python3 scripts/report-docker-apk.py --self-test
+          python3 scripts/report-docker-apk.py docker-runtime-review/apk-installed.txt docker-runtime-review/apk-packages.json
+          (cd docker-runtime-review && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - name: Retain Docker runtime license evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-runtime-review-${{ matrix.arch }}
+          path: docker-runtime-review/
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Record BuildKit metadata for the exact loaded image
+        shell: bash
+        env:
+          BUILD_IMAGE_ID: ${{ steps.docker_build.outputs.imageid }}
+          BUILD_DIGEST: ${{ steps.docker_build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          mkdir -p docker-security-review
+          cp docker-runtime-review/image.json docker-security-review/image.json
+          image_id="$(jq -er '.id' docker-security-review/image.json)"
+          test "$BUILD_IMAGE_ID" = "$image_id"
+          # build-push-action v7 writes --metadata-file under RUNNER_TEMP and
+          # removes it only in its post-job cleanup. Full provenance can exceed
+          # Linux MAX_ARG_STRLEN; never pass the JSON via an env variable.
+          python3 - <<'PY'
+          import json, os, shutil
+          from pathlib import Path
+          matches = []
+          for path in Path(os.environ['RUNNER_TEMP']).glob('docker-actions-toolkit-*/build-metadata-*.json'):
+              if not path.is_file():
+                  continue
+              data = json.loads(path.read_text())
+              if (data.get('containerimage.config.digest') == os.environ['BUILD_IMAGE_ID']
+                      and data.get('containerimage.digest') == os.environ['BUILD_DIGEST']):
+                  matches.append(path)
+          if len(matches) != 1:
+              raise SystemExit(f'Expected exactly one BuildKit metadata file for this build; found {len(matches)}')
+          shutil.copyfile(matches[0], 'docker-security-review/build-metadata.json')
+          PY
+          jq -e --arg id "$image_id" --arg digest "$BUILD_DIGEST" '."containerimage.config.digest" == $id and ."containerimage.digest" == $digest and (."buildx.build.provenance" | type == "object" and length > 0)' docker-security-review/build-metadata.json >/dev/null
+
+      - name: Generate SPDX SBOM from the exact local image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_IMAGE_SRC: docker
+        with:
+          version: v0.70.0
+          scan-type: image
+          image-ref: nault-ci:test
+          format: spdx-json
+          output: docker-security-review/sbom.spdx.json
+          cache: false
+          timeout: 10m
+
+      - name: Scan the same local image for vulnerabilities
+        shell: bash
+        run: |
+          set -euo pipefail
+          trivy --version > docker-security-review/trivy-version.txt
+          trivy image --image-src docker --scanners vuln --pkg-types os,library \
+            --ignorefile /dev/null --ignore-unfixed=false --exit-code 0 --format json \
+            --timeout 10m --output docker-security-review/vulnerabilities.json nault-ci:test
+          image_id="$(jq -er '.id' docker-security-review/image.json)"
+          test "$(docker image inspect --format '{{.Id}}' nault-ci:test)" = "$image_id"
+          jq -e --arg id "$image_id" '.Metadata.ImageID == $id and (.Results | type == "array")' docker-security-review/vulnerabilities.json >/dev/null
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          sbom = json.loads(Path('docker-security-review/sbom.spdx.json').read_text())
+          apk = json.loads(Path('docker-runtime-review/apk-packages.json').read_text())
+          assert sbom['spdxVersion'].startswith('SPDX-'), 'Not an SPDX document'
+          expected = {(p['name'], p['version']) for p in apk['packages']}
+          observed = {(p['name'], p['versionInfo']) for p in sbom['packages']
+                      if any(r.get('referenceLocator', '').startswith('pkg:apk/')
+                             for r in p.get('externalRefs', []))}
+          assert observed == expected, f'APK SBOM mismatch: missing={expected-observed}, extra={observed-expected}'
+          print(f'SPDX reconciled with {len(expected)} installed APK packages')
+          PY
+          jq '[.Results[]?.Vulnerabilities[]? | select(.Severity == "HIGH" or .Severity == "CRITICAL")] | length' docker-security-review/vulnerabilities.json > docker-security-review/high-critical-count.txt
+          (cd docker-security-review && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+
+      - name: Retain SBOM, scan and build metadata
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-security-review-${{ matrix.arch }}
+          path: docker-security-review/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Block release on high or critical Docker vulnerabilities
+        if: env.PUBLISH_REQUESTED == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat docker-security-review/high-critical-count.txt)" = 0
+
+      # Compare both architecture inventories before reusing this source material.
+      # Source evidence is collected once per validation run, not installed into the image.
+      - name: Collect all exact Alpine source inputs and packaging files for license review
+        if: matrix.arch == 'amd64' && env.PUBLISH_REQUESTED != 'true'
+        env:
+          APORTS_API_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/collect-docker-source.py --self-test
+          python3 scripts/collect-docker-source.py \
+            docker-runtime-review/apk-packages.json docker-runtime-review/alpine-release.txt docker-source-review
+          (cd docker-source-review && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+      - name: Retain corresponding-source candidates for manual review
+        if: matrix.arch == 'amd64' && env.PUBLISH_REQUESTED != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-source-review-amd64
+          path: docker-source-review/
+          retention-days: 14
+          if-no-files-found: error
+          compression-level: 0
+
       - name: Test nginx, application assets and SPA routing
         shell: bash
         run: |
@@ -107,6 +255,19 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:8080/configure-app \
             --output /tmp/nault-route.html
           cmp /tmp/nault-index.html /tmp/nault-route.html
+          # Verify the actual runtime image serves the original and vendored license files.
+          curl --fail --silent --show-error http://127.0.0.1:8080/assets/legal/LICENSE --output /tmp/nault-license
+          cmp LICENSE /tmp/nault-license
+          for file in VENDORED-NOTICES.txt UIkit-3.9.4-LICENSE.txt Montserrat-7.200-OFL.txt Apache-2.0.txt CC0-1.0.txt NANO-MERCHANT-BADGES.sha256 NPM-SUPPLEMENTAL-NOTICES.txt; do
+            curl --fail --silent --show-error "http://127.0.0.1:8080/assets/legal/third-party/$file" --output /tmp/nault-license
+            cmp "src/assets/legal/third-party/$file" /tmp/nault-license
+          done
+          curl --fail --silent --show-error http://127.0.0.1:8080/3rdpartylicenses.txt --output /tmp/nault-angular-licenses
+          test -s /tmp/nault-angular-licenses
+          if cmp -s /tmp/nault-index.html /tmp/nault-angular-licenses; then
+            echo "Missing Angular extracted license file (SPA fallback returned)"
+            exit 1
+          fi
           python3 - <<'PY'
           from html.parser import HTMLParser
           from urllib.request import urlopen

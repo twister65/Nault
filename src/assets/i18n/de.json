@@ -85,23 +85,22 @@
     "file-import-failed": "Dateiimport fehlgeschlagen. Prüfen Sie Passwort und Daten; die bestehende Wallet wurde nicht ersetzt.",
     "ledger-replace": "Der Import einer Software-Wallet ersetzt die aktuelle Ledger-Konfiguration. Sie können Ledger später erneut verbinden."
   },
-  
-    "device-unlock": {
-      "macos-help": "Nault speichert eine verschlüsselte Kopie deines Passworts auf diesem Mac. Die Secure Enclave schützt den privaten Schlüssel. Touch ID erlaubt dessen Verwendung. Bewahre Passwort und Wiederherstellungsphrase sicher auf.",
-      "macos-vault-help": "Nault speichert eine verschlüsselte Kopie des Tresorpassworts auf diesem Mac. Touch ID erlaubt die Nutzung des privaten Schlüssels in der Secure Enclave zur Entschlüsselung. Bewahre das Tresorpasswort und deine API-Schlüssel sicher auf.",
-      "macos-vault-warning": "Standardmäßig wird das Tresor-Passwort nicht gespeichert. Bei Geräte-Entsperrung wird nur eine lokal mit Secure Enclave verschlüsselte Kopie gespeichert. Entsperren Sie nach jedem Neustart mit Passwort oder Gerät. Kein Schutz vor schädlichen Skripten bei geöffnetem Tresor.",
-      "title": "Passkey",
-      "help": "Optionales Entsperren mit Biometrie oder Gerätesperre. Nault verschlüsselt eine lokale Kopie des bestehenden Passworts mit WebAuthn PRF. Bewahren Sie Passwort und Wiederherstellungsphrase auf. Auf manchen Geräten ist auch die System-PIN zulässig.",
-      "enable": "Passkey aktivieren",
-      "enrollment-hint": "Zur sicheren Aktivierung kann es erforderlich sein, die Biometrie oder die PIN mehrmals zu bestätigen.",
-      "enable-after-password": "Geräte-Entsperrung nach Passwortprüfung aktivieren — Zur sicheren Aktivierung kann es erforderlich sein, die Biometrie oder die PIN mehrmals zu bestätigen.",
-      "unlock-first": "Entsperren Sie zuerst die Wallet mit dem Passwort.",
-      "disable": "Passkey deaktivieren",
-      "use": "Passkey verwenden",
-      "enabled": "Passkey aktiviert.",
-      "disabled": "Passkey deaktiviert.",
-      "failed": "Passkey nicht verfügbar oder abgebrochen. Verwenden Sie das Passwort."
-    },
+  "device-unlock": {
+    "macos-help": "Nault speichert eine verschlüsselte Kopie deines Passworts auf diesem Mac. Die Secure Enclave schützt den privaten Schlüssel. Touch ID erlaubt dessen Verwendung. Bewahre Passwort und Wiederherstellungsphrase sicher auf.",
+    "macos-vault-help": "Nault speichert eine verschlüsselte Kopie des Tresorpassworts auf diesem Mac. Touch ID erlaubt die Nutzung des privaten Schlüssels in der Secure Enclave zur Entschlüsselung. Bewahre das Tresorpasswort und deine API-Schlüssel sicher auf.",
+    "macos-vault-warning": "Standardmäßig wird das Tresor-Passwort nicht gespeichert. Bei Geräte-Entsperrung wird nur eine lokal mit Secure Enclave verschlüsselte Kopie gespeichert. Entsperren Sie nach jedem Neustart mit Passwort oder Gerät. Kein Schutz vor schädlichen Skripten bei geöffnetem Tresor.",
+    "title": "Passkey",
+    "help": "Optionales Entsperren mit Biometrie oder Gerätesperre. Nault verschlüsselt eine lokale Kopie des bestehenden Passworts mit WebAuthn PRF. Bewahren Sie Passwort und Wiederherstellungsphrase auf. Auf manchen Geräten ist auch die System-PIN zulässig.",
+    "enable": "Passkey aktivieren",
+    "enrollment-hint": "Zur sicheren Aktivierung kann es erforderlich sein, die Biometrie oder die PIN mehrmals zu bestätigen.",
+    "enable-after-password": "Geräte-Entsperrung nach Passwortprüfung aktivieren — Zur sicheren Aktivierung kann es erforderlich sein, die Biometrie oder die PIN mehrmals zu bestätigen.",
+    "unlock-first": "Entsperren Sie zuerst die Wallet mit dem Passwort.",
+    "disable": "Passkey deaktivieren",
+    "use": "Passkey verwenden",
+    "enabled": "Passkey aktiviert.",
+    "disabled": "Passkey deaktiviert.",
+    "failed": "Passkey nicht verfügbar oder abgebrochen. Verwenden Sie das Passwort."
+  },
   "change-rep-widget": {
     "monitor-good": "Gut (NanoNode.de)",
     "monitor-good-tip": "Unverbindliche Einschätzung: aktuelle Stimmen, Principal-Repräsentant, unter 2 % Stimmgewicht, positives Urteil und Synchronisation laut NanoNode.de. Telemetrie kann gefälscht werden und garantiert keine langfristige Verfügbarkeit.",
@@ -252,8 +251,17 @@
     "choose-server-node": "Nano-Knoten auswählen",
     "choose-local-node": "Lokalen Knoten auswählen",
     "delete-local-node-confirm": "Ausgewählten lokalen Knoten löschen?",
-    "node-health": {"synchronized":"Synchronisiert","lagging":"Nicht synchronisiert","unavailable":"Nicht verfügbar","unverified":"Synchronisierung nicht bestätigt"},
-    "pow-health": {"available":"Verfügbar","unavailable":"Nicht verfügbar","unverified":"Nicht geprüft"},
+    "node-health": {
+      "synchronized": "Synchronisiert",
+      "lagging": "Nicht synchronisiert",
+      "unavailable": "Nicht verfügbar",
+      "unverified": "Synchronisierung nicht bestätigt"
+    },
+    "pow-health": {
+      "available": "Verfügbar",
+      "unavailable": "Nicht verfügbar",
+      "unverified": "Nicht geprüft"
+    },
     "node-stats": "Knotenstatistik",
     "note-since-this-server-only-notifies-about-new-transactions": "Hinweis: Da dieser Server nur neue Transaktionen meldet, funktionieren die meisten Wallet-Funktionen auch ohne ihn.",
     "optional-increased-work-for-transaction-priority-during": "Optional höherer Arbeitsaufwand zur Priorisierung von Transaktionen bei Netzwerkauslastung. Überschreibt die Standard-Schwierigkeit von 1x beim Senden und 1/64x beim Empfangen.",
@@ -275,9 +283,55 @@
     "pow-source": "PoW-Quelle",
     "pow-source-help": "Die beste verfügbare Option läuft je nach Situation automatisch im Hintergrund. Falls eine andere PoW-Quelle nicht verfügbar ist, können Sie einen vorhandenen Nano.to-API-Schlüssel verwenden.",
     "pow-active-provider": "Aktiver PoW-Anbieter",
-    "pow-api-vault": {"vault-access":"Tresorzugriff","add-new-key":"API-Schlüssel hinzufügen","title":"Nano.to PoW-API-Schlüssel","help":"Nano.to ist eine unabhängige Drittanbieter-API. Die optionale Integration ist mit der MIT-Lizenz von Nault vereinbar; es gelten die Bedingungen und die Datenschutzerklärung von Nano.to. API-Schlüssel werden lokal verschlüsselt und nur für die PoW-Erzeugung an Nano.to gesendet.","api-key":"API-Schlüssel","key-placeholder":"Schlüssel hier einfügen","passphrase":"Tresor-Passwort","passphrase-placeholder":"Mindestens 12 Zeichen","save":"Verschlüsseln und speichern","unlock":"Schlüssel entsperren","lock":"Schlüssel sperren","delete":"Diesen Schlüssel löschen","saved":"Neuer API-Schlüssel verschlüsselt gespeichert.","unlocked":"PoW-Schlüssel für diese Sitzung entsperrt.","deleted":"PoW-Schlüssel gelöscht.","failed":"PoW-Schlüssel konnten nicht verwaltet werden. API-Schlüssel und Tresor-Passwort prüfen.","status-locked":"Verschlüsselte API-Schlüssel gespeichert; zum Entsperren das Tresor-Passwort eingeben.","status-unlocked":"Schlüssel für diese Sitzung entsperrt.","status-empty":"Keine API-Schlüssel gespeichert.","key-ready":"Schlüssel für diesen Anbieter ist entsperrt.","warning":"Standardmäßig wird das Tresor-Passwort nicht gespeichert. Bei Geräte-Entsperrung wird nur eine lokal mit WebAuthn PRF verschlüsselte Kopie gespeichert. Entsperren Sie nach jedem Neustart mit Passwort oder Gerät. Kein Schutz vor schädlichen Skripten bei geöffnetem Tresor.","no-url-keys":"API-Schlüssel dürfen nicht in der URL stehen. Schlüssel verschlüsselt speichern und den HTTPS-Endpunkt ohne Schlüssel verwenden.","startup-title":"Gespeicherte PoW-Schlüssel entsperren","startup-description":"Ihre PoW-API-Schlüssel sind verschlüsselt und gesperrt. Geben Sie das Tresor-Passwort ein, um die PoW-Erzeugung mit Nano.to für diese Sitzung zu aktivieren. Nault funktioniert auch ohne Entsperren.","startup-later":"Später","nano-to-create-key":"Nano.to RPC-/PoW-API-Schlüssel erstellen","stored-keys":"Im Tresor gespeicherte Schlüssel","active":"Aktiv","choose-key":"Zu verwaltender Schlüssel","new-key-label":"Name des neuen Schlüssels","new-key-label-placeholder":"Z. B. Nano.to Test","activate":"Diesen Schlüssel verwenden","activated":"Aktiver PoW-Schlüssel aktualisiert.","delete-with-wallet":"Der verschlüsselte PoW-Tresor und alle gespeicherten API-Schlüssel werden ebenfalls dauerhaft gelöscht.","delete-confirm":"Den ausgewählten API-Schlüssel dauerhaft aus dem Tresor löschen? Wenn er aktiv ist, wird ein anderer gespeicherter Schlüssel desselben Anbieters verwendet, sofern vorhanden.","privacy-policy":"Nano.to Datenschutzerklärung","terms-of-service":"Nano.to Nutzungsbedingungen","unlock-security-warning":"Achtung: Nach drei aufeinanderfolgenden falschen Passworteingaben werden der PoW-Tresor und alle darin gespeicherten API-Schlüssel unwiderruflich gelöscht.","unlock-incorrect":"Falsches Passwort. Verbleibende Versuche: {{remaining}}.","unlock-erased":"Der PoW-Tresor und alle darin gespeicherten API-Schlüssel wurden nach drei falschen Passworteingaben unwiderruflich gelöscht."},
+    "pow-api-vault": {
+      "vault-access": "Tresorzugriff",
+      "add-new-key": "API-Schlüssel hinzufügen",
+      "title": "Nano.to PoW-API-Schlüssel",
+      "help": "Nano.to ist eine unabhängige Drittanbieter-API. Die optionale Integration ist mit der MIT-Lizenz von Nault vereinbar; es gelten die Bedingungen und die Datenschutzerklärung von Nano.to. API-Schlüssel werden lokal verschlüsselt und nur für die PoW-Erzeugung an Nano.to gesendet.",
+      "api-key": "API-Schlüssel",
+      "key-placeholder": "Schlüssel hier einfügen",
+      "passphrase": "Tresor-Passwort",
+      "passphrase-placeholder": "Mindestens 12 Zeichen",
+      "save": "Verschlüsseln und speichern",
+      "unlock": "Schlüssel entsperren",
+      "lock": "Schlüssel sperren",
+      "delete": "Diesen Schlüssel löschen",
+      "saved": "Neuer API-Schlüssel verschlüsselt gespeichert.",
+      "unlocked": "PoW-Schlüssel für diese Sitzung entsperrt.",
+      "deleted": "PoW-Schlüssel gelöscht.",
+      "failed": "PoW-Schlüssel konnten nicht verwaltet werden. API-Schlüssel und Tresor-Passwort prüfen.",
+      "status-locked": "Verschlüsselte API-Schlüssel gespeichert; zum Entsperren das Tresor-Passwort eingeben.",
+      "status-unlocked": "Schlüssel für diese Sitzung entsperrt.",
+      "status-empty": "Keine API-Schlüssel gespeichert.",
+      "key-ready": "Schlüssel für diesen Anbieter ist entsperrt.",
+      "warning": "Standardmäßig wird das Tresor-Passwort nicht gespeichert. Bei Geräte-Entsperrung wird nur eine lokal mit WebAuthn PRF verschlüsselte Kopie gespeichert. Entsperren Sie nach jedem Neustart mit Passwort oder Gerät. Kein Schutz vor schädlichen Skripten bei geöffnetem Tresor.",
+      "no-url-keys": "API-Schlüssel dürfen nicht in der URL stehen. Schlüssel verschlüsselt speichern und den HTTPS-Endpunkt ohne Schlüssel verwenden.",
+      "startup-title": "Gespeicherte PoW-Schlüssel entsperren",
+      "startup-description": "Ihre PoW-API-Schlüssel sind verschlüsselt und gesperrt. Geben Sie das Tresor-Passwort ein, um die PoW-Erzeugung mit Nano.to für diese Sitzung zu aktivieren. Nault funktioniert auch ohne Entsperren.",
+      "startup-later": "Später",
+      "nano-to-create-key": "Nano.to RPC-/PoW-API-Schlüssel erstellen",
+      "stored-keys": "Im Tresor gespeicherte Schlüssel",
+      "active": "Aktiv",
+      "choose-key": "Zu verwaltender Schlüssel",
+      "new-key-label": "Name des neuen Schlüssels",
+      "new-key-label-placeholder": "Z. B. Nano.to Test",
+      "activate": "Diesen Schlüssel verwenden",
+      "activated": "Aktiver PoW-Schlüssel aktualisiert.",
+      "delete-with-wallet": "Der verschlüsselte PoW-Tresor und alle gespeicherten API-Schlüssel werden ebenfalls dauerhaft gelöscht.",
+      "delete-confirm": "Den ausgewählten API-Schlüssel dauerhaft aus dem Tresor löschen? Wenn er aktiv ist, wird ein anderer gespeicherter Schlüssel desselben Anbieters verwendet, sofern vorhanden.",
+      "privacy-policy": "Nano.to Datenschutzerklärung",
+      "terms-of-service": "Nano.to Nutzungsbedingungen",
+      "unlock-security-warning": "Achtung: Nach drei aufeinanderfolgenden falschen Passworteingaben werden der PoW-Tresor und alle darin gespeicherten API-Schlüssel unwiderruflich gelöscht.",
+      "unlock-incorrect": "Falsches Passwort. Verbleibende Versuche: {{remaining}}.",
+      "unlock-erased": "Der PoW-Tresor und alle darin gespeicherten API-Schlüssel wurden nach drei falschen Passworteingaben unwiderruflich gelöscht."
+    },
     "pow-provider-fallback": "PoW-Ersatzserver",
-    "pow-provider-status": {"checking":"Wird geprüft…","available":"Verfügbar","unavailable":"Nicht verfügbar","unverified":"Noch nicht getestet"},
+    "pow-provider-status": {
+      "checking": "Wird geprüft…",
+      "available": "Verfügbar",
+      "unavailable": "Nicht verfügbar",
+      "unverified": "Noch nicht getestet"
+    },
     "random-server": "Zufälliger Server",
     "receive-method": "Empfangsmethode",
     "save-settings-to-update": "Einstellungen speichern, um Änderungen zu übernehmen.",
@@ -535,7 +589,6 @@
     "copy-senders-address": "Absenderadresse kopieren",
     "copy-transaction-id": "Transaktions-ID kopieren",
     "donate-to-representative": "An den Repräsentanten spenden",
-    "enable-remote-signing-multisig": "Fernsignierung / Multisig aktivieren",
     "external-address": "Externe Adresse",
     "loading-incoming-transactions": "Eingehende Transaktionen werden geladen ...",
     "loading-transactions": "Transaktionen werden geladen ...",
@@ -546,7 +599,8 @@
     "this-change-has-not-yet-been-confirmed-by-the-network": "Diese Änderung wurde noch nicht vom Netzwerk bestätigt",
     "this-transaction-has-not-yet-been-confirmed-by-the-network": "Diese Transaktion wurde noch nicht vom Netzwerk bestätigt",
     "transactions": "Transaktionen",
-    "view-transaction-details": "Transaktionsdetails anzeigen"
+    "view-transaction-details": "Transaktionsdetails anzeigen",
+    "enable-remote-signing": "Fernsignierung"
   },
   "accounts": {
     "account-address-confirmed-on-ledger": "Konto-Adresse auf Ledger bestätigt",
@@ -760,7 +814,6 @@
     "advanced-tools": "Erweiterte Werkzeuge",
     "wallet-sweeper": "Wallet-Sweeper",
     "remote-signing": "Fernsignierung",
-    "multi-signature": "Multisignatur",
     "keypair-generator": "Schlüsselpaar-Generator",
     "unit-converter": "Einheitenumrechner",
     "qr-generator": "QR-Code-Generator",
@@ -1123,5 +1176,9 @@
     "export-history": "Verlauf exportieren",
     "cooldown": "Bitte warten",
     "fetching": "Verlauf wird abgerufen ..."
+  },
+  "data-sources": {
+    "market-data": "Kurs bereitgestellt von CoinGecko",
+    "representative-monitor": "Repräsentantenüberwachung: Nanonode.de"
   }
 }

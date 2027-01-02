@@ -85,23 +85,22 @@
     "file-import-failed": "No se pudo importar el archivo. Comprueba la contraseña y los datos; no se ha sustituido la cartera existente.",
     "ledger-replace": "Importar una cartera de software sustituye la configuración de Ledger. Puedes volver a conectar Ledger más tarde."
   },
-  
-    "device-unlock": {
-      "macos-help": "Nault guarda una copia cifrada de tu contraseña en este Mac. Secure Enclave protege la clave privada necesaria para descifrarla. Touch ID autoriza su uso. Guarda tu contraseña y tu frase de recuperación en un lugar seguro.",
-      "macos-vault-help": "Nault guarda en este Mac una copia cifrada de la contraseña de la bóveda. Touch ID autoriza el uso de la clave privada del Secure Enclave para descifrarla. Guarda la contraseña de la bóveda y las claves API en un lugar seguro.",
-      "macos-vault-warning": "De forma predeterminada, la contraseña del almacén no se guarda. Si se activa el desbloqueo con dispositivo, solo se almacena una copia local cifrada mediante Secure Enclave. Tras reiniciar, use la contraseña o el dispositivo. No protege frente a scripts maliciosos mientras está abierto.",
-      "title": "Llave de acceso",
-      "help": "Desbloqueo opcional con biometría o bloqueo del sistema. Nault cifra una copia local de la contraseña existente mediante WebAuthn PRF. Conserve la contraseña y la frase de recuperación. Algunos dispositivos permiten usar el PIN del sistema.",
-      "enable": "Activar llave de acceso",
-      "enrollment-hint": "Para activar el desbloqueo de forma segura, es posible que debas confirmar la biometría o introducir el PIN varias veces.",
-      "enable-after-password": "Activar desbloqueo con dispositivo tras verificar la contraseña — Para activar el desbloqueo de forma segura, es posible que debas confirmar la biometría o introducir el PIN varias veces.",
-      "unlock-first": "Primero desbloquee la cartera con su contraseña.",
-      "disable": "Desactivar llave de acceso",
-      "use": "Usar llave de acceso",
-      "enabled": "Llave de acceso activada.",
-      "disabled": "Llave de acceso desactivada.",
-      "failed": "Llave de acceso no disponible o cancelada. Use la contraseña."
-    },
+  "device-unlock": {
+    "macos-help": "Nault guarda una copia cifrada de tu contraseña en este Mac. Secure Enclave protege la clave privada necesaria para descifrarla. Touch ID autoriza su uso. Guarda tu contraseña y tu frase de recuperación en un lugar seguro.",
+    "macos-vault-help": "Nault guarda en este Mac una copia cifrada de la contraseña de la bóveda. Touch ID autoriza el uso de la clave privada del Secure Enclave para descifrarla. Guarda la contraseña de la bóveda y las claves API en un lugar seguro.",
+    "macos-vault-warning": "De forma predeterminada, la contraseña del almacén no se guarda. Si se activa el desbloqueo con dispositivo, solo se almacena una copia local cifrada mediante Secure Enclave. Tras reiniciar, use la contraseña o el dispositivo. No protege frente a scripts maliciosos mientras está abierto.",
+    "title": "Llave de acceso",
+    "help": "Desbloqueo opcional con biometría o bloqueo del sistema. Nault cifra una copia local de la contraseña existente mediante WebAuthn PRF. Conserve la contraseña y la frase de recuperación. Algunos dispositivos permiten usar el PIN del sistema.",
+    "enable": "Activar llave de acceso",
+    "enrollment-hint": "Para activar el desbloqueo de forma segura, es posible que debas confirmar la biometría o introducir el PIN varias veces.",
+    "enable-after-password": "Activar desbloqueo con dispositivo tras verificar la contraseña — Para activar el desbloqueo de forma segura, es posible que debas confirmar la biometría o introducir el PIN varias veces.",
+    "unlock-first": "Primero desbloquee la cartera con su contraseña.",
+    "disable": "Desactivar llave de acceso",
+    "use": "Usar llave de acceso",
+    "enabled": "Llave de acceso activada.",
+    "disabled": "Llave de acceso desactivada.",
+    "failed": "Llave de acceso no disponible o cancelada. Use la contraseña."
+  },
   "about-nault": {
     "legal-notices": "Privacidad e información legal",
     "status-latest": "Última versión estable",
@@ -129,7 +128,6 @@
     "copy-senders-address": "Copiar la dirección del remitente",
     "copy-transaction-id": "Copiar el identificador de la transacción",
     "donate-to-representative": "Donar al representante",
-    "enable-remote-signing-multisig": "Activar firma remota / multifirma",
     "external-address": "Dirección externa",
     "loading-incoming-transactions": "Cargando transacciones entrantes...",
     "loading-transactions": "Cargando transacciones...",
@@ -140,7 +138,8 @@
     "this-change-has-not-yet-been-confirmed-by-the-network": "Este cambio aún no ha sido confirmado por la red",
     "this-transaction-has-not-yet-been-confirmed-by-the-network": "Esta transacción aún no ha sido confirmada por la red",
     "transactions": "Transacciones",
-    "view-transaction-details": "Ver detalles de la transacción"
+    "view-transaction-details": "Ver detalles de la transacción",
+    "enable-remote-signing": "Activar firma remota"
   },
   "accounts": {
     "account-address-confirmed-on-ledger": "Dirección de la cuenta confirmada en Ledger",
@@ -374,8 +373,17 @@
     "choose-server-node": "Seleccionar un nodo Nano",
     "choose-local-node": "Seleccionar un nodo local",
     "delete-local-node-confirm": "¿Eliminar el nodo local seleccionado?",
-    "node-health": {"synchronized":"Sincronizado","lagging":"No sincronizado","unavailable":"No disponible","unverified":"Sin verificar sincronización"},
-    "pow-health": {"available":"Disponible","unavailable":"No disponible","unverified":"No verificado"},
+    "node-health": {
+      "synchronized": "Sincronizado",
+      "lagging": "No sincronizado",
+      "unavailable": "No disponible",
+      "unverified": "Sin verificar sincronización"
+    },
+    "pow-health": {
+      "available": "Disponible",
+      "unavailable": "No disponible",
+      "unverified": "No verificado"
+    },
     "node-stats": "Estadísticas del nodo",
     "note-since-this-server-only-notifies-about-new-transactions": "Nota: este servidor solo avisa de nuevas transacciones, por lo que la mayoría de las funciones de la cartera pueden usarse sin él.",
     "optional-increased-work-for-transaction-priority-during": "Aumenta opcionalmente la dificultad del PoW para dar prioridad a las transacciones cuando la red esté saturada. Sustituye las dificultades predeterminadas de ENVÍO (1×) y RECEPCIÓN (1/64×).",
@@ -397,9 +405,55 @@
     "pow-source": "Fuente de PoW",
     "pow-source-help": "La mejor opción disponible funciona automáticamente en segundo plano según el contexto. Si otra fuente de PoW no está disponible, puedes usar una clave API de Nano.to existente.",
     "pow-active-provider": "Proveedor PoW activo",
-    "pow-api-vault": {"vault-access":"Acceso al almacén","add-new-key":"Añadir una clave API","title":"Claves API PoW de Nano.to","help":"Nano.to es una API independiente de terceros. Su integración opcional es compatible con la licencia MIT de Nault; se aplican los términos y la política de privacidad de Nano.to. Las claves API se cifran localmente y solo se envían a Nano.to para generar PoW.","api-key":"Clave API","key-placeholder":"Pega aquí la clave","passphrase":"Contraseña del almacén","passphrase-placeholder":"Mínimo 12 caracteres","save":"Cifrar y guardar","unlock":"Desbloquear claves","lock":"Bloquear claves","delete":"Eliminar esta clave","saved":"Nueva clave API cifrada y guardada.","unlocked":"Claves PoW desbloqueadas para esta sesión.","deleted":"Clave PoW seleccionada eliminada.","failed":"No se pudieron gestionar las claves PoW. Comprueba la clave API y la contraseña del almacén.","status-locked":"Claves API cifradas guardadas; introduce la contraseña del almacén para desbloquearlas.","status-unlocked":"Claves desbloqueadas para esta sesión.","status-empty":"No hay claves API guardadas.","key-ready":"Clave desbloqueada para este proveedor.","warning":"De forma predeterminada, la contraseña del almacén no se guarda. Si se activa el desbloqueo con dispositivo, solo se almacena una copia local cifrada mediante WebAuthn PRF. Tras reiniciar, use la contraseña o el dispositivo. No protege frente a scripts maliciosos mientras está abierto.","no-url-keys":"No incluyas claves API en la URL. Guárdalas en el almacén cifrado y usa el endpoint HTTPS sin claves.","startup-title":"Desbloquear claves PoW guardadas","startup-description":"Las claves API PoW están cifradas y bloqueadas. Introduce la contraseña del almacén para activar la generación PoW con Nano.to durante esta sesión. Nault también funciona sin desbloquear.","startup-later":"Más tarde","nano-to-create-key":"Crear una clave API RPC/PoW de Nano.to","stored-keys":"Claves guardadas en el almacén","active":"Activa","choose-key":"Clave guardada que gestionar","new-key-label":"Etiqueta de la nueva clave","new-key-label-placeholder":"Ej. Nano.to pruebas","activate":"Usar esta clave","activated":"Clave PoW activa actualizada.","delete-with-wallet":"El almacén PoW cifrado y todas las claves API guardadas también se eliminarán de forma permanente.","delete-confirm":"¿Eliminar permanentemente la clave API seleccionada del almacén? Si está activa, se utilizará otra clave guardada del mismo proveedor, si está disponible.","privacy-policy":"Privacidad de Nano.to","terms-of-service":"Términos de servicio de Nano.to","unlock-security-warning":"Aviso: después de tres contraseñas incorrectas consecutivas, el almacén PoW y todas sus claves API guardadas se borrarán permanentemente.","unlock-incorrect":"Contraseña incorrecta. Intentos restantes: {{remaining}}.","unlock-erased":"El almacén PoW y todas sus claves API guardadas se borraron permanentemente tras tres contraseñas incorrectas."},
+    "pow-api-vault": {
+      "vault-access": "Acceso al almacén",
+      "add-new-key": "Añadir una clave API",
+      "title": "Claves API PoW de Nano.to",
+      "help": "Nano.to es una API independiente de terceros. Su integración opcional es compatible con la licencia MIT de Nault; se aplican los términos y la política de privacidad de Nano.to. Las claves API se cifran localmente y solo se envían a Nano.to para generar PoW.",
+      "api-key": "Clave API",
+      "key-placeholder": "Pega aquí la clave",
+      "passphrase": "Contraseña del almacén",
+      "passphrase-placeholder": "Mínimo 12 caracteres",
+      "save": "Cifrar y guardar",
+      "unlock": "Desbloquear claves",
+      "lock": "Bloquear claves",
+      "delete": "Eliminar esta clave",
+      "saved": "Nueva clave API cifrada y guardada.",
+      "unlocked": "Claves PoW desbloqueadas para esta sesión.",
+      "deleted": "Clave PoW seleccionada eliminada.",
+      "failed": "No se pudieron gestionar las claves PoW. Comprueba la clave API y la contraseña del almacén.",
+      "status-locked": "Claves API cifradas guardadas; introduce la contraseña del almacén para desbloquearlas.",
+      "status-unlocked": "Claves desbloqueadas para esta sesión.",
+      "status-empty": "No hay claves API guardadas.",
+      "key-ready": "Clave desbloqueada para este proveedor.",
+      "warning": "De forma predeterminada, la contraseña del almacén no se guarda. Si se activa el desbloqueo con dispositivo, solo se almacena una copia local cifrada mediante WebAuthn PRF. Tras reiniciar, use la contraseña o el dispositivo. No protege frente a scripts maliciosos mientras está abierto.",
+      "no-url-keys": "No incluyas claves API en la URL. Guárdalas en el almacén cifrado y usa el endpoint HTTPS sin claves.",
+      "startup-title": "Desbloquear claves PoW guardadas",
+      "startup-description": "Las claves API PoW están cifradas y bloqueadas. Introduce la contraseña del almacén para activar la generación PoW con Nano.to durante esta sesión. Nault también funciona sin desbloquear.",
+      "startup-later": "Más tarde",
+      "nano-to-create-key": "Crear una clave API RPC/PoW de Nano.to",
+      "stored-keys": "Claves guardadas en el almacén",
+      "active": "Activa",
+      "choose-key": "Clave guardada que gestionar",
+      "new-key-label": "Etiqueta de la nueva clave",
+      "new-key-label-placeholder": "Ej. Nano.to pruebas",
+      "activate": "Usar esta clave",
+      "activated": "Clave PoW activa actualizada.",
+      "delete-with-wallet": "El almacén PoW cifrado y todas las claves API guardadas también se eliminarán de forma permanente.",
+      "delete-confirm": "¿Eliminar permanentemente la clave API seleccionada del almacén? Si está activa, se utilizará otra clave guardada del mismo proveedor, si está disponible.",
+      "privacy-policy": "Privacidad de Nano.to",
+      "terms-of-service": "Términos de servicio de Nano.to",
+      "unlock-security-warning": "Aviso: después de tres contraseñas incorrectas consecutivas, el almacén PoW y todas sus claves API guardadas se borrarán permanentemente.",
+      "unlock-incorrect": "Contraseña incorrecta. Intentos restantes: {{remaining}}.",
+      "unlock-erased": "El almacén PoW y todas sus claves API guardadas se borraron permanentemente tras tres contraseñas incorrectas."
+    },
     "pow-provider-fallback": "respaldo PoW",
-    "pow-provider-status": {"checking":"Comprobando…","available":"Disponible","unavailable":"No disponible","unverified":"Aún no probado"},
+    "pow-provider-status": {
+      "checking": "Comprobando…",
+      "available": "Disponible",
+      "unavailable": "No disponible",
+      "unverified": "Aún no probado"
+    },
     "random-server": "Servidor aleatorio",
     "receive-method": "Método de recepción",
     "save-settings-to-update": "Guarda los ajustes para actualizar",
@@ -628,7 +682,6 @@
     "advanced-tools": "Herramientas avanzadas",
     "wallet-sweeper": "Recuperación de fondos",
     "remote-signing": "Firma remota",
-    "multi-signature": "Multifirma",
     "keypair-generator": "Generador de pares de claves",
     "unit-converter": "Conversor de unidades",
     "qr-generator": "Generador de códigos QR",
@@ -1123,5 +1176,9 @@
     "update-signing-active": "Termina la confirmación en Ledger antes de aplicar la actualización.",
     "update-activation-failed": "No se pudo activar la actualización. Reinicia Nault para intentarlo de nuevo.",
     "server-unavailable": "El servidor seleccionado no responde. Prueba con otro nodo Nano."
+  },
+  "data-sources": {
+    "market-data": "Precio proporcionado por CoinGecko",
+    "representative-monitor": "Monitorización de representantes: Nanonode.de"
   }
 }

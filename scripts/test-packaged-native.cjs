@@ -13,7 +13,10 @@ for (const file of ['dist/index.html', 'desktop-app/dist/desktop-app.js', 'deskt
   assert.ok(fs.existsSync(path.join(app, file)), 'Missing packaged file: ' + file);
 }
 const requireFromApp = createRequire(path.join(app, 'package.json'));
-for (const name of ['node-hid', 'usb', '@ledgerhq/hw-transport-node-hid', '@ledgerhq/hw-transport-node-hid-noevents']) {
+for (const name of ['node-hid', '@ledgerhq/hw-transport-node-hid-noevents']) {
   requireFromApp(name);
+}
+for (const name of ['usb', '@ledgerhq/hw-transport-node-hid']) {
+  assert.throws(() => requireFromApp.resolve(name), {code: 'MODULE_NOT_FOUND'}, 'Retired dependency present: ' + name);
 }
 console.log('Packaged native bindings OK; Electron', process.versions.electron);

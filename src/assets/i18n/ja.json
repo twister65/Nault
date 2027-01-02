@@ -128,7 +128,6 @@
     "copy-senders-address": "送信者のアドレスをコピーします",
     "copy-transaction-id": "トランザクションIDをコピー",
     "donate-to-representative": "代表者に寄付",
-    "enable-remote-signing-multisig": "リモート署名/マルチシグを有効にする",
     "external-address": "外部アドレス",
     "loading-incoming-transactions": "受信トランザクションをロードしています...",
     "loading-transactions": "トランザクションを読み込み中...",
@@ -139,7 +138,8 @@
     "this-change-has-not-yet-been-confirmed-by-the-network": "この変更はネットワークによってまだ確認されていません",
     "this-transaction-has-not-yet-been-confirmed-by-the-network": "この取引はまだネットワークによって確認されていません",
     "transactions": "取引",
-    "view-transaction-details": "取引詳細を表示"
+    "view-transaction-details": "取引詳細を表示",
+    "enable-remote-signing": "リモート署名"
   },
   "accounts": {
     "account-address-confirmed-on-ledger": "Ledger でアカウントアドレスを確認しました",
@@ -682,7 +682,6 @@
     "advanced-tools": "高度なツール",
     "wallet-sweeper": "ウォレットスイーパー",
     "remote-signing": "リモート署名",
-    "multi-signature": "マルチ署名",
     "keypair-generator": "キーペアジェネレーター",
     "unit-converter": "単位換算器",
     "qr-generator": "QRジェネレーター",
@@ -1177,5 +1176,9 @@
     "update-signing-active": "アップデートを適用する前に、Ledger の確認を完了してください。",
     "update-activation-failed": "アップデートを有効化できませんでした。 Nault を再起動して、もう一度試してください。",
     "server-unavailable": "選択したサーバーが応答しませんでした。別の Nano ノードを試してください。"
+  },
+  "data-sources": {
+    "market-data": "価格提供：CoinGecko",
+    "representative-monitor": "代表者の監視：Nanonode.de"
   }
 }

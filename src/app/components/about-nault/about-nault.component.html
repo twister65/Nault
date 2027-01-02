@@ -60,6 +60,10 @@
           </div>
         </div>
         <p class="uk-text-meta">{{ 'about-nault.description' | transloco }}</p>
+        <div class="uk-text-small">
+          <div><a class="market-data-attribution" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">{{ 'data-sources.market-data' | transloco }}</a></div>
+          <div><a class="representative-source-attribution" href="https://nanonode.de/" target="_blank" rel="noopener noreferrer">{{ 'data-sources.representative-monitor' | transloco }}</a></div>
+        </div>
       </div>
     </div>
   }
@@ -71,16 +75,19 @@
           @if (legalNotices.status !== 'approved') {
             <p class="uk-alert-warning uk-padding-small" role="note">{{ notice.draftNotice }}</p>
           }
+          @for (section of notice.sections; track section.title) {
+            <h4>{{ section.title }}</h4>
+            <p>{{ section.body }}</p>
+          }
+          @if (legalNotices.publisher.name) {
+            <p><strong>{{ notice.publisherLabel }} :</strong> {{ legalNotices.publisher.name }}</p>
+          }
           @if (legalNotices.publisher.contact) {
-            <p><strong>{{ notice.contactLabel }} :</strong> {{ legalNotices.publisher.contact }}
+            <p><strong>{{ notice.contactLabel }} :</strong> <a [href]="'mailto:' + legalNotices.publisher.contact">{{ legalNotices.publisher.contact }}</a>
               @if (!legalNotices.publisher.contactVerified) {
                 <span class="uk-text-meta"> — {{ notice.contactPendingNotice }}</span>
               }
             </p>
-          }
-          @for (section of notice.sections; track section.title) {
-            <h4>{{ section.title }}</h4>
-            <p>{{ section.body }}</p>
           }
         </details>
       }

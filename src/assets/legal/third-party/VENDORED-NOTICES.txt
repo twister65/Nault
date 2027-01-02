@@ -1,0 +1,130 @@
+Third-party asset notices — Nault by Twister
+These notices supplement, not replace, other notices in the application and its dependencies.
+
+UIkit 3.9.4
+Distributed JS/CSS headers: (c) 2014 - 2021 YOOtheme; MIT.
+Exact upstream tag license: UIkit-3.9.4-LICENSE.txt
+Source: https://github.com/uikit/uikit/blob/v3.9.4/LICENSE.md
+
+Montserrat (v15 file naming; embedded font version 7.200)
+Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
+SIL Open Font License 1.1: Montserrat-7.200-OFL.txt
+Source: https://github.com/JulietaUla/Montserrat/blob/v7.200/OFL.txt
+
+Open Sans (v20 file naming; embedded font version 1.10)
+Digitized data copyright © 2010-2011, Google Corporation.
+Apache License 2.0: Apache-2.0.txt
+
+Roboto Mono (v13 file naming; embedded font version 3.000)
+Copyright 2015 The Roboto Mono Project Authors (https://github.com/googlefonts/robotomono)
+Apache License 2.0: Apache-2.0.txt
+
+All seven TTF, seven WOFF and seven WOFF2 assets were inspected for embedded version,
+copyright and license URL. Historical Open Sans and Roboto Mono use Apache 2.0,
+not the license of a newer font release. The 14 legacy EOT/SVG font conversions were removed from the distribution;
+WOFF2, WOFF and TTF assets are retained unchanged. Any upstream NOTICE
+accompanying those particular font versions still requires review.
+Apache text source: https://github.com/spdx/license-list-data/blob/v3.26.0/text/Apache-2.0.txt
+
+DOMPurify 3.4.17: see assets/lib/base/DOMPURIFY-LICENSE (verified identical
+to the upstream 3.4.17 LICENSE). Review bundled helper attributions separately.
+Representative alias dataset: see assets/nano-community-representatives-LICENSE.txt.
+
+Nano Foundation merchant badges, official blue “Accepted here” SVG variants.
+Source: https://assets.nano.org/ (brand kit and CC0 declaration, 31 December 2026).
+Files copied unchanged from https://assets.nano.org/img/badges/ into
+assets/img/merchant-badges/. Exact filenames and hashes: NANO-MERCHANT-BADGES.sha256.
+Copyright dedication: CC0 1.0 Universal (CC0-1.0.txt).
+License text: https://github.com/spdx/license-list-data/blob/v3.26.0/text/CC0-1.0.txt
+The dedication does not waive or license trademark rights or imply endorsement.
+The brand kit separately licenses its typefaces; no font files are imported by
+this change. No official Simplified Chinese badge is listed; that locale uses
+the existing local symbol and translated text instead.
+
+
+Nano WebGL PoW (adapted from upstream 1.1.0)
+Source: https://github.com/numtel/nano-webgl-pow/tree/abb88b7180b2f13d64d0609b09c4b56240a5fae5
+Original upstream LICENSE blob: d4c99d95f5a3eae69bd58a1b1880ddd1567faabf
+The bundled script changes the default threshold scope and GPU dimensions.
+Original MIT notice, reproduced unchanged:
+
+Copyright 2018 numtel <ben@latenightsketches.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+BLAKE.js 1.0.1 (adapted BLAKE2b)
+Original source: https://github.com/dcposch/blakejs/tree/3f1e9b9fb74e60b7ee9a4eed6f777773630660fb
+The versioned upstream manifest and README declare CC0 1.0, not the MIT
+license introduced upstream later. See CC0-1.0.txt.
+The local source header credits DC and the RFC 7693 reference implementation.
+This is source attribution, not byte-identical release verification.
+
+TweetNaCl JavaScript (adapted)
+The local source retains the following original attribution: ported in 2014
+by Dmitry Chestnykh and Devi Mandiri; public domain; derived from TweetNaCl
+version 20140427. Source reference: http://tweetnacl.cr.yp.to/
+The distributed nacl.js matches the original Nault project Git blob
+5bc03777904dcf368e1361274099931dda4e7188 exactly:
+https://github.com/Nault/Nault/blob/master/src/assets/lib/tweetnacl/nacl.js
+The original Nault root MIT license (Nano Community, 2020) is preserved
+in this distribution. TweetNaCl.js v0.13.3 confirms the public-domain
+source header in nacl.js and in its README; the exact version from which
+Nault adapted the code has not been established. No cryptographic code was
+changed. The current TweetNaCl.js upstream publishes an Unlicense text;
+it is not substituted retroactively for the historical source declaration.
+
+Nanoidenticons 2.0.0 (MIT attribution and redistribution notice)
+Copyright (c) keerifox. Authors credited in the upstream package manifest:
+keerifox, Erin Dachtler and Alex Van de Sande. Based on Blockies by
+download13 (upstream package credits Erin Dachtler and Alex Van de Sande).
+Source: https://github.com/keerifox/nanoidenticons/tree/79a6bc5cf3f1a462229611179e3f82b4f14507c1
+Blockies source: https://github.com/download13/blockies
+The redistributed minified file matches upstream Git blob
+ebf24dcfe39f18d4a01cc89f5f6c3f498e40bdbc.
+The Nanoidenticons 2.0.0 package.json explicitly declares MIT. The README
+links to a different permissive license; the distribution retains the stricter
+MIT notice and original authorship credit without claiming exclusive licensing
+or contacting upstream. Neither repository has a standalone root LICENSE file
+at the revisions checked. The original source does not establish a more
+specific copyright year for Nanoidenticons.
+MIT license text (included for these MIT declarations):
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Npm package declarations with incomplete original notices (not clearance)
+The exact installed manifests declare MIT. The following are the original
+author/repository credits and manifest Git blob identifiers, not invented
+copyright notices:
+- @jsverse/utils 1.0.0-beta.5: author Shahar Kazaz; repository
+  https://github.com/jsverse/utils; manifest d5b7b8d2cfa98af9f41681fbc485bd99332d8649.
+- encode-utf8 1.0.3: repository https://github.com/LinusU/encode-utf8;
+  manifest 93b7f693c391f56cd198fcb8b10f019ff39dd71a matches release commit
+  b8e591da66e5942caa59cf7b1922d91b95ed49ea. No separate author/copyright
+  field is present in the published manifest.
+- lazy-val 1.0.5: author Vladimir Krivosheev; repository
+  https://github.com/develar/lazy-val; manifest 52448f1bcf890a5d1cf0f732a20d76426b3c1470.
+The standard MIT terms reproduced above are included for these declarations.
+No original standalone MIT notice was retrieved for the three exact versions;
+the installed-inventory review therefore continues to report their gaps.
+
+These files do not establish complete licensing of all bundled components.

@@ -128,7 +128,6 @@
     "copy-senders-address": "複製發款人地址",
     "copy-transaction-id": "複製交易 ID",
     "donate-to-representative": "捐款給代表",
-    "enable-remote-signing-multisig": "啟用遠端簽署／多重簽署",
     "external-address": "外部地址",
     "loading-incoming-transactions": "正在載入收款交易…",
     "loading-transactions": "正在載入交易…",
@@ -139,7 +138,8 @@
     "this-change-has-not-yet-been-confirmed-by-the-network": "網絡尚未確認此變更",
     "this-transaction-has-not-yet-been-confirmed-by-the-network": "網絡尚未確認此交易",
     "transactions": "交易",
-    "view-transaction-details": "查看交易詳情"
+    "view-transaction-details": "查看交易詳情",
+    "enable-remote-signing": "啟用遠端簽署"
   },
   "accounts": {
     "account-address-confirmed-on-ledger": "已在 Ledger 確認帳戶地址",
@@ -682,7 +682,6 @@
     "advanced-tools": "進階工具",
     "wallet-sweeper": "錢包掃描器",
     "remote-signing": "遠端簽署",
-    "multi-signature": "多重簽署",
     "keypair-generator": "金鑰組產生器",
     "unit-converter": "單位換算器",
     "qr-generator": "QR 碼產生器",
@@ -1177,5 +1176,9 @@
     "update-signing-active": "請先完成 Ledger 確認，再套用更新。",
     "update-activation-failed": "無法啟用更新，請重新啟動 Nault 重試。",
     "server-unavailable": "所選伺服器沒有回應，請嘗試其他 Nano 節點。"
+  },
+  "data-sources": {
+    "market-data": "價格由 CoinGecko 提供",
+    "representative-monitor": "代表節點監控：Nanonode.de"
   }
 }

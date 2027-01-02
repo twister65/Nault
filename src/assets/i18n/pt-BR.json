@@ -128,7 +128,6 @@
     "copy-senders-address": "Copiar endereço do remetente",
     "copy-transaction-id": "Copiar ID da transação",
     "donate-to-representative": "Doe ao representante",
-    "enable-remote-signing-multisig": "Habilitar assinatura remota/multisig",
     "external-address": "Endereço externo",
     "loading-incoming-transactions": "Carregando transações recebidas...",
     "loading-transactions": "Carregando transações...",
@@ -139,7 +138,8 @@
     "this-change-has-not-yet-been-confirmed-by-the-network": "Esta alteração ainda não foi confirmada pela rede",
     "this-transaction-has-not-yet-been-confirmed-by-the-network": "Esta transação ainda não foi confirmada pela rede",
     "transactions": "Transações",
-    "view-transaction-details": "Ver detalhes da transação"
+    "view-transaction-details": "Ver detalhes da transação",
+    "enable-remote-signing": "Habilitar assinatura remota"
   },
   "accounts": {
     "account-address-confirmed-on-ledger": "Endereço da conta confirmado em Ledger",
@@ -682,7 +682,6 @@
     "advanced-tools": "Ferramentas Avançadas",
     "wallet-sweeper": "Varredor de carteira",
     "remote-signing": "Assinatura Remota",
-    "multi-signature": "Multiassinatura",
     "keypair-generator": "Gerador de par de chaves",
     "unit-converter": "Conversor de unidades",
     "qr-generator": "Gerador QR",
@@ -1177,5 +1176,9 @@
     "update-signing-active": "Conclua a confirmação do Ledger antes de aplicar a atualização.",
     "update-activation-failed": "A atualização não pôde ser ativada. Reinicie Nault para tentar novamente.",
     "server-unavailable": "O servidor selecionado não respondeu. Tente outro nó Nano."
+  },
+  "data-sources": {
+    "market-data": "Cotação fornecida pela CoinGecko",
+    "representative-monitor": "Monitoramento de representantes: Nanonode.de"
   }
 }

@@ -1,4 +1,5 @@
 import { Component, Input, OnInit, OnChanges, ChangeDetectionStrategy } from '@angular/core';
+import { AppSettingsService } from '../../../services/app-settings.service';
 
 @Component({
     selector: 'app-nano-transaction-mobile',
@@ -20,7 +21,7 @@ export class NanoTransactionMobileComponent implements OnInit, OnChanges {
   isSendTransaction = false;
   isReceiveTransaction = false;
 
-  constructor() { }
+  constructor(public settings: AppSettingsService) { }
 
   ngOnInit(): void {
     this.updateType();

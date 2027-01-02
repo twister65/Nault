@@ -68,6 +68,18 @@ jobs:
         run: node scripts/test-build-dependencies.cjs
       - name: Build Desktop renderer and main process
         run: npm run desktop:build
+      - name: Preserve generated legal inventory for review
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-legal-inventory-${{ matrix.os }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            dist/legal/LICENSE
+            dist/legal/THIRD-PARTY-NOTICES.txt
+            dist/legal/SBOM.cdx.json
+            dist/legal/license-review.json
+            dist/3rdpartylicenses.txt
       - name: Verify Windows local-capable PoW renderer
         if: runner.os == 'Windows'
         run: node scripts/check-remote-pow-build.cjs dist --local
@@ -76,6 +88,22 @@ jobs:
         run: xvfb-run -a node scripts/test-desktop-camera.cjs
       - name: Package without publishing
         run: npm run desktop:local
+      - name: Inspect packaged Electron license inventory
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux) resources=desktop-app/build/linux-unpacked/resources ;;
+            Windows) resources=desktop-app/build/win-unpacked/resources ;;
+            *) exit 1 ;;
+          esac
+          node scripts/inspect-packaged-legal.cjs "$resources" dist/legal/packaged-license-review.json
+      - name: Preserve packaged Electron license inventory
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-packaged-legal-inventory-${{ matrix.os }}
+          if-no-files-found: error
+          retention-days: 14
+          path: dist/legal/packaged-license-review.json
       - name: Verify packaged Windows local-capable PoW assets
         if: runner.os == 'Windows'
         env:
@@ -562,11 +590,12 @@ jobs:
           fi
           printf '\n' >> prepared-notes.md
           cat release-downloads.md >> prepared-notes.md
+          release_title="${RELEASE_TAG#v} (Nault by Twister)"
           if gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft > draft-state; then
             test "$(cat draft-state)" = true
-            gh release edit "$RELEASE_TAG" --notes-file prepared-notes.md
+            gh release edit "$RELEASE_TAG" --title "$release_title" --notes-file prepared-notes.md
           else
-            gh release create "$RELEASE_TAG" --verify-tag --draft --title "${RELEASE_TAG#v} (twister65 fork)" --notes-file prepared-notes.md
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "$release_title" --notes-file prepared-notes.md
           fi
           # Only publish after every platform artifact exists and local digests verify.
           test "$(find packages -maxdepth 1 -type f -name '*.AppImage' | wc -l)" -ge 1

@@ -85,23 +85,22 @@
     "file-import-failed": "Impossible d’importer le fichier. Vérifiez le mot de passe et les données ; le portefeuille existant n’a pas été remplacé.",
     "ledger-replace": "L’importation d’un portefeuille logiciel remplace la configuration Ledger actuelle. Vous pourrez reconnecter votre Ledger ultérieurement."
   },
-  
-    "device-unlock": {
-      "macos-help": "Nault conserve une copie chiffrée de votre mot de passe sur ce Mac. Le Secure Enclave protège la clé privée nécessaire au déchiffrement. Touch ID autorise son utilisation. Gardez votre mot de passe et votre phrase de récupération en lieu sûr.",
-      "macos-vault-help": "Nault conserve une copie chiffrée du mot de passe de votre coffre sur ce Mac. Le Secure Enclave protège la clé privée nécessaire au déchiffrement. Touch ID autorise son utilisation. Conservez le mot de passe du coffre et vos clés API en lieu sûr.",
-      "macos-vault-warning": "Par défaut, le mot de passe du coffre n'est pas enregistré. Si la clé d'accès est activée, seule une copie locale chiffrée via Secure Enclave est conservée. Déverrouillez après chaque redémarrage par mot de passe ou avec la clé d'accès. Le chiffrement ne protège pas contre des scripts ou extensions malveillants lorsque le coffre est ouvert.",
-      "title": "Clé d'accès",
-      "help": "Clé d'accès facultative utilisant la biométrie ou le verrouillage système. Nault chiffre localement une copie du mot de passe existant avec une clé WebAuthn PRF. Cette option est liée à cette origine et à l'identifiant de l'appareil. Conservez votre mot de passe et votre phrase de récupération : ce n'est pas une sauvegarde. Certains appareils acceptent le code système à la place de la biométrie.",
-      "enable": "Activer la clé d'accès",
-      "enrollment-hint": "Pour garantir la fiabilité de l’authentification par clé d'accès, plusieurs confirmations biométriques ou saisies du code PIN peuvent être nécessaires lors de l’activation.",
-      "enable-after-password": "Activer la clé d'accès après vérification du mot de passe — Pour garantir la fiabilité de l’authentification par clé d'accès, plusieurs confirmations biométriques ou saisies du code PIN peuvent être nécessaires lors de l’activation.",
-      "unlock-first": "Déverrouillez d'abord ce portefeuille avec son mot de passe.",
-      "disable": "Désactiver la clé d'accès",
-      "use": "Utiliser la clé d'accès",
-      "enabled": "Clé d'accès activée pour ces données chiffrées.",
-      "disabled": "Clé d'accès désactivée pour cette installation.",
-      "failed": "Clé d'accès indisponible, annulée ou expirée. Utilisez le mot de passe."
-    },
+  "device-unlock": {
+    "macos-help": "Nault conserve une copie chiffrée de votre mot de passe sur ce Mac. Le Secure Enclave protège la clé privée nécessaire au déchiffrement. Touch ID autorise son utilisation. Gardez votre mot de passe et votre phrase de récupération en lieu sûr.",
+    "macos-vault-help": "Nault conserve une copie chiffrée du mot de passe de votre coffre sur ce Mac. Le Secure Enclave protège la clé privée nécessaire au déchiffrement. Touch ID autorise son utilisation. Conservez le mot de passe du coffre et vos clés API en lieu sûr.",
+    "macos-vault-warning": "Par défaut, le mot de passe du coffre n'est pas enregistré. Si la clé d'accès est activée, seule une copie locale chiffrée via Secure Enclave est conservée. Déverrouillez après chaque redémarrage par mot de passe ou avec la clé d'accès. Le chiffrement ne protège pas contre des scripts ou extensions malveillants lorsque le coffre est ouvert.",
+    "title": "Clé d'accès",
+    "help": "Clé d'accès facultative utilisant la biométrie ou le verrouillage système. Nault chiffre localement une copie du mot de passe existant avec une clé WebAuthn PRF. Cette option est liée à cette origine et à l'identifiant de l'appareil. Conservez votre mot de passe et votre phrase de récupération : ce n'est pas une sauvegarde. Certains appareils acceptent le code système à la place de la biométrie.",
+    "enable": "Activer la clé d'accès",
+    "enrollment-hint": "Pour garantir la fiabilité de l’authentification par clé d'accès, plusieurs confirmations biométriques ou saisies du code PIN peuvent être nécessaires lors de l’activation.",
+    "enable-after-password": "Activer la clé d'accès après vérification du mot de passe — Pour garantir la fiabilité de l’authentification par clé d'accès, plusieurs confirmations biométriques ou saisies du code PIN peuvent être nécessaires lors de l’activation.",
+    "unlock-first": "Déverrouillez d'abord ce portefeuille avec son mot de passe.",
+    "disable": "Désactiver la clé d'accès",
+    "use": "Utiliser la clé d'accès",
+    "enabled": "Clé d'accès activée pour ces données chiffrées.",
+    "disabled": "Clé d'accès désactivée pour cette installation.",
+    "failed": "Clé d'accès indisponible, annulée ou expirée. Utilisez le mot de passe."
+  },
   "about-nault": {
     "legal-notices": "Confidentialité et informations légales",
     "status-latest": "Dernière version stable",
@@ -129,7 +128,6 @@
     "copy-senders-address": "Copier l'adresse de l'expéditeur",
     "copy-transaction-id": "Copier l'identifiant de transaction",
     "donate-to-representative": "Faire un don au représentant",
-    "enable-remote-signing-multisig": "Activer la signature à distance / multisignature",
     "external-address": "Adresse externe",
     "loading-incoming-transactions": "Chargement des transactions entrantes...",
     "loading-transactions": "Chargement des transactions...",
@@ -140,7 +138,8 @@
     "this-change-has-not-yet-been-confirmed-by-the-network": "Ce changement n'a pas encore été confirmé par le réseau",
     "this-transaction-has-not-yet-been-confirmed-by-the-network": "Cette transaction n'a pas encore été confirmée par le réseau",
     "transactions": "Transactions",
-    "view-transaction-details": "Voir les détails de la transaction"
+    "view-transaction-details": "Voir les détails de la transaction",
+    "enable-remote-signing": "Activer la signature à distance"
   },
   "accounts": {
     "account-address-confirmed-on-ledger": "Adresse du compte confirmée sur la Ledger",
@@ -374,8 +373,17 @@
     "choose-server-node": "Choisir un nœud Nano",
     "choose-local-node": "Choisir un nœud local",
     "delete-local-node-confirm": "Supprimer le nœud local sélectionné ?",
-    "node-health": {"synchronized":"Synchronisé","lagging":"Non synchronisé","unavailable":"Indisponible","unverified":"Synchronisation non vérifiée"},
-    "pow-health": {"available":"Disponible","unavailable":"Indisponible","unverified":"Non vérifié"},
+    "node-health": {
+      "synchronized": "Synchronisé",
+      "lagging": "Non synchronisé",
+      "unavailable": "Indisponible",
+      "unverified": "Synchronisation non vérifiée"
+    },
+    "pow-health": {
+      "available": "Disponible",
+      "unavailable": "Indisponible",
+      "unverified": "Non vérifié"
+    },
     "node-stats": "Statistiques du nœud",
     "note-since-this-server-only-notifies-about-new-transactions": "Remarque : ce serveur signale uniquement les nouvelles transactions ; la plupart des fonctions du portefeuille marchent sans lui.",
     "optional-increased-work-for-transaction-priority-during": "Augmente facultativement la difficulté PoW pour donner la priorité aux transactions lors d'une saturation du réseau. Remplace les difficultés par défaut des ENVOIS (1×) et des RÉCEPTIONS (1/64×).",
@@ -397,9 +405,55 @@
     "pow-source": "Source PoW",
     "pow-source-help": "La meilleure option disponible s'exécute en arrière-plan en fonction du contexte. Si une autre source PoW est indisponible, vous pouvez utiliser une clé API Nano.to existante.",
     "pow-active-provider": "Fournisseur PoW actif",
-    "pow-api-vault": {"vault-access":"Accès au coffre","add-new-key":"Ajouter une clé API","title":"Clés API PoW Nano.to","help":"Nano.to est une API tierce indépendante. Son intégration facultative est compatible avec la licence MIT de Nault ; les conditions et la politique de confidentialité de Nano.to s'appliquent. Les clés sont chiffrées localement et envoyées uniquement à Nano.to pour générer la PoW.","api-key":"Clé API","key-placeholder":"Coller la clé ici","passphrase":"Mot de passe du coffre","passphrase-placeholder":"12 caractères minimum","save":"Chiffrer et enregistrer","unlock":"Déverrouiller les clés","lock":"Verrouiller les clés","delete":"Supprimer cette clé","saved":"Nouvelle clé API chiffrée et enregistrée.","unlocked":"Clés API PoW déverrouillées pour cette session.","deleted":"Clé API PoW sélectionnée supprimée.","failed":"Impossible de gérer les clés PoW. Vérifiez la clé API et le mot de passe du coffre.","status-locked":"Clés API chiffrées enregistrées ; saisissez le mot de passe pour les déverrouiller.","status-unlocked":"Clés API déverrouillées pour cette session.","status-empty":"Aucune clé API enregistrée.","key-ready":"Une clé pour ce fournisseur est déverrouillée.","warning":"Par défaut, le mot de passe du coffre n'est pas enregistré. Si la clé d'accès est activée, seule une copie locale chiffrée via WebAuthn PRF est conservée. Déverrouillez après chaque redémarrage par mot de passe ou avec la clé d'accès. Le chiffrement ne protège pas contre des scripts ou extensions malveillants lorsque le coffre est ouvert.","no-url-keys":"N'insérez pas la clé API dans une URL. Enregistrez-la dans le coffre chiffré et utilisez l'adresse HTTPS du fournisseur sans clé.","startup-title":"Déverrouiller les clés PoW","startup-description":"Les clés API PoW sont chiffrées et verrouillées. Saisissez le mot de passe du coffre pour activer la génération PoW avec Nano.to pendant cette session.","startup-later":"Plus tard","nano-to-create-key":"Créer une clé API RPC/PoW Nano.to","stored-keys":"Clés enregistrées dans le coffre","active":"Active","choose-key":"Clé enregistrée à gérer","new-key-label":"Libellé de la nouvelle clé","new-key-label-placeholder":"Ex. Nano.to tests","activate":"Utiliser cette clé","activated":"Clé PoW active mise à jour.","delete-with-wallet":"Le coffre PoW chiffré et toutes les clés API enregistrées seront également supprimés définitivement.","delete-confirm":"Supprimer définitivement la clé API sélectionnée du coffre ? Si elle est active, une autre clé enregistrée du même fournisseur sera utilisée, si disponible.","privacy-policy":"Confidentialité Nano.to","terms-of-service":"Conditions d'utilisation Nano.to","unlock-security-warning":"Attention : après trois mots de passe incorrects consécutifs, le coffre PoW et toutes ses clés API seront définitivement effacés.","unlock-incorrect":"Mot de passe incorrect. Tentatives restantes : {{remaining}}.","unlock-erased":"Le coffre PoW et toutes ses clés API ont été définitivement effacés après trois mots de passe incorrects."},
+    "pow-api-vault": {
+      "vault-access": "Accès au coffre",
+      "add-new-key": "Ajouter une clé API",
+      "title": "Clés API PoW Nano.to",
+      "help": "Nano.to est une API tierce indépendante. Son intégration facultative est compatible avec la licence MIT de Nault ; les conditions et la politique de confidentialité de Nano.to s'appliquent. Les clés sont chiffrées localement et envoyées uniquement à Nano.to pour générer la PoW.",
+      "api-key": "Clé API",
+      "key-placeholder": "Coller la clé ici",
+      "passphrase": "Mot de passe du coffre",
+      "passphrase-placeholder": "12 caractères minimum",
+      "save": "Chiffrer et enregistrer",
+      "unlock": "Déverrouiller les clés",
+      "lock": "Verrouiller les clés",
+      "delete": "Supprimer cette clé",
+      "saved": "Nouvelle clé API chiffrée et enregistrée.",
+      "unlocked": "Clés API PoW déverrouillées pour cette session.",
+      "deleted": "Clé API PoW sélectionnée supprimée.",
+      "failed": "Impossible de gérer les clés PoW. Vérifiez la clé API et le mot de passe du coffre.",
+      "status-locked": "Clés API chiffrées enregistrées ; saisissez le mot de passe pour les déverrouiller.",
+      "status-unlocked": "Clés API déverrouillées pour cette session.",
+      "status-empty": "Aucune clé API enregistrée.",
+      "key-ready": "Une clé pour ce fournisseur est déverrouillée.",
+      "warning": "Par défaut, le mot de passe du coffre n'est pas enregistré. Si la clé d'accès est activée, seule une copie locale chiffrée via WebAuthn PRF est conservée. Déverrouillez après chaque redémarrage par mot de passe ou avec la clé d'accès. Le chiffrement ne protège pas contre des scripts ou extensions malveillants lorsque le coffre est ouvert.",
+      "no-url-keys": "N'insérez pas la clé API dans une URL. Enregistrez-la dans le coffre chiffré et utilisez l'adresse HTTPS du fournisseur sans clé.",
+      "startup-title": "Déverrouiller les clés PoW",
+      "startup-description": "Les clés API PoW sont chiffrées et verrouillées. Saisissez le mot de passe du coffre pour activer la génération PoW avec Nano.to pendant cette session.",
+      "startup-later": "Plus tard",
+      "nano-to-create-key": "Créer une clé API RPC/PoW Nano.to",
+      "stored-keys": "Clés enregistrées dans le coffre",
+      "active": "Active",
+      "choose-key": "Clé enregistrée à gérer",
+      "new-key-label": "Libellé de la nouvelle clé",
+      "new-key-label-placeholder": "Ex. Nano.to tests",
+      "activate": "Utiliser cette clé",
+      "activated": "Clé PoW active mise à jour.",
+      "delete-with-wallet": "Le coffre PoW chiffré et toutes les clés API enregistrées seront également supprimés définitivement.",
+      "delete-confirm": "Supprimer définitivement la clé API sélectionnée du coffre ? Si elle est active, une autre clé enregistrée du même fournisseur sera utilisée, si disponible.",
+      "privacy-policy": "Confidentialité Nano.to",
+      "terms-of-service": "Conditions d'utilisation Nano.to",
+      "unlock-security-warning": "Attention : après trois mots de passe incorrects consécutifs, le coffre PoW et toutes ses clés API seront définitivement effacés.",
+      "unlock-incorrect": "Mot de passe incorrect. Tentatives restantes : {{remaining}}.",
+      "unlock-erased": "Le coffre PoW et toutes ses clés API ont été définitivement effacés après trois mots de passe incorrects."
+    },
     "pow-provider-fallback": "secours PoW",
-    "pow-provider-status": {"checking":"Vérification en cours…","available":"Disponible","unavailable":"Indisponible","unverified":"Pas encore testé"},
+    "pow-provider-status": {
+      "checking": "Vérification en cours…",
+      "available": "Disponible",
+      "unavailable": "Indisponible",
+      "unverified": "Pas encore testé"
+    },
     "random-server": "Serveur aléatoire",
     "receive-method": "Mode de réception",
     "save-settings-to-update": "Enregistrer les paramètres pour actualiser",
@@ -628,7 +682,6 @@
     "advanced-tools": "Outils avancés",
     "wallet-sweeper": "Récupération de fonds",
     "remote-signing": "Signature à distance",
-    "multi-signature": "Multisignature",
     "keypair-generator": "Générateur de paires de clés",
     "unit-converter": "Convertisseur d'unités",
     "qr-generator": "Générateur de codes QR",
@@ -1123,5 +1176,9 @@
     "update-signing-active": "Terminez la confirmation sur la Ledger avant d’appliquer la mise à jour.",
     "update-activation-failed": "Impossible d’activer la mise à jour. Redémarrez Nault pour réessayer.",
     "server-unavailable": "Le serveur sélectionné ne répond pas. Essayez un autre nœud Nano."
+  },
+  "data-sources": {
+    "market-data": "Cours fourni par CoinGecko",
+    "representative-monitor": "Surveillance des représentants : Nanonode.de"
   }
 }

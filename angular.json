@@ -26,7 +26,7 @@
             ],
             "assets": [
               "src/assets",
-              "src/pow.wasm",
+              { "glob": "LICENSE", "input": ".", "output": "assets/legal" },
               "src/404.html",
               "src/manifest.webmanifest"
             ],
@@ -121,6 +121,7 @@
               ],
               "assets": [
                 { "glob": "**/*", "input": "src/assets", "output": "assets", "ignore": ["lib/pow/**", "lib/cpupow.js"] },
+                { "glob": "LICENSE", "input": ".", "output": "assets/legal" },
                 "src/404.html",
                 "src/manifest.webmanifest"
               ]

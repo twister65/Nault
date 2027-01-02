@@ -31,6 +31,33 @@ export interface RpcServerOption {
   isLocal?: boolean;
 }
 
+// The maintainer's explicit recovery group is closed and ordered. Public
+// metadata ranking still vetoes unhealthy endpoints, but may not reorder
+// these three recipients by latency or PoW availability.
+const orderedRecoveryNodes = [
+  { value: 'twister32-rsnano', api: 'https://twister32.changeip.net/proxy', ws: 'wss://twister32.changeip.net/ws' },
+  { value: 'nano-to', api: 'https://rpc.nano.to/', ws: 'wss://ws.nano.to/' },
+  { value: 'bitrequest', api: 'https://www.bitrequest.app:57918/', ws: 'wss://bitrequest.app:57928/' }
+];
+
+export function allowsRpcFallback(sourceName: string, target: RpcServerOption): boolean {
+  if (target.failoverTarget === false) return false;
+  if (orderedRecoveryNodes.some(node => node.value === sourceName)) {
+    return !target.isLocal && !target.auth && !target.authRequired &&
+      orderedRecoveryNodes.some(node => node.value !== sourceName &&
+        node.value === target.value && node.api === target.api && node.ws === target.ws);
+  }
+  // Existing manually selected community nodes do not gain a new automatic
+  // recipient. The explicit "The best" mode can use the full public registry.
+  return sourceName === 'random' || (target.value !== 'bitrequest' &&
+    target.api !== 'https://www.bitrequest.app:57918/');
+}
+
+export function orderRpcFallbackEndpoints(sourceName: string, endpoints: string[]): string[] {
+  if (!orderedRecoveryNodes.some(node => node.value === sourceName)) return endpoints;
+  return orderedRecoveryNodes.filter(node => endpoints.includes(node.api)).map(node => node.api);
+}
+
 export interface AppSettings {
   language: string;
   displayDenomination: string;
@@ -88,7 +115,7 @@ export class AppSettingsService {
     serverAuth: null,
     minimumReceive: '0.000001',
     walletVersion: 1,
-    identiconsStyle: 'nanoidenticons',
+    identiconsStyle: 'none',
   };
 
   // GitHub is the source of truth for this read-only registry. Angular packages
@@ -411,7 +438,7 @@ export class AppSettingsService {
     const previous = this.serverOptions.find(server => server.api === expectedApi &&
       server.allowFailover && (expectedName === 'random' || server.value === expectedName));
     const next = this.serverOptions.find(server => server.api === nextApi &&
-      server.allowFailover && !!server.ws && !server.auth);
+      server.allowFailover && !!server.ws && !server.auth && allowsRpcFallback(expectedName, server));
     if (!previous || !next || !next.api || previous.api === next.api ||
         (expectedName !== 'random' && previous.value !== expectedName) ||
         this.settings.serverName !== expectedName || this.settings.serverAPI !== expectedApi ||
@@ -503,7 +530,7 @@ export class AppSettingsService {
       serverAuth: null,
       minimumReceive: '0.000001',
       walletVersion: 1,
-      identiconsStyle: 'nanoidenticons',
+      identiconsStyle: 'none',
     };
   }
 

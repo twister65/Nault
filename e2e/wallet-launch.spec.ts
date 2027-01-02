@@ -7,6 +7,24 @@ test('Nault by Twister boots into its actual wallet shell, not its loading place
   await expect(page).toHaveTitle('Nault by Twister');
 });
 
+test('A fresh unconfigured wallet defaults to no identicons in display settings', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('nanovault-appsettings')) {
+      localStorage.setItem('nanovault-appsettings', JSON.stringify({
+        language: 'en', serverName: 'offline', displayCurrency: '',
+      }));
+    }
+  });
+  await page.goto('/configure-app');
+  const identicons = page.locator('#configure-identicons');
+  await expect(identicons).toBeVisible();
+  await expect(identicons).toHaveValue('none');
+  await identicons.selectOption('nanoidenticons');
+  await page.getByRole('button', { name: /Update Display Settings/i }).click();
+  await page.reload();
+  await expect(identicons).toHaveValue('nanoidenticons');
+});
+
 test('Home security features describe encrypted recovery and optional local unlock', async ({ page }) => {
   await page.goto('/');
   const card = page.locator('.welcome-features-container .feature').filter({ hasText: 'Argon2id' });

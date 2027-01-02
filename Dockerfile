@@ -1,5 +1,5 @@
 # Build with the same exact Node.js/npm toolchain as CI and Debian-salon.
-FROM node:24.22.1-bookworm AS build
+FROM node:24.22.1-bookworm@sha256:d862bb5d082c5ae0210ac07e8c0344cb8cf7bef6d78e9b8c50c179da923108ea AS build
 WORKDIR /usr/src/app
 ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -20,6 +20,10 @@ ARG GITHUB_SHA
 RUN GITHUB_SHA="$GITHUB_SHA" NODE_OPTIONS=--openssl-legacy-provider npm run wallet:build
 
 # Only the compiled web assets are included in the runtime image.
-FROM nginx:1.30.5-alpine
+FROM nginx:1.30.9-alpine-slim@sha256:2192246648c6f5e77d39051cc572201eca0eb006a4bad0347eeab4768415b682
+# Refresh the remaining affected Alpine packages from the signed v3.24 repositories.
+# Pin the reviewed versions available for both amd64 and arm64; fail closed if unavailable.
+RUN apk add --no-cache --upgrade \
+    busybox=1.37.0-r35 busybox-binsh=1.37.0-r35 ssl_client=1.37.0-r35 zlib=1.4-r0
 COPY .docker/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build /usr/src/app/dist /usr/share/nginx/html

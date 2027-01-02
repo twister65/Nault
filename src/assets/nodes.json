@@ -44,5 +44,14 @@
     "auth": null,
     "shouldRandom": false,
     "allowFailover": true
+  },
+  {
+    "name": "Bitrequest",
+    "value": "bitrequest",
+    "api": "https://www.bitrequest.app:57918/",
+    "ws": "wss://bitrequest.app:57928/",
+    "auth": null,
+    "shouldRandom": false,
+    "allowFailover": true
   }
 ]

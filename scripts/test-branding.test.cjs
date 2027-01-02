@@ -148,6 +148,29 @@ test('all supported icon sizes derive from the approved shield and tornado', () 
   ]) assert.equal(outline(file), expected, file);
 });
 
+test('shield is closed around the three separate tornado shapes', () => {
+  const outline = read('branding/nault-by-twister.svg').match(/fill-rule="evenodd" d="([^"]+)"/)[1];
+  const contours = [...outline.matchAll(/M([^Z]+)Z/g)].map(match => {
+    const points = match[1].split('L').map(pair => pair.split(' ').map(Number));
+    const area = points.reduce((sum, [x, y], i) => {
+      const [nextX, nextY] = points[(i + 1) % points.length];
+      return sum + x * nextY - y * nextX;
+    }, 0) / 2;
+    return { points, area };
+  }).sort((a, b) => Math.abs(b.area) - Math.abs(a.area));
+  assert.equal(contours.length, 5, 'outer shield, enclosed transparent interior and three tornado shapes');
+  const [outside, inside, ...tornado] = contours;
+  assert.ok(outside.area * inside.area < 0, 'shield must have an enclosed interior contour');
+  const contains = (polygon, [x, y]) => polygon.reduce((hit, [ax, ay], index) => {
+    const [bx, by] = polygon[(index + 1) % polygon.length];
+    return (ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax ? !hit : hit;
+  }, false);
+  assert.ok(inside.points.every(point => contains(outside.points, point)), 'inner shield must be enclosed');
+  for (const shape of tornado) {
+    assert.ok(shape.points.every(point => contains(inside.points, point)), 'tornado must remain inside shield');
+  }
+});
+
 test('ordinary application icons have transparent backgrounds; only maskable icons are opaque', () => {
   const { inflateSync } = require('node:zlib');
   const transparent = file => {

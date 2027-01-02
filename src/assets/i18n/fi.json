@@ -128,7 +128,6 @@
     "copy-senders-address": "Kopioi lähettäjän osoite",
     "copy-transaction-id": "Kopioi tapahtumatunnus",
     "donate-to-representative": "Lahjoita edustajalle",
-    "enable-remote-signing-multisig": "Ota käyttöön etäallekirjoitus / Multisig",
     "external-address": "Ulkoinen osoite",
     "loading-incoming-transactions": "Ladataan saapuvia tapahtumia...",
     "loading-transactions": "Ladataan tapahtumia...",
@@ -139,7 +138,8 @@
     "this-change-has-not-yet-been-confirmed-by-the-network": "Verkko ei ole vielä vahvistanut tätä muutosta",
     "this-transaction-has-not-yet-been-confirmed-by-the-network": "Verkko ei ole vielä vahvistanut tätä tapahtumaa",
     "transactions": "Tapahtumat",
-    "view-transaction-details": "Näytä tapahtumatiedot"
+    "view-transaction-details": "Näytä tapahtumatiedot",
+    "enable-remote-signing": "Ota käyttöön etäallekirjoitus"
   },
   "accounts": {
     "account-address-confirmed-on-ledger": "Tilin osoite vahvistettu Ledger",
@@ -682,7 +682,6 @@
     "advanced-tools": "Lisätyökalut",
     "wallet-sweeper": "Lompakon lakaisukone",
     "remote-signing": "Etäallekirjoitus",
-    "multi-signature": "Moni allekirjoitus",
     "keypair-generator": "Avainparien luonti",
     "unit-converter": "Yksikkömuunnin",
     "qr-generator": "QR-generaattori",
@@ -1177,5 +1176,9 @@
     "update-signing-active": "Viimeistele Ledger-vahvistus ennen päivityksen asentamista.",
     "update-activation-failed": "Päivitystä ei voitu aktivoida. Käynnistä Nault uudelleen ja yritä uudelleen.",
     "server-unavailable": "Valittu palvelin ei vastannut. Kokeile toista Nano-solmua."
+  },
+  "data-sources": {
+    "market-data": "Kurssin tarjoaa CoinGecko",
+    "representative-monitor": "Edustajien seuranta: Nanonode.de"
   }
 }

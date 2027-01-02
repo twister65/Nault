@@ -60,7 +60,7 @@ jobs:
           test -n "$exe"
           export ELECTRON_RUN_AS_NODE=1
           export NAULT_SMOKE_APP="$PWD/desktop-app/build/linux-unpacked/resources/app.asar"
-          "$exe" -e 'const fs=require("fs"),p=require("path"),app=process.env.NAULT_SMOKE_APP;for(const f of ["dist/index.html","desktop-app/dist/desktop-app.js","desktop-app/dist/preload.js"]){if(!fs.existsSync(p.join(app,f)))throw Error("Missing "+f)}const req=require("module").createRequire(p.join(app,"package.json"));req("node-hid");req("usb");req("@ledgerhq/hw-transport-node-hid");console.log("Packaged native modules OK; Electron",process.versions.electron);'
+          "$exe" -e 'const fs=require("fs"),p=require("path"),app=process.env.NAULT_SMOKE_APP;for(const f of ["dist/index.html","desktop-app/dist/desktop-app.js","desktop-app/dist/preload.js"]){if(!fs.existsSync(p.join(app,f)))throw Error("Missing "+f)}const req=require("module").createRequire(p.join(app,"package.json"));req("node-hid");req("@ledgerhq/hw-transport-node-hid-noevents");console.log("Packaged native modules OK; Electron",process.versions.electron);'
           find desktop-app/build -maxdepth 1 -type f -name '*.AppImage' -size +1M | grep -q .
           sha256sum desktop-app/build/*.AppImage | tee desktop-app/build/SHA256SUMS.txt
       - uses: actions/upload-artifact@v4

@@ -155,15 +155,22 @@
 			}
 
 			> .amount-container {
+				// Use a common text baseline even when the symbol precedes the amount.
+				align-items: baseline;
+
 				> .amount-integer {
 					font-weight: 700;
 
 					font-size: 26px;
-					margin-bottom: -2px;
 					@media (min-width: 1500px) {
 						font-size: 32px;
-						margin-bottom: -1px;
 					}
+				}
+
+				> .nano-amount-symbol {
+					font-size: 16px;
+					flex-shrink: 0;
+					@media (min-width: 1500px) { font-size: 21px; }
 				}
 
 				> .amount-fractional {
@@ -231,6 +238,13 @@
 
 			> .amount-fractional {
 				.truncated-text();
+			}
+
+			> .fiat-amount {
+				min-width: 0;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
 			}
 
 			> .amount-updating {
@@ -379,4 +393,28 @@
 .light-mode .nano-card > .card-contents > .account-name-container > .balance-refresh-button,
 .light-mode .nano-card > .card-contents > .account-name-container > .balance-qr-button {
   color: #2367AD;
+}
+
+// A text-only provider credit directly below the converted balance.
+// Leave the separate incoming card's compact layout unchanged.
+.nano-card:not(.incoming-card) > .card-contents > .account-balances {
+  > .balance-container.converted {
+    margin-bottom: 5px;
+  }
+
+  > .market-data-attribution {
+    display: block;
+    width: fit-content;
+    max-width: calc(100% - 29px);
+    margin: 0 12px 0 17px;
+    color: #DEEDFF;
+    font-size: 11px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+  }
+}
+
+.light-mode .nano-card > .card-contents > .account-balances > .market-data-attribution {
+  color: #315D93;
 }

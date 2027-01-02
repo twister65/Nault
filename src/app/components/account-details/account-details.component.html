@@ -22,20 +22,24 @@
         <div class="account-balances">
           <ng-container *ngIf="!loadingAccountDetails else cardBalancesLoading">
             <div class="balance-container primary">
-              <div class="currency-name"><span class="xno-symbol" role="img" aria-label="Ӿ"></span></div>
+              <div class="currency-name"><span class="xno-symbol" aria-hidden="true"></span></div>
               <div class="amount-container">
+                <span class="nano-amount-symbol nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
                 <div class="amount-integer">{{ ((account?.balance ?? walletAccount.balance) | rai: 'mnano,true') | amountsplit: 0 }}</div>
-                <div class="amount-fractional">{{ ((account?.balance ?? walletAccount.balance) | rai: 'mnano,true') | amountsplit: 1 }}</div>
+                <div class="amount-fractional">{{ ((account?.balance ?? walletAccount.balance) | rai: 'mnano,true') | amountsplit: 1 : settings.settings.language }}</div>
+                <span class="nano-amount-symbol nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
                 <div class="amount-updating" *ngIf="wallet.updatingBalance && isConfigured()"><div uk-spinner="ratio: 0.5;"></div></div>
               </div>
             </div>
             <div class="balance-container converted" *ngIf="settings.settings.displayCurrency">
               <div class="currency-name"><span class="estimate-symbol">~</span>{{ settings.settings.displayCurrency }}</div>
               <div class="amount-container">
-                <div class="amount-integer">{{ ((account?.balanceFiat ?? walletAccount.balanceFiat) | fiat: settings.settings.displayCurrency) | amountsplit: 0 }}</div>
-                <div class="amount-fractional">{{ ((account?.balanceFiat ?? walletAccount.balanceFiat) | fiat: settings.settings.displayCurrency) | amountsplit: 1 }}</div>
+                <div class="amount-integer fiat-amount">{{ ((account?.balanceFiat ?? walletAccount.balanceFiat) | fiat: settings.settings.displayCurrency : settings.settings.language) }}</div>
               </div>
             </div>
+            @if (settings.settings.displayCurrency) {
+              <a class="market-data-attribution" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">{{ 'data-sources.market-data' | transloco }}</a>
+            }
           </ng-container>
           <ng-template #cardBalancesLoading>
             <div class="spinner-container">
@@ -178,9 +182,8 @@
                     class="account-amounts-primary-confirmed"
                     [title]="( (account && account.balanceRaw && account.balanceRaw.gt(0) ) ? ( '+' + ( account.balanceRaw.toString(10)  ) + ' raw' ) : '' )"
                   >
-                    <span class="amount-currency-symbol xno-symbol"></span>
-                    <span class="amount-integer">{{ !account ? 0 : (account.balance || 0 | rai: 'mnano,true') | amountsplit: 0 }}</span>
-                    <span class="amount-fractional">{{ !account ? 0 : (account.balance || 0 | rai: 'mnano,true') | amountsplit: 1 }}</span>
+                    <span class="amount-currency-symbol nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span><span class="amount-integer">{{ (account?.balance || 0) | rai: 'mnano,true' | amountsplit: 0 }}</span>
+                    <span class="amount-fractional">{{ (account?.balance || 0) | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language }}</span><span class="amount-currency-symbol nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
                   </div>
                   <div
                     *ngIf="account && account.pending && (account.pending > 0)"
@@ -190,16 +193,18 @@
                     <div class="text-snippet">{{ 'general.new' | transloco }}</div>
                     <div class="text-full">
                       <div class="amount-sign">+</div>
-                      <div class="amount-currency-symbol xno-symbol"></div>
-                      <div class="amount-integer">{{ account.pending | rai: 'mnano,true' | amountsplit: 0 }}</div>
-                      <div class="amount-fractional">{{ account.pending | rai: 'mnano,true' | amountsplit: 1 }}</div>
+                      <span class="amount-currency-symbol nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span><div class="amount-integer">{{ account.pending | rai: 'mnano,true' | amountsplit: 0 }}</div>
+                      <div class="amount-fractional">{{ account.pending | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language }}</div><span class="amount-currency-symbol nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
                     </div>
                   </div>
                 </div>
               </div>
               <div class="account-amounts-converted text-half-muted">
-                <ng-container *ngIf="account">{{ (account.balanceFiat | fiat: settings.settings.displayCurrency) }}</ng-container>
+                <ng-container *ngIf="account">{{ (account.balanceFiat | fiat: settings.settings.displayCurrency : settings.settings.language) }}</ng-container>
               </div>
+              @if (account && settings.settings.displayCurrency) {
+                <div class="uk-text-small"><a class="market-data-attribution" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">{{ 'data-sources.market-data' | transloco }}</a></div>
+              }
             </ng-container>
           </div>
           <ng-template #balanceLoading>
@@ -231,7 +236,7 @@
             </div>
           </div>
           <div class="advanced-option">
-            <div>{{ 'account-details.enable-remote-signing-multisig' | transloco }}</div>
+            <div>{{ 'account-details.enable-remote-signing' | transloco }}</div>
             <input class="uk-checkbox" type="checkbox" name="remoteVisible" value="1" [(ngModel)]="remoteVisible">
           </div>
         </div>
@@ -381,9 +386,10 @@
           </ng-template>
           <td class="amount-column uk-text-middle uk-text-muted" [title]="('Incoming Transaction') + ( (pending.amountRaw && (pending.amountRaw > 0) ) ? ( ', +' + ( pending.amountRaw.toString(10) ) + ' raw' ) : '' )">
             <span class="uk-text-small">{{ 'general.blockactions.ready-to-receive' | transloco }}</span><br>
+            <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
             <span class="amount-integer">{{ pending.amount | rai: 'mnano,true' | amountsplit: 0 }}</span>
-            <span class="amount-fractional">{{ pending.amount | rai: 'mnano,true' | amountsplit: 1 }}</span>
-            <span class="currency-name">Ӿ</span>
+            <span class="amount-fractional">{{ pending.amount | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language }}</span>
+            <span class="currency-name nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
             <div class="compact-actions-date">
               <ng-template [ngTemplateOutlet]="transactionActionsOrDate"></ng-template>
             </div>
@@ -477,9 +483,10 @@
                   <span class="icon-unconfirmed" uk-icon="icon: clock;" *ngIf="(history.confirmed === false)"></span>
                 </span><br>
               </ng-container>
+              <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
               <span class="amount-integer">{{ history.amount | rai: 'mnano,true' | amountsplit: 0 }}</span>
-              <span class="amount-fractional">{{ history.amount | rai: 'mnano,true' | amountsplit: 1 }}</span>
-              <span class="currency-name">Ӿ</span>
+              <span class="amount-fractional">{{ history.amount | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language }}</span>
+              <span class="currency-name nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
               <div class="compact-actions-date text-half-muted">
                 <ng-template [ngTemplateOutlet]="transactionActionsOrDate"></ng-template>
               </div>
@@ -604,7 +611,7 @@
                   </div>
                   <div class="uk-width-1-1" style="margin-top: 10px;" *ngIf="settings.settings.displayCurrency">
                     <div class="uk-width-1-1 uk-inline">
-                      <a class="uk-form-icon uk-link-reset uk-link-muted" style="padding-left: 7px;" uk-tooltip title="Last Price: {{ price.price.lastPrice | fiat: settings.settings.displayCurrency }} / Ӿ">{{ settings.settings.displayCurrency | currencySymbol }}</a>
+                      <a class="uk-form-icon uk-link-reset uk-link-muted" style="padding-left: 7px;" uk-tooltip title="Last Price: {{ price.price.lastPrice | fiat: settings.settings.displayCurrency : settings.settings.language }} / Ӿ">{{ settings.settings.displayCurrency | currencySymbol: settings.settings.language }}</a>
                       <input [(ngModel)]="amountFiat" (input)="syncNanoPrice()" style="padding-left: 50px !important;" class="uk-input" id="form-horizontal-text-fiat" type="text" placeholder="Amount of {{ settings.settings.displayCurrency }} to send">
                     </div>
                   </div>

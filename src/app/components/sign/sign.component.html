@@ -33,15 +33,16 @@
               @if (txType != txTypes.change) {
                 <div>
                   <div class="block-amount-primary" [class.uk-text-danger]="txType == txTypes.send" [class.uk-text-success]="txType == txTypes.receive">
+                    <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
                     <span class="amount-integer">{{ rawAmount | rai: 'mnano,true' | amountsplit: 0 }}</span>
-                    <span class="amount-fractional">{{ rawAmount | rai: 'mnano,true' | amountsplit: 1 }}</span>
-                    <span class="currency-name">Ӿ</span>
+                    <span class="amount-fractional">{{ rawAmount | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language }}</span>
+                    <span class="currency-name nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
                   </div>
                   @if (settings.settings.displayCurrency && amountFiat !== null) {
-                    <div style="margin: 8px 0 -1px 0;" class="text-half-muted">{{ amountFiat | fiat: settings.settings.displayCurrency }}</div>
+                    <div style="margin: 8px 0 -1px 0;" class="text-half-muted">{{ amountFiat | fiat: settings.settings.displayCurrency : settings.settings.language }}</div>
                   }
                   @if (settings.settings.displayCurrency && amountFiat !== null) {
-                    <div style="margin: 1px 0 -1px 0;" class="uk-text-muted">{{ price.price.lastPrice | fiat: settings.settings.displayCurrency }} / Ӿ</div>
+                    <div style="margin: 1px 0 -1px 0;" class="uk-text-muted">{{ price.price.lastPrice | fiat: settings.settings.displayCurrency : settings.settings.language }} / Ӿ</div>
                   }
                 </div>
               }
@@ -83,9 +84,10 @@
                         <div class="uk-text-small text-half-muted" style="height: 25px;">Balance</div>
                         <span class="block-balance">
                           <span class="balance-amount-primary">
+                            <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="(fromAccountBalance) && (settings.settings.language | nanoSymbol:'before') as symbol">{{ symbol }}</span>
                             <span class="amount-integer">{{ fromAccountBalance ? (fromAccountBalance | rai: 'mnano,true' | amountsplit: 0) : 'N/A' }}</span>
-                            <span class="amount-fractional">{{ fromAccountBalance ? (fromAccountBalance | rai: 'mnano,true' | amountsplit: 1) : '' }}</span>
-                            <span class="currency-name">{{ fromAccountBalance ? 'Ӿ' : '' }}</span>
+                            <span class="amount-fractional">{{ fromAccountBalance ? (fromAccountBalance | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language) : '' }}</span>
+                            <span class="currency-name nano-symbol-affix" *ngIf="(fromAccountBalance) && (settings.settings.language | nanoSymbol:'after') as symbol">{{ symbol }}</span>
                           </span>
                         </span>
                       </div>
@@ -94,9 +96,10 @@
                         <span class="block-balance">
                           <span class="balance-amount-primary uk-text-danger">
                             <span class="amount-sign">-</span>
+                            <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
                             <span class="amount-integer">{{ rawAmount | rai: 'mnano,true' | amountsplit: 0 }}</span>
-                            <span class="amount-fractional">{{ rawAmount | rai: 'mnano,true' | amountsplit: 1 }}</span>
-                            <span class="currency-name">Ӿ</span>
+                            <span class="amount-fractional">{{ rawAmount | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language }}</span>
+                            <span class="currency-name nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
                           </span>
                         </span>
                       </div>
@@ -162,9 +165,10 @@
                         <div class="uk-text-small text-half-muted" style="height: 25px;">Balance</div>
                         <span class="block-balance">
                           <span class="balance-amount-primary">
+                            <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="(toAccountBalance && txType === txTypes.receive) && (settings.settings.language | nanoSymbol:'before') as symbol">{{ symbol }}</span>
                             <span class="amount-integer">{{ toAccountBalance && txType === txTypes.receive ? (toAccountBalance | rai: 'mnano,true' | amountsplit: 0) : 'N/A' }}</span>
-                            <span class="amount-fractional">{{ toAccountBalance && txType === txTypes.receive ? (toAccountBalance | rai: 'mnano,true' | amountsplit: 1) : '' }}</span>
-                            <span class="currency-name">{{ toAccountBalance && txType === txTypes.receive ? 'Ӿ' : '' }}</span>
+                            <span class="amount-fractional">{{ toAccountBalance && txType === txTypes.receive ? (toAccountBalance | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language) : '' }}</span>
+                            <span class="currency-name nano-symbol-affix" *ngIf="(toAccountBalance && txType === txTypes.receive) && (settings.settings.language | nanoSymbol:'after') as symbol">{{ symbol }}</span>
                           </span>
                         </span>
                       </div>
@@ -173,9 +177,10 @@
                         <span class="block-balance">
                           <span class="balance-amount-primary uk-text-success">
                             <span class="amount-sign">+</span>
+                            <span class="currency-name nano-symbol-affix nano-symbol-prefix" *ngIf="settings.settings.language | nanoSymbol:'before' as symbol">{{ symbol }}</span>
                             <span class="amount-integer">{{ rawAmount | rai: 'mnano,true' | amountsplit: 0 }}</span>
-                            <span class="amount-fractional">{{ rawAmount | rai: 'mnano,true' | amountsplit: 1 }}</span>
-                            <span class="currency-name">Ӿ</span>
+                            <span class="amount-fractional">{{ rawAmount | rai: 'mnano,true' | amountsplit: 1 : settings.settings.language }}</span>
+                            <span class="currency-name nano-symbol-affix" *ngIf="settings.settings.language | nanoSymbol:'after' as symbol">{{ symbol }}</span>
                           </span>
                         </span>
                       </div>
@@ -190,10 +195,9 @@
               <span><strong>Signing Method </strong></span><span uk-icon="icon: info;" uk-tooltip title="The block is signed with a private key. If using the build-in wallet, it first needs to be created using any of the available methods."></span><br>
               <div class="uk-inline uk-width-1-1" style="margin-top: 10px; max-width: 1000px;">
                 <div uk-grid>
-                  <div class="uk-width-1-4@m" style="margin-top: 10px !important;"><label><input class="uk-radio" type="radio" name="signtype" value={{signTypes[0]}} [(ngModel)]="signTypeSelected" (change)="signTypeChange()"> {{signTypes[0]}}</label></div>
-                  <div class="uk-width-1-4@m" style="margin-top: 10px !important;"><label><input class="uk-radio" type="radio" name="signtype" value={{signTypes[1]}} [(ngModel)]="signTypeSelected" (change)="signTypeChange()"> {{signTypes[1]}}</label></div>
-                  <div class="uk-width-1-4@m" style="margin-top: 10px !important;"><label><input class="uk-radio" type="radio" name="signtype" value={{signTypes[2]}} [(ngModel)]="signTypeSelected" (change)="signTypeChange()"> {{signTypes[2]}}</label></div>
-                  <div class="uk-width-1-4@m" style="margin-top: 10px !important;"><label><input class="uk-radio" type="radio" name="signtype" value={{signTypes[3]}} [(ngModel)]="signTypeSelected" (change)="signTypeChange()"> {{signTypes[3]}}</label></div>
+                  <div class="uk-width-1-3@m" style="margin-top: 10px !important;"><label><input class="uk-radio" type="radio" name="signtype" value={{signTypes[0]}} [(ngModel)]="signTypeSelected" (change)="signTypeChange()"> {{signTypes[0]}}</label></div>
+                  <div class="uk-width-1-3@m" style="margin-top: 10px !important;"><label><input class="uk-radio" type="radio" name="signtype" value={{signTypes[1]}} [(ngModel)]="signTypeSelected" (change)="signTypeChange()"> {{signTypes[1]}}</label></div>
+                  <div class="uk-width-1-3@m" style="margin-top: 10px !important;"><label><input class="uk-radio" type="radio" name="signtype" value={{signTypes[2]}} [(ngModel)]="signTypeSelected" (change)="signTypeChange()"> {{signTypes[2]}}</label></div>
                 </div>
               </div>
               <br><br>
@@ -260,117 +264,6 @@
                 </div>
               }
               <!-- END Private key-->
-              <!-- Multisig-->
-              @if (signTypeSelected === signTypes[3]) {
-                <div>
-                  <div class="uk-width-1-1 narrow-div">
-                    <p>Each participant of the multisig will provide their key. Enter number of participants, copy the signing link and share it with the others.</p>
-                    <div class="uk-form-horizontal">
-                      <div class="uk-margin">
-                        <label class="uk-form-label" for="participants">Participants <span uk-icon="icon: info;" uk-tooltip title="Number of participants to multi-sign including yourself"></span></label>
-                        <div class="uk-form-controls">
-                          <div class="uk-inline uk-width-1-1">
-                            <input [(ngModel)]="participants" class="uk-input uk-margin-small-bottom {{validParticipants ? '':'uk-form-danger'}}" [disabled]="this.activeStep > 1" id="participants" type="number" maxLength="3" (ngModelChange)="participantChange(participants)" placeholder="2 to 999" autocomplete="off">
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="uk-width-1-1 narrow-div">
-                    <div class="uk-form-horizontal">
-                      <div class="uk-margin">
-                        <label class="uk-form-label" for="source-wallet">Private Key <span uk-icon="icon: info;" uk-tooltip title="Any private key that is part of the multisig address you want to sign."></span></label>
-                        <div class="uk-form-controls">
-                          <div class="uk-width-1-1">
-                            <div class="uk-inline uk-width-1-1" style="height: 40px; margin-bottom: 10px;">
-                              <button type="button" class="uk-form-icon uk-form-icon-flip" uk-icon="icon: camera" [disabled]="!cameraAvailable()" [style.opacity]="cameraAvailable() ? null : 0.4" (click)="openQR('priv1','hash')" [attr.aria-label]="'general.scan-qr-code' | transloco" uk-tooltip [title]="'general.scan-qr-code' | transloco"></button>
-                              <input [(ngModel)]="sourcePriv" class="uk-input uk-margin-small-bottom {{validPrivkey ? '':'uk-form-danger'}}" [disabled]="this.activeStep > 1" maxLength="64" id="source-wallet" type="text" (ngModelChange)="privkeyChangeMulti(sourcePriv)" placeholder="Private key" autocomplete="off">
-                            </div>
-                          </div>
-                        </div>
-                        @if (!isDesktop) {
-                          <label><input class="uk-checkbox" type="checkbox" name="multitab" value='multitab' [(ngModel)]="tabChecked" (change)="tabModeCheck()"> Multi-Tab Mode </label>
-                          }@if (!isDesktop) {
-                          <span uk-icon="icon: info;" uk-tooltip title="If using one browser tab for each private key on the same computer."></span>
-                        }
-                      </div>
-                    </div>
-                  </div>
-                  @if (this.activeStep > 1) {
-                    <div>
-                      <div class="uk-width-1-1 narrow-div" >
-                        <div class="uk-form-horizontal">
-                          <div class="uk-margin">
-                            <label class="uk-form-label" for="output-data">Output Data <span uk-icon="icon: info;" uk-tooltip title="Copy this to the 'Input Data' for each participant"></span></label>
-                            <div class="uk-form-controls">
-                              <div class="uk-width-1-1">
-                                <div class="uk-inline uk-width-1-1" style="height: 40px; margin-bottom: 10px;">
-                                  @if (outputMultisigData !== '') {
-                                    <a class="uk-form-icon uk-form-icon-flip second-icon" ngxClipboard [cbContent]="outputMultisigData" (cbOnSuccess)="copied()" uk-icon="icon: copy" title="Copy Output Value" uk-tooltip></a>
-                                  }
-                                  @if (outputMultisigData !== '') {
-                                    <a class="uk-form-icon uk-form-icon-flip icon-qr-code" (click)="qrModal.show()" uk-tooltip title="Show QR Code"></a>
-                                  }
-                                  <input [(ngModel)]="outputMultisigData" class="uk-input uk-margin-small-bottom" style="padding-right:70px !important" disabled id="output-data" type="text" placeholder="" autocomplete="off">
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      <div class="uk-width-1-1 narrow-div" >
-                        <div class="uk-form-horizontal">
-                          <div class="uk-margin">
-                            <label class="uk-form-label">Input Data <span uk-icon="icon: info;" uk-tooltip title="Output data from participants to be added"></span></label>
-                            <div class="uk-form-controls">
-                              <ul class="uk-list uk-list-striped">
-                                @for (data of inputMultisigData; track data) {
-                                  <li>
-                                    <div uk-grid>
-                                      <div class="uk-width-5-6 uk-text-truncate">
-                                        <ng-container>
-                                          <div class="uk-text-truncate">{{ data }}</div>
-                                        </ng-container>
-                                      </div>
-                                      <div class="action-remove uk-width-1-6 uk-text-right">
-                                        <a (click)="removeSelectedData(data)" class="uk-text-danger" title="Remove From List" uk-tooltip><span uk-icon="icon: close;"></span></a>
-                                      </div>
-                                    </div>
-                                  </li>
-                                }
-                                <li>
-                                  @if (!showAddBox && !this.isInputAddDisabled) {
-                                    <div class="add-button uk-width-auto" (click)="setFocus()"><span uk-icon="icon: plus"></span> Add participant data from step {{(this.activeStep - 1)}}</div>
-                                  }
-                                  @if (showAddBox) {
-                                    <div class="uk-inline uk-width-1-1">
-                                      <a class="uk-form-icon uk-form-icon-flip" uk-icon="icon: plus" (click)="addMultisigInputData()" uk-tooltip title="Add input data"></a>
-                                      <input [(ngModel)]="inputAdd" [disabled]="this.isInputAddDisabled" maxLength="130" class="uk-input {{validInputAdd ? '':'uk-form-danger'}}" type="text" placeholder="{{(this.activeStep - 1) + ':abc...'}}" (ngModelChange)="inputAddChange(inputAdd)" (keyup.enter)="addMultisigInputData()" autocomplete="off" #dataAddFocus>
-                                    </div>
-                                  }
-                                </li>
-                              </ul>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  }
-                  <div class="uk-width-1-1 narrow-div">
-                    <div class="uk-inline uk-width-1-1">
-                      <div uk-grid>
-                        <div class="uk-width-1-2@l" style="max-width: 350px; margin-top: 20px !important;">
-                          <a class="uk-button uk-button-primary uk-width-1-1" ngxClipboard [cbContent]="multisigLink" (cbOnSuccess)="copied()">COPY SIGNING LINK</a>
-                        </div>
-                        <div class="uk-width-1-2@l" style="max-width: 350px; margin-top: 20px !important;">
-                          <button class="uk-button uk-button-primary uk-width-1-1" (click)="resetMultisig()">RESET MULTISIG</button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              }
-              <!-- END Multisig-->
               <span class="uk-text-danger">{{signatureMessage}}</span>
               <span class="uk-text-success">{{signatureMessageSuccess}}</span>
             </div>
@@ -400,11 +293,8 @@
                 <div>
                   <div class="nlt-button-group uk-width-1-1 uk-text-right">
                     <button class="uk-button uk-button-danger uk-width-1-1@s uk-width-auto@m" (click)="cancel()">Cancel</button>
-                    @if (!confirmingTransaction && shouldSign && signTypeSelected !== signTypes[3]) {
+                    @if (!confirmingTransaction && shouldSign) {
                       <button class="uk-button uk-button-primary uk-width-1-1@s uk-width-auto@m" (click)="confirmTransaction()">Confirm & Sign</button>
-                    }
-                    @if (!confirmingTransaction && shouldSign && signTypeSelected === signTypes[3]) {
-                      <button class="uk-button uk-button-primary uk-width-1-1@s uk-width-auto@m" (click)="startMultisig()" [disabled]="!this.validPrivkey || !this.validParticipants || finalSignature || (this.activeStep > 1 && !this.isInputAddDisabled)">{{this.activeStep !== 4 ? (this.activeStep === 1 ? 'Start Multi-signing' : 'Step '+ (this.activeStep - 1) + '/3 | Next') : 'Step '+ (this.activeStep - 1) + '/3 | Final Step'}}</button>
                     }
                     @if (confirmingTransaction && shouldSign) {
                       <button class="uk-button uk-button-primary uk-disabled uk-width-1-1"><span class="uk-margin-right" uk-spinner></span> Loading</button>
@@ -467,21 +357,3 @@
           </div>
         </div>
       </div>
-
-      <!-- Modal for output data QR -->
-      <div class="modal-position-bottom" id="qr-code-modal" uk-modal>
-        <div class="uk-modal-dialog uk-margin-auto-vertical">
-          <button class="uk-modal-close-default" type="button" uk-close></button>
-          <div class="uk-modal-body">
-            <div class="uk-width-1-1 uk-text-center">
-              @if (qrCodeImageOutput) {
-                <img [src]="qrCodeImageOutput" class="qr-code" title="Output Data">
-              } @else {
-                <div class="qr-code-placeholder uk-align-center"><div uk-spinner="ratio: 2;"></div></div>
-              }
-            </div>
-          </div>
-        </div>
-      </div>
-
-

@@ -85,7 +85,7 @@ jobs:
             const manifest = JSON.parse(fs.readFileSync(p.join(app, "package.json"), "utf8"));
             if (manifest.name !== "nault-camera-test" || manifest.productName !== "Nault Camera Test") throw Error("Test profile identity not isolated");
             const req = require("module").createRequire(p.join(app, "package.json"));
-            req("node-hid"); req("usb"); req("@ledgerhq/hw-transport-node-hid-noevents");
+            req("node-hid"); req("@ledgerhq/hw-transport-node-hid-noevents");
             console.log("ARM64 Electron", process.versions.electron, "native modules OK");
           '
           # ditto preserves the signed bundle's framework links and metadata.

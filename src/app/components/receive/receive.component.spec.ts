@@ -25,54 +25,33 @@ describe('ReceiveComponent', () => {
     it('should create', () => {
         expect(component).toBeTruthy();
     });
-    it('selects the official merchant badge for every supported UI language', () => {
+    it('selects a bundled official badge for all 13 available locales and a local fallback for Simplified Chinese', () => {
         const original = component.settings.settings.language;
-        const primaryCodes: Array<[
-            string,
-            string
-        ]> = [
+        const primaryCodes: Array<[string, string]> = [
             ['en', 'en'], ['fr', 'fr'], ['es', 'es'], ['de', 'de'],
             ['zh-Hant', 'zh-hk'], ['nb', 'no'], ['da', 'dk'], ['nl', 'nl'],
-            ['fi', 'fi'], ['pt-BR', 'pt-br'], ['it', 'it'],
-            ['ja', 'jp'], ['ko', 'kr'], ['zh-Hans', 'zh-cn'],
+            ['fi', 'fi'], ['pt-BR', 'pt-br'], ['it', 'it'], ['ja', 'jp'], ['ko', 'kr'],
         ];
         try {
             for (const [locale, assetCode] of primaryCodes) {
                 component.settings.settings.language = locale;
-                component.merchantModeBadgeCandidateIndex = 0;
-                component.merchantModeAcceptedBadgeLoadFailed = false;
-                expect(component.merchantModeAcceptedBadgeUrl, locale).toBe(`https://assets.nano.org/img/badges/blue-${assetCode}-var1.svg`);
+                expect(component.merchantModeAcceptedBadgeUrl, locale)
+                    .toBe(`assets/img/merchant-badges/blue-${assetCode}-var1.svg`);
             }
-        }
-        finally {
+            component.settings.settings.language = 'zh-Hans';
+            expect(component.merchantModeAcceptedBadgeUrl).toBeNull();
+        } finally {
             component.settings.settings.language = original;
         }
     });
 
-    it('tries alternative official filenames before using translated local fallback', () => {
-        const original = component.settings.settings.language;
-        try {
-            component.settings.settings.language = 'ja';
-            component.merchantModeBadgeCandidateIndex = 0;
-            expect(component.merchantModeAcceptedBadgeUrl)
-                .toBe('https://assets.nano.org/img/badges/blue-jp-var1.svg');
-            component.merchantModeHandleBadgeLoadError();
-            expect(component.merchantModeAcceptedBadgeLoadFailed).toBe(false);
-            expect(component.merchantModeAcceptedBadgeUrl)
-                .toBe('https://assets.nano.org/img/badges/blue-ja-var1.svg');
-            component.merchantModeHandleBadgeLoadError();
-            expect(component.merchantModeAcceptedBadgeLoadFailed).toBe(true);
-        }
-        finally {
-            component.settings.settings.language = original;
-        }
-    });
-
-    it('uses the observed Korean asset filename instead of the Transloco locale ID', () => {
-        component.settings.settings.language = 'ko';
-        component.merchantModeBadgeCandidateIndex = 0;
-        expect(component.merchantModeAcceptedBadgeUrl)
-            .toBe('https://assets.nano.org/img/badges/blue-kr-var1.svg');
+    it('falls back locally after an image error, without a remote retry', () => {
+        component.settings.settings.language = 'ja';
+        expect(component.merchantModeAcceptedBadgeUrl).toBe('assets/img/merchant-badges/blue-jp-var1.svg');
+        expect(component.merchantModeAcceptedBadgeLoadFailed).toBe(false);
+        component.merchantModeHandleBadgeLoadError();
+        expect(component.merchantModeAcceptedBadgeLoadFailed).toBe(true);
+        expect(component.merchantModeAcceptedBadgeUrl).toBe('assets/img/merchant-badges/blue-jp-var1.svg');
     });
 });
 

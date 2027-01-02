@@ -3,7 +3,7 @@ import { ComponentTestModule, isolateConstructorIO } from '../../testing/compone
 import { TestBed, inject } from '@angular/core/testing';
 
 import { environment } from '../../environments/environment';
-import { AppSettingsService } from './app-settings.service';
+import { AppSettingsService, allowsRpcFallback, orderRpcFallbackEndpoints } from './app-settings.service';
 import { DEFAULT_REPRESENTATIVE } from './default-representative';
 
 describe('AppSettingsService', () => {
@@ -17,6 +17,30 @@ describe('AppSettingsService', () => {
 
     it('should be created', inject([AppSettingsService], (service: AppSettingsService) => {
         expect(service).toBeTruthy();
+    }));
+
+    it('defaults to no identicons on first launch and after reset, preserving saved choices', inject([AppSettingsService], (service: AppSettingsService) => {
+        const previous = localStorage.getItem(service.storeKey);
+        const nodes = localStorage.getItem('nanovault-rpc-local-nodes');
+        try {
+            expect(service.settings.identiconsStyle).toBe('none');
+            service.clearAppSettings();
+            service.loadAppSettings('fr-FR');
+            expect(service.settings.identiconsStyle).toBe('none');
+            for (const style of ['nanoidenticons', 'natricon', 'none']) {
+                service.setAppSetting('identiconsStyle', style);
+                service.loadAppSettings('fr-FR');
+                expect(service.settings.identiconsStyle).toBe(style);
+            }
+            service.setAppSetting('identiconsStyle', 'nanoidenticons');
+            service.clearAppSettings();
+            expect(service.settings.identiconsStyle).toBe('none');
+        } finally {
+            if (previous === null) localStorage.removeItem(service.storeKey);
+            else localStorage.setItem(service.storeKey, previous);
+            if (nodes === null) localStorage.removeItem('nanovault-rpc-local-nodes');
+            else localStorage.setItem('nanovault-rpc-local-nodes', nodes);
+        }
     }));
 
     it('retires the saved manual theme without changing unrelated preferences', inject([AppSettingsService], (service: AppSettingsService) => {
@@ -356,6 +380,24 @@ describe('AppSettingsService', () => {
         expect(nanoTo?.allowFailover).toBe(true);
     }));
 
+    it('registers Bitrequest as an unauthenticated RPC/WSS backup, not a PoW provider', inject([AppSettingsService], (service: AppSettingsService) => {
+        const bitrequest = service.serverOptions.find(node => node.value === 'bitrequest')!;
+        expect(bitrequest).toMatchObject({
+            api: 'https://www.bitrequest.app:57918/', ws: 'wss://bitrequest.app:57928/',
+            auth: null, shouldRandom: false, allowFailover: true
+        });
+        expect(bitrequest.work).toBeUndefined();
+        expect(allowsRpcFallback('twister32-rsnano', bitrequest)).toBe(true);
+        expect(allowsRpcFallback('nano-to', bitrequest)).toBe(true);
+        expect(allowsRpcFallback('rainstorm', bitrequest)).toBe(false);
+        expect(allowsRpcFallback('random', bitrequest)).toBe(true);
+        expect(allowsRpcFallback('twister32-rsnano', { ...bitrequest, ws: 'wss://other.invalid/' })).toBe(false);
+        expect(allowsRpcFallback('twister32-rsnano', { ...bitrequest, isLocal: true })).toBe(false);
+        expect(orderRpcFallbackEndpoints('twister32-rsnano', [bitrequest.api!, 'https://rpc.nano.to/']))
+            .toEqual(['https://rpc.nano.to/', bitrequest.api]);
+        expect(orderRpcFallbackEndpoints('twister32-rsnano', [bitrequest.api!])).toEqual([bitrequest.api]);
+    }));
+
     it('retains SomeNano while removing the temporary SpyNano test server from production', inject([AppSettingsService], (service: AppSettingsService) => {
         const someNano = service.serverOptions.find(option => option.value === 'somenano');
         expect(someNano?.name).toBe('SomeNano');
@@ -372,15 +414,26 @@ describe('AppSettingsService', () => {
         const previous = service.settings.serverAPI!;
         const onFailover = vi.fn().mockName('onFailover');
         service.serverFailover$.subscribe(onFailover);
-        expect(service.activateFailover('twister32-rsnano', previous, 'https://rainstorm.city/api')).toBe(true);
-        expect(service.settings.serverName).toBe('rainstorm');
-        expect(service.settings.serverAPI).toBe('https://rainstorm.city/api');
-        expect(service.settings.serverWS).toBe('wss://rainstorm.city/websocket');
+        expect(service.activateFailover('twister32-rsnano', previous, 'https://rainstorm.city/api')).toBe(false);
+        expect(service.activateFailover('twister32-rsnano', previous, 'https://nanoslo.0x.no/proxy')).toBe(false);
+        expect(service.activateFailover('twister32-rsnano', previous, 'https://node.somenano.com/proxy')).toBe(false);
+        expect(service.activateFailover('twister32-rsnano', previous, 'https://rpc.nano.to/')).toBe(true);
+        expect(service.settings.serverName).toBe('nano-to');
+        expect(service.settings.serverAPI).toBe('https://rpc.nano.to/');
+        expect(service.settings.serverWS).toBe('wss://ws.nano.to/');
         expect(service.settings.serverAuth).toBeNull();
-        expect(JSON.parse(localStorage.getItem(service.storeKey)!).serverName).toBe('rainstorm');
-        expect(onFailover).toHaveBeenCalledWith({ previousName: 'Twister32 RsNano', nextName: 'Rainstorm City' });
+        expect(JSON.parse(localStorage.getItem(service.storeKey)!).serverName).toBe('nano-to');
+        expect(onFailover).toHaveBeenCalledWith({ previousName: 'Twister32 RsNano', nextName: 'Nano.to' });
         expect(service.activateFailover('twister32-rsnano', previous, 'https://nanoslo.0x.no/proxy')).toBe(false);
         expect(onFailover).toHaveBeenCalledTimes(1);
+        // A later failure of Nano.to may use Bitrequest, but never other community nodes.
+        expect(service.activateFailover('nano-to', 'https://rpc.nano.to/', 'https://rainstorm.city/api')).toBe(false);
+        expect(service.activateFailover('nano-to', 'https://rpc.nano.to/', 'https://www.bitrequest.app:57918/')).toBe(true);
+        expect(service.settings.serverName).toBe('bitrequest');
+        expect(service.settings.serverWS).toBe('wss://bitrequest.app:57928/');
+        expect(service.activateFailover('bitrequest', service.settings.serverAPI!, 'https://rainstorm.city/api')).toBe(false);
+        expect(service.activateFailover('bitrequest', service.settings.serverAPI!, previous)).toBe(true);
+        expect(service.settings.serverAPI).toBe(previous);
     }));
 
     it('restores failover for old Preview public-node pins and switches on verified failure', inject([AppSettingsService], (service: AppSettingsService) => {
@@ -389,10 +442,10 @@ describe('AppSettingsService', () => {
         service.loadServerSettings();
         expect(service.settings.serverPinned).toBe(false);
         expect(service.settings.serverAPI).toBe('https://twister32.changeip.net/proxy');
-        expect(service.activateFailover('twister32-rsnano', 'https://twister32.changeip.net/proxy', 'https://rainstorm.city/api')).toBe(true);
-        expect(service.settings.serverName).toBe('rainstorm');
-        expect(service.settings.serverAPI).toBe('https://rainstorm.city/api');
-        expect(service.settings.serverWS).toBe('wss://rainstorm.city/websocket');
+        expect(service.activateFailover('twister32-rsnano', 'https://twister32.changeip.net/proxy', 'https://rpc.nano.to/')).toBe(true);
+        expect(service.settings.serverName).toBe('nano-to');
+        expect(service.settings.serverAPI).toBe('https://rpc.nano.to/');
+        expect(service.settings.serverWS).toBe('wss://ws.nano.to/');
         expect(JSON.parse(localStorage.getItem(service.storeKey)!).serverPinned).toBe(false);
     }));
 

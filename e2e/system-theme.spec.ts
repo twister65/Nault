@@ -28,3 +28,29 @@ for (const initial of ['light', 'dark'] as const) {
     await expect(page.getByText(/^(Dark|Light) Mode$/i)).toHaveCount(0);
   });
 }
+
+test('theme follows the current preference when the PWA returns to the foreground after a missed media event', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => {
+    const match = window.matchMedia.bind(window);
+    window.matchMedia = query => {
+      const result = match(query);
+      if (query === '(prefers-color-scheme: dark)') {
+        // Simulate a suspended PWA missing the change notification.
+        result.addEventListener = () => {};
+      }
+      return result;
+    };
+  });
+  await page.goto('/');
+  const body = page.locator('body');
+  await expect(body).toHaveClass(/dark-mode/);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(body).toHaveClass(/light-mode/);
+  await expect(body).not.toHaveClass(/dark-mode/);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+  await expect(body).toHaveClass(/dark-mode/);
+  await expect(body).not.toHaveClass(/light-mode/);
+});
