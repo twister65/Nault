@@ -946,8 +946,20 @@ export class WalletService {
     return candidates;
   }
 
+  /** Refuse a stale setup if the destination wallet is locked or changed during discovery. */
+  captureLedgerReplacementGuard(): () => boolean {
+    const revision = this.walletSecurityRevision;
+    const binding = this.walletCiphertext;
+    const initiallyAuthorized = !this.isLocked() && !this.passwordWriteInProgress;
+    return () => initiallyAuthorized && !this.isLocked() && !this.passwordWriteInProgress &&
+      revision === this.walletSecurityRevision && binding === this.walletCiphertext;
+  }
+
   /** Activate the hardware accounts prepared by the explicit setup flow. */
-  activatePreparedLedgerWallet(accounts: WalletAccount[]): void {
+  activatePreparedLedgerWallet(accounts: WalletAccount[], destinationUnchanged: () => boolean): void {
+    if (this.isLocked() || this.passwordWriteInProgress || !destinationUnchanged()) {
+      throw new Error('Wallet replacement not authorized');
+    }
     if (!accounts.length) throw new Error('Ledger account list is empty.');
     this.resetWallet();
     this.wallet.type = 'ledger';

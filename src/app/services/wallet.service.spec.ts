@@ -571,6 +571,37 @@ describe('WalletService staged Ledger replacement', () => {
         expect(service.wallet.accounts).toBe(previous);
     });
 
+    it('rejects activation of a locked software wallet before resetting or saving anything', () => {
+        const service = Object.create(WalletService.prototype) as any;
+        const previous = { type: 'seed', locked: true, seed: 'encrypted-wallet', accounts: [{ id: 'nano_old', index: 0 }] };
+        service.wallet = previous;
+        service.resetWallet = vi.fn();
+        service.saveWalletExport = vi.fn();
+        expect(() => service.activatePreparedLedgerWallet([{ id: 'nano_new', index: 0 }], () => true))
+            .toThrowError('Wallet replacement not authorized');
+        expect(service.resetWallet).not.toHaveBeenCalled();
+        expect(service.saveWalletExport).not.toHaveBeenCalled();
+        expect(service.wallet).toBe(previous);
+    });
+
+    it('invalidates a pending Ledger setup even after the software wallet is unlocked again', () => {
+        const service = Object.create(WalletService.prototype) as any;
+        service.wallet = { type: 'seed', locked: false, seed: 'fixture' };
+        service.walletSecurityRevision = 1;
+        service.walletCiphertext = 'encrypted-wallet';
+        const authorized = service.captureLedgerReplacementGuard();
+        expect(authorized()).toBe(true);
+        service.wallet.locked = true;
+        service.walletSecurityRevision++;
+        expect(authorized()).toBe(false);
+        service.wallet.locked = false;
+        expect(authorized()).toBe(false);
+        service.resetWallet = vi.fn();
+        expect(() => service.activatePreparedLedgerWallet([{ id: 'nano_new', index: 0 }], authorized))
+            .toThrowError('Wallet replacement not authorized');
+        expect(service.resetWallet).not.toHaveBeenCalled();
+    });
+
     it('publishes new accounts only after an explicit activation', () => {
         const service = Object.create(WalletService.prototype) as any;
         service.wallet = {
@@ -590,7 +621,7 @@ describe('WalletService staged Ledger replacement', () => {
         service.informNewWallet = vi.fn().mockName('informNewWallet');
         service.reloadBalances = vi.fn().mockName('reloadBalances').mockResolvedValue(undefined);
 
-        service.activatePreparedLedgerWallet([{ id: 'nano_new', index: 0 }]);
+        service.activatePreparedLedgerWallet([{ id: 'nano_new', index: 0 }], service.captureLedgerReplacementGuard());
 
         expect(service.resetWallet).toHaveBeenCalled();
         expect(service.wallet.type).toBe('ledger');

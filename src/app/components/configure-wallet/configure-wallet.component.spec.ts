@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { entropyToMnemonic } from '../../services/bip39-browser';
 import { environment } from 'environments/environment';
 import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
+import { LedgerService, LedgerStatus } from '../../services/ledger.service';
 
 import { ConfigureWalletComponent } from './configure-wallet.component';
 
@@ -29,6 +30,46 @@ describe('ConfigureWalletComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
+    });
+
+    it('blocks USB, Bluetooth and direct Ledger setup while the software wallet is locked', async () => {
+        vi.spyOn(component.walletService, 'isLocked').mockReturnValue(true);
+        const ledger = TestBed.inject(LedgerService);
+        const mode = vi.spyOn(ledger, 'enableBluetoothMode');
+        const connect = vi.spyOn(ledger, 'loadLedger');
+        const activate = vi.spyOn(component.walletService, 'activatePreparedLedgerWallet');
+        const warning = vi.spyOn((component as any).notifications, 'sendWarning').mockImplementation(() => {});
+        await component.connectLedgerByUsb();
+        await component.connectLedgerByBluetooth();
+        await component.importLedgerWallet();
+        expect(component.ledgerReplacementLocked).toBe(true);
+        expect(mode).not.toHaveBeenCalled();
+        expect(connect).not.toHaveBeenCalled();
+        expect(activate).not.toHaveBeenCalled();
+        expect(warning).toHaveBeenCalledTimes(3);
+    });
+
+    it('does not replace the wallet if it locks while Ledger accounts are being discovered', async () => {
+        const locked = vi.spyOn(component.walletService, 'isLocked').mockReturnValue(false);
+        vi.spyOn(component, 'isConfigured').mockReturnValue(true);
+        vi.spyOn(component, 'confirmWalletOverwrite').mockResolvedValue(true);
+        const ledger = TestBed.inject(LedgerService);
+        vi.spyOn(ledger, 'loadLedger').mockImplementation(async () => {
+            component.ledger.status = LedgerStatus.READY;
+            return true;
+        });
+        vi.spyOn(ledger, 'resetLedger').mockImplementation(() => {});
+        const prepare = vi.spyOn(component.walletService, 'prepareLedgerReplacementAccounts').mockImplementation(async () => {
+            locked.mockReturnValue(true);
+            return [];
+        });
+        const activate = vi.spyOn(component.walletService, 'activatePreparedLedgerWallet');
+        const warning = vi.spyOn((component as any).notifications, 'sendWarning').mockImplementation(() => {});
+        await component.importLedgerWallet();
+        expect(prepare).toHaveBeenCalledTimes(1);
+        expect(activate).not.toHaveBeenCalled();
+        expect(warning).toHaveBeenCalled();
+        expect(component.ledgerSetupInProgress).toBe(false);
     });
 
     function mockRecoveryClipboard(writeText?: (value: string) => Promise<void>): () => void {

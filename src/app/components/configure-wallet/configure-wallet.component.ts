@@ -205,16 +205,27 @@ export class ConfigureWalletComponent implements OnDestroy {
     }
   }
 
+  get ledgerReplacementLocked(): boolean {
+    return this.walletService.isLocked();
+  }
+
+  private canStartLedgerSetup(): boolean {
+    if (this.destroyed || this.ledgerSetupInProgress) return false;
+    if (!this.ledgerReplacementLocked) return true;
+    this.notifications.sendWarning(this.translocoService.translate('wallet-qr.unlock-destination'));
+    return false;
+  }
+
   // "Use Ledger" always configures the attached hardware wallet. Reconnect
   // elsewhere in Nault only validates the identity of the stored wallet.
   async connectLedgerByBluetooth() {
-    if (this.ledgerSetupInProgress) return;
+    if (!this.canStartLedgerSetup()) return;
     this.ledgerService.enableBluetoothMode(true); // Keep browser user activation.
     await this.importLedgerWallet();
   }
 
   async connectLedgerByUsb() {
-    if (this.ledgerSetupInProgress) return;
+    if (!this.canStartLedgerSetup()) return;
     if (this.ledgerService.isAndroidWeb) return; // Android web uses Bluetooth only.
     const switchingFromBluetooth = this.ledgerService.transportMode === 'Bluetooth';
     this.ledgerService.enableBluetoothMode(false);
@@ -237,7 +248,7 @@ export class ConfigureWalletComponent implements OnDestroy {
   }
 
   async refreshLedgerStatus() {
-    if (this.ledgerSetupInProgress) return;
+    if (!this.canStartLedgerSetup()) return;
     this.notifications.sendInfo(this.translocoService.translate('ui-notifications.ledger-checking'),
       { identifier: 'ledger-status', length: 0 });
     try {
@@ -250,7 +261,16 @@ export class ConfigureWalletComponent implements OnDestroy {
   async importLedgerWallet() {
     // An explicit setup must be singular: overlapping clicks could otherwise
     // close a transport while it is reading or replace the wallet out of order.
-    if (this.ledgerSetupInProgress) return;
+    if (!this.canStartLedgerSetup()) return;
+    const destinationUnchanged = this.walletService.captureLedgerReplacementGuard();
+    const stillAuthorized = () => {
+      if (this.destroyed) return false;
+      if (destinationUnchanged()) return true;
+      this.notifications.sendWarning(this.translocoService.translate(this.ledgerReplacementLocked
+        ? 'wallet-qr.unlock-destination' : 'ui-notifications.ledger-replace-failed'));
+      return false;
+    };
+    if (!stillAuthorized()) return;
     this.ledgerSetupInProgress = true;
     // The old configuration stays untouched until the connected hardware has
     // been read and its account list is ready to save.
@@ -281,14 +301,17 @@ export class ConfigureWalletComponent implements OnDestroy {
       // Replacing any configured wallet (Ledger or software) requires an
       // explicit confirmation. Keep the Web Bluetooth device chooser before
       // this dialog to preserve the browser user gesture.
+      if (!stillAuthorized()) return;
       if (previouslyConfigured && !await this.confirmWalletOverwrite()) return;
+      if (!stillAuthorized()) return;
 
       this.notifications.sendInfo(this.translocoService.translate('ui-notifications.wallet-scanning'),
         { identifier: 'ledger-setup-scan', length: 0 });
       const accounts = await this.walletService.prepareLedgerReplacementAccounts();
+      if (!stillAuthorized()) return;
       if (this.ledger.status !== LedgerStatus.READY) throw new Error('Ledger disconnected during setup.');
       activating = true;
-      this.walletService.activatePreparedLedgerWallet(accounts);
+      this.walletService.activatePreparedLedgerWallet(accounts, destinationUnchanged);
       completed = true;
       this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.ledger-loaded'));
       await this.route.navigate(['accounts']);
