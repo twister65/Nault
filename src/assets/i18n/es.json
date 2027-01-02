@@ -4,7 +4,8 @@
     "kdf-upgrade-device-reset": "Cifrado actualizado. Configura de nuevo el desbloqueo del dispositivo si deseas seguir utilizándolo.",
     "restore": "Restaurar una cartera",
     "restore-description": "Copia cifrada o migración desde otra cartera",
-    "migration-warning": "Introduce un secreto de recuperación solo para migrar tu propia cartera. Evita el portapapeles si es posible; el secreto permanece oculto.",
+    "migration-warning": "Introduce un secreto de recuperación solo para migrar tu propia cartera. Evita el portapapeles si es posible; el secreto permanece oculto. Después de pegar, Nault intenta vaciar el portapapeles; el historial no se borra.",
+    "clipboard-clear-failed": "No se pudo vaciar el portapapeles. Bórralo manualmente, incluido su historial si existe.",
     "backup-help": "Descarga la copia cifrada y conserva el acceso a la contraseña. Sin ambos, la recuperación puede ser imposible. Comprueba que la descarga ha terminado antes de confirmar.",
     "backup-confirm": "He guardado la copia cifrada y tengo acceso a la contraseña."
   },

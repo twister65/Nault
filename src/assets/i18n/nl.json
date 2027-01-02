@@ -4,7 +4,8 @@
     "kdf-upgrade-device-reset": "Versleuteling bijgewerkt. Stel apparaatontgrendeling opnieuw in als je die wilt blijven gebruiken.",
     "restore": "Een wallet herstellen",
     "restore-description": "Versleutelde back-up of migratie vanuit een andere wallet",
-    "migration-warning": "Voer alleen een herstelgeheim in om je eigen wallet te migreren. Vermijd indien mogelijk het klembord; het geheim blijft verborgen.",
+    "migration-warning": "Voer alleen een herstelgeheim in om je eigen wallet te migreren. Vermijd indien mogelijk het klembord; het geheim blijft verborgen. Na het plakken probeert Nault het klembord te wissen; eventuele klembordgeschiedenis wordt niet gewist.",
+    "clipboard-clear-failed": "Het klembord kon niet worden gewist. Wis het handmatig, inclusief eventuele geschiedenis.",
     "backup-help": "Download de versleutelde back-up en behoud toegang tot het wachtwoord. Zonder beide kan herstel onmogelijk zijn. Controleer de download voordat je bevestigt.",
     "backup-confirm": "Ik heb de versleutelde back-up opgeslagen en heb toegang tot het wachtwoord."
   },

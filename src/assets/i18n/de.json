@@ -4,7 +4,8 @@
     "kdf-upgrade-device-reset": "Wallet-Verschlüsselung aktualisiert. Richten Sie die Geräteentsperrung bei Bedarf erneut ein.",
     "restore": "Wallet wiederherstellen",
     "restore-description": "Verschlüsselte Sicherung oder Migration aus einer anderen Wallet",
-    "migration-warning": "Geben Sie ein Wiederherstellungsgeheimnis nur zur Migration Ihrer eigenen Wallet ein. Vermeiden Sie nach Möglichkeit die Zwischenablage; das Geheimnis bleibt verborgen.",
+    "migration-warning": "Geben Sie ein Wiederherstellungsgeheimnis nur zur Migration Ihrer eigenen Wallet ein. Vermeiden Sie nach Möglichkeit die Zwischenablage; das Geheimnis bleibt verborgen. Nach dem Einfügen versucht Nault, die Zwischenablage zu leeren; ein vorhandener Verlauf wird nicht gelöscht.",
+    "clipboard-clear-failed": "Die Zwischenablage konnte nicht geleert werden. Löschen Sie sie und gegebenenfalls ihren Verlauf manuell.",
     "backup-help": "Laden Sie die verschlüsselte Sicherung herunter und bewahren Sie den Zugang zum Passwort auf. Ohne beides ist eine Wiederherstellung möglicherweise unmöglich. Prüfen Sie den Download vor der Bestätigung.",
     "backup-confirm": "Ich habe die verschlüsselte Sicherung gespeichert und kann auf das Passwort zugreifen."
   },

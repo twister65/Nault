@@ -131,12 +131,14 @@ export class ConfigureWalletComponent implements OnDestroy {
   pasteRecoveryHex(event: ClipboardEvent, field: 'importSeedModel' | 'importPrivateKeyModel' | 'importExpandedKeyModel'): void {
     const input = event.target as HTMLInputElement;
     const text = event.clipboardData?.getData('text');
-    if (!text || !/[\r\n]/.test(text)) return;
+    if (!text) return;
+    // Insert the text ourselves before clearing; native paste would still be pending.
     event.preventDefault();
     const start = input.selectionStart ?? input.value.length;
     const end = input.selectionEnd ?? start;
     input.setRangeText(text.replace(/\r\n|\r|\n/g, ' '), start, end, 'end');
     this[field] = input.value;
+    if (event.isTrusted) void this.clearRecoveryClipboard();
   }
 
   // Password inputs strip newlines. Preserve word boundaries when pasting
@@ -144,7 +146,7 @@ export class ConfigureWalletComponent implements OnDestroy {
   pasteMnemonic(event: ClipboardEvent, bip39 = false): void {
     const input = event.target as HTMLInputElement;
     const text = event.clipboardData?.getData('text');
-    if (!text || !/\s/.test(text)) return;
+    if (!text) return;
     event.preventDefault();
     const normalized = text.replace(/\s+/g, ' ');
     const start = input.selectionStart ?? input.value.length;
@@ -152,6 +154,19 @@ export class ConfigureWalletComponent implements OnDestroy {
     input.setRangeText(normalized, start, end, 'end');
     if (bip39) this.importSeedBip39MnemonicModel = input.value;
     else this.importSeedMnemonicModel = input.value;
+    if (event.isTrusted) void this.clearRecoveryClipboard();
+  }
+
+  // Use only the existing clipboard-write capability. Do not read the system
+  // clipboard again, retry later, or pass recovery data to a native bridge.
+  private async clearRecoveryClipboard(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText('');
+    } catch {
+      if (!this.destroyed) {
+        this.notifications.sendWarning(this.translocoService.translate('wallet-security.clipboard-clear-failed'));
+      }
+    }
   }
   importSeedBip39MnemonicIndexModel = '0';
   importSeedBip39MnemonicPasswordModel = '';

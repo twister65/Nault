@@ -4,7 +4,8 @@
     "kdf-upgrade-device-reset": "Krypteringen er opgraderet. Konfigurer enhedsoplåsning igen, hvis du vil fortsætte med at bruge den.",
     "restore": "Gendan en tegnebog",
     "restore-description": "Krypteret sikkerhedskopi eller migrering fra en anden tegnebog",
-    "migration-warning": "Indtast kun en gendannelseshemmelighed for at migrere din egen tegnebog. Undgå om muligt udklipsholderen; hemmeligheden forbliver skjult.",
+    "migration-warning": "Indtast kun en gendannelseshemmelighed for at migrere din egen tegnebog. Undgå om muligt udklipsholderen; hemmeligheden forbliver skjult. Efter indsættelse forsøger Nault at tømme udklipsholderen; eventuel historik slettes ikke.",
+    "clipboard-clear-failed": "Udklipsholderen kunne ikke tømmes. Tøm den og eventuel historik manuelt.",
     "backup-help": "Download den krypterede sikkerhedskopi, og bevar adgangen til adgangskoden. Uden begge kan gendannelse være umulig. Kontrollér download før bekræftelse.",
     "backup-confirm": "Jeg har gemt den krypterede sikkerhedskopi og har adgang til adgangskoden."
   },

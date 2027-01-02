@@ -4,7 +4,8 @@
     "kdf-upgrade-device-reset": "Cifratura aggiornata. Configura nuovamente lo sblocco del dispositivo se desideri continuare a usarlo.",
     "restore": "Ripristina un portafoglio",
     "restore-description": "Backup cifrato o migrazione da un altro portafoglio",
-    "migration-warning": "Inserisci un segreto di recupero solo per migrare il tuo portafoglio. Evita gli appunti se possibile; il segreto rimane nascosto.",
+    "migration-warning": "Inserisci un segreto di recupero solo per migrare il tuo portafoglio. Evita gli appunti se possibile; il segreto rimane nascosto. Dopo aver incollato, Nault tenta di svuotare gli appunti; l’eventuale cronologia non viene cancellata.",
+    "clipboard-clear-failed": "Impossibile svuotare gli appunti. Cancellali manualmente, inclusa l’eventuale cronologia.",
     "backup-help": "Scarica il backup cifrato e conserva l'accesso alla password. Senza entrambi il recupero potrebbe essere impossibile. Verifica il download prima di confermare.",
     "backup-confirm": "Ho salvato il backup cifrato e posso accedere alla password."
   },

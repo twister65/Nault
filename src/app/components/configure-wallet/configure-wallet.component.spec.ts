@@ -31,6 +31,102 @@ describe('ConfigureWalletComponent', () => {
         expect(component).toBeTruthy();
     });
 
+    function mockRecoveryClipboard(writeText?: (value: string) => Promise<void>): () => void {
+        const previous = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+        Object.defineProperty(navigator, 'clipboard', {
+            configurable: true, value: writeText ? { writeText } : undefined,
+        });
+        return () => {
+            if (previous) Object.defineProperty(navigator, 'clipboard', previous);
+            else Reflect.deleteProperty(navigator, 'clipboard');
+        };
+    }
+
+    function recoveryPaste(text: string, trusted = true, previous = '') {
+        const input = document.createElement('input');
+        input.type = 'password';
+        input.value = previous;
+        input.setSelectionRange(0, previous.length);
+        const preventDefault = vi.fn();
+        const event = {
+            target: input, clipboardData: { getData: () => text }, isTrusted: trusted, preventDefault,
+        } as unknown as ClipboardEvent;
+        return { input, event, preventDefault };
+    }
+
+    it('clears only after inserting a trusted recovery paste into each masked field', () => {
+        const writeText = vi.fn<(value: string) => Promise<void>>().mockResolvedValue(undefined);
+        const restore = mockRecoveryClipboard(writeText);
+        try {
+            for (const [field, text] of [
+                ['importSeedModel', 'ab'.repeat(32)],
+                ['importPrivateKeyModel', 'cd'.repeat(32)],
+                ['importExpandedKeyModel', 'ef'.repeat(64)],
+            ] as const) {
+                const { input, event, preventDefault } = recoveryPaste(text, true, 'replace-me');
+                component.pasteRecoveryHex(event, field);
+                expect(preventDefault).toHaveBeenCalledTimes(1);
+                expect(input.type).toBe('password');
+                expect(input.value).toBe(text);
+                expect(component[field]).toBe(text);
+            }
+            for (const bip39 of [false, true]) {
+                const { input, event } = recoveryPaste('fictional\nwords\tfor a test', true, 'replace-me');
+                component.pasteMnemonic(event, bip39);
+                expect(input.type).toBe('password');
+                expect(input.value).toBe('fictional words for a test');
+                expect(bip39 ? component.importSeedBip39MnemonicModel : component.importSeedMnemonicModel).toBe(input.value);
+            }
+            expect(writeText.mock.calls).toEqual(Array.from({ length: 5 }, () => ['']));
+        } finally { restore(); }
+    });
+
+    it('preserves hexadecimal paste boundaries and does not clear on an empty or synthetic event', () => {
+        const writeText = vi.fn<(value: string) => Promise<void>>().mockResolvedValue(undefined);
+        const restore = mockRecoveryClipboard(writeText);
+        try {
+            const empty = recoveryPaste('', true, 'unchanged');
+            component.pasteRecoveryHex(empty.event, 'importSeedModel');
+            expect(empty.preventDefault).not.toHaveBeenCalled();
+            expect(empty.input.value).toBe('unchanged');
+            const synthetic = recoveryPaste('ab', false);
+            component.pasteRecoveryHex(synthetic.event, 'importSeedModel');
+            expect(writeText).not.toHaveBeenCalled();
+            const multiline = recoveryPaste('a'.repeat(32) + '\n' + 'b'.repeat(32));
+            component.pasteRecoveryHex(multiline.event, 'importSeedModel');
+            expect(component.seedValid).toBe(false);
+            expect(writeText).toHaveBeenCalledTimes(1);
+            expect(writeText).toHaveBeenCalledWith('');
+        } finally { restore(); }
+    });
+
+    it('warns without disclosing the pasted secret when clipboard clearing is denied', async () => {
+        const writeText = vi.fn<(value: string) => Promise<void>>().mockRejectedValue(new Error('Permission denied'));
+        const restore = mockRecoveryClipboard(writeText);
+        const warning = vi.spyOn((component as any).notifications, 'sendWarning').mockImplementation(() => {});
+        const secret = 'ab'.repeat(32);
+        try {
+            const { event } = recoveryPaste(secret);
+            component.pasteRecoveryHex(event, 'importSeedModel');
+            await vi.waitFor(() => expect(warning).toHaveBeenCalledTimes(1));
+            expect(writeText).toHaveBeenCalledTimes(1);
+            expect(writeText).toHaveBeenCalledWith('');
+            expect(JSON.stringify(warning.mock.calls)).not.toContain(secret);
+            expect(component.importSeedModel).toBe(secret);
+        } finally { restore(); }
+    });
+
+    it('warns if the clipboard API is unavailable without losing pasted input', () => {
+        const restore = mockRecoveryClipboard();
+        const warning = vi.spyOn((component as any).notifications, 'sendWarning').mockImplementation(() => {});
+        try {
+            const { event } = recoveryPaste('fictional recovery words');
+            component.pasteMnemonic(event);
+            expect(warning).toHaveBeenCalledTimes(1);
+            expect(component.importSeedMnemonicModel).toBe('fictional recovery words');
+        } finally { restore(); }
+    });
+
     it('opens the dedicated encrypted QR route only from the file panel on both Desktop and web with video hardware', async () => {
         const original = environment.desktop;
         const camera = TestBed.inject(QrCameraAvailabilityService);

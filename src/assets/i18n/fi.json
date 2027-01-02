@@ -4,7 +4,8 @@
     "kdf-upgrade-device-reset": "Salaus päivitetty. Määritä laitteen lukituksen avaus uudelleen, jos haluat jatkaa sen käyttöä.",
     "restore": "Palauta lompakko",
     "restore-description": "Salattu varmuuskopio tai siirto toisesta lompakosta",
-    "migration-warning": "Anna palautussalaisuus vain oman lompakkosi siirtämiseksi. Vältä leikepöytää mahdollisuuksien mukaan; salaisuus pysyy piilossa.",
+    "migration-warning": "Anna palautussalaisuus vain oman lompakkosi siirtämiseksi. Vältä leikepöytää mahdollisuuksien mukaan; salaisuus pysyy piilossa. Liittämisen jälkeen Nault yrittää tyhjentää leikepöydän; mahdollista leikepöydän historiaa ei poisteta.",
+    "clipboard-clear-failed": "Leikepöydän tyhjentäminen epäonnistui. Tyhjennä se ja mahdollinen historia manuaalisesti.",
     "backup-help": "Lataa salattu varmuuskopio ja säilytä pääsy salasanaan. Ilman molempia palautus voi olla mahdotonta. Tarkista lataus ennen vahvistamista.",
     "backup-confirm": "Olen tallentanut salatun varmuuskopion ja minulla on pääsy salasanaan."
   },

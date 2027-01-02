@@ -4,7 +4,8 @@
     "kdf-upgrade-device-reset": "Chiffrement du portefeuille renforcé. Réactivez le déverrouillage par l'appareil si vous souhaitez continuer à l'utiliser.",
     "restore": "Restaurer un portefeuille",
     "restore-description": "Sauvegarde chiffrée ou migration depuis un autre portefeuille",
-    "migration-warning": "Saisissez un secret uniquement pour migrer votre propre portefeuille. Évitez si possible le presse-papiers ; le secret reste masqué.",
+    "migration-warning": "Saisissez un secret uniquement pour migrer votre propre portefeuille. Évitez si possible le presse-papiers ; le secret reste masqué. Après un collage, Nault tente de vider le presse-papiers ; les historiques éventuels ne sont pas effacés.",
+    "clipboard-clear-failed": "Impossible de vider le presse-papiers. Effacez-le manuellement, ainsi que son historique éventuel.",
     "backup-help": "Téléchargez la sauvegarde chiffrée et conservez l'accès à son mot de passe. Sans les deux, la récupération peut être impossible. Vérifiez que le téléchargement est terminé avant de confirmer.",
     "backup-confirm": "J’ai enregistré la sauvegarde chiffrée et je dispose de son mot de passe."
   },

@@ -4,7 +4,8 @@
     "kdf-upgrade-device-reset": "Wallet encryption upgraded. Set up device unlock again if you want to keep using it.",
     "restore": "Restore a wallet",
     "restore-description": "Encrypted backup or migration from another wallet",
-    "migration-warning": "Enter a recovery secret only to migrate your own wallet. Avoid the clipboard when possible; the secret is never shown.",
+    "migration-warning": "Enter a recovery secret only to migrate your own wallet. Avoid the clipboard when possible; the secret is never shown. After pasting, Nault attempts to clear the clipboard; any clipboard history is not erased.",
+    "clipboard-clear-failed": "Unable to clear the clipboard. Clear it manually, including any clipboard history.",
     "backup-help": "Download the encrypted backup and keep it together with access to your password. Without both, recovery may be impossible. Check that the download completed before confirming.",
     "backup-confirm": "I have saved the encrypted backup and can access the password."
   },

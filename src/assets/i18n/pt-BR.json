@@ -4,7 +4,8 @@
     "kdf-upgrade-device-reset": "Criptografia atualizada. Configure novamente o desbloqueio do dispositivo se desejar continuar usando-o.",
     "restore": "Restaurar uma carteira",
     "restore-description": "Backup criptografado ou migração de outra carteira",
-    "migration-warning": "Insira um segredo de recuperação apenas para migrar sua própria carteira. Evite a área de transferência se possível; o segredo permanece oculto.",
+    "migration-warning": "Insira um segredo de recuperação apenas para migrar sua própria carteira. Evite a área de transferência se possível; o segredo permanece oculto. Após colar, Nault tenta limpar a área de transferência; o histórico não é apagado.",
+    "clipboard-clear-failed": "Não foi possível limpar a área de transferência. Limpe-a manualmente, incluindo eventual histórico.",
     "backup-help": "Baixe o backup criptografado e mantenha acesso à senha. Sem ambos, a recuperação pode ser impossível. Verifique o download antes de confirmar.",
     "backup-confirm": "Salvei o backup criptografado e tenho acesso à senha."
   },
