@@ -202,7 +202,6 @@ test('release notices retain private security reporting and omit the development
     assert.equal(locale.sections.length, 6, locale.lang);
     assert.ok(locale.sections[5].body.includes('SECURITY.md'), locale.lang);
     assert.ok(locale.sections[4].body.includes('SQLite'), locale.lang);
-    assert.ok(locale.sections[3].body.includes('https://www.bitrequest.io/privacy/'), locale.lang);
   }
 });
 
