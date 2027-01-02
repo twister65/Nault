@@ -32,7 +32,10 @@ for (const [locale, heading] of [
         await expect(legal.getByText(localizedNotice.publisherLabel + ' :', { exact: true })).toHaveCount(0);
       }
       if (legalNotices.publisher.contact) {
-        await expect(legal.getByText(legalNotices.publisher.contact, { exact: false })).toBeVisible();
+        const contact = legal.getByRole('link', { name: legalNotices.publisher.contact, exact: true });
+        await expect(contact).toBeVisible();
+        await expect(contact).toHaveAttribute('href', 'mailto:' + legalNotices.publisher.contact);
+        await expect(legal.locator('details > p').last()).toContainText(legalNotices.publisher.contact);
       } else {
         await expect(legal.getByText(localizedNotice.contactLabel + ' :', { exact: true })).toHaveCount(0);
       }

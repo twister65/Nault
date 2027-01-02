@@ -2,12 +2,12 @@
   "status": "draft",
   "lastReviewed": "2027-01-01",
   "publisher": {
-    "name": "",
-    "contact": "",
+    "name": "Twister32",
+    "contact": "twister32@orange.fr",
     "securityContact": "",
     "country": "FR",
     "type": "individual",
-    "contactVerified": false
+    "contactVerified": true
   },
   "twister32": {
     "retention": "Reported configuration: Apache daily rotation with 14 archives (not a strict maximum age); journald MaxRetentionSec=180day, MaxFileSec=1day. Apache and persistent journal contents excluded from USB system backup; historical copies logically deleted after authorization. The scheduled USB system backup succeeded on 2026-12-29 and again on 2026-12-31 (Result=success, ExecMainStatus=0). The operator accepted the bounded log inventory and retention review on 2026-12-31, with recurring checks for actual deletion ages, residual diagnostic necessity, backups, purge failures and mailbox deletion. The 180-day journal deletion threshold has not yet been reached in the observed history. Application data retention is not established by these settings. Web Push schema v5 (backend PR #9) deployed and verified on Debian-salon on 2026-12-29: 180-day historical notification cutoff, startup and 60-second checks while running; 24-hour delivery TTL; active subscriptions until revocation or invalidation; minimal technically necessary deduplication markers; global release fingerprints without subscription links have no scheduled expiry. Aged deployment metadata is removed after its last outbox reference is removed. Daily SQLite copies on the USB drive are atomically replaced at the next successful backup; both production and test schema v5 backups were verified on 2026-12-29. Logical deletion is not physical SSD erasure. Contact correspondence policy approved by the operator on 2026-12-29: maximum 180 days after request closure unless a legal obligation or unresolved security incident requires longer retention. The operator confirmed responsibility for manual deletion by the deadline on 2026-12-29; effective deletion has not been verified.",
