@@ -1,18 +1,29 @@
 import { expect, vi } from "vitest";
 import { ConfigureWalletComponent } from './configure-wallet.component';
 import { LedgerStatus } from '../../services/ledger.service';
+import { WalletService } from '../../services/wallet.service';
 
 describe('Use Ledger explicitly configures the attached device', () => {
+    // Use real component methods and getters, while avoiding constructor I/O.
+    // In particular, do not stub out the new locked-wallet guard.
+    function componentFixture(fields: Record<string, any>): any {
+        return Object.assign(Object.create(ConfigureWalletComponent.prototype), {
+            destroyed: false,
+            ledgerSetupInProgress: false,
+            walletService: { isLocked: () => false }
+        }, fields);
+    }
+
     it('imports the attached Ledger when switching to USB even with a saved Ledger wallet', async () => {
         const enableBluetoothMode = vi.fn().mockName('enableBluetoothMode');
         const importLedgerWallet = vi.fn().mockName('importLedgerWallet').mockResolvedValue(undefined);
-        const component: any = {
+        const component: any = componentFixture({
             ledgerService: { isAndroidWeb: false, isDesktop: false, enableBluetoothMode,
                 resetLedger: vi.fn().mockName('resetLedger'),
                 ledgerStatus$: { next: vi.fn().mockName('next') } },
             ledger: { status: LedgerStatus.READY },
             importLedgerWallet
-        };
+        });
         await ConfigureWalletComponent.prototype.connectLedgerByUsb.call(component);
         expect(enableBluetoothMode).toHaveBeenCalledWith(false);
         expect(importLedgerWallet).toHaveBeenCalledWith();
@@ -21,7 +32,7 @@ describe('Use Ledger explicitly configures the attached device', () => {
     it('does not close the transport twice when changing Bluetooth to USB during setup', async () => {
         const resetLedger = vi.fn().mockName('resetLedger');
         const ledger = { status: LedgerStatus.READY };
-        const component: any = {
+        const component: any = componentFixture({
             ledger,
             ledgerService: {
                 isAndroidWeb: false,
@@ -34,7 +45,7 @@ describe('Use Ledger explicitly configures the attached device', () => {
                 ledgerStatus$: { next: vi.fn().mockName('next') },
             },
             importLedgerWallet: vi.fn().mockName('importLedgerWallet').mockResolvedValue(undefined)
-        };
+        });
 
         await ConfigureWalletComponent.prototype.connectLedgerByUsb.call(component);
 
@@ -45,12 +56,12 @@ describe('Use Ledger explicitly configures the attached device', () => {
     });
 
     it('does not reuse an old Bluetooth Nano-app warning after switching to USB', () => {
-        const component: any = {
+        const component: any = componentFixture({
             ledgerService: {
                 bluetoothErrorMessage: 'Nano app is not open on your Ledger. Open the Nano app, then click Reconnect.'
             },
             translocoService: { translate: (key: string) => key === 'ui-notifications.ledger-nano-app-not-open' ? 'L’application Nano n’est pas ouverte.' : key }
-        };
+        });
         expect(Object.getOwnPropertyDescriptor(ConfigureWalletComponent.prototype, 'bluetoothConnectionHint')!
             .get!.call(component)).toBe('L’application Nano n’est pas ouverte.');
     });
@@ -58,7 +69,7 @@ describe('Use Ledger explicitly configures the attached device', () => {
     it('publishes disconnected status to sidebar before new USB wallet configuration', async () => {
         const ledgerStatus$ = { next: vi.fn().mockName('next') };
         const ledger = { status: LedgerStatus.READY };
-        const component: any = {
+        const component: any = componentFixture({
             ledger,
             ledgerService: {
                 isAndroidWeb: false,
@@ -68,7 +79,7 @@ describe('Use Ledger explicitly configures the attached device', () => {
                 ledgerStatus$
             },
             importLedgerWallet: vi.fn().mockName('importLedgerWallet').mockResolvedValue(undefined)
-        };
+        });
 
         await ConfigureWalletComponent.prototype.connectLedgerByUsb.call(component);
 
@@ -82,7 +93,7 @@ describe('Use Ledger explicitly configures the attached device', () => {
     it('imports the attached Ledger when switching to Bluetooth', async () => {
         const enableBluetoothMode = vi.fn().mockName('enableBluetoothMode');
         const importLedgerWallet = vi.fn().mockName('importLedgerWallet').mockResolvedValue(undefined);
-        const component: any = { ledgerService: { enableBluetoothMode }, importLedgerWallet };
+        const component: any = componentFixture({ ledgerService: { enableBluetoothMode }, importLedgerWallet });
         await ConfigureWalletComponent.prototype.connectLedgerByBluetooth.call(component);
         expect(enableBluetoothMode).toHaveBeenCalledWith(true);
         expect(importLedgerWallet).toHaveBeenCalledWith();
@@ -91,11 +102,11 @@ describe('Use Ledger explicitly configures the attached device', () => {
     it('does not change transports during an existing Ledger wallet import', async () => {
         const changeMode = vi.fn().mockName('enableBluetoothMode');
         const load = vi.fn().mockName('importLedgerWallet');
-        const component: any = {
+        const component: any = componentFixture({
             ledgerSetupInProgress: true,
             ledgerService: { isAndroidWeb: false, enableBluetoothMode: changeMode },
             importLedgerWallet: load
-        };
+        });
 
         await ConfigureWalletComponent.prototype.connectLedgerByBluetooth.call(component);
         await ConfigureWalletComponent.prototype.connectLedgerByUsb.call(component);
@@ -107,10 +118,10 @@ describe('Use Ledger explicitly configures the attached device', () => {
     it('never opens a USB connection on Android', async () => {
         const enableBluetoothMode = vi.fn().mockName('enableBluetoothMode');
         const importLedgerWallet = vi.fn().mockName('importLedgerWallet');
-        const component: any = {
+        const component: any = componentFixture({
             ledgerService: { isAndroidWeb: true, enableBluetoothMode },
             importLedgerWallet
-        };
+        });
         await ConfigureWalletComponent.prototype.connectLedgerByUsb.call(component);
         expect(enableBluetoothMode).not.toHaveBeenCalled();
         expect(importLedgerWallet).not.toHaveBeenCalled();
@@ -121,6 +132,7 @@ describe('Use Ledger explicitly configures the attached device', () => {
         walletType?: 'ledger' | 'seed';
         scan?: Promise<any[]>;
         configured?: boolean;
+        locked?: boolean;
     } = {}) {
         const walletType = options.walletType || 'ledger';
         const stored = 'nault-test-use-ledger';
@@ -136,6 +148,11 @@ describe('Use Ledger explicitly configures the attached device', () => {
         const walletService: any = {
             storeKey: stored,
             isLedgerWallet: () => walletType === 'ledger',
+            isLocked: vi.fn().mockReturnValue(options.locked ?? false),
+            walletSecurityRevision: 0,
+            walletCiphertext: 'fixture-ciphertext',
+            passwordWriteInProgress: false,
+            captureLedgerReplacementGuard: WalletService.prototype.captureLedgerReplacementGuard,
             prepareLedgerReplacementAccounts: vi.fn().mockName('prepareLedgerReplacementAccounts').mockImplementation(() => options.scan || Promise.resolve(accounts)),
             activatePreparedLedgerWallet: vi.fn().mockName('activatePreparedLedgerWallet'),
             loadStoredWallet: vi.fn().mockName('loadStoredWallet').mockResolvedValue(undefined)
@@ -146,13 +163,13 @@ describe('Use Ledger explicitly configures the attached device', () => {
             resetLedger: vi.fn().mockName('resetLedger'),
             ledgerStatus$: { next: vi.fn().mockName('next') }
         };
-        const component: any = {
+        const component: any = componentFixture({
             isConfigured: () => options.configured !== false,
             walletService, ledgerService, ledger, notifications,
             translocoService: { translate: (key: string) => key },
             route: { navigate: vi.fn().mockName('navigate').mockResolvedValue(true) },
             confirmWalletOverwrite: vi.fn().mockName('confirmWalletOverwrite').mockResolvedValue(true)
-        };
+        });
         return {
             component, walletService, ledgerService, notifications, accounts,
             cleanup: () => localStorage.removeItem(stored)
@@ -164,7 +181,7 @@ describe('Use Ledger explicitly configures the attached device', () => {
         try {
             await ConfigureWalletComponent.prototype.importLedgerWallet.call(c.component);
             expect(c.walletService.prepareLedgerReplacementAccounts).toHaveBeenCalled();
-            expect(c.walletService.activatePreparedLedgerWallet).toHaveBeenCalledWith(c.accounts);
+            expect(c.walletService.activatePreparedLedgerWallet).toHaveBeenCalledWith(c.accounts, expect.any(Function));
             expect(c.component.confirmWalletOverwrite).toHaveBeenCalledTimes(1);
             expect(c.component.route.navigate).toHaveBeenCalledWith(['accounts']);
             expect(c.ledgerService.configuringWallet).toBe(false);
@@ -226,7 +243,7 @@ describe('Use Ledger explicitly configures the attached device', () => {
         try {
             await ConfigureWalletComponent.prototype.importLedgerWallet.call(c.component);
             expect(c.component.confirmWalletOverwrite).not.toHaveBeenCalled();
-            expect(c.walletService.activatePreparedLedgerWallet).toHaveBeenCalledWith(c.accounts);
+            expect(c.walletService.activatePreparedLedgerWallet).toHaveBeenCalledWith(c.accounts, expect.any(Function));
         }
         finally {
             c.cleanup();
@@ -237,7 +254,7 @@ describe('Use Ledger explicitly configures the attached device', () => {
         const modalConfirm = vi.fn().mockName('confirm').mockResolvedValue(true);
         const original = (window as any).UIkit;
         (window as any).UIkit = { modal: { confirm: modalConfirm } };
-        const component: any = {
+        const component: any = componentFixture({
             isConfigured: () => true,
             walletService: { isLedgerWallet: () => true },
             translocoService: { translate: (key: string) => ({
@@ -248,7 +265,7 @@ describe('Use Ledger explicitly configures the attached device', () => {
                     'general.cancel': 'Annuler'
                 } as Record<string, string>)[key] || key },
             notifications: { sendInfo: vi.fn().mockName('sendInfo') }
-        };
+        });
         try {
             expect(await ConfigureWalletComponent.prototype.confirmWalletOverwrite.call(component)).toBe(true);
             expect(modalConfirm).toHaveBeenCalledTimes(1);
@@ -329,7 +346,7 @@ describe('Use Ledger explicitly configures the attached device', () => {
             expect(c.walletService.activatePreparedLedgerWallet).not.toHaveBeenCalled();
             finishScan(c.accounts);
             await loading;
-            expect(c.walletService.activatePreparedLedgerWallet).toHaveBeenCalledWith(c.accounts);
+            expect(c.walletService.activatePreparedLedgerWallet).toHaveBeenCalledWith(c.accounts, expect.any(Function));
         }
         finally {
             c.cleanup();
@@ -358,6 +375,67 @@ describe('Use Ledger explicitly configures the attached device', () => {
             expect(c.ledgerService.resetLedger).toHaveBeenCalled();
         }
         finally {
+            c.cleanup();
+        }
+    });
+
+    it('blocks both transports and direct setup before discovery when a software wallet is locked', async () => {
+        const c = setup({ walletType: 'seed', locked: true });
+        c.ledgerService.enableBluetoothMode = vi.fn();
+        const previous = localStorage.getItem(c.walletService.storeKey);
+        try {
+            await c.component.connectLedgerByUsb();
+            await c.component.connectLedgerByBluetooth();
+            await c.component.importLedgerWallet();
+            await c.component.refreshLedgerStatus();
+            expect(c.ledgerService.enableBluetoothMode).not.toHaveBeenCalled();
+            expect(c.ledgerService.loadLedger).not.toHaveBeenCalled();
+            expect(c.walletService.prepareLedgerReplacementAccounts).not.toHaveBeenCalled();
+            expect(c.walletService.activatePreparedLedgerWallet).not.toHaveBeenCalled();
+            expect(c.notifications.sendWarning).toHaveBeenCalledTimes(4);
+            expect(c.notifications.sendWarning).toHaveBeenCalledWith('wallet-qr.unlock-destination');
+            expect(localStorage.getItem(c.walletService.storeKey)).toBe(previous);
+        } finally {
+            c.cleanup();
+        }
+    });
+
+    it('cancels replacement if the wallet locks during the confirmation dialog', async () => {
+        const c = setup({ walletType: 'seed' });
+        c.component.confirmWalletOverwrite.mockImplementation(async () => {
+            c.walletService.isLocked.mockReturnValue(true);
+            c.walletService.walletSecurityRevision++;
+            return true;
+        });
+        const previous = localStorage.getItem(c.walletService.storeKey);
+        try {
+            await c.component.importLedgerWallet();
+            expect(c.walletService.prepareLedgerReplacementAccounts).not.toHaveBeenCalled();
+            expect(c.walletService.activatePreparedLedgerWallet).not.toHaveBeenCalled();
+            expect(c.notifications.sendWarning).toHaveBeenCalledWith('wallet-qr.unlock-destination');
+            expect(localStorage.getItem(c.walletService.storeKey)).toBe(previous);
+            expect(c.component.ledgerSetupInProgress).toBe(false);
+        } finally {
+            c.cleanup();
+        }
+    });
+
+    it('rejects a stale replacement if the wallet locks and unlocks during account discovery', async () => {
+        const c = setup({ walletType: 'seed' });
+        c.walletService.prepareLedgerReplacementAccounts.mockImplementation(async () => {
+            c.walletService.isLocked.mockReturnValue(true);
+            c.walletService.walletSecurityRevision++;
+            c.walletService.isLocked.mockReturnValue(false);
+            return c.accounts;
+        });
+        const previous = localStorage.getItem(c.walletService.storeKey);
+        try {
+            await c.component.importLedgerWallet();
+            expect(c.walletService.prepareLedgerReplacementAccounts).toHaveBeenCalledTimes(1);
+            expect(c.walletService.activatePreparedLedgerWallet).not.toHaveBeenCalled();
+            expect(c.notifications.sendWarning).toHaveBeenCalledWith('ui-notifications.ledger-replace-failed');
+            expect(localStorage.getItem(c.walletService.storeKey)).toBe(previous);
+        } finally {
             c.cleanup();
         }
     });
