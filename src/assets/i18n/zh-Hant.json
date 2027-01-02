@@ -1,5 +1,6 @@
 {
   "wallet-security": {
+    "crypto-in-progress": "加密運算正在進行… 可能需要一些時間，尤其是在流動裝置上。請稍候。",
     "kdf-upgrade-password": "若要升級錢包加密，請使用密碼而非通行密鑰解鎖一次。在此之前，裝置解鎖功能保持可用。",
     "kdf-upgrade-device-reset": "錢包加密已升級。如需繼續使用裝置解鎖，請重新設定。",
     "restore": "復原錢包",

@@ -1,5 +1,6 @@
 {
   "wallet-security": {
+    "crypto-in-progress": "Kryptografisk handling i gang… Det kan tage et øjeblik, især på mobile enheder. Vent venligst.",
     "kdf-upgrade-password": "Lås tegnebogen op én gang med adgangskoden i stedet for adgangsnøglen for at opgradere krypteringen. Enhedsoplåsning bevares indtil da.",
     "kdf-upgrade-device-reset": "Krypteringen er opgraderet. Konfigurer enhedsoplåsning igen, hvis du vil fortsætte med at bruge den.",
     "restore": "Gendan en tegnebog",

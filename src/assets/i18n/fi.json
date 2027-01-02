@@ -1,5 +1,6 @@
 {
   "wallet-security": {
+    "crypto-in-progress": "Salaustoiminto käynnissä… Tämä voi kestää hetken, etenkin mobiililaitteilla. Odota.",
     "kdf-upgrade-password": "Päivitä salaus avaamalla lompakko kerran salasanalla pääsyavaimen sijaan. Laitteen lukituksen avaus säilyy siihen asti.",
     "kdf-upgrade-device-reset": "Salaus päivitetty. Määritä laitteen lukituksen avaus uudelleen, jos haluat jatkaa sen käyttöä.",
     "restore": "Palauta lompakko",

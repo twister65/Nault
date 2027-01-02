@@ -1,5 +1,6 @@
 {
   "wallet-security": {
+    "crypto-in-progress": "Kryptografisk operasjon pågår… Dette kan ta litt tid, særlig på mobile enheter. Vennligst vent.",
     "kdf-upgrade-password": "Lås opp lommeboken én gang med passordet i stedet for tilgangsnøkkelen for å oppgradere krypteringen. Enhetsopplåsing beholdes frem til da.",
     "kdf-upgrade-device-reset": "Krypteringen er oppgradert. Konfigurer enhetsopplåsing på nytt hvis du vil fortsette å bruke den.",
     "restore": "Gjenopprett en lommebok",

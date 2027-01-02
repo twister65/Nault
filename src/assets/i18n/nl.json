@@ -1,5 +1,6 @@
 {
   "wallet-security": {
+    "crypto-in-progress": "Cryptografische bewerking bezig… Dit kan even duren, vooral op mobiele apparaten. Even geduld.",
     "kdf-upgrade-password": "Ontgrendel de wallet eenmaal met het wachtwoord in plaats van de passkey om de versleuteling bij te werken. Apparaatontgrendeling blijft tot dan behouden.",
     "kdf-upgrade-device-reset": "Versleuteling bijgewerkt. Stel apparaatontgrendeling opnieuw in als je die wilt blijven gebruiken.",
     "restore": "Een wallet herstellen",

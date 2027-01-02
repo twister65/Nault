@@ -369,6 +369,11 @@
         @if (startupWalletError()) {
           <p class="uk-text-danger" role="alert">{{ startupWalletError() | transloco }}</p>
         }
+        @if (startupWalletBusy() && !startupLedger()) {
+          <p class="uk-text-meta uk-margin-small-top wallet-crypto-progress" role="status" aria-live="polite">
+            <span uk-spinner="ratio: 0.6;" aria-hidden="true"></span> {{ 'wallet-security.crypto-in-progress' | transloco }}
+          </p>
+        }
         @if (!startupLedgerEnrollment() && (startupLedger() || !walletService.isLegacySoftwareWallet()) && deviceUnlock.has(startupLedger() ? 'ledger' : 'wallet')) {
           <button type="button" class="uk-button uk-button-default uk-width-1-1 uk-margin-small-bottom"
             [disabled]="startupWalletBusy()" (click)="unlockStartupWalletWithDevice()">{{ 'device-unlock.use' | transloco }}</button>

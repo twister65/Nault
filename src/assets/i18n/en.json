@@ -1,5 +1,6 @@
 {
   "wallet-security": {
+    "crypto-in-progress": "Cryptographic operation in progress… This may take a moment, especially on mobile devices. Please wait.",
     "kdf-upgrade-password": "To upgrade your wallet encryption, unlock it once with your password instead of the passkey. Your current device unlock is preserved until then.",
     "kdf-upgrade-device-reset": "Wallet encryption upgraded. Set up device unlock again if you want to keep using it.",
     "restore": "Restore a wallet",

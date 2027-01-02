@@ -1,5 +1,6 @@
 {
   "wallet-security": {
+    "crypto-in-progress": "Kryptografischer Vorgang läuft… Dies kann besonders auf mobilen Geräten einen Moment dauern. Bitte warten.",
     "kdf-upgrade-password": "Entsperren Sie die Wallet einmal mit dem Passwort statt dem Passkey, um die Verschlüsselung zu aktualisieren. Die Geräteentsperrung bleibt bis dahin erhalten.",
     "kdf-upgrade-device-reset": "Wallet-Verschlüsselung aktualisiert. Richten Sie die Geräteentsperrung bei Bedarf erneut ein.",
     "restore": "Wallet wiederherstellen",

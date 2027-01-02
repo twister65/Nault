@@ -1,5 +1,6 @@
 {
   "wallet-security": {
+    "crypto-in-progress": "Operação criptográfica em andamento… Isso pode levar algum tempo, especialmente em dispositivos móveis. Aguarde.",
     "kdf-upgrade-password": "Para atualizar a criptografia, desbloqueie a carteira uma vez com a senha em vez da chave de acesso. O desbloqueio do dispositivo é preservado até lá.",
     "kdf-upgrade-device-reset": "Criptografia atualizada. Configure novamente o desbloqueio do dispositivo se desejar continuar usando-o.",
     "restore": "Restaurar uma carteira",

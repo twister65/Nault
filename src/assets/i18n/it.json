@@ -1,5 +1,6 @@
 {
   "wallet-security": {
+    "crypto-in-progress": "Operazione crittografica in corso… Potrebbe richiedere un momento, soprattutto sui dispositivi mobili. Attendi.",
     "kdf-upgrade-password": "Per aggiornare la cifratura, sblocca il portafoglio una volta con la password anziché la passkey. Lo sblocco del dispositivo viene mantenuto fino ad allora.",
     "kdf-upgrade-device-reset": "Cifratura aggiornata. Configura nuovamente lo sblocco del dispositivo se desideri continuare a usarlo.",
     "restore": "Ripristina un portafoglio",

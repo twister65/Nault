@@ -1,5 +1,6 @@
 {
   "wallet-security": {
+    "crypto-in-progress": "Opération cryptographique en cours… Le traitement peut prendre un moment, notamment sur les appareils mobiles. Veuillez patienter.",
     "kdf-upgrade-password": "Pour renforcer le chiffrement, déverrouillez une fois le portefeuille avec son mot de passe plutôt qu'avec la clé d'accès. Celle-ci reste utilisable jusque-là.",
     "kdf-upgrade-device-reset": "Chiffrement du portefeuille renforcé. Réactivez le déverrouillage par l'appareil si vous souhaitez continuer à l'utiliser.",
     "restore": "Restaurer un portefeuille",

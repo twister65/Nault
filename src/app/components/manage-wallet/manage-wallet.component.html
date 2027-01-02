@@ -16,6 +16,11 @@
           </div>
         } @else {
           <div class="uk-card-body">
+            @if (passwordChangeBusy) {
+              <p class="uk-text-meta uk-margin-small-top wallet-crypto-progress" role="status" aria-live="polite">
+                <span uk-spinner="ratio: 0.6;" aria-hidden="true"></span> {{ 'wallet-security.crypto-in-progress' | transloco }}
+              </p>
+            }
             <div uk-grid>
               <div class="uk-width-1-2@s">
                 <input class="uk-input" [(ngModel)]="newPassword" [disabled]="!canChangePassword" autocomplete="new-password" [placeholder]="'ui-manage-wallet.password-new' | transloco" type="password">
@@ -85,6 +90,11 @@
                 {{ 'ui-manage-wallet.export-encrypted' | transloco }}
                 <br><br>
                 {{ 'ui-manage-wallet.export-no-book' | transloco }}<br>
+                @if (qrExportBusy) {
+                  <p class="uk-text-meta uk-margin-small-top wallet-crypto-progress" role="status" aria-live="polite">
+                    <span uk-spinner="ratio: 0.6;" aria-hidden="true"></span> {{ 'wallet-security.crypto-in-progress' | transloco }}
+                  </p>
+                }
                 @if (showQRExport) {
                   <div uk-grid>
                     <div class="uk-width-1-1">

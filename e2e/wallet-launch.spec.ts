@@ -22,6 +22,13 @@ test('Home security features describe encrypted recovery and optional local unlo
 test('New software wallet requires a downloaded encrypted backup and restores it through the file picker', async ({ page }) => {
   test.setTimeout(120_000);
   await page.addInitScript(() => {
+    // Record a visible progress status even if a fast worker completes before an assertion.
+    new MutationObserver(() => {
+      const progress = document.querySelector('.wallet-crypto-progress');
+      if (progress?.getClientRects().length && progress.getAttribute('role') === 'status') {
+        document.documentElement.dataset.walletCryptoProgressSeen = 'true';
+      }
+    }).observe(document, { childList: true, subtree: true });
     if (!localStorage.getItem('nanovault-appsettings')) {
       localStorage.setItem('nanovault-appsettings', JSON.stringify({ serverName: 'offline', powSource: 'server' }));
     }
@@ -36,6 +43,8 @@ test('New software wallet requires a downloaded encrypted backup and restores it
   await passwords.nth(1).fill('fictional-test-password-2026');
   await setup.locator('.uk-card-footer button').click();
   await expect(setup.locator('#create-wallet')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-wallet-crypto-progress-seen', 'true');
+  await expect(setup.locator('.wallet-crypto-progress')).toHaveCount(0);
   await expect(setup.locator('.mne-word, .new-wallet-seed, [ngxClipboard]')).toHaveCount(0);
   await expect(setup.locator('#create-wallet')).toBeDisabled();
   const download = page.waitForEvent('download');
@@ -58,6 +67,8 @@ test('New software wallet requires a downloaded encrypted backup and restores it
   await importer.locator('.uk-card-footer button.uk-button-primary').click();
   await expect(page.getByText('Unable to import the file. Check the password and data; the existing wallet was not replaced.', { exact: true })).toBeVisible();
   await expect(page.getByText('Unable to import the QR code.', { exact: false })).toHaveCount(0);
+  await expect(page.locator('html')).toHaveAttribute('data-wallet-crypto-progress-seen', 'true');
+  await expect(importer.locator('.wallet-crypto-progress')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('nanovault-wallet'))).toBe(beforeImport);
   await importer.locator('input[type=password]').fill('fictional-test-password-2026');
   await importer.locator('.uk-card-footer button.uk-button-primary').click();

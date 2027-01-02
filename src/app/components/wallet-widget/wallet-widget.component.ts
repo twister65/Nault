@@ -24,6 +24,7 @@ export class WalletWidgetComponent implements OnInit {
   readonly deviceUnlock = inject(DeviceUnlockService);
   deviceUnlockSupported = false;
   deviceUnlockBusy = false;
+  passwordUnlockBusy = false;
 
   wallet = this.walletService.wallet;
 
@@ -277,6 +278,7 @@ export class WalletWidgetComponent implements OnInit {
     }
 
     this.mayAttemptUnlock = false;
+    this.passwordUnlockBusy = true;
 
     if (this.timeoutIdAllowingUnlock !== null) {
       clearTimeout(this.timeoutIdAllowingUnlock);
@@ -290,6 +292,7 @@ export class WalletWidgetComponent implements OnInit {
       this.notificationService.sendError(this.translocoService.translate('ui-notifications.wallet-encryption-failed'));
       return;
     } finally {
+      this.passwordUnlockBusy = false;
       this.timeoutIdAllowingUnlock = setTimeout(() => this.allowUnlock({ focusInputElement: form === this.migration }), 500);
     }
     if (form !== this.migration) return;

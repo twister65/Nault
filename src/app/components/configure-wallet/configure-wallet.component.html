@@ -417,6 +417,11 @@
       </div>
       <div class="uk-card-body">
         <p>{{ 'wallet-security.backup-help' | transloco }}</p>
+        @if (creatingNewWallet) {
+          <p class="uk-text-meta uk-margin-small-top wallet-crypto-progress" role="status" aria-live="polite">
+            <span uk-spinner="ratio: 0.6;" aria-hidden="true"></span> {{ 'wallet-security.crypto-in-progress' | transloco }}
+          </p>
+        }
         <button type="button" id="download-encrypted-backup" class="uk-button uk-button-secondary" [disabled]="creatingNewWallet || !encryptedBackup" (click)="downloadEncryptedBackup()">{{ 'ui-manage-wallet.export-file' | transloco }}</button>
         <div class="uk-margin">
           <label><input type="checkbox" class="uk-checkbox" [(ngModel)]="hasConfirmedBackup" [disabled]="!backupDownloadStarted || creatingNewWallet"> {{ 'wallet-security.backup-confirm' | transloco }}</label>
@@ -437,10 +442,15 @@
           <p>{{ 'configure-wallet.set-wallet-password.choose-a-wallet-password-that-will-be-used-to-unlock-this-application' | transloco }}</p>
           <p>{{ 'configure-wallet.set-wallet-password.while-the-application-is-locked-the-secret-recovery-phrase-will-be-encrypted' | transloco }}</p>
           <p>{{ 'configure-wallet.set-wallet-password.for-the-safety-of-your-funds-use-a-secure-password' | transloco }}</p>
+          @if (preparingBackup) {
+            <p class="uk-text-meta uk-margin-small-top wallet-crypto-progress" role="status" aria-live="polite">
+              <span uk-spinner="ratio: 0.6;" aria-hidden="true"></span> {{ 'wallet-security.crypto-in-progress' | transloco }}
+            </p>
+          }
           <br>
             <div uk-grid>
               <div class="uk-width-1-2@m">
-                <input type="password" class="uk-input" [(ngModel)]="walletPasswordModel" [placeholder]="'ui-wallet-setup.password-placeholder' | transloco">
+                <input type="password" class="uk-input" [(ngModel)]="walletPasswordModel" [disabled]="preparingBackup" [placeholder]="'ui-wallet-setup.password-placeholder' | transloco">
                 <!-- <password-strength-meter *ngIf="walletPasswordModel.length > 0" [password]="walletPasswordModel" [enableFeedback]="true" [minPasswordLength]="6"></password-strength-meter> -->
                 @if (walletPasswordModel.length > 0 && walletPasswordModel.trim().length < minimumPasswordLength) {
                   <span class="password-helper">{{ 'configure-wallet.set-wallet-password.errors.password-must-be-at-least-x-characters-long' | transloco: { minCharacters: minimumPasswordLength } }}</span>
@@ -450,7 +460,7 @@
                 }
               </div>
               <div class="uk-width-1-2@m">
-                <input type="password" class="uk-input" (keyup.enter)="saveWalletPassword()" [(ngModel)]="walletPasswordConfirmModel" [placeholder]="'ui-wallet-setup.confirm-password-placeholder' | transloco">
+                <input type="password" class="uk-input" (keyup.enter)="saveWalletPassword()" [(ngModel)]="walletPasswordConfirmModel" [disabled]="preparingBackup" [placeholder]="'ui-wallet-setup.confirm-password-placeholder' | transloco">
               </div>
             </div>
           </div>
