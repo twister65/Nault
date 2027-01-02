@@ -74,6 +74,7 @@
     "unlock-destination": "Lås den aktuelle tegnebog op, før den udskiftes.",
     "export-failed": "Den sikre QR-kode kunne ikke oprettes. Eksportér en fil.",
     "import-failed": "QR-import mislykkedes. Kontrollér adgangskode og data; den eksisterende tegnebog er ikke udskiftet.",
+    "file-import-failed": "Filimport mislykkedes. Kontrollér adgangskode og data; den eksisterende tegnebog er ikke udskiftet.",
     "ledger-replace": "Import af en softwaretegnebog erstatter Ledger-konfigurationen. Du kan tilslutte Ledger igen senere."
   },
   "device-unlock": {
@@ -890,7 +891,7 @@
     "private-note": "En privat nøgle giver adgang til præcis én konto.",
     "private-multi": "For at importere et gendannelsesseed for flere konti i stedet,",
     "click-here": "klik her",
-    "file-description": "Hvis du har eksporteret tegnebogen med en adgangskode, kan du importere den med en af de to knapper nedenfor.",
+    "file-description": "Vælg en sikkerhedskopifil, eller scan en krypteret QR-kode. Understøttede krypteringsformater, herunder kompatible ældre sikkerhedskopier, genkendes automatisk.",
     "seed-description": "Indtast dit hemmelige gendannelsesfrø nedenfor.",
     "mnemonic-description": "Indtast din hemmelige gendannelsessætning nedenfor.",
     "mnemonic-ledger": "Hvis det kom fra en Ledger eller en anden multivaluta-pung, skal du vælge",

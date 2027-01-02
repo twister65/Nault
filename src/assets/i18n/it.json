@@ -74,6 +74,7 @@
     "unlock-destination": "Sblocca il portafoglio attuale prima di sostituirlo.",
     "export-failed": "Impossibile generare il codice QR sicuro. Esporta un file.",
     "import-failed": "Importazione QR non riuscita. Controlla password e dati; il portafoglio esistente non è stato sostituito.",
+    "file-import-failed": "Importazione del file non riuscita. Controlla password e dati; il portafoglio esistente non è stato sostituito.",
     "ledger-replace": "L’importazione di un portafoglio software sostituisce la configurazione Ledger. Potrai ricollegare Ledger in seguito."
   },
   "device-unlock": {
@@ -890,7 +891,7 @@
     "private-note": "Una chiave privata fornisce l'accesso esattamente a un account.",
     "private-multi": "Per importare invece un seed di recupero multi-account,",
     "click-here": "clicca qui",
-    "file-description": "Se hai esportato il portafoglio con una password, usa uno dei due pulsanti qui sotto per importarlo.",
+    "file-description": "Seleziona un file di backup o scansiona un codice QR cifrato. I formati di cifratura supportati, inclusi i backup precedenti compatibili, vengono rilevati automaticamente.",
     "seed-description": "Inserisci il tuo seme di recupero segreto qui sotto.",
     "mnemonic-description": "Inserisci la tua frase segreta di recupero qui sotto.",
     "mnemonic-ledger": "Se proviene da un Ledger o da un altro portafoglio multivaluta, seleziona",

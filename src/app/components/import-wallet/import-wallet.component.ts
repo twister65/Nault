@@ -27,6 +27,7 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
   importData: any = null;
   hostname = '';
   private walletQr: string | null = null;
+  private walletImportSource: 'file' | 'qr' = 'qr';
   replaceConfirmed = false;
   importBusy = false;
   private destroyed = false;
@@ -42,8 +43,11 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
 
   constructor(private route: ActivatedRoute, private notifications: NotificationService, public walletService: WalletService,
     private router: Router, private util: UtilService) {
-    const info = this.router.getCurrentNavigation()?.extras.info as { walletQr?: unknown } | undefined;
-    if (typeof info?.walletQr === 'string') this.walletQr = info.walletQr;
+    const info = this.router.getCurrentNavigation()?.extras.info as { walletQr?: unknown; walletImportSource?: unknown } | undefined;
+    if (typeof info?.walletQr === 'string') {
+      this.walletQr = info.walletQr;
+      if (info.walletImportSource === 'file') this.walletImportSource = 'file';
+    }
   }
 
   ngOnInit() {
@@ -99,7 +103,8 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
         this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.wallet-imported'));
       } catch {
         this.walletPassword = '';
-        if (!this.destroyed) this.notifications.sendError(this.translocoService.translate('wallet-qr.import-failed'));
+        if (!this.destroyed) this.notifications.sendError(this.translocoService.translate(
+          this.walletImportSource === 'file' ? 'wallet-qr.file-import-failed' : 'wallet-qr.import-failed'));
       } finally { this.importBusy = false; }
       return;
     }

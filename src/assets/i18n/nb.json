@@ -74,6 +74,7 @@
     "unlock-destination": "Lås opp den nåværende lommeboken før den erstattes.",
     "export-failed": "Kunne ikke opprette sikker QR-kode. Eksporter en fil.",
     "import-failed": "QR-import mislyktes. Kontroller passord og data; eksisterende lommebok ble ikke erstattet.",
+    "file-import-failed": "Filimport mislyktes. Kontroller passord og data; eksisterende lommebok ble ikke erstattet.",
     "ledger-replace": "Import av en programvarelommebok erstatter Ledger-konfigurasjonen. Du kan koble til Ledger igjen senere."
   },
   "device-unlock": {
@@ -890,7 +891,7 @@
     "private-note": "En privat nøkkel gir tilgang til nøyaktig én konto.",
     "private-multi": "For å importere et gjenopprettingsfrø for flere kontoer i stedet,",
     "click-here": "klikk her",
-    "file-description": "Hvis du eksporterte lommeboken med passord, bruker du en av de to knappene nedenfor for å importere den.",
+    "file-description": "Velg en sikkerhetskopifil eller skann en kryptert QR-kode. Støttede krypteringsformater, inkludert kompatible eldre sikkerhetskopier, gjenkjennes automatisk.",
     "seed-description": "Skriv inn ditt hemmelige gjenopprettingsfrø nedenfor.",
     "mnemonic-description": "Skriv inn din hemmelige gjenopprettingsfrase nedenfor.",
     "mnemonic-ledger": "Hvis den kom fra en Ledger eller en annen lommebok med flere valutaer, velg",

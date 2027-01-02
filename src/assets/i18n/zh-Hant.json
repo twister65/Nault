@@ -74,6 +74,7 @@
     "unlock-destination": "取代前請先解鎖目前錢包。",
     "export-failed": "無法產生安全 QR 碼，請改用檔案匯出。",
     "import-failed": "無法匯入 QR 碼。請檢查密碼和資料；現有錢包未被取代。",
+    "file-import-failed": "無法匯入檔案。請檢查密碼和資料；現有錢包未被取代。",
     "ledger-replace": "匯入軟體錢包會取代目前 Ledger 設定。之後可重新連接 Ledger。"
   },
   "device-unlock": {
@@ -890,7 +891,7 @@
     "private-note": "一把私鑰只能存取一個帳戶。",
     "private-multi": "如要改為匯入多帳戶復原種子，",
     "click-here": "按此",
-    "file-description": "如果您使用密碼匯出了錢包，請使用下方兩個按鈕之一匯入錢包。",
+    "file-description": "請選擇備份檔案或掃描加密 QR 碼。支援的加密格式（包括相容的舊備份）會被自動識別。",
     "seed-description": "請在下方輸入秘密復原種子。",
     "mnemonic-description": "請在下方輸入秘密復原助記詞。",
     "mnemonic-ledger": "如助記詞來自 Ledger 或其他多幣種錢包，請選擇",

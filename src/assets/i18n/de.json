@@ -74,6 +74,7 @@
     "unlock-destination": "Entsperren Sie die aktuelle Wallet vor dem Austausch.",
     "export-failed": "Sicherer QR-Code konnte nicht erstellt werden. Exportieren Sie stattdessen eine Datei.",
     "import-failed": "QR-Import fehlgeschlagen. Prüfen Sie Passwort und Daten; die bestehende Wallet wurde nicht ersetzt.",
+    "file-import-failed": "Dateiimport fehlgeschlagen. Prüfen Sie Passwort und Daten; die bestehende Wallet wurde nicht ersetzt.",
     "ledger-replace": "Der Import einer Software-Wallet ersetzt die aktuelle Ledger-Konfiguration. Sie können Ledger später erneut verbinden."
   },
   
@@ -996,7 +997,7 @@
     "private-note": "Ein privater Schlüssel gewährt Zugriff auf genau ein Konto.",
     "private-multi": "Um stattdessen einen Wiederherstellungs-Seed für mehrere Konten zu importieren,",
     "click-here": "hier klicken",
-    "file-description": "Wenn du deine Wallet mit einem Passwort exportiert hast, verwende zum Importieren eine der beiden Schaltflächen unten.",
+    "file-description": "Wählen Sie eine Sicherungsdatei oder scannen Sie einen verschlüsselten QR-Code. Unterstützte Verschlüsselungsformate, einschließlich kompatibler älterer Sicherungen, werden automatisch erkannt.",
     "seed-description": "Geben Sie unten Ihren geheimen Wiederherstellungs-Seed ein.",
     "mnemonic-description": "Geben Sie unten Ihre geheime Wiederherstellungsphrase ein.",
     "mnemonic-ledger": "Wenn sie von einer Ledger oder einem anderen Multiwährungs-Wallet stammt, wählen Sie",

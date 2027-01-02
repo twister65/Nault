@@ -592,7 +592,7 @@ export class ConfigureWalletComponent implements OnDestroy {
       try {
         if (fileData.startsWith(WALLET_QR_PREFIX)) {
           parseWalletQr(fileData);
-          void this.route.navigate(['import-wallet'], { info: { walletQr: fileData } });
+          void this.route.navigate(['import-wallet'], { info: { walletQr: fileData, walletImportSource: 'file' } });
           return;
         }
         const importData = JSON.parse(fileData);

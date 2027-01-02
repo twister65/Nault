@@ -74,6 +74,7 @@
     "unlock-destination": "Desbloquea la cartera actual antes de sustituirla.",
     "export-failed": "No se pudo generar el código QR seguro. Exporta un archivo.",
     "import-failed": "No se pudo importar el código QR. Comprueba la contraseña y los datos; no se ha sustituido la cartera existente.",
+    "file-import-failed": "No se pudo importar el archivo. Comprueba la contraseña y los datos; no se ha sustituido la cartera existente.",
     "ledger-replace": "Importar una cartera de software sustituye la configuración de Ledger. Puedes volver a conectar Ledger más tarde."
   },
   
@@ -836,7 +837,7 @@
     "private-note": "Una clave privada da acceso a una sola cuenta.",
     "private-multi": "Para importar en su lugar una semilla de recuperación de varias cuentas,",
     "click-here": "haz clic aquí",
-    "file-description": "Si exportaste tu cartera con contraseña, usa uno de los dos botones de abajo para importarla.",
+    "file-description": "Selecciona un archivo de copia de seguridad o escanea un código QR cifrado. Los formatos de cifrado compatibles, incluidas las copias anteriores compatibles, se detectan automáticamente.",
     "seed-description": "Introduce tu semilla secreta de recuperación a continuación.",
     "mnemonic-description": "Introduce tu frase secreta de recuperación a continuación.",
     "mnemonic-ledger": "Si procede de un Ledger u otra cartera multidivisa, selecciona",

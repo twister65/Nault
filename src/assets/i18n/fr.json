@@ -74,6 +74,7 @@
     "unlock-destination": "Déverrouillez le portefeuille actuel avant de le remplacer.",
     "export-failed": "Impossible de générer le QR code sécurisé. Utilisez plutôt l’exportation dans un fichier.",
     "import-failed": "Impossible d’importer le QR code. Vérifiez le mot de passe et les données ; le portefeuille existant n’a pas été remplacé.",
+    "file-import-failed": "Impossible d’importer le fichier. Vérifiez le mot de passe et les données ; le portefeuille existant n’a pas été remplacé.",
     "ledger-replace": "L’importation d’un portefeuille logiciel remplace la configuration Ledger actuelle. Vous pourrez reconnecter votre Ledger ultérieurement."
   },
   
@@ -836,7 +837,7 @@
     "private-note": "Une clé privée donne accès à un seul compte.",
     "private-multi": "Pour importer plutôt une seed de récupération multicompte,",
     "click-here": "cliquez ici",
-    "file-description": "Si vous avez exporté votre portefeuille avec un mot de passe, utilisez un des deux boutons ci-dessous pour l'importer.",
+    "file-description": "Sélectionnez un fichier de sauvegarde ou scannez un QR code chiffré. Le format de chiffrement pris en charge est reconnu automatiquement, y compris pour les anciennes sauvegardes compatibles.",
     "seed-description": "Saisissez votre seed secrète de récupération ci-dessous.",
     "mnemonic-description": "Saisissez votre phrase secrète de récupération ci-dessous.",
     "mnemonic-ledger": "Si elle provient d'une Ledger ou d'un portefeuille multidevise, choisissez",

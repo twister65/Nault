@@ -74,6 +74,7 @@
     "unlock-destination": "Desbloqueie a carteira atual antes de substituí-la.",
     "export-failed": "Não foi possível gerar o código QR seguro. Exporte um arquivo.",
     "import-failed": "Falha ao importar o QR. Verifique a senha e os dados; a carteira existente não foi substituída.",
+    "file-import-failed": "Falha ao importar o arquivo. Verifique a senha e os dados; a carteira existente não foi substituída.",
     "ledger-replace": "Importar uma carteira de software substitui a configuração do Ledger. Você poderá reconectar o Ledger depois."
   },
   "device-unlock": {
@@ -890,7 +891,7 @@
     "private-note": "Uma chave privada fornece acesso a exatamente uma conta.",
     "private-multi": "Para importar uma semente de recuperação de várias contas,",
     "click-here": "clique aqui",
-    "file-description": "Se você exportou sua carteira com senha, use um dos dois botões abaixo para importá-la.",
+    "file-description": "Selecione um arquivo de backup ou leia um código QR criptografado. Os formatos de criptografia compatíveis, incluindo backups antigos compatíveis, são detectados automaticamente.",
     "seed-description": "Insira sua semente de recuperação secreta abaixo.",
     "mnemonic-description": "Digite sua frase secreta de recuperação abaixo.",
     "mnemonic-ledger": "Se veio de uma Ledger ou outra carteira multimoeda, selecione",

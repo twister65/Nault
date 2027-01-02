@@ -74,6 +74,7 @@
     "unlock-destination": "替换前请先解锁当前钱包。",
     "export-failed": "无法生成安全二维码，请改用文件导出。",
     "import-failed": "无法导入二维码。请检查密码和数据；现有钱包未被替换。",
+    "file-import-failed": "无法导入文件。请检查密码和数据；现有钱包未被替换。",
     "ledger-replace": "导入软件钱包会替换当前 Ledger 配置。之后可以重新连接 Ledger。"
   },
   "device-unlock": {
@@ -890,7 +891,7 @@
     "private-note": "私钥只提供对一个帐户的访问。",
     "private-multi": "要导入多帐户恢复种子，",
     "click-here": "点击这里",
-    "file-description": "如果您使用密码导出了钱包，请使用下方两个按钮之一导入钱包。",
+    "file-description": "请选择备份文件或扫描加密二维码。支持的加密格式（包括兼容的旧备份）会被自动识别。",
     "seed-description": "在下面输入您的秘密恢复种子。",
     "mnemonic-description": "在下面输入您的秘密恢复短语。",
     "mnemonic-ledger": "如果它来自 Ledger 或其他多币种钱包，请选择",

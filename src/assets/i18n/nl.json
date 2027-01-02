@@ -74,6 +74,7 @@
     "unlock-destination": "Ontgrendel de huidige wallet voordat je deze vervangt.",
     "export-failed": "Kan de beveiligde QR-code niet maken. Exporteer een bestand.",
     "import-failed": "QR-import mislukt. Controleer wachtwoord en gegevens; de bestaande wallet is niet vervangen.",
+    "file-import-failed": "Bestandsimport mislukt. Controleer wachtwoord en gegevens; de bestaande wallet is niet vervangen.",
     "ledger-replace": "Importeren van een softwarewallet vervangt de huidige Ledger-configuratie. Je kunt Ledger later opnieuw verbinden."
   },
   "device-unlock": {
@@ -890,7 +891,7 @@
     "private-note": "Een privésleutel geeft toegang tot precies één account.",
     "private-multi": "Om in plaats daarvan een herstelzaad voor meerdere accounts te importeren,",
     "click-here": "klik hier",
-    "file-description": "Als je de portemonnee met een wachtwoord hebt geëxporteerd, gebruik dan een van de twee knoppen hieronder om deze te importeren.",
+    "file-description": "Selecteer een back-upbestand of scan een versleutelde QR-code. Ondersteunde versleutelingsformaten, inclusief compatibele oudere back-ups, worden automatisch herkend.",
     "seed-description": "Voer hieronder uw geheime herstelzaadje in.",
     "mnemonic-description": "Voer hieronder uw geheime herstelzin in.",
     "mnemonic-ledger": "Als het afkomstig is van een Ledger of een andere portemonnee met meerdere valuta, selecteer dan",

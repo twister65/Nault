@@ -74,6 +74,7 @@
     "unlock-destination": "Unlock the current wallet before replacing it.",
     "export-failed": "Unable to generate the secure QR code. Use a file export instead.",
     "import-failed": "Unable to import the QR code. Check the password and data; the existing wallet was not replaced.",
+    "file-import-failed": "Unable to import the file. Check the password and data; the existing wallet was not replaced.",
     "ledger-replace": "Importing a software wallet replaces the current Ledger configuration. You can reconnect your Ledger later."
   },
   
@@ -836,7 +837,7 @@
     "private-note": "A private key provides access to exactly one account.",
     "private-multi": "To import a multi-account recovery seed instead,",
     "click-here": "click here",
-    "file-description": "If you exported your wallet with a password, use one of the two buttons below to import it.",
+    "file-description": "Choose a backup file or scan an encrypted QR code. Supported encryption formats, including compatible older backups, are detected automatically.",
     "seed-description": "Enter your secret recovery seed below.",
     "mnemonic-description": "Enter your secret recovery phrase below.",
     "mnemonic-ledger": "If it came from a Ledger or another multicurrency wallet, select",

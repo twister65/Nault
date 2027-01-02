@@ -74,6 +74,7 @@
     "unlock-destination": "Avaa nykyisen lompakon lukitus ennen sen korvaamista.",
     "export-failed": "Turvallisen QR-koodin luominen epäonnistui. Vie tiedosto.",
     "import-failed": "QR-tuonti epäonnistui. Tarkista salasana ja tiedot; nykyistä lompakkoa ei korvattu.",
+    "file-import-failed": "Tiedoston tuonti epäonnistui. Tarkista salasana ja tiedot; nykyistä lompakkoa ei korvattu.",
     "ledger-replace": "Ohjelmistolompakon tuonti korvaa Ledger-asetukset. Voit yhdistää Ledgerin myöhemmin uudelleen."
   },
   "device-unlock": {
@@ -890,7 +891,7 @@
     "private-note": "Yksityinen avain tarjoaa pääsyn tarkalleen yhdelle tilille.",
     "private-multi": "Jos haluat tuoda sen sijaan usean tilin palautussiemen,",
     "click-here": "napsauta tästä",
-    "file-description": "Jos veit lompakon salasanalla suojattuna, tuo se käyttämällä jompaakumpaa alla olevista painikkeista.",
+    "file-description": "Valitse varmuuskopiotiedosto tai skannaa salattu QR-koodi. Tuetut salausmuodot, myös yhteensopivat vanhat varmuuskopiot, tunnistetaan automaattisesti.",
     "seed-description": "Kirjoita salainen palautussiemensi alle.",
     "mnemonic-description": "Kirjoita salainen palautuslauseesi alle.",
     "mnemonic-ledger": "Jos se tuli Ledger:stä tai muusta monivaluuttalompakosta, valitse",

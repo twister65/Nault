@@ -19,7 +19,13 @@ test('Home security features describe encrypted recovery and optional local unlo
   await expect(card).toContainText('WebAuthn PRF');
 });
 
-test('New software wallet requires a downloaded encrypted backup without showing recovery words', async ({ page }) => {
+test('New software wallet requires a downloaded encrypted backup and restores it through the file picker', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('nanovault-appsettings')) {
+      localStorage.setItem('nanovault-appsettings', JSON.stringify({ serverName: 'offline', powSource: 'server' }));
+    }
+  });
   // Playwright creates a fresh browser context: no saved wallet or secret is reused.
   await page.goto('/configure-wallet');
   const setup = page.locator('app-configure-wallet');
@@ -34,10 +40,62 @@ test('New software wallet requires a downloaded encrypted backup without showing
   await expect(setup.locator('#create-wallet')).toBeDisabled();
   const download = page.waitForEvent('download');
   await setup.locator('#download-encrypted-backup').click();
-  expect((await download).suggestedFilename()).toBe('nault-wallet-v1.nault');
+  const backup = await download;
+  expect(backup.suggestedFilename()).toBe('nault-wallet-v1.nault');
   await setup.locator('input[type=checkbox]').check();
   await expect(setup.locator('#create-wallet')).toBeEnabled();
+
+  // Restore the actual generated Argon2id file without installing the staged wallet first.
+  await page.goto('/configure-wallet');
+  await setup.locator('.restore-wallet-option').click();
+  await expect(setup.locator('.recovery-backup-mode')).toHaveCount(0);
+  await expect(setup.locator('input[type=file]')).toHaveCount(1);
+  await setup.locator('input[type=file]').setInputFiles(await backup.path());
+  const importer = page.locator('app-import-wallet');
+  await expect(importer.locator('input[type=password]')).toBeVisible();
+  const beforeImport = await page.evaluate(() => localStorage.getItem('nanovault-wallet'));
+  await importer.locator('input[type=password]').fill('incorrect-fixture-password');
+  await importer.locator('.uk-card-footer button.uk-button-primary').click();
+  await expect(page.getByText('Unable to import the file. Check the password and data; the existing wallet was not replaced.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Unable to import the QR code.', { exact: false })).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('nanovault-wallet'))).toBe(beforeImport);
+  await importer.locator('input[type=password]').fill('fictional-test-password-2026');
+  await importer.locator('.uk-card-footer button.uk-button-primary').click();
+  await expect(page).toHaveURL(/\/accounts(?:[?#]|$)/);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nanovault-wallet')!).ciphertext)).toMatch(/^nault:v3:/);
 });
+
+for (const format of ['portable PBKDF2', 'JSON PBKDF2'] as const) {
+  test('Same file picker restores ' + format + ' without choosing encryption', async ({ page }) => {
+    test.setTimeout(120_000);
+    const { fixtureV2, fixtureV2Transfer, fixturePassword } = await import('../src/app/services/wallet-encryption-fixtures');
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('nanovault-appsettings')) {
+        localStorage.setItem('nanovault-appsettings', JSON.stringify({ serverName: 'offline', powSource: 'server' }));
+      }
+    });
+    await page.goto('/configure-wallet');
+    const setup = page.locator('app-configure-wallet');
+    await setup.locator('.restore-wallet-option').click();
+    const portable = format === 'portable PBKDF2';
+    const backup = portable
+      ? 'nault-wallet-qr:v1:' + JSON.stringify({ kind: 'seed', indexes: [0, 7], ciphertext: fixtureV2Transfer })
+      : JSON.stringify({ seed: fixtureV2, indexes: [0, 7] });
+    await setup.locator('input[type=file]').setInputFiles({
+      name: portable ? 'legacy-transfer.nault' : 'legacy-backup.json',
+      mimeType: 'application/octet-stream',
+      buffer: Buffer.from(backup),
+    });
+    const importer = page.locator('app-import-wallet');
+    await expect(importer.locator('input[type=password]')).toBeVisible();
+    await importer.locator('input[type=password]').fill(fixturePassword);
+    await importer.locator('.uk-card-footer button.uk-button-primary').click();
+    await expect(page).toHaveURL(/\/accounts(?:[?#]|$)/);
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('nanovault-wallet')!));
+    expect(stored.ciphertext).toMatch(/^nault:v3:/);
+    expect(stored.accounts.map((account: { index: number }) => account.index)).toEqual([0, 7]);
+  });
+}
 
 test('Send and Receive are disabled and direct routes redirect without a wallet', async ({ page }) => {
   // A new Playwright context starts without a saved wallet on both PWA and desktop shells.
