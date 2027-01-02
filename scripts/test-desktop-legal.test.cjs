@@ -177,6 +177,37 @@ test('all localized notices identify the fork and describe compatible Web Push b
   assert.match(notices.languages.find(x => x.lang === 'en').sections[0].body, /do not apply to the original project/);
 });
 
+test('wallet terms explain user responsibility, credential loss and recipient verification', () => {
+  const localizedTerms = {
+    fr: ['responsabilité', 'clé d’accès', 'carnet d’adresses'],
+    en: ['responsibility', 'passkey', 'address book'],
+    de: ['Verantwortung', 'Passkey', 'Adressbuch'],
+    es: ['responsabilidad', 'passkey', 'libreta de direcciones'],
+    it: ['responsabilità', 'passkey', 'rubrica'],
+    'pt-BR': ['responsabilidade', 'passkey', 'catálogo de endereços'],
+    da: ['ansvar', 'passkey', 'adressebogen'],
+    nb: ['ansvar', 'passnøkkel', 'adresseboken'],
+    nl: ['verantwoordelijkheid', 'passkey', 'adresboek'],
+    fi: ['vastuulla', 'passkey', 'osoitekirjan'],
+    ja: ['責任', 'パスキー', 'アドレス帳'],
+    ko: ['책임', '패스키', '주소록'],
+    'zh-Hans': ['责任', '通行密钥', '地址簿'],
+    'zh-Hant': ['責任', '通行密鑰', '地址簿'],
+  };
+  assert.deepEqual(Object.keys(localizedTerms).sort(), notices.languages.map(x => x.lang).sort());
+  for (const locale of notices.languages) {
+    for (const term of localizedTerms[locale.lang]) {
+      assert.ok(locale.sections[1].body.includes(term), locale.lang + ': ' + term);
+    }
+  }
+  const fr = notices.languages.find(x => x.lang === 'fr').sections[1].body;
+  const en = notices.languages.find(x => x.lang === 'en').sections[1].body;
+  assert.match(fr, /Dans les limites permises par la loi applicable.*droits impératifs/);
+  assert.match(en, /To the extent permitted by applicable law.*mandatory rights/);
+  assert.match(fr, /perte ou à la divulgation.*erreurs de destinataire ou de montant/);
+  assert.match(en, /loss or disclosure.*recipient or amount errors/);
+});
+
 test('public notices describe hosting without exposing the internal hostname and link to Bitrequest privacy information', () => {
   assert.doesNotMatch(JSON.stringify(notices), /Debian-salon/i);
   assert.match(notices.twister32.hosting, /personal server running Debian Linux/);

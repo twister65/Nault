@@ -24,6 +24,7 @@ contextual evidence, not a policy for that separate service.
   missing/ambiguous notices and include copyright and required license/NOTICE texts.
 - [ ] Check the Nano/Nault/Ledger/Bluetooth marks and the new visual identity; an attribution
   does not itself confer a trademark license. Do not imply endorsement.
+- [ ] Validate and merge wallet secret non-disclosure and migration PR #214 before #202. Confirm the final wallet behavior supports the updated responsibility and security wording; user responsibility does not exclude mandatory publisher liability. Validate actual Web Push delivery in an installed iPadOS PWA before broadening the platform test statement (simulated notification injection alone is not delivery evidence).
 - [ ] Review accessibility, privacy, permissions, diagnostics, update/signing and uninstall
   behavior on the actual Windows installer and signed/notarized macOS candidate. Verify
   the legal files and license notices are present in both final packages.

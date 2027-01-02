@@ -37,7 +37,7 @@
         },
         {
           "title": "Portefeuille et conditions d’utilisation",
-          "body": "Nault by Twister est un portefeuille Nano non custodial : les moyens de signature sont gérés par l’utilisateur, sur son appareil ou sur un dispositif Ledger. L’éditeur ne demande jamais de communiquer une seed, une phrase de récupération, une clé privée ou un mot de passe. Conservez une sauvegarde hors ligne et vérifiez le destinataire, le montant et la transaction avant de signer. Une transaction publiée peut être irréversible ; le réseau et les services tiers peuvent être indisponibles. Nault by Twister ne fournit pas de service de change ou de conseil en investissement. La licence MIT régit les droits sur le logiciel et son texte original demeure applicable ; aucune mention ici ne prive l’utilisateur de droits impératifs prévus par la loi."
+          "body": "Nault by Twister est un portefeuille Nano non custodial : les moyens de signature sont gérés par l’utilisateur, sur son appareil ou sur un dispositif Ledger. L’éditeur ne demande jamais de communiquer une seed, une phrase de récupération, une clé privée ou un mot de passe. Conservez une sauvegarde hors ligne et vérifiez le destinataire, le montant et la transaction avant de signer. Une transaction publiée peut être irréversible ; le réseau et les services tiers peuvent être indisponibles. Nault by Twister ne fournit pas de service de change ou de conseil en investissement. L’utilisateur assume la responsabilité de son utilisation de Nault by Twister, de ses décisions et des opérations qu’il autorise. Dans les limites permises par la loi applicable, l’éditeur ne peut être tenu responsable des pertes imputables à un mauvais usage du portefeuille, à la perte ou à la divulgation des éléments de sécurité (mot de passe, clé d’accès, seed, phrase de récupération, clé privée ou sauvegarde), ni aux erreurs de destinataire ou de montant commises par l’utilisateur. Il est recommandé d’utiliser le carnet d’adresses pour les destinataires de confiance et de vérifier systématiquement l’adresse complète, même enregistrée, et le montant avant toute confirmation. La licence MIT régit les droits sur le logiciel et son texte original demeure applicable ; aucune mention ici ne prive l’utilisateur de droits impératifs prévus par la loi."
         },
         {
           "title": "Données sur l’appareil",
@@ -71,7 +71,7 @@
         },
         {
           "title": "Wallet and terms of use",
-          "body": "Nault by Twister is a non-custodial Nano wallet: signing credentials are controlled by the user on their device or Ledger hardware wallet. The publisher will never ask for your seed, recovery phrase, private key or password. Keep an offline backup and verify the recipient, amount and transaction before signing. Published transactions may be irreversible; the network and third-party services may be unavailable. Nault by Twister does not provide an exchange or investment advice. The MIT license governs software rights and its original text remains applicable; nothing here removes mandatory rights under applicable law."
+          "body": "Nault by Twister is a non-custodial Nano wallet: signing credentials are controlled by the user on their device or Ledger hardware wallet. The publisher will never ask for your seed, recovery phrase, private key or password. Keep an offline backup and verify the recipient, amount and transaction before signing. Published transactions may be irreversible; the network and third-party services may be unavailable. Nault by Twister does not provide an exchange or investment advice. Use of Nault by Twister is the user's responsibility, including their decisions and the operations they authorize. To the extent permitted by applicable law, the publisher is not liable for losses attributable to misuse of the wallet, loss or disclosure of security credentials or materials (password, passkey, seed, recovery phrase, private key or backup), or recipient or amount errors made by the user. We recommend using the address book for trusted recipients and always checking the full address, even when saved, and the amount before confirming. The MIT license governs software rights and its original text remains applicable; nothing here removes mandatory rights under applicable law."
         },
         {
           "title": "Data on your device",
@@ -105,7 +105,7 @@
         },
         {
           "title": "Wallet und Nutzungsbedingungen",
-          "body": "Nault by Twister ist eine nicht verwahrende Nano-Wallet: Signaturschlüssel werden vom Nutzer auf seinem Gerät oder Ledger verwaltet. Der Herausgeber verlangt niemals Seed, Wiederherstellungsphrase, privaten Schlüssel oder Passwort. Erstellen Sie eine Offline-Sicherung und prüfen Sie Empfänger, Betrag und Transaktion vor der Signatur. Veröffentlichte Transaktionen können unumkehrbar sein; Netzwerk und Drittanbieter können ausfallen. Nault by Twister bietet weder Umtausch noch Anlageberatung an. Die MIT-Lizenz regelt die Softwarerechte; ihr Originaltext bleibt gültig. Zwingende gesetzliche Rechte bleiben unberührt."
+          "body": "Nault by Twister ist eine nicht verwahrende Nano-Wallet: Signaturschlüssel werden vom Nutzer auf seinem Gerät oder Ledger verwaltet. Der Herausgeber verlangt niemals Seed, Wiederherstellungsphrase, privaten Schlüssel oder Passwort. Erstellen Sie eine Offline-Sicherung und prüfen Sie Empfänger, Betrag und Transaktion vor der Signatur. Veröffentlichte Transaktionen können unumkehrbar sein; Netzwerk und Drittanbieter können ausfallen. Nault by Twister bietet weder Umtausch noch Anlageberatung an. Die Nutzung von Nault by Twister liegt in der Verantwortung des Nutzers, einschließlich seiner Entscheidungen und der von ihm autorisierten Vorgänge. Soweit gesetzlich zulässig, haftet der Herausgeber nicht für Verluste, die auf unsachgemäße Nutzung der Wallet, Verlust oder Offenlegung von Sicherheitsdaten oder -materialien (Passwort, Passkey, Seed, Wiederherstellungsphrase, privater Schlüssel oder Sicherung) oder Fehler des Nutzers bei Empfänger oder Betrag zurückzuführen sind. Für vertrauenswürdige Empfänger wird das Adressbuch empfohlen; prüfen Sie vor jeder Bestätigung stets die vollständige Adresse, auch wenn sie gespeichert ist, und den Betrag. Die MIT-Lizenz regelt die Softwarerechte; ihr Originaltext bleibt gültig. Zwingende gesetzliche Rechte bleiben unberührt."
         },
         {
           "title": "Daten auf Ihrem Gerät",
@@ -139,7 +139,7 @@
         },
         {
           "title": "Monedero y condiciones de uso",
-          "body": "Nault by Twister es un monedero Nano sin custodia: el usuario controla las credenciales de firma en su dispositivo o monedero Ledger. El editor nunca pedirá la semilla, frase de recuperación, clave privada o contraseña. Guarde una copia sin conexión y verifique destinatario, importe y transacción antes de firmar. Las transacciones publicadas pueden ser irreversibles; la red y los servicios externos pueden no estar disponibles. Nault by Twister no ofrece cambio ni asesoramiento de inversión. La licencia MIT regula los derechos del software y su texto original sigue siendo aplicable; no se suprimen derechos legales imperativos."
+          "body": "Nault by Twister es un monedero Nano sin custodia: el usuario controla las credenciales de firma en su dispositivo o monedero Ledger. El editor nunca pedirá la semilla, frase de recuperación, clave privada o contraseña. Guarde una copia sin conexión y verifique destinatario, importe y transacción antes de firmar. Las transacciones publicadas pueden ser irreversibles; la red y los servicios externos pueden no estar disponibles. Nault by Twister no ofrece cambio ni asesoramiento de inversión. El uso de Nault by Twister es responsabilidad del usuario, incluidas sus decisiones y las operaciones que autorice. En la medida permitida por la legislación aplicable, el editor no responde de las pérdidas atribuibles al uso indebido del monedero, la pérdida o divulgación de elementos de seguridad (contraseña, clave de acceso o passkey, semilla, frase de recuperación, clave privada o copia de seguridad), ni a errores del usuario en el destinatario o el importe. Se recomienda usar la libreta de direcciones para destinatarios de confianza y verificar siempre la dirección completa, incluso si está guardada, y el importe antes de confirmar. La licencia MIT regula los derechos del software y su texto original sigue siendo aplicable; no se suprimen derechos legales imperativos."
         },
         {
           "title": "Datos en su dispositivo",
@@ -173,7 +173,7 @@
         },
         {
           "title": "Portafoglio e condizioni d’uso",
-          "body": "Nault by Twister è un portafoglio Nano non custodiale: le credenziali di firma sono controllate dall’utente sul dispositivo o portafoglio Ledger. L’editore non chiederà mai seed, frase di recupero, chiave privata o password. Conservare una copia offline e verificare destinatario, importo e transazione prima della firma. Le transazioni pubblicate possono essere irreversibili; rete e terzi possono non essere disponibili. Nault by Twister non offre servizi di cambio o consulenza d’investimento. La licenza MIT disciplina i diritti sul software e il testo originale resta applicabile; restano salvi i diritti inderogabili di legge."
+          "body": "Nault by Twister è un portafoglio Nano non custodiale: le credenziali di firma sono controllate dall’utente sul dispositivo o portafoglio Ledger. L’editore non chiederà mai seed, frase di recupero, chiave privata o password. Conservare una copia offline e verificare destinatario, importo e transazione prima della firma. Le transazioni pubblicate possono essere irreversibili; rete e terzi possono non essere disponibili. Nault by Twister non offre servizi di cambio o consulenza d’investimento. L’uso di Nault by Twister è responsabilità dell’utente, comprese le sue decisioni e le operazioni che autorizza. Nei limiti consentiti dalla legge applicabile, l’editore non risponde delle perdite imputabili a un uso improprio del portafoglio, alla perdita o alla divulgazione di elementi di sicurezza (password, passkey, seed, frase di recupero, chiave privata o backup) o a errori dell’utente nel destinatario o nell’importo. Si raccomanda di usare la rubrica per i destinatari fidati e di verificare sempre l’indirizzo completo, anche se salvato, e l’importo prima di confermare. La licenza MIT disciplina i diritti sul software e il testo originale resta applicabile; restano salvi i diritti inderogabili di legge."
         },
         {
           "title": "Dati sul dispositivo",
@@ -207,7 +207,7 @@
         },
         {
           "title": "Carteira e termos de uso",
-          "body": "Nault by Twister é uma carteira Nano sem custódia: o usuário controla as credenciais de assinatura no dispositivo ou carteira Ledger. O editor nunca solicitará seed, frase de recuperação, chave privada ou senha. Mantenha uma cópia offline e confira destinatário, valor e transação antes de assinar. Transações publicadas podem ser irreversíveis; rede e serviços terceiros podem estar indisponíveis. Nault by Twister não fornece câmbio ou aconselhamento de investimento. A licença MIT rege os direitos sobre o software e o texto original continua aplicável; os direitos legais obrigatórios permanecem."
+          "body": "Nault by Twister é uma carteira Nano sem custódia: o usuário controla as credenciais de assinatura no dispositivo ou carteira Ledger. O editor nunca solicitará seed, frase de recuperação, chave privada ou senha. Mantenha uma cópia offline e confira destinatário, valor e transação antes de assinar. Transações publicadas podem ser irreversíveis; rede e serviços terceiros podem estar indisponíveis. Nault by Twister não fornece câmbio ou aconselhamento de investimento. O uso de Nault by Twister é responsabilidade do usuário, incluindo suas decisões e as operações que autoriza. Nos limites permitidos pela legislação aplicável, o editor não responde por perdas atribuíveis ao uso indevido da carteira, à perda ou divulgação de elementos de segurança (senha, chave de acesso ou passkey, seed, frase de recuperação, chave privada ou backup), nem a erros do usuário no destinatário ou valor. Recomenda-se usar o catálogo de endereços para destinatários de confiança e sempre conferir o endereço completo, mesmo que salvo, e o valor antes de confirmar. A licença MIT rege os direitos sobre o software e o texto original continua aplicável; os direitos legais obrigatórios permanecem."
         },
         {
           "title": "Dados em seu dispositivo",
@@ -241,7 +241,7 @@
         },
         {
           "title": "Wallet og brugsvilkår",
-          "body": "Nault by Twister er en Nano-wallet uden forvaring: brugeren styrer signeringsoplysningerne på sin enhed eller Ledger-wallet. Udgiveren beder aldrig om seed, gendannelsesfrase, privat nøgle eller adgangskode. Gem en offline sikkerhedskopi, og kontrollér modtager, beløb og transaktion før signering. Offentliggjorte transaktioner kan være irreversible; netværk og tredjepartstjenester kan være utilgængelige. Nault by Twister tilbyder ikke veksling eller investeringsrådgivning. MIT-licensen regulerer softwarerettighederne, og originalteksten gælder fortsat; ufravigelige lovbestemte rettigheder berøres ikke."
+          "body": "Nault by Twister er en Nano-wallet uden forvaring: brugeren styrer signeringsoplysningerne på sin enhed eller Ledger-wallet. Udgiveren beder aldrig om seed, gendannelsesfrase, privat nøgle eller adgangskode. Gem en offline sikkerhedskopi, og kontrollér modtager, beløb og transaktion før signering. Offentliggjorte transaktioner kan være irreversible; netværk og tredjepartstjenester kan være utilgængelige. Nault by Twister tilbyder ikke veksling eller investeringsrådgivning. Brugen af Nault by Twister er brugerens ansvar, herunder egne beslutninger og de handlinger, brugeren godkender. I det omfang gældende lov tillader det, hæfter udgiveren ikke for tab, der skyldes forkert brug af wallet, tab eller videregivelse af sikkerhedsoplysninger eller -materiale (adgangskode, passkey, seed, gendannelsesfrase, privat nøgle eller sikkerhedskopi) eller brugerens fejl ved modtager eller beløb. Det anbefales at bruge adressebogen til betroede modtagere og altid kontrollere den fulde adresse, også når den er gemt, samt beløbet før bekræftelse. MIT-licensen regulerer softwarerettighederne, og originalteksten gælder fortsat; ufravigelige lovbestemte rettigheder berøres ikke."
         },
         {
           "title": "Data på din enhed",
@@ -275,7 +275,7 @@
         },
         {
           "title": "Lommebok og bruksvilkår",
-          "body": "Nault by Twister er en Nano-lommebok uten tredjepartsforvaring: brukeren styrer signeringsopplysningene på egen enhet eller Ledger. Utgiveren ber aldri om seed, gjenopprettingsfrase, privat nøkkel eller passord. Behold en sikkerhetskopi uten nett og kontroller mottaker, beløp og transaksjon før signering. Publiserte transaksjoner kan være irreversible; nettverket og tredjepartstjenester kan være utilgjengelige. Nault by Twister tilbyr ikke veksling eller investeringsråd. MIT-lisensen regulerer programvarerettigheter, og originalteksten gjelder fortsatt; ufravikelige lovfestede rettigheter berøres ikke."
+          "body": "Nault by Twister er en Nano-lommebok uten tredjepartsforvaring: brukeren styrer signeringsopplysningene på egen enhet eller Ledger. Utgiveren ber aldri om seed, gjenopprettingsfrase, privat nøkkel eller passord. Behold en sikkerhetskopi uten nett og kontroller mottaker, beløp og transaksjon før signering. Publiserte transaksjoner kan være irreversible; nettverket og tredjepartstjenester kan være utilgjengelige. Nault by Twister tilbyr ikke veksling eller investeringsråd. Bruken av Nault by Twister er brukerens ansvar, herunder egne beslutninger og handlingene brukeren godkjenner. I den grad gjeldende lov tillater det, er utgiveren ikke ansvarlig for tap som skyldes feil bruk av lommeboken, tap eller avsløring av sikkerhetsopplysninger eller -materiale (passord, passnøkkel, seed, gjenopprettingsfrase, privat nøkkel eller sikkerhetskopi) eller brukerens feil ved mottaker eller beløp. Det anbefales å bruke adresseboken for betrodde mottakere og alltid kontrollere hele adressen, også når den er lagret, og beløpet før bekreftelse. MIT-lisensen regulerer programvarerettigheter, og originalteksten gjelder fortsatt; ufravikelige lovfestede rettigheter berøres ikke."
         },
         {
           "title": "Data på enheten",
@@ -309,7 +309,7 @@
         },
         {
           "title": "Wallet en gebruiksvoorwaarden",
-          "body": "Nault by Twister is een Nano-wallet zonder bewaring door derden: de gebruiker beheert de ondertekeningsgegevens op zijn apparaat of Ledger-wallet. De uitgever vraagt nooit om seed, herstelzin, privésleutel of wachtwoord. Bewaar een offline back-up en controleer ontvanger, bedrag en transactie vóór ondertekening. Gepubliceerde transacties kunnen onomkeerbaar zijn; netwerk en externe diensten kunnen uitvallen. Nault by Twister biedt geen wisseldienst of beleggingsadvies. De MIT-licentie regelt softwarerechten en de originele tekst blijft van toepassing; dwingende wettelijke rechten blijven behouden."
+          "body": "Nault by Twister is een Nano-wallet zonder bewaring door derden: de gebruiker beheert de ondertekeningsgegevens op zijn apparaat of Ledger-wallet. De uitgever vraagt nooit om seed, herstelzin, privésleutel of wachtwoord. Bewaar een offline back-up en controleer ontvanger, bedrag en transactie vóór ondertekening. Gepubliceerde transacties kunnen onomkeerbaar zijn; netwerk en externe diensten kunnen uitvallen. Nault by Twister biedt geen wisseldienst of beleggingsadvies. Het gebruik van Nault by Twister is de verantwoordelijkheid van de gebruiker, met inbegrip van eigen beslissingen en handelingen die de gebruiker autoriseert. Voor zover wettelijk toegestaan, is de uitgever niet aansprakelijk voor verliezen die voortvloeien uit onjuist gebruik van de wallet, verlies of openbaarmaking van beveiligingsgegevens of -materiaal (wachtwoord, passkey, seed, herstelzin, privésleutel of back-up) of fouten van de gebruiker bij de ontvanger of het bedrag. Gebruik bij voorkeur het adresboek voor vertrouwde ontvangers en controleer vóór bevestiging altijd het volledige adres, ook als het is opgeslagen, en het bedrag. De MIT-licentie regelt softwarerechten en de originele tekst blijft van toepassing; dwingende wettelijke rechten blijven behouden."
         },
         {
           "title": "Gegevens op uw apparaat",
@@ -343,7 +343,7 @@
         },
         {
           "title": "Lompakko ja käyttöehdot",
-          "body": "Nault by Twister on Nano-lompakko ilman kolmannen osapuolen säilytystä: käyttäjä hallitsee allekirjoitustietoja omalla laitteellaan tai Ledger-lompakossa. Julkaisija ei koskaan pyydä siementä, palautuslausetta, yksityistä avainta tai salasanaa. Säilytä offline-varmuuskopio ja tarkista vastaanottaja, summa ja tapahtuma ennen allekirjoitusta. Julkaistut tapahtumat voivat olla peruuttamattomia; verkko ja ulkoiset palvelut voivat olla poissa käytöstä. Nault by Twister ei tarjoa vaihtopalveluja tai sijoitusneuvontaa. MIT-lisenssi määrää ohjelmiston oikeudet, ja alkuperäinen teksti pysyy voimassa; pakottavat lakisääteiset oikeudet säilyvät."
+          "body": "Nault by Twister on Nano-lompakko ilman kolmannen osapuolen säilytystä: käyttäjä hallitsee allekirjoitustietoja omalla laitteellaan tai Ledger-lompakossa. Julkaisija ei koskaan pyydä siementä, palautuslausetta, yksityistä avainta tai salasanaa. Säilytä offline-varmuuskopio ja tarkista vastaanottaja, summa ja tapahtuma ennen allekirjoitusta. Julkaistut tapahtumat voivat olla peruuttamattomia; verkko ja ulkoiset palvelut voivat olla poissa käytöstä. Nault by Twister ei tarjoa vaihtopalveluja tai sijoitusneuvontaa. Nault by Twisterin käyttö on käyttäjän vastuulla, mukaan lukien omat päätökset ja käyttäjän hyväksymät toimet. Sovellettavan lain sallimissa rajoissa julkaisija ei vastaa menetyksistä, jotka johtuvat lompakon virheellisestä käytöstä, turvallisuustietojen tai -aineiston (salasana, pääsyavain eli passkey, siemen, palautuslause, yksityinen avain tai varmuuskopio) katoamisesta tai paljastumisesta taikka käyttäjän tekemästä vastaanottaja- tai summavirheestä. Luotettavien vastaanottajien osalta suositellaan osoitekirjan käyttöä; tarkista aina koko osoite, myös tallennettu osoite, ja summa ennen vahvistamista. MIT-lisenssi määrää ohjelmiston oikeudet, ja alkuperäinen teksti pysyy voimassa; pakottavat lakisääteiset oikeudet säilyvät."
         },
         {
           "title": "Laitteesi tiedot",
@@ -377,7 +377,7 @@
         },
         {
           "title": "ウォレットと利用条件",
-          "body": "Nault by Twister は非カストディ型 Nano ウォレットです。署名情報は利用者が自身の端末または Ledger ウォレットで管理します。発行者がシード、復元フレーズ、秘密鍵、パスワードを求めることはありません。オフラインのバックアップを保管し、署名前に受取人、金額、取引を確認してください。公開された取引は取り消せない場合があり、ネットワークや外部サービスが利用できない場合もあります。Nault by Twister は交換サービスや投資助言を提供しません。ソフトウェアの権利は MIT ライセンスに従い、原文が適用されます。法令による強行的な権利は制限されません。"
+          "body": "Nault by Twister は非カストディ型 Nano ウォレットです。署名情報は利用者が自身の端末または Ledger ウォレットで管理します。発行者がシード、復元フレーズ、秘密鍵、パスワードを求めることはありません。オフラインのバックアップを保管し、署名前に受取人、金額、取引を確認してください。公開された取引は取り消せない場合があり、ネットワークや外部サービスが利用できない場合もあります。Nault by Twister は交換サービスや投資助言を提供しません。Nault by Twister の利用は、利用者自身の判断と承認した操作を含め、利用者の責任となります。適用法令で認められる範囲において、ウォレットの誤使用、セキュリティ情報や資料（パスワード、パスキー、シード、復元フレーズ、秘密鍵、バックアップ）の紛失または漏えい、利用者による受取人や金額の誤りに起因する損失について、発行者は責任を負いません。信頼できる受取人にはアドレス帳を利用し、保存済みの場合でも確認前にアドレス全体と金額を必ず照合することを推奨します。ソフトウェアの権利は MIT ライセンスに従い、原文が適用されます。法令による強行的な権利は制限されません。"
         },
         {
           "title": "端末上のデータ",
@@ -411,7 +411,7 @@
         },
         {
           "title": "지갑 및 이용 조건",
-          "body": "Nault by Twister는 비수탁형 Nano 지갑입니다. 서명 자격 증명은 사용자가 자신의 기기 또는 Ledger 지갑에서 관리합니다. 배포자는 시드, 복구 문구, 개인 키 또는 비밀번호를 요구하지 않습니다. 오프라인 백업을 보관하고 서명 전에 수신자, 금액, 거래를 확인하십시오. 공개된 거래는 되돌릴 수 없을 수 있으며 네트워크와 외부 서비스가 중단될 수 있습니다. Nault by Twister는 환전 서비스나 투자 자문을 제공하지 않습니다. 소프트웨어 권리는 MIT 라이선스가 규율하며 원문이 적용됩니다. 법률에 따른 강행적 권리는 제한되지 않습니다."
+          "body": "Nault by Twister는 비수탁형 Nano 지갑입니다. 서명 자격 증명은 사용자가 자신의 기기 또는 Ledger 지갑에서 관리합니다. 배포자는 시드, 복구 문구, 개인 키 또는 비밀번호를 요구하지 않습니다. 오프라인 백업을 보관하고 서명 전에 수신자, 금액, 거래를 확인하십시오. 공개된 거래는 되돌릴 수 없을 수 있으며 네트워크와 외부 서비스가 중단될 수 있습니다. Nault by Twister는 환전 서비스나 투자 자문을 제공하지 않습니다. Nault by Twister의 사용은 사용자의 책임이며, 사용자의 결정과 승인한 작업도 이에 포함됩니다. 관련 법률이 허용하는 범위에서 배포자는 지갑의 잘못된 사용, 보안 정보 또는 자료(비밀번호, 패스키, 시드, 복구 문구, 개인 키 또는 백업)의 분실이나 노출, 또는 사용자의 수신자나 금액 오류로 인한 손실에 대해 책임을 지지 않습니다. 신뢰할 수 있는 수신자에게는 주소록을 사용하고, 저장된 주소라도 확인하기 전에 전체 주소와 금액을 항상 검증하는 것이 좋습니다. 소프트웨어 권리는 MIT 라이선스가 규율하며 원문이 적용됩니다. 법률에 따른 강행적 권리는 제한되지 않습니다."
         },
         {
           "title": "기기에 저장되는 데이터",
@@ -445,7 +445,7 @@
         },
         {
           "title": "钱包和使用条款",
-          "body": "Nault by Twister 是非托管 Nano 钱包：签名凭据由用户在自己的设备或 Ledger 硬件钱包上控制。发布者绝不会索取种子、恢复短语、私钥或密码。请保留离线备份，并在签名前核对接收方、金额和交易。已发布的交易可能无法撤销；网络和第三方服务可能不可用。Nault by Twister 不提供兑换服务或投资建议。软件权利受 MIT 许可证约束，原文仍然适用；不影响法律规定的强制性权利。"
+          "body": "Nault by Twister 是非托管 Nano 钱包：签名凭据由用户在自己的设备或 Ledger 硬件钱包上控制。发布者绝不会索取种子、恢复短语、私钥或密码。请保留离线备份，并在签名前核对接收方、金额和交易。已发布的交易可能无法撤销；网络和第三方服务可能不可用。Nault by Twister 不提供兑换服务或投资建议。使用 Nault by Twister 是用户的责任，包括用户作出的决定和授权的操作。在适用法律允许的范围内，发布者对因钱包使用不当、安全信息或资料（密码、通行密钥、种子、恢复短语、私钥或备份）丢失或泄露，或用户填写接收方或金额错误而造成的损失不承担责任。建议对可信接收方使用地址簿，并在确认前始终核对完整地址（即使已保存）和金额。软件权利受 MIT 许可证约束，原文仍然适用；不影响法律规定的强制性权利。"
         },
         {
           "title": "设备上的数据",
@@ -479,7 +479,7 @@
         },
         {
           "title": "錢包及使用條款",
-          "body": "Nault by Twister 是非託管 Nano 錢包：簽署憑證由用戶在自己的裝置或 Ledger 硬件錢包上控制。發佈者絕不索取種子、復原詞組、私鑰或密碼。請保留離線備份，並在簽署前核對收款人、金額及交易。已發佈的交易可能無法撤銷；網絡及第三方服務可能無法使用。Nault by Twister 不提供兌換服務或投資建議。軟件權利受 MIT 授權條款規管，原文仍然適用；不影響法例所規定的強制性權利。"
+          "body": "Nault by Twister 是非託管 Nano 錢包：簽署憑證由用戶在自己的裝置或 Ledger 硬件錢包上控制。發佈者絕不索取種子、復原詞組、私鑰或密碼。請保留離線備份，並在簽署前核對收款人、金額及交易。已發佈的交易可能無法撤銷；網絡及第三方服務可能無法使用。Nault by Twister 不提供兌換服務或投資建議。使用 Nault by Twister 是用戶的責任，包括用戶作出的決定和授權的操作。在適用法律容許的範圍內，發佈者對因錢包使用不當、安全資料或材料（密碼、通行密鑰、種子、復原詞組、私鑰或備份）遺失或外洩，或用戶填寫收款人或金額錯誤而造成的損失不承擔責任。建議對可信收款人使用地址簿，並在確認前始終核對完整地址（即使已儲存）及金額。軟件權利受 MIT 授權條款規管，原文仍然適用；不影響法例所規定的強制性權利。"
         },
         {
           "title": "裝置上的資料",
