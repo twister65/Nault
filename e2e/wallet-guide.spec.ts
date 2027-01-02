@@ -201,9 +201,11 @@ test.describe('French mobile guide', () => {
     await expect(card).toContainText('Sauvegarde chiffrée ou migration depuis un autre portefeuille');
     await card.click();
     await expect(page.getByRole('heading', { name: 'Importer un portefeuille chiffré' })).toBeVisible();
-    await expect(page.getByText("Si vous avez exporté votre portefeuille avec un mot de passe, utilisez un des deux boutons ci-dessous pour l'importer.")).toBeVisible();
-    await expect(page.getByText('Importer depuis un QR code')).toBeVisible();
-    await expect(page.getByText('Importer depuis un fichier')).toBeVisible();
+    await expect(page.getByText("Sélectionnez un fichier de sauvegarde ou scannez un QR code chiffré. Le format de chiffrement pris en charge est reconnu automatiquement, y compris pour les anciennes sauvegardes compatibles.", { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Importer depuis un QR code', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Importer depuis un fichier', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Importer depuis un fichier', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Importer un portefeuille chiffré', exact: true })).toHaveCount(0);
   });
 });
 
