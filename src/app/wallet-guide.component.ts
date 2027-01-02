@@ -2,14 +2,17 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 const choices = {
-  start: ['transfer', 'backup', 'restore', 'ledger-windows', 'pow-unavailable'],
+  start: ['create', 'transfer', 'backup', 'restore', 'security', 'ledger-setup', 'ledger-windows', 'pow-unavailable'],
+  create: ['save', 'security'],
+  security: ['backup', 'restore'],
+  'ledger-setup': ['ledger-windows'],
   transfer: ['backup', 'restore'],
   backup: ['save'],
   save: ['restore'],
   restore: ['file', 'qr', 'words'],
-  file: [],
+  file: ['security'],
   qr: [],
-  words: [],
+  words: ['backup', 'security'],
   'ledger-windows': ['ledger-pairing', 'ledger-busy', 'ledger-app-closed'],
   'ledger-pairing': ['ledger-reset-pairings'],
   'ledger-busy': ['ledger-pairing'],
@@ -42,6 +45,9 @@ type Step = keyof typeof choices;
       </header>
       <p class="warning">{{ 'wallet-guide.warning' | transloco }}</p>
       <p #reply tabindex="-1" aria-live="polite">{{ 'wallet-guide.reply.' + step() | transloco }}</p>
+      @if (step() === 'words') {
+        <p>{{ 'wallet-security.migration-warning' | transloco }}</p>
+      }
       @for (next of choices[step()]; track next) {
         <button type="button" class="uk-button uk-button-secondary choice"
           (click)="step.set(next); reply.focus()">

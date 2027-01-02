@@ -132,6 +132,12 @@
               }
             },
             "testing": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/services/wallet-argon2-executor.ts",
+                  "with": "src/app/services/wallet-argon2-executor.testing.ts"
+                }
+              ],
               "polyfills": [
                 "src/polyfills.ts",
                 "zone.js/testing",
@@ -221,6 +227,7 @@
   "cli": {
     "schematicCollections": [
       "@angular-eslint/schematics"
-    ]
+    ],
+    "analytics": false
   }
 }

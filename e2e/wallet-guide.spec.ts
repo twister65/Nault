@@ -18,11 +18,16 @@ test('local wallet guide branches offline and resets on dismissal', async ({ pag
   await expect(panel).toContainText('Keep the encrypted file offline');
   await panel.getByText('Restore a backup').click();
   await panel.getByText('Nault file').click();
-  await expect(panel).toContainText('Import an encrypted wallet');
+  await expect(panel).toContainText('Restore a wallet');
+  await expect(panel).toContainText('Import From File');
+  await expect(panel).toContainText('detects the supported encryption format automatically');
   await panel.getByText('Another question').click();
   await panel.getByText('Restore a backup').click();
-  await panel.getByText('Recovery phrase or seed').click();
+  await panel.getByText('Migrate a recovery phrase or seed').click();
   await expect(panel).toContainText('Enter the secret privately');
+  await expect(panel).toContainText('Natrium');
+  await expect(panel).toContainText('clipboard');
+  await expect(panel.locator('input,textarea,[contenteditable],a')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(launch).toBeFocused();
   await launch.click();
@@ -33,6 +38,29 @@ test('local wallet guide branches offline and resets on dismissal', async ({ pag
   await page.goto('/configure-wallet');
   await expect(page.locator('app-configure-wallet')).toBeVisible();
   await expect(guide).toHaveCount(0);
+});
+
+test('wallet assistant explains secure creation, migration and Ledger setup offline', async ({ page, context }) => {
+  await page.goto('/');
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Wallet assistant' }).click();
+  const panel = page.getByRole('dialog', { name: 'Wallet assistant' });
+  await panel.getByRole('button', { name: 'Create a wallet', exact: true }).click();
+  await expect(panel).toContainText('encrypted .nault file');
+  await expect(panel).toContainText('does not display the seed or recovery phrase');
+  await panel.getByRole('button', { name: 'Encryption and wallet migration', exact: true }).click();
+  await expect(panel).toContainText('AES-256-GCM and Argon2id v1.3');
+  await expect(panel).toContainText('PBKDF2');
+  await expect(panel).toContainText('re-enrol the passkey');
+  await expect(panel).toContainText('longer on mobile');
+  await expect(panel).toContainText('startup authentication');
+  await expect(panel).toContainText('Secure Enclave');
+  await panel.getByRole('button', { name: 'Another question' }).click();
+  await panel.getByRole('button', { name: 'Set up or replace a Ledger', exact: true }).click();
+  await expect(panel).toContainText('Unlock any existing software wallet');
+  await expect(panel).toContainText('Enter the PIN only on the Ledger');
+  await expect(panel.locator('input,textarea,[contenteditable],a')).toHaveCount(0);
+  await context.setOffline(false);
 });
 
 test('Ledger Nano X Windows troubleshooting is available offline and never handles secrets', async ({ page, context }) => {
@@ -143,8 +171,9 @@ test.describe('French mobile guide', () => {
     await expect(panel).toContainText('Importer depuis un QR code');
     await panel.getByText('Autre question').click();
     await panel.getByText('Restaurer une sauvegarde').click();
-    await panel.getByText('Phrase de récupération ou seed').click();
+    await panel.getByText('Migrer une phrase mnémonique ou une seed').click();
     await expect(panel).toContainText('à l’abri des regards');
+    await expect(panel).toContainText('presse-papiers');
     expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     await panel.getByText('Fermer').click();
     await expect(panel).toBeHidden();
@@ -197,13 +226,15 @@ test.describe('French mobile guide', () => {
 
   test('shows both encrypted import options', async ({ page }) => {
     await page.goto('/configure-wallet');
-    const card = page.locator('button.wallet-option').filter({ hasText: 'Importer un portefeuille chiffré' });
-    await expect(card).toContainText('QR code ou fichier Nault');
+    const card = page.locator('button.wallet-option').filter({ hasText: 'Restaurer un portefeuille' });
+    await expect(card).toContainText('Sauvegarde chiffrée ou migration depuis un autre portefeuille');
     await card.click();
     await expect(page.getByRole('heading', { name: 'Importer un portefeuille chiffré' })).toBeVisible();
-    await expect(page.getByText("Si vous avez exporté votre portefeuille avec un mot de passe, utilisez un des deux boutons ci-dessous pour l'importer.")).toBeVisible();
-    await expect(page.getByText('Importer depuis un QR code')).toBeVisible();
-    await expect(page.getByText('Importer depuis un fichier')).toBeVisible();
+    await expect(page.getByText("Sélectionnez un fichier de sauvegarde ou scannez un QR code chiffré. Le format de chiffrement pris en charge est reconnu automatiquement, y compris pour les anciennes sauvegardes compatibles.", { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Importer depuis un QR code', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Importer depuis un fichier', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Importer depuis un fichier', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Importer un portefeuille chiffré', exact: true })).toHaveCount(0);
   });
 });
 

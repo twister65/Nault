@@ -4,7 +4,7 @@ import {UtilService} from './util.service';
 import {ApiService, PublishedBalanceBlock} from './api.service';
 import {BigNumber} from 'bignumber.js';
 import {AddressBookService} from './address-book.service';
-import { isStrongWalletPassword, decryptWalletSecret, encryptWalletSecret, isLegacyWalletCiphertext, isModernWalletCiphertext, requireEncryptedWalletCiphertext } from './wallet-encryption';
+import { isStrongWalletPassword, decryptWalletSecret, encryptWalletSecret, isLegacyWalletCiphertext, isModernWalletCiphertext, isV2WalletCiphertext, requireEncryptedWalletCiphertext } from './wallet-encryption';
 import {WorkPoolService} from './work-pool.service';
 import {WebsocketService, NanoConfirmation} from './websocket.service';
 import {NanoBlockService} from './nano-block.service';
@@ -513,52 +513,19 @@ export class WalletService {
     if (importedCiphertext && await decryptWalletSecret(importedCiphertext, password, walletType) !== seed) {
       throw new Error('Imported wallet ciphertext does not match its secret');
     }
-    if (importedCiphertext && isLegacyWalletCiphertext(importedCiphertext)) {
-      if (!replacement || replacement === password || !isStrongWalletPassword(replacement)) return false;
-      // Bound the legacy count field before allocating an array from an untrusted export.
-      if (accountsIndex > 0 && (!Number.isSafeInteger(accountsIndex) || accountsIndex > 10000)) return false;
-      const ids = walletType !== 'seed' ? [0] : accountsIndex > 0
-        ? Array.from({ length: accountsIndex }, (_, i) => i) : indexes;
-      if (!Array.isArray(ids) || !ids.length || ids.some(i => !Number.isInteger(i) || i < 0 || i > 0xffffffff)) return false;
-      await this.installSoftwareWallet(seed, replacement, {kind: walletType, indexes: ids},
-        () => stillActive() && revision === this.walletSecurityRevision && binding === this.walletCiphertext);
-      return true;
-    }
-    const encryptedSecret = importedCiphertext || await encryptWalletSecret(seed, password, walletType);
-    if (!stillActive() || revision !== this.walletSecurityRevision || binding !== this.walletCiphertext) return false;
-    this.resetWallet();
-    this.walletCiphertext = encryptedSecret;
-
-    this.wallet.seed = seed;
-    this.wallet.seedBytes = this.util.hex.toUint8(seed);
-    this.wallet.password = password;
-    this.wallet.type = walletType;
-
-    if (walletType === 'seed') {
-      // Old method
-      if (accountsIndex > 0) {
-        for (let i = 0; i < accountsIndex; i++) {
-          await this.addWalletAccount(i, false);
-        }
-      } else if (indexes) {
-        // New method (the promise ensures all wallets have been added before moving on)
-        await Promise.all(indexes.map(async (i) => {
-          await this.addWalletAccount(i, false);
-        }));
-      } else return false;
-    } else if (walletType === 'privateKey' || walletType === 'expandedKey') {
-      this.wallet.accounts.push(this.createSingleKeyAccount(walletType === 'expandedKey'));
-    } else { // invalid wallet type
-      return false;
-    }
-
-    await this.reloadBalances();
-
-    if (this.wallet.accounts.length) {
-      this.websocket.subscribeAccounts(this.wallet.accounts.map(a => a.id));
-    }
-
-    this.accountsChanged$?.next();
+    const legacy = !!importedCiphertext && isLegacyWalletCiphertext(importedCiphertext);
+    if (legacy && (!replacement || replacement === password || !isStrongWalletPassword(replacement))) return false;
+    const nextPassword = legacy ? replacement! : password;
+    if (!isStrongWalletPassword(nextPassword)) return false;
+    // Stage both modern and historical imports, including v2 -> v3. Never
+    // replace the live wallet on validation, derivation or persistence failure.
+    if (accountsIndex > 0 && (!Number.isSafeInteger(accountsIndex) || accountsIndex > 10000)) return false;
+    const ids = walletType !== 'seed' ? [0] : accountsIndex > 0
+      ? Array.from({ length: accountsIndex }, (_, i) => i) : indexes;
+    if (!Array.isArray(ids) || !ids.length || ids.length > 10000 ||
+        new Set(ids).size !== ids.length || ids.some(i => !Number.isInteger(i) || i < 0 || i > 0xffffffff)) return false;
+    await this.installSoftwareWallet(seed, nextPassword, {kind: walletType, indexes: ids},
+      () => stillActive() && revision === this.walletSecurityRevision && binding === this.walletCiphertext);
     return true;
   }
 
@@ -625,9 +592,36 @@ export class WalletService {
     return code;
   }
 
+  /** Discover accounts and stage a portable encrypted backup without altering the live wallet. */
+  async prepareSoftwareMigrationQr(secret: string, password: string, kind: Exclude<WalletType, 'ledger'>): Promise<string> {
+    const indexes: number[] = [];
+    if (kind === 'seed') {
+      const bytes = this.util.hex.toUint8(secret);
+      try {
+        for (let offset = 0; offset < 20; offset += 10) {
+          const accounts = new Map<string, { index: number; publicKey: string }>();
+          for (let index = offset; index < offset + 10; index++) {
+            const accountSecret = this.util.account.generateAccountSecretKeyBytes(bytes, index);
+            const pair = this.util.account.generateAccountKeyPair(accountSecret);
+            const address = this.util.account.getPublicAccountID(pair.publicKey);
+            accounts.set(address, { index, publicKey: this.util.uint8.toHex(pair.publicKey).toUpperCase() });
+            accountSecret.fill(0);
+            pair.secretKey.fill(0);
+          }
+          const response = await this.api.accountsFrontiers([...accounts.keys()]).catch(() => null);
+          for (const [address, frontier] of Object.entries(response?.frontiers || {})) {
+            const account = accounts.get(address);
+            if (account && typeof frontier === 'string' && this.util.nano.isValidHash(frontier) && frontier !== account.publicKey) indexes.push(account.index);
+          }
+        }
+      } finally { bytes.fill(0); }
+    }
+    return encodeWalletQr(secret, password, kind, indexes.length ? indexes : [0]);
+  }
+
   /** Stage all cryptography and account derivation before touching the destination. */
   async importPortableWalletQr(code: string, password: string, replaceConfirmed: boolean,
-      stillActive: () => boolean): Promise<void> {
+      stillActive: () => boolean, refresh = true): Promise<void> {
     const canReplace = () => !this.isConfigured() || (replaceConfirmed && !this.isLocked());
     if (!canReplace() || this.passwordWriteInProgress || !stillActive()) throw new Error('Wallet replacement not authorized');
     const revision = this.walletSecurityRevision;
@@ -635,7 +629,7 @@ export class WalletService {
     const { transfer, secret } = await decryptWalletQr(code, password);
     // Transfer AAD is domain-separated; the stored wallet uses normal v2 AAD.
     await this.installSoftwareWallet(secret, password, transfer, () =>
-      stillActive() && canReplace() && revision === this.walletSecurityRevision && binding === this.walletCiphertext);
+      stillActive() && canReplace() && revision === this.walletSecurityRevision && binding === this.walletCiphertext, refresh);
   }
 
   private commitSoftwareBackup(backup: { type: WalletType; accounts: { id: string; index: number }[];
@@ -682,6 +676,10 @@ export class WalletService {
   getDeviceUnlockBinding(): string | null {
     return this.wallet.type !== 'ledger' && this.walletCiphertext
       ? this.wallet.type + ':' + this.walletCiphertext : null;
+  }
+
+  needsWalletKdfUpgrade(): boolean {
+    return this.wallet.type !== 'ledger' && isV2WalletCiphertext(this.walletCiphertext || '');
   }
 
   isLegacySoftwareWallet(): boolean {
@@ -740,13 +738,18 @@ export class WalletService {
     return true;
   }
 
-  async unlockWallet(password: string, replacement?: string, stillActive = () => true): Promise<boolean> {
+  async unlockWallet(password: string, replacement?: string, stillActive = () => true, viaDevice = false): Promise<boolean> {
     if (this.wallet.seed === null || !this.wallet.locked || this.wallet.type === 'ledger') return false;
     try {
       const revision = this.walletSecurityRevision;
       const legacy = this.isLegacySoftwareWallet();
       if (legacy && (!replacement || replacement === password || !isStrongWalletPassword(replacement))) return false;
       const ciphertext = this.wallet.seed;
+      // Do not invalidate the only usable device credential: a v2 wallet
+      // opened via PRF/Touch ID is migrated on the next manual password unlock.
+      // Password unlock proves the recovery credential is known to the user.
+      const upgrade = legacy || (isV2WalletCiphertext(ciphertext) && !viaDevice);
+      const nextPassword = legacy ? replacement! : password;
       const secret = await decryptWalletSecret(ciphertext, password, this.wallet.type);
       const seedBytes = this.util.hex.toUint8(secret);
       const accountKeys = this.wallet.accounts.map(account => {
@@ -756,16 +759,20 @@ export class WalletService {
         return { key, keyPair: this.util.account.generateAccountKeyPair(key, this.wallet.type === 'expandedKey') };
       });
       let next = ciphertext;
-      if (legacy) {
-        try { next = await encryptWalletSecret(secret, replacement!, this.wallet.type); }
+      if (upgrade) {
+        try {
+          next = await encryptWalletSecret(secret, nextPassword, this.wallet.type);
+          if (await decryptWalletSecret(next, nextPassword, this.wallet.type) !== secret) throw new Error();
+        }
         catch { throw new WalletMigrationError(); }
       }
       if (!stillActive() || !this.wallet.locked || revision !== this.walletSecurityRevision ||
           ciphertext !== this.walletCiphertext || ciphertext !== this.wallet.seed) return false;
-      if (legacy) {
+      if (upgrade) {
         // Commit while still locked. A failed write must never publish an unlocked session.
         const backup = this.generateWalletExport();
         backup.ciphertext = next;
+        backup.selectedAccountId = this.wallet.selectedAccountId || backup.selectedAccountId;
         try {
           this.commitSoftwareBackup(backup);
         } catch { throw new WalletMigrationError(); }
@@ -778,12 +785,12 @@ export class WalletService {
         account.secret = accountKeys[i].key;
         account.keyPair = accountKeys[i].keyPair;
       });
-      this.wallet.password = legacy ? replacement! : password;
+      this.wallet.password = nextPassword;
       this.wallet.locked = false;
       this.wallet.locked$.next(false);
       this.notifications.removeNotification('pending-locked');
       this.processPendingBlocks();
-      if (!legacy) this.saveWalletExport();
+      if (!upgrade) this.saveWalletExport();
       return true;
     } catch (error) {
       if (error instanceof WalletMigrationError) throw error;
@@ -939,8 +946,20 @@ export class WalletService {
     return candidates;
   }
 
+  /** Refuse a stale setup if the destination wallet is locked or changed during discovery. */
+  captureLedgerReplacementGuard(): () => boolean {
+    const revision = this.walletSecurityRevision;
+    const binding = this.walletCiphertext;
+    const initiallyAuthorized = !this.isLocked() && !this.passwordWriteInProgress;
+    return () => initiallyAuthorized && !this.isLocked() && !this.passwordWriteInProgress &&
+      revision === this.walletSecurityRevision && binding === this.walletCiphertext;
+  }
+
   /** Activate the hardware accounts prepared by the explicit setup flow. */
-  activatePreparedLedgerWallet(accounts: WalletAccount[]): void {
+  activatePreparedLedgerWallet(accounts: WalletAccount[], destinationUnchanged: () => boolean): void {
+    if (this.isLocked() || this.passwordWriteInProgress || !destinationUnchanged()) {
+      throw new Error('Wallet replacement not authorized');
+    }
     if (!accounts.length) throw new Error('Ledger account list is empty.');
     this.resetWallet();
     this.wallet.type = 'ledger';
@@ -1708,7 +1727,7 @@ export class WalletService {
     const data: any = {
       type: this.wallet.type,
       accounts: this.wallet.accounts.map(a => ({ id: a.id, index: a.index })),
-      selectedAccountId: this.wallet.selectedAccount ? this.wallet.selectedAccount.id : null,
+      selectedAccountId: this.wallet.selectedAccount ? this.wallet.selectedAccount.id : this.wallet.selectedAccountId || null,
     };
 
     if (this.wallet.type === 'ledger') {

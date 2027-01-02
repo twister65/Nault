@@ -4,7 +4,7 @@ import { inject } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import {ActivatedRoute, Router} from '@angular/router';
 import {NotificationService} from '../../services/notification.service';
-import { isLegacyWalletCiphertext, decryptWalletSecret } from '../../services/wallet-encryption';
+import { isLegacyWalletCiphertext, decryptWalletSecret, requireEncryptedWalletCiphertext } from '../../services/wallet-encryption';
 import {WalletService, WalletType} from '../../services/wallet.service';
 import {UtilService} from '../../services/util.service';
 import { parseWalletQr } from '../../services/wallet-qr-transfer';
@@ -27,6 +27,7 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
   importData: any = null;
   hostname = '';
   private walletQr: string | null = null;
+  private walletImportSource: 'file' | 'qr' = 'qr';
   replaceConfirmed = false;
   importBusy = false;
   private destroyed = false;
@@ -37,13 +38,16 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
   }
   get canImport(): boolean {
     return (!this.legacy || this.migration.valid(this.walletPassword)) && this.validImportData && !this.importBusy && !!this.walletPassword &&
-      (!this.portableImport || !this.walletService.isConfigured() || (this.replaceConfirmed && !this.walletService.isLocked()));
+      (!this.walletService.isConfigured() || (this.replaceConfirmed && !this.walletService.isLocked()));
   }
 
   constructor(private route: ActivatedRoute, private notifications: NotificationService, public walletService: WalletService,
     private router: Router, private util: UtilService) {
-    const info = this.router.getCurrentNavigation()?.extras.info as { walletQr?: unknown } | undefined;
-    if (typeof info?.walletQr === 'string') this.walletQr = info.walletQr;
+    const info = this.router.getCurrentNavigation()?.extras.info as { walletQr?: unknown; walletImportSource?: unknown } | undefined;
+    if (typeof info?.walletQr === 'string') {
+      this.walletQr = info.walletQr;
+      if (info.walletImportSource === 'file') this.walletImportSource = 'file';
+    }
   }
 
   ngOnInit() {
@@ -68,6 +72,9 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
       if (!importBlob || (!importBlob.seed && !importBlob.privateKey && !importBlob.expandedKey)) {
         return this.importDataError(this.translocoService.translate('ui-notifications.import-data-link-bad'));
       }
+      const fields = ['seed', 'privateKey', 'expandedKey'].filter(field => Object.prototype.hasOwnProperty.call(importBlob, field));
+      if (fields.length !== 1) throw new Error('Invalid encrypted wallet');
+      requireEncryptedWalletCiphertext(importBlob[fields[0]]);
       this.validImportData = true;
       this.importData = importBlob;
       this.activePanel = 'import';
@@ -96,7 +103,8 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
         this.notifications.sendSuccess(this.translocoService.translate('ui-notifications.wallet-imported'));
       } catch {
         this.walletPassword = '';
-        if (!this.destroyed) this.notifications.sendError(this.translocoService.translate('wallet-qr.import-failed'));
+        if (!this.destroyed) this.notifications.sendError(this.translocoService.translate(
+          this.walletImportSource === 'file' ? 'wallet-qr.file-import-failed' : 'wallet-qr.import-failed'));
       } finally { this.importBusy = false; }
       return;
     }
@@ -135,7 +143,8 @@ export class ImportWalletComponent implements OnInit, OnDestroy {
       this.notifications.sendInfo(this.translocoService.translate('ui-notifications.wallet-loading'));
       saving = true;
       const imported = await this.walletService.loadImportedWallet(decryptedSecret, current,
-        this.importData.accountsIndex || 0, this.importData.indexes || null, walletType, secret, replacement, () => !this.destroyed);
+        this.importData.accountsIndex || 0, this.importData.indexes || null, walletType, secret, replacement, () => !this.destroyed &&
+          (!this.walletService.isConfigured() || (this.replaceConfirmed && !this.walletService.isLocked())));
       if (!imported) {
         return this.notifications.sendError(this.translocoService.translate('ui-notifications.wallet-import-failed'));
       }

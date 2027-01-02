@@ -1,7 +1,14 @@
 {
-  "data-sources": {
-    "market-data": "Koers verstrekt door CoinGecko",
-    "representative-monitor": "Monitoring van vertegenwoordigers: Nanonode.de"
+  "wallet-security": {
+    "crypto-in-progress": "Cryptografische bewerking bezig… Dit kan even duren, vooral op mobiele apparaten. Even geduld.",
+    "kdf-upgrade-password": "Ontgrendel de wallet eenmaal met het wachtwoord in plaats van de passkey om de versleuteling bij te werken. Apparaatontgrendeling blijft tot dan behouden.",
+    "kdf-upgrade-device-reset": "Versleuteling bijgewerkt. Stel apparaatontgrendeling opnieuw in als je die wilt blijven gebruiken.",
+    "restore": "Een wallet herstellen",
+    "restore-description": "Versleutelde back-up of migratie vanuit een andere wallet",
+    "migration-warning": "Voer alleen een herstelgeheim in om je eigen wallet te migreren. Vermijd indien mogelijk het klembord; het geheim blijft verborgen. Na het plakken probeert Nault het klembord te wissen; eventuele klembordgeschiedenis wordt niet gewist.",
+    "clipboard-clear-failed": "Het klembord kon niet worden gewist. Wis het handmatig, inclusief eventuele geschiedenis.",
+    "backup-help": "Download de versleutelde back-up en behoud toegang tot het wachtwoord. Zonder beide kan herstel onmogelijk zijn. Controleer de download voordat je bevestigt.",
+    "backup-confirm": "Ik heb de versleutelde back-up opgeslagen en heb toegang tot het wachtwoord."
   },
   "wallet-guide": {
     "title": "Portemonneeassistent",
@@ -14,7 +21,7 @@
       "restore": "Een back-up herstellen",
       "save": "Hoe bewaar ik het bestand?",
       "file": "Nault-bestand",
-      "words": "Herstelzin of seed",
+      "words": "Een herstelzin of seed migreren",
       "qr": "QR-code",
       "ledger-windows": "Ledger Nano X via Bluetooth® op Windows (Desktop)",
       "ledger-pairing": "Al gekoppeld, maar de verbinding mislukt",
@@ -24,17 +31,20 @@
       "pow-unavailable": "Proof of work (PoW) niet beschikbaar",
       "pow-nano-to": "Nano.to als terugvaloptie gebruiken",
       "pow-still-unavailable": "PoW nog steeds niet beschikbaar",
-      "pow-custom-server": "Een aangepaste PoW-server instellen"
+      "pow-custom-server": "Een aangepaste PoW-server instellen",
+      "create": "Een wallet aanmaken",
+      "security": "Versleuteling en walletmigratie",
+      "ledger-setup": "Ledger instellen of vervangen"
     },
     "reply": {
       "start": "Wat wil je doen?",
       "transfer": "Maak eerst een back-up als je nog toegang hebt. Gebruik anders een bestaande back-up.",
-      "backup": "Sluit de gids. Gebruik de QR-code voor de overdracht of het bestand voor een offline back-up. Beide zijn versleuteld met je wachtwoord. Deel ze niet. Portemonnee beheren → Portemonnee exporteren → Exporteren als QR-code / Exporteren als bestand",
-      "restore": "Controleer of je de huidige portemonnee kunt herstellen voordat je deze vervangt. Welke back-up heb je?",
+      "backup": "Ontgrendel de softwarewallet. Kies in ‘Portemonnee beheren’ > ‘Portemonnee exporteren’ voor ‘Exporteren als bestand’ voor offline back-up of ‘Exporteren als QR-code’ indien beschikbaar voor directe overdracht. Beide zijn versleuteld met het walletwachtwoord. Deel ze niet.",
+      "restore": "Ontgrendel de bestaande softwarewallet voordat u deze vervangt en zorg voor een bruikbare versleutelde back-up. Welk type back-up hebt u?",
       "save": "Bewaar het versleutelde bestand offline en het wachtwoord apart. Bewaar je oude apparaat tot je de herstelde adressen hebt gecontroleerd.",
-      "file": "Sluit de gids. Importeer het bestand bij het instellen van de portemonnee en voer het wachtwoord alleen in Nault in. Controleer de adressen.",
-      "words": "Sluit de gids. Kies bij het instellen van de portemonnee het juiste formaat. Voer geheime gegevens alleen in Nault in zonder dat iemand meekijkt. Controleer de adressen.",
-      "qr": "Sluit de gids. Importeer bij het instellen een versleutelde portemonnee via QR-code. Scan de exportcode en voer het wachtwoord alleen in Nault in.",
+      "file": "Kies in ‘Portemonnee configureren’ > ‘Een wallet herstellen’ voor ‘Importeren uit bestand’. Selecteer het .nault-bestand of een compatibele oudere .json-back-up. Nault herkent de ondersteunde versleuteling automatisch. Voer het oorspronkelijke wachtwoord alleen in Nault in en controleer de adressen.",
+      "words": "Kies in ‘Portemonnee configureren’ > ‘Een wallet herstellen’ het seed- of herstelzinformaat van uw eigen externe wallet (bijv. Natrium). Voer het geheim alleen in Nault in, niet in de assistent. Stel een wachtwoord in, bewaar de versleutelde back-up en controleer de adressen.",
+      "qr": "Kies in ‘Portemonnee configureren’ > ‘Een wallet herstellen’ voor ‘Importeren via QR-code’ indien beschikbaar. Scan de versleutelde QR-code en voer het oorspronkelijke wachtwoord alleen in Nault in. Controleer de adressen; gebruik het bestand als scannen niet mogelijk is.",
       "ledger-windows": "Nault Desktop (Electron) — Deze gids is voor de Ledger Nano X op Windows. De Nano S Plus gebruikt USB, geen Bluetooth. Welk probleem heb je?",
       "ledger-pairing": "Als Windows de Nano X als gekoppeld toont maar Nault deze niet kan authenticeren, lees dan eerst deze stappen. Sluit Nault en andere Ledger-apps. Koppel de USB-kabel los, ontgrendel de Nano X en zet Bluetooth aan. Verwijder in Windows-instellingen > Bluetooth en apparaten de oude koppeling van de Nano X en koppel opnieuw vanaf het startscherm van de Ledger. Bevestig alleen als de codes op beide schermen overeenkomen. Open de Nano-app, start Nault opnieuw en kies opnieuw verbinden via Bluetooth. Controleer bij een onderbroken verzending de geschiedenis voordat je opnieuw verzendt.",
       "ledger-busy": "Als er al een verbinding wordt gemaakt, sluit Nault dan volledig af en sluit andere Ledger-apps. Zet Bluetooth in Windows ongeveer 10 seconden uit, schakel de Nano X uit en zet daarna Bluetooth en de Ledger weer aan. Ontgrendel de Ledger, open de Nano-app, start Nault opnieuw en probeer één keer opnieuw te verbinden. Volg bij een fout de koppelstappen.",
@@ -43,7 +53,10 @@
       "pow-unavailable": "Controleer je internetverbinding. PoW is nodig om een nieuw Nano-blok te publiceren. Bij ‘Beste beschikbare optie’ probeert Nault eerst Nano.to als een actieve API-sleutel ontgrendeld is, daarna de openbare aanbieder Twister32. Versies met uitsluitend externe PoW bieden geen lokale CPU/GPU-PoW als terugval. Je kunt Nano.to instellen zonder de RPC-server van de portemonnee te wijzigen. In de PWA en compatibele desktopapplicaties kun je lokale CPU of GPU/WebGL expliciet kiezen; automatische WebGL-terugval is uitgeschakeld op gedetecteerde mobiele platforms.",
       "pow-nano-to": "Sluit de gids. Open App-instellingen > portemonnee-instellingen > PoW-bron en kies ‘Extern - Nano.to (API-sleutel)’. Nano.to is een onafhankelijke dienst. Gebruik een API-sleutel die je al buiten Nault hebt verkregen. Nault verkoopt geen sleutels of tegoed. Voer alleen de API-sleutel in de versleutelde PoW-kluis van Nault in en sla hem op, of ontgrendel de bestaande kluis en kies een actieve sleutel. Sla de portemonnee-instellingen op. Deel de sleutel nooit en gebruik je seed of portemonneewachtwoord niet als API-sleutel.",
       "pow-still-unavailable": "Controleer de actieve PoW-aanbieder, verbinding, geldigheid van de Nano.to-sleutel en beschikbare tegoeden. Ontgrendel de PoW-kluis zo nodig na herstart. Raad het wachtwoord niet: drie opeenvolgende fouten wissen de PoW-kluis en sleutels. Kies bij uitval van alle externe aanbieders lokale CPU/GPU-PoW indien beschikbaar; wacht anders op een aanbieder. Controleer de geschiedenis vóór je een onderbroken verzending herhaalt. Reset of herstel je portemonnee niet wegens een PoW-storing.",
-      "pow-custom-server": "Sluit de gids. Open App-instellingen > Portemonnee-instellingen > PoW-bron en kies ‘Extern - Aangepaste server’. Voer bij Werkserver de HTTPS-URL van een Nano-endpoint met work_generate in (bijvoorbeeld https://pow.example.com/pow). In de PWA moet de server aanvragen vanaf de oorsprong van de app toestaan (CORS). Zet geen inloggegevens in de URL. Werk de portemonnee-instellingen bij en controleer de actieve PoW-provider na een werkaanvraag. De RPC-server van de portemonnee blijft gelijk. Kies eventueel ‘Extern - Geselecteerde server’ als de RPC-node PoW ondersteunt. Versies met uitsluitend externe PoW weigeren localhost en letterlijke loopbackadressen voor PoW; een aparte netwerkserver wordt ondersteund. Controleer de geschiedenis voor je een onderbroken verzending herhaalt."
+      "pow-custom-server": "Sluit de gids. Open App-instellingen > Portemonnee-instellingen > PoW-bron en kies ‘Extern - Aangepaste server’. Voer bij Werkserver de HTTPS-URL van een Nano-endpoint met work_generate in (bijvoorbeeld https://pow.example.com/pow). In de PWA moet de server aanvragen vanaf de oorsprong van de app toestaan (CORS). Zet geen inloggegevens in de URL. Werk de portemonnee-instellingen bij en controleer de actieve PoW-provider na een werkaanvraag. De RPC-server van de portemonnee blijft gelijk. Kies eventueel ‘Extern - Geselecteerde server’ als de RPC-node PoW ondersteunt. Versies met uitsluitend externe PoW weigeren localhost en letterlijke loopbackadressen voor PoW; een aparte netwerkserver wordt ondersteund. Controleer de geschiedenis voor je een onderbroken verzending herhaalt.",
+      "create": "Kies in ‘Portemonnee configureren’ voor ‘Nieuwe portemonnee’. Stel een sterk wachtwoord in, download het versleutelde .nault-bestand en bevestig de back-up. Nault toont geen seed of herstelzin. Bewaar bestand en wachtwoord apart.",
+      "security": "Nieuwe softwarewallets en back-ups gebruiken AES-256-GCM en Argon2id v1.3. Ontgrendel oudere PBKDF2-wallets met het wachtwoord om te migreren; registreer de toegangssleutel opnieuw als daarom wordt gevraagd. Op mobiele apparaten kan dit langer duren. Het wachtwoord blijft nodig om te herstellen. Een ingestelde wallet vereist authenticatie bij het opstarten. U kunt een geregistreerde compatibele toegangssleutel gebruiken; op compatibele Macs beschermt Secure Enclave de privésleutel voor het ontsleutelen van de softwarewallet.",
+      "ledger-setup": "Ontgrendel de bestaande softwarewallet vóór ‘Portemonnee configureren’ > ‘Gebruik Ledger’. Bevestig vervanging pas na een back-up. Nano S Plus gebruikt USB; Nano X USB of Bluetooth op ondersteunde platforms. Voer de PIN alleen op de Ledger in en controleer transacties op het scherm."
     }
   },
   "diagnostic-report": {
@@ -69,6 +82,7 @@
     "unlock-destination": "Ontgrendel de huidige wallet voordat je deze vervangt.",
     "export-failed": "Kan de beveiligde QR-code niet maken. Exporteer een bestand.",
     "import-failed": "QR-import mislukt. Controleer wachtwoord en gegevens; de bestaande wallet is niet vervangen.",
+    "file-import-failed": "Bestandsimport mislukt. Controleer wachtwoord en gegevens; de bestaande wallet is niet vervangen.",
     "ledger-replace": "Importeren van een softwarewallet vervangt de huidige Ledger-configuratie. Je kunt Ledger later opnieuw verbinden."
   },
   "device-unlock": {
@@ -114,7 +128,6 @@
     "copy-senders-address": "Kopieer het adres van de afzender",
     "copy-transaction-id": "Transactie-ID kopiëren",
     "donate-to-representative": "Doneer aan vertegenwoordiger",
-    "enable-remote-signing": "Ondertekening op afstand",
     "external-address": "Extern adres",
     "loading-incoming-transactions": "Binnenkomende transacties laden...",
     "loading-transactions": "Transacties laden...",
@@ -125,7 +138,8 @@
     "this-change-has-not-yet-been-confirmed-by-the-network": "Deze wijziging is nog niet bevestigd door het netwerk",
     "this-transaction-has-not-yet-been-confirmed-by-the-network": "Deze transactie is nog niet bevestigd door het netwerk",
     "transactions": "Transacties",
-    "view-transaction-details": "Transactiedetails bekijken"
+    "view-transaction-details": "Transactiedetails bekijken",
+    "enable-remote-signing": "Ondertekening op afstand"
   },
   "accounts": {
     "account-address-confirmed-on-ledger": "Accountadres bevestigd op Ledger",
@@ -585,14 +599,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "Een veilige open source portemonnee voor nano",
     "advanced-security-features": {
-      "1": "Ondersteuning voor Ledger Nano S / Nano X hardwareportefeuilles",
-      "2": "Optioneel ontgrendelen van de softwarewallet met de authenticatie van uw apparaat (Touch ID, vingerafdruk, gezichtsherkenning of pincode, indien ondersteund).",
-      "3": "Het wachtwoord wordt versleuteld (AES-256-GCM) opgeslagen in een lokale kluis, nooit als platte tekst.",
+      "1": "Ondersteuning voor Ledger Nano S, Nano S Plus en Nano X hardwarewallets.",
+      "2": "Optionele passkey voor lokale ontgrendeling (Touch ID, vingerafdruk, gezichtsherkenning of pincode, indien ondersteund). Deze vervangt geen back-up.",
+      "3": "Nieuwe softwarewallets en back-ups gebruiken AES-256-GCM en Argon2id. Bestaande PBKDF2-wallets worden gemigreerd na succesvolle ontgrendeling met het wachtwoord.",
       "4": "Verplichte authenticatie bij het openen van een geconfigureerde wallet, met of zonder Ledger.",
       "secure-enclave": "macOS (compatibele Macs): De Secure Enclave beschermt de privésleutel die nodig is voor ontsleuteling.",
       "webauthn-prf": "Webapp (PWA): WebAuthn PRF leidt de ontsleutelingssleutel af na veilige gebruikersauthenticatie, indien ondersteund door het apparaat.",
-      "nault-includes": "Nault bevat verschillende opties voor verbeterde beveiliging:",
-      "title": "Geavanceerde beveiligingsfuncties"
+      "nault-includes": "Nault by Twister bevat verschillende opties voor verbeterde beveiliging:",
+      "title": "Geavanceerde beveiligingsfuncties",
+      "secret-recovery": "Aanmaken zonder de seed of herstelzin te tonen; gemaskeerde invoer van geheimen bij externe migratie.",
+      "encrypted-recovery": "Een versleuteld herstelbestand (.nault) is vereist bij aanmaken of externe migratie. Versleutelde QR-overdracht wordt ook ondersteund."
     },
     "any-device-anywhere": {
       "1": "Nault is een webapplicatie die op de meeste desktop- en handheld-apparaten kan worden gebruikt.",
@@ -882,7 +898,7 @@
     "private-note": "Een privésleutel geeft toegang tot precies één account.",
     "private-multi": "Om in plaats daarvan een herstelzaad voor meerdere accounts te importeren,",
     "click-here": "klik hier",
-    "file-description": "Als je de portemonnee met een wachtwoord hebt geëxporteerd, gebruik dan een van de twee knoppen hieronder om deze te importeren.",
+    "file-description": "Selecteer een back-upbestand of scan een versleutelde QR-code. Ondersteunde versleutelingsformaten, inclusief compatibele oudere back-ups, worden automatisch herkend.",
     "seed-description": "Voer hieronder uw geheime herstelzaadje in.",
     "mnemonic-description": "Voer hieronder uw geheime herstelzin in.",
     "mnemonic-ledger": "Als het afkomstig is van een Ledger of een andere portemonnee met meerdere valuta, selecteer dan",
@@ -1057,7 +1073,7 @@
     "password-confirm-invalid": "Wachtwoordbevestiging komt niet overeen. Probeer het opnieuw.",
     "password-minimum": "Wachtwoord moet minimaal 12 tekens bevatten. Gebruik een lange, unieke wachtwoordzin.",
     "wallet-encryption-failed": "Kan deze portemonnee niet versleutelen en veilig opslaan. De eerder opgeslagen back-up is niet vervangen.",
-    "wallet-created": "Portemonnee succesvol aangemaakt! Bewaar uw herstelzaad of -zin veilig.",
+    "wallet-created": "Wallet aangemaakt. Bewaar de versleutelde back-up en het wachtwoord veilig.",
     "import-file-invalid": "Kan de importgegevens niet lezen. Zorg ervoor dat u het juiste bestand hebt geselecteerd.",
     "import-data-bad": "Ongeldige portemonnee-importgegevens.",
     "import-data-missing": "Geen importgegevens gevonden. Controleer uw link en probeer het opnieuw.",
@@ -1160,5 +1176,9 @@
     "update-signing-active": "Voltooi de Ledger-bevestiging voordat u de update toepast.",
     "update-activation-failed": "De update kon niet worden geactiveerd. Start Nault opnieuw om het opnieuw te proberen.",
     "server-unavailable": "De geselecteerde server heeft niet gereageerd. Probeer een ander Nano-knooppunt."
+  },
+  "data-sources": {
+    "market-data": "Koers verstrekt door CoinGecko",
+    "representative-monitor": "Monitoring van vertegenwoordigers: Nanonode.de"
   }
 }

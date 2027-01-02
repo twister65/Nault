@@ -128,12 +128,17 @@
     </div>
     <div class="uk-modal-body">
       <input #passwordInput autofocus type="password" [(ngModel)]="unlockPassword" (keyup.enter)="unlockWallet()"
-        [class]="{ 'uk-input': true, 'password-input': true, 'uk-form-danger': !mayAttemptUnlock }"
-        [placeholder]="(mayAttemptUnlock ? 'ui-ledger.enter-wallet-password' : 'ui-notifications.password-invalid') | transloco" autocomplete="current-password"
+        [class]="{ 'uk-input': true, 'password-input': true, 'uk-form-danger': !mayAttemptUnlock && !passwordUnlockBusy }"
+        [placeholder]="((mayAttemptUnlock || passwordUnlockBusy) ? 'ui-ledger.enter-wallet-password' : 'ui-notifications.password-invalid') | transloco" autocomplete="current-password"
         [disabled]="deviceUnlockBusy || !mayAttemptUnlock"
         >
       @if (walletService.isLegacySoftwareWallet()) {
         <app-legacy-password [form]="migration"></app-legacy-password>
+      }
+      @if (passwordUnlockBusy || deviceUnlockBusy) {
+        <p class="uk-text-meta uk-margin-small-top wallet-crypto-progress" role="status" aria-live="polite">
+          <span uk-spinner="ratio: 0.6;" aria-hidden="true"></span> {{ 'wallet-security.crypto-in-progress' | transloco }}
+        </p>
       }
     </div>
     @if (!walletService.isLegacySoftwareWallet() && deviceUnlockSupported && deviceUnlock.has('wallet') && walletService.getDeviceUnlockBinding()) {

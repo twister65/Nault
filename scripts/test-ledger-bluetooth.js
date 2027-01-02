@@ -1101,8 +1101,11 @@ async function main() {
     assert.match(template,
       /@if \(selectedImportOption === 'ledger' && ledger\.status !== ledgerStatus\.NOT_CONNECTED\) \{\s*<button[^>]*\(click\)="refreshLedgerStatus\(\)"/);
     assert.match(template, /switch-ledger-guide/);
-    assert.match(template, /\[disabled\]="ledgerSetupInProgress \|\| !ledgerService\.supportsBluetooth"/);
-    assert.match(template, /\[disabled\]="ledgerSetupInProgress \|\| !ledgerService\.supportsUSB"/);
+    // A configured but locked software wallet must not be replaced through either transport.
+    assert.match(template, /\[disabled\]="ledgerReplacementLocked \|\| ledgerSetupInProgress \|\| !ledgerService\.supportsBluetooth"/);
+    assert.match(template, /\[disabled\]="ledgerReplacementLocked \|\| ledgerSetupInProgress \|\| !ledgerService\.supportsUSB"/);
+    assert.match(template, /<button[^>]*\[disabled\]="ledgerReplacementLocked \|\| ledgerSetupInProgress"[^>]*\(click\)="refreshLedgerStatus\(\)"/);
+    assert.match(template, /@if \(ledgerReplacementLocked\) \{[\s\S]*?'wallet-qr\.unlock-destination'/);
   });
 
   await check('ChromeOS PWA sidebar offers both reconnect transports without overwriting wallet', async () => {

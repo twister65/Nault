@@ -64,7 +64,7 @@ describe('WalletWidgetComponent', () => {
             expect(component.modal.show).toHaveBeenCalledTimes(1);
             expect(prompt).toHaveBeenCalledExactlyOnceWith('wallet', 'test-binding');
             await vi.waitFor(() => expect(component.modal.hide).toHaveBeenCalledTimes(1));
-            expect(unlock).toHaveBeenCalledWith('test-password', undefined, expect.any(Function));
+            expect(unlock).toHaveBeenCalledWith('test-password', undefined, expect.any(Function), true);
         });
 
         it('keeps the password dialog open after cancellation and permits password fallback', async () => {
