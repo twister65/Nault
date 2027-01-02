@@ -590,14 +590,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "En sikker open source-pung til nano",
     "advanced-security-features": {
-      "1": "Understøttelse af Ledger Nano S / Nano X hardware tegnebøger",
-      "2": "Valgfri oplåsning af software-tegnebogen med din enheds godkendelse (Touch ID, fingeraftryk, ansigtsgenkendelse eller PIN-kode, hvor det understøttes).",
-      "3": "Adgangskode gemmes krypteret (AES-256-GCM) i en lokal boks, aldrig i klartekst.",
+      "1": "Understøttelse af hardware-wallets Ledger Nano S, Nano S Plus og Nano X.",
+      "2": "Valgfri adgangsnøgle til lokal oplåsning (Touch ID, fingeraftryk, ansigtsgenkendelse eller PIN-kode, hvor det understøttes). Den erstatter ikke en sikkerhedskopi.",
+      "3": "Nye software-wallets og sikkerhedskopier bruger AES-256-GCM og Argon2id. Eksisterende PBKDF2-wallets migreres efter vellykket oplåsning med adgangskoden.",
       "4": "Obligatorisk godkendelse ved åbning af en konfigureret tegnebog, med eller uden Ledger.",
       "secure-enclave": "macOS (kompatible Mac-computere): Secure Enclave beskytter den private nøgle, der kræves til dekryptering.",
       "webauthn-prf": "Webapp (PWA): WebAuthn PRF afleder dekrypteringsnøglen efter sikker brugergodkendelse, hvis enheden understøtter det.",
-      "nault-includes": "Nault indeholder flere muligheder for forbedret sikkerhed:",
-      "title": "Avancerede sikkerhedsfunktioner"
+      "nault-includes": "Nault by Twister indeholder flere muligheder for forbedret sikkerhed:",
+      "title": "Avancerede sikkerhedsfunktioner",
+      "secret-recovery": "Oprettelse uden visning af seed eller gendannelsesfrase; maskeret indtastning af hemmeligheder ved ekstern migrering.",
+      "encrypted-recovery": "En krypteret gendannelsesfil (.nault) kræves ved oprettelse eller ekstern migrering. Krypteret QR-overførsel understøttes også."
     },
     "any-device-anywhere": {
       "1": "Nault er en webapplikation, der kan bruges på de fleste stationære og håndholdte enheder.",

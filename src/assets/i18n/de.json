@@ -668,14 +668,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "Ein sicheres Open-Source-Wallet für Nano",
     "advanced-security-features": {
-      "1": "Unterstützung für die Hardware-Wallets Ledger Nano S / Nano X",
-      "2": "Optionales Entsperren der Software-Wallet über die Authentifizierung Ihres Geräts (Touch ID, Fingerabdruck, Gesichtserkennung oder PIN, sofern unterstützt).",
-      "3": "Das Passwort wird verschlüsselt (AES-256-GCM) in einem lokalen Tresor gespeichert, niemals im Klartext.",
+      "1": "Unterstützung für die Hardware-Wallets Ledger Nano S, Nano S Plus und Nano X.",
+      "2": "Optionaler Passkey zum lokalen Entsperren (Touch ID, Fingerabdruck, Gesichtserkennung oder PIN, sofern unterstützt). Er ersetzt keine Sicherung.",
+      "3": "Neue Software-Wallets und Sicherungen verwenden AES-256-GCM und Argon2id. Bestehende PBKDF2-Wallets werden nach erfolgreichem Entsperren mit dem Passwort migriert.",
       "4": "Verpflichtende Authentifizierung beim Öffnen einer eingerichteten Wallet, mit oder ohne Ledger.",
       "secure-enclave": "macOS (kompatible Macs): Die Secure Enclave schützt den für die Entschlüsselung erforderlichen privaten Schlüssel.",
       "webauthn-prf": "Web-App (PWA): WebAuthn PRF leitet den Entschlüsselungsschlüssel nach sicherer Benutzerauthentifizierung ab, sofern das Gerät dies unterstützt.",
-      "nault-includes": "Nault bietet mehrere Möglichkeiten für zusätzliche Sicherheit:",
-      "title": "Erweiterte Sicherheitsfunktionen"
+      "nault-includes": "Nault by Twister bietet mehrere Möglichkeiten für zusätzliche Sicherheit:",
+      "title": "Erweiterte Sicherheitsfunktionen",
+      "secret-recovery": "Erstellung ohne Anzeige des Seeds oder der Wiederherstellungsphrase; maskierte Eingabe von Geheimnissen bei externer Migration.",
+      "encrypted-recovery": "Bei Erstellung oder externer Migration ist eine verschlüsselte Wiederherstellungsdatei (.nault) erforderlich. Verschlüsselte QR-Übertragung wird ebenfalls unterstützt."
     },
     "any-device-anywhere": {
       "1": "Nault ist eine Webanwendung, die auf den meisten Desktop- und Mobilgeräten genutzt werden kann.",

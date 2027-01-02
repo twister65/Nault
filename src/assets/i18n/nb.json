@@ -590,14 +590,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "En sikker lommebok med åpen kildekode for nano",
     "advanced-security-features": {
-      "1": "Støtte for Ledger Nano S / Nano X maskinvare lommebøker",
-      "2": "Valgfri opplåsing av programvarelommeboken med enhetens autentisering (Touch ID, fingeravtrykk, ansiktsgjenkjenning eller PIN-kode, der dette støttes).",
-      "3": "Passordet lagres kryptert (AES-256-GCM) i et lokalt hvelv, aldri som klartekst.",
+      "1": "Støtte for maskinvarelommebøkene Ledger Nano S, Nano S Plus og Nano X.",
+      "2": "Valgfri passnøkkel for lokal opplåsing (Touch ID, fingeravtrykk, ansiktsgjenkjenning eller PIN-kode, der dette støttes). Den erstatter ikke en sikkerhetskopi.",
+      "3": "Nye programvarelommebøker og sikkerhetskopier bruker AES-256-GCM og Argon2id. Eksisterende PBKDF2-lommebøker migreres etter vellykket opplåsing med passord.",
       "4": "Obligatorisk autentisering ved åpning av en konfigurert lommebok, med eller uten Ledger.",
       "secure-enclave": "macOS (kompatible Mac-er): Secure Enclave beskytter den private nøkkelen som trengs for dekryptering.",
       "webauthn-prf": "Nettapp (PWA): WebAuthn PRF utleder dekrypteringsnøkkelen etter sikker brukerautentisering, hvis enheten støtter det.",
-      "nault-includes": "Nault inkluderer flere alternativer for forbedret sikkerhet:",
-      "title": "Avanserte sikkerhetsfunksjoner"
+      "nault-includes": "Nault by Twister inkluderer flere alternativer for forbedret sikkerhet:",
+      "title": "Avanserte sikkerhetsfunksjoner",
+      "secret-recovery": "Opprettelse uten å vise seed eller gjenopprettingsfrase; maskert inntasting av hemmeligheter ved ekstern migrering.",
+      "encrypted-recovery": "En kryptert gjenopprettingsfil (.nault) kreves ved opprettelse eller ekstern migrering. Kryptert QR-overføring støttes også."
     },
     "any-device-anywhere": {
       "1": "Nault er en nettapplikasjon som kan brukes på de fleste stasjonære og håndholdte enheter.",

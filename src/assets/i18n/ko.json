@@ -590,14 +590,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "nano를 위한 안전한 오픈소스 지갑",
     "advanced-security-features": {
-      "1": "Ledger Nano S / Nano X 하드웨어 지갑 지원",
-      "2": "기기 인증(Touch ID, 지문, 얼굴 인식 또는 PIN, 지원되는 경우)을 통한 선택적 소프트웨어 지갑 잠금 해제.",
-      "3": "비밀번호는 로컬 보안 저장소에 암호화(AES-256-GCM)된 형태로 저장되며 평문으로 저장되지 않습니다.",
+      "1": "Ledger Nano S, Nano S Plus 및 Nano X 하드웨어 지갑 지원.",
+      "2": "로컬 잠금 해제를 위한 선택적 패스키(Touch ID, 지문, 얼굴 인식 또는 PIN, 지원되는 경우). 백업을 대체하지 않습니다.",
+      "3": "새 소프트웨어 지갑과 백업은 AES-256-GCM 및 Argon2id를 사용합니다. 기존 PBKDF2 지갑은 비밀번호로 잠금 해제에 성공한 후 마이그레이션됩니다.",
       "4": "Ledger 사용 여부와 관계없이 설정된 지갑을 열 때 인증이 필수입니다.",
       "secure-enclave": "macOS(호환되는 Mac): Secure Enclave가 복호화에 필요한 개인 키를 보호합니다.",
       "webauthn-prf": "웹 앱(PWA): 기기가 지원하는 경우 안전한 사용자 인증 후 WebAuthn PRF로 복호화 키를 파생합니다.",
-      "nault-includes": "Nault에는 보안 강화를 위한 여러 옵션이 포함되어 있습니다.",
-      "title": "고급 보안 기능"
+      "nault-includes": "Nault by Twister에는 보안 강화를 위한 여러 옵션이 포함되어 있습니다.",
+      "title": "고급 보안 기능",
+      "secret-recovery": "시드나 복구 문구를 표시하지 않고 생성하며, 외부 지갑에서 마이그레이션할 때 비밀 정보 입력은 마스킹됩니다.",
+      "encrypted-recovery": "생성 또는 외부 마이그레이션 시 암호화된 복구 파일(.nault)이 필요합니다. 암호화된 QR 코드 전송도 지원합니다."
     },
     "any-device-anywhere": {
       "1": "Nault는 대부분의 데스크톱 및 휴대용 장치에서 사용할 수 있는 웹 애플리케이션입니다.",

@@ -590,14 +590,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "Een veilige open source portemonnee voor nano",
     "advanced-security-features": {
-      "1": "Ondersteuning voor Ledger Nano S / Nano X hardwareportefeuilles",
-      "2": "Optioneel ontgrendelen van de softwarewallet met de authenticatie van uw apparaat (Touch ID, vingerafdruk, gezichtsherkenning of pincode, indien ondersteund).",
-      "3": "Het wachtwoord wordt versleuteld (AES-256-GCM) opgeslagen in een lokale kluis, nooit als platte tekst.",
+      "1": "Ondersteuning voor Ledger Nano S, Nano S Plus en Nano X hardwarewallets.",
+      "2": "Optionele passkey voor lokale ontgrendeling (Touch ID, vingerafdruk, gezichtsherkenning of pincode, indien ondersteund). Deze vervangt geen back-up.",
+      "3": "Nieuwe softwarewallets en back-ups gebruiken AES-256-GCM en Argon2id. Bestaande PBKDF2-wallets worden gemigreerd na succesvolle ontgrendeling met het wachtwoord.",
       "4": "Verplichte authenticatie bij het openen van een geconfigureerde wallet, met of zonder Ledger.",
       "secure-enclave": "macOS (compatibele Macs): De Secure Enclave beschermt de privésleutel die nodig is voor ontsleuteling.",
       "webauthn-prf": "Webapp (PWA): WebAuthn PRF leidt de ontsleutelingssleutel af na veilige gebruikersauthenticatie, indien ondersteund door het apparaat.",
-      "nault-includes": "Nault bevat verschillende opties voor verbeterde beveiliging:",
-      "title": "Geavanceerde beveiligingsfuncties"
+      "nault-includes": "Nault by Twister bevat verschillende opties voor verbeterde beveiliging:",
+      "title": "Geavanceerde beveiligingsfuncties",
+      "secret-recovery": "Aanmaken zonder de seed of herstelzin te tonen; gemaskeerde invoer van geheimen bij externe migratie.",
+      "encrypted-recovery": "Een versleuteld herstelbestand (.nault) is vereist bij aanmaken of externe migratie. Versleutelde QR-overdracht wordt ook ondersteund."
     },
     "any-device-anywhere": {
       "1": "Nault is een webapplicatie die op de meeste desktop- en handheld-apparaten kan worden gebruikt.",

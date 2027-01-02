@@ -590,14 +590,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "Uma carteira segura de código aberto para nano",
     "advanced-security-features": {
-      "1": "Suporte para carteiras de hardware Ledger Nano S / Nano X",
-      "2": "Desbloqueio opcional da carteira de software por meio da autenticação do dispositivo (Touch ID, impressão digital, reconhecimento facial ou PIN, quando compatível).",
-      "3": "A senha é armazenada de forma criptografada (AES-256-GCM) em um cofre local, nunca em texto simples.",
+      "1": "Suporte para carteiras de hardware Ledger Nano S, Nano S Plus e Nano X.",
+      "2": "Chave de acesso opcional para desbloqueio local (Touch ID, impressão digital, reconhecimento facial ou PIN, quando compatível). Não substitui um backup.",
+      "3": "Novas carteiras de software e backups usam AES-256-GCM e Argon2id. Carteiras PBKDF2 existentes são migradas após desbloqueio bem-sucedido com a senha.",
       "4": "Autenticação obrigatória ao abrir uma carteira configurada, com ou sem Ledger.",
       "secure-enclave": "macOS (Macs compatíveis): O Secure Enclave protege a chave privada necessária para a descriptografia.",
       "webauthn-prf": "Aplicativo Web (PWA): WebAuthn PRF deriva a chave de descriptografia após a autenticação segura do usuário, quando compatível com o dispositivo.",
-      "nault-includes": "Nault inclui diversas opções para maior segurança:",
-      "title": "Recursos avançados de segurança"
+      "nault-includes": "Nault by Twister inclui diversas opções para maior segurança:",
+      "title": "Recursos avançados de segurança",
+      "secret-recovery": "Criação sem exibir a seed ou frase de recuperação; entrada mascarada de segredos na migração externa.",
+      "encrypted-recovery": "Um arquivo de recuperação criptografado (.nault) é obrigatório na criação ou migração externa. A transferência por QR code criptografado também é compatível."
     },
     "any-device-anywhere": {
       "1": "Nault é um aplicativo da web que pode ser usado na maioria dos dispositivos desktop e portáteis.",

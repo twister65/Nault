@@ -536,14 +536,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "A secure open source wallet for nano",
     "advanced-security-features": {
-      "1": "Support for Ledger Nano S / Nano X hardware wallets",
-      "2": "Software wallet unlock with a passkey (Touch ID, fingerprint, facial recognition or PIN, where supported).",
-      "3": "The password is stored in a local vault in encrypted form (AES-256-GCM), never in plaintext.",
+      "1": "Support for Ledger Nano S, Nano S Plus and Nano X hardware wallets.",
+      "2": "Optional passkey for local unlock (Touch ID, fingerprint, facial recognition or PIN, where supported). It does not replace a backup.",
+      "3": "New software wallets and backups use AES-256-GCM and Argon2id. Existing PBKDF2 wallets migrate after a successful password unlock.",
       "4": "Mandatory authentication when opening a configured wallet, with or without Ledger.",
       "secure-enclave": "macOS (compatible Macs): The Secure Enclave protects the private key needed for decryption.",
       "webauthn-prf": "Web app (PWA): WebAuthn PRF derives the decryption key after secure user authentication, where supported by the device.",
-      "nault-includes": "Nault includes several options for enhanced security:",
-      "title": "Advanced Security Features"
+      "nault-includes": "Nault by Twister includes several options for enhanced security:",
+      "title": "Advanced Security Features",
+      "secret-recovery": "Creation without displaying the seed or recovery phrase; masked secret input for external migration.",
+      "encrypted-recovery": "An encrypted recovery file (.nault) is required for creation or external migration. Encrypted QR transfer is also supported."
     },
     "any-device-anywhere": {
       "1": "Nault is a web application that can be used on most desktop and handheld devices.",

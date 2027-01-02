@@ -536,14 +536,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "Un portefeuille open source sécurisé pour Nano",
     "advanced-security-features": {
-      "1": "Prise en charge des portefeuilles matériels Ledger Nano S / Nano X",
-      "2": "Déverrouillage du portefeuille logiciel par clé d'accès (Touch ID, empreinte digitale, reconnaissance faciale ou code PIN, selon la compatibilité).",
-      "3": "Le mot de passe est conservé dans un coffre-fort local sous forme chiffrée (AES-256-GCM), jamais en clair.",
+      "1": "Prise en charge des portefeuilles matériels Ledger Nano S, Nano S Plus et Nano X.",
+      "2": "Clé d’accès facultative pour le déverrouillage local (Touch ID, empreinte digitale, reconnaissance faciale ou code PIN, selon la compatibilité). Elle ne remplace pas la sauvegarde.",
+      "3": "Chiffrement des nouveaux portefeuilles logiciels et sauvegardes avec AES-256-GCM et Argon2id. Les anciens portefeuilles PBKDF2 sont migrés après un déverrouillage réussi par mot de passe.",
       "4": "Authentification obligatoire à l’ouverture d’un portefeuille configuré, avec ou sans Ledger.",
       "secure-enclave": "macOS (Mac compatibles) : Le Secure Enclave protège la clé privée nécessaire au déchiffrement.",
       "webauthn-prf": "Application Web (PWA) : WebAuthn PRF permet de dériver la clé de déchiffrement après authentification sécurisée de l’utilisateur, selon la compatibilité de l’appareil.",
-      "nault-includes": "Nault propose plusieurs fonctions de sécurité renforcée :",
-      "title": "Fonctions de sécurité avancées"
+      "nault-includes": "Nault by Twister propose plusieurs fonctions de sécurité renforcée :",
+      "title": "Fonctions de sécurité avancées",
+      "secret-recovery": "Création sans affichage de la seed ni de la phrase de récupération ; saisie masquée des secrets lors d’une migration externe.",
+      "encrypted-recovery": "Fichier de récupération chiffré (.nault) obligatoire à la création ou lors d’une migration externe. Transfert par QR code chiffré également pris en charge."
     },
     "any-device-anywhere": {
       "1": "Nault est une application Web compatible avec la plupart des ordinateurs et appareils mobiles.",

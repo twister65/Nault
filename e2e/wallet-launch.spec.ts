@@ -7,6 +7,18 @@ test('Nault by Twister boots into its actual wallet shell, not its loading place
   await expect(page).toHaveTitle('Nault by Twister');
 });
 
+test('Home security features describe encrypted recovery and optional local unlock', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('.welcome-features-container .feature').filter({ hasText: 'Argon2id' });
+  await expect(card).toBeVisible();
+  await expect(card.locator('li')).toHaveCount(8);
+  await expect(card).toContainText('AES-256-GCM');
+  await expect(card).toContainText('PBKDF2');
+  await expect(card).toContainText('.nault');
+  await expect(card).toContainText('Secure Enclave');
+  await expect(card).toContainText('WebAuthn PRF');
+});
+
 test('New software wallet requires a downloaded encrypted backup without showing recovery words', async ({ page }) => {
   // Playwright creates a fresh browser context: no saved wallet or secret is reused.
   await page.goto('/configure-wallet');

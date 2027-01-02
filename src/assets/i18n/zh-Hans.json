@@ -590,14 +590,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "一个安全的nano开源钱包",
     "advanced-security-features": {
-      "1": "支持 Ledger Nano S / Nano X 硬件钱包",
-      "2": "可选的软件钱包设备认证解锁（在支持的设备上使用 Touch ID、指纹、面部识别或 PIN 码）。",
-      "3": "密码以加密形式（AES-256-GCM）保存在本地安全保险库中，绝不会以明文存储。",
+      "1": "支持 Ledger Nano S、Nano S Plus 和 Nano X 硬件钱包。",
+      "2": "可选的本地解锁通行密钥（支持时使用 Touch ID、指纹、面部识别或 PIN 码）。它不能替代备份。",
+      "3": "新建的软件钱包和备份使用 AES-256-GCM 和 Argon2id。现有 PBKDF2 钱包在使用密码成功解锁后迁移。",
       "4": "无论是否使用 Ledger，打开已配置的钱包时均须进行身份验证。",
       "secure-enclave": "macOS（兼容的 Mac）：Secure Enclave 保护解密所需的私钥。",
       "webauthn-prf": "Web 应用（PWA）：在设备支持的情况下，WebAuthn PRF 在安全的用户身份验证后派生解密密钥。",
-      "nault-includes": "Nault 包括多个增强安全性的选项：",
-      "title": "高级安全功能"
+      "nault-includes": "Nault by Twister 包括多个增强安全性的选项：",
+      "title": "高级安全功能",
+      "secret-recovery": "创建钱包时不显示种子或恢复短语；从外部钱包迁移时以掩码形式输入秘密信息。",
+      "encrypted-recovery": "创建或外部迁移时必须保存加密恢复文件（.nault），也支持加密二维码传输。"
     },
     "any-device-anywhere": {
       "1": "Nault 是一款可在大多数桌面和手持设备上使用的 Web 应用程序。",

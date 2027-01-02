@@ -590,14 +590,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "Suojattu avoimen lähdekoodin lompakko nanolle",
     "advanced-security-features": {
-      "1": "Tuki Ledger Nano S / Nano X laitteistolompakeille",
-      "2": "Ohjelmistolompakon valinnainen lukituksen avaus laitteen tunnistautumisella (Touch ID, sormenjälki, kasvojentunnistus tai PIN-koodi, jos tuettu).",
-      "3": "Salasana tallennetaan paikalliseen holviin salattuna (AES-256-GCM), ei koskaan selväkielisenä.",
+      "1": "Tuki Ledger Nano S-, Nano S Plus- ja Nano X -laitteistolompakoille.",
+      "2": "Valinnainen pääsyavain paikalliseen lukituksen avaukseen (Touch ID, sormenjälki, kasvojentunnistus tai PIN-koodi, jos tuettu). Se ei korvaa varmuuskopiota.",
+      "3": "Uudet ohjelmistolompakot ja varmuuskopiot käyttävät AES-256-GCM:ää ja Argon2id:tä. Aiemmat PBKDF2-lompakot siirretään uuteen muotoon onnistuneen salasanalla avauksen jälkeen.",
       "4": "Pakollinen tunnistautuminen avattaessa määritetty lompakko, Ledgerin kanssa tai ilman.",
       "secure-enclave": "macOS (yhteensopivat Macit): Secure Enclave suojaa salauksen purkuun tarvittavaa yksityistä avainta.",
       "webauthn-prf": "Verkkosovellus (PWA): WebAuthn PRF johtaa salauksen purkuavaimen käyttäjän turvallisen tunnistautumisen jälkeen, jos laite tukee sitä.",
-      "nault-includes": "Nault sisältää useita vaihtoehtoja turvallisuuden parantamiseksi:",
-      "title": "Lisäsuojausominaisuudet"
+      "nault-includes": "Nault by Twister sisältää useita vaihtoehtoja turvallisuuden parantamiseksi:",
+      "title": "Lisäsuojausominaisuudet",
+      "secret-recovery": "Luonti näyttämättä siementä tai palautuslausetta; salaisuudet syötetään peitettyinä ulkoisen siirron yhteydessä.",
+      "encrypted-recovery": "Salattu palautustiedosto (.nault) vaaditaan luonnin tai ulkoisen siirron yhteydessä. Myös salattua QR-siirtoa tuetaan."
     },
     "any-device-anywhere": {
       "1": "Nault on verkkosovellus, jota voidaan käyttää useimmissa pöytäkoneissa ja kannettavissa laitteissa.",
