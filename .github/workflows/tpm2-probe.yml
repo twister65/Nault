@@ -1,0 +1,27 @@
+name: TPM 2.0 lab probe
+on:
+  pull_request:
+    paths:
+      - scripts/probe-tpm2.cjs
+      - scripts/test-tpm2-probe.test.cjs
+      - docs/security/tpm2-desktop-unlock.md
+      - .github/workflows/tpm2-probe.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-nault-toolchain
+        with:
+          cache: ''
+      - name: Run read-only capability probe tests
+        run: node --test scripts/test-tpm2-probe.test.cjs
+      - name: Inventory runner (not a hardware validation)
+        run: node scripts/probe-tpm2.cjs
