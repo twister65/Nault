@@ -177,6 +177,15 @@ test('all localized notices identify the fork and describe compatible Web Push b
   assert.match(notices.languages.find(x => x.lang === 'en').sections[0].body, /do not apply to the original project/);
 });
 
+test('public notices describe hosting without exposing the internal hostname and link to Bitrequest privacy information', () => {
+  assert.doesNotMatch(JSON.stringify(notices), /Debian-salon/i);
+  assert.match(notices.twister32.hosting, /personal server running Debian Linux/);
+  for (const locale of notices.languages) {
+    assert.ok(locale.sections[4].body.includes('Debian Linux'), locale.lang);
+    assert.ok(locale.sections[3].body.includes('https://www.bitrequest.io/privacy/'), locale.lang);
+  }
+});
+
 test('operator-approved legal bases are recorded', () => {
   assert.match(notices.twister32.legalBasis, /Operator-approved purpose-specific policy and balancing assessment/);
   for (const token of ['Article 6(1)(f)', 'Article 6(1)(a)', 'Article 6(1)(c)']) {
