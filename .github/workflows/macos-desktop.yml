@@ -1,0 +1,37 @@
+name: macos-desktop
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/macos-desktop.yml'
+      - 'scripts/macos/**'
+      - 'desktop-app/assets/icon.png'
+
+permissions:
+  contents: read
+
+jobs:
+  macos-desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Bundle Chromium, check Ledger web APIs and verify DMG
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          bash scripts/macos/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-desktop-${{ matrix.arch }}-test
+          if-no-files-found: error
+          path: artifacts/
