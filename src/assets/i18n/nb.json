@@ -21,7 +21,7 @@
       "restore": "Gjenopprett en sikkerhetskopi",
       "save": "Hvordan oppbevarer jeg filen?",
       "file": "Nault-fil",
-      "words": "Gjenopprettingsfrase eller seed",
+      "words": "Migrer en gjenopprettingsfrase eller seed",
       "qr": "QR-kode",
       "ledger-windows": "Ledger Nano X via Bluetooth® i Windows (Desktop)",
       "ledger-pairing": "Allerede paret, men tilkoblingen mislykkes",
@@ -31,17 +31,20 @@
       "pow-unavailable": "Proof of work (PoW) utilgjengelig",
       "pow-nano-to": "Bruk Nano.to som reserve",
       "pow-still-unavailable": "PoW er fortsatt utilgjengelig",
-      "pow-custom-server": "Konfigurer en tilpasset PoW-server"
+      "pow-custom-server": "Konfigurer en tilpasset PoW-server",
+      "create": "Opprett en lommebok",
+      "security": "Kryptering og lommebokmigrering",
+      "ledger-setup": "Konfigurer eller erstatt en Ledger"
     },
     "reply": {
       "start": "Hva vil du gjøre?",
       "transfer": "Hvis du fortsatt har tilgang, lag en sikkerhetskopi først. Bruk ellers en eksisterende kopi.",
-      "backup": "Lukk veiledningen. Bruk QR-koden for overføring eller filen for sikkerhetskopiering uten nett. Begge er kryptert med lommebokpassordet. Ikke del dem. Administrer lommebok → Eksporter lommebok → Eksporter som QR-kode / Eksporter som fil",
-      "restore": "Sjekk at du kan gjenopprette lommeboken før du erstatter den. Hva slags kopi har du?",
+      "backup": "Lås opp programvarelommeboken. Under «Administrer lommebok» > «Eksporter lommebok» velger du «Eksporter som fil» for en frakoblet sikkerhetskopi eller «Eksporter som QR-kode» hvis tilgjengelig for direkte overføring. Begge krypteres med lommebokpassordet. Ikke del dem.",
+      "restore": "Lås opp den eksisterende programvarelommeboken før erstatning, og kontroller at du har en brukbar kryptert sikkerhetskopi. Hvilken type sikkerhetskopi har du?",
       "save": "Oppbevar den krypterte filen frakoblet og passordet separat. Behold den gamle enheten til du har sjekket de gjenopprettede adressene.",
-      "file": "Lukk veiledningen. Importer filen under oppsett av lommeboken. Skriv passordet bare i Nault. Sjekk adressene.",
-      "words": "Lukk veiledningen. Velg riktig format under oppsett av lommeboken. Skriv hemmelige opplysninger bare i Nault uten innsyn. Sjekk adressene.",
-      "qr": "Lukk veiledningen. Importer en kryptert lommebok via QR-kode under oppsettet. Skann eksportkoden og skriv passordet bare i Nault.",
+      "file": "Velg «Importer fra fil» under «Konfigurer lommebok» > «Gjenopprett en lommebok». Velg .nault-filen eller en kompatibel eldre .json-kopi. Nault gjenkjenner det støttede krypteringsformatet automatisk. Skriv inn det opprinnelige passordet bare i Nault, og sjekk adressene.",
+      "words": "Velg seed- eller fraseformatet til din egen eksterne lommebok (f.eks. Natrium) under «Konfigurer lommebok» > «Gjenopprett en lommebok». Skriv inn hemmeligheten bare i Nault, ikke i assistenten. Angi passord, lagre den krypterte kopien og sjekk adressene.",
+      "qr": "Velg «Importer fra QR-kode» under «Konfigurer lommebok» > «Gjenopprett en lommebok» hvis tilgjengelig. Skann den krypterte QR-koden og skriv inn det opprinnelige passordet bare i Nault. Sjekk adressene; bruk filen hvis skanning ikke er mulig.",
       "ledger-windows": "Nault Desktop (Electron) — Denne veiledningen gjelder Ledger Nano X i Windows. Nano S Plus bruker USB, ikke Bluetooth. Hvilket problem har du?",
       "ledger-pairing": "Hvis Windows viser at Nano X er paret, men Nault ikke kan autentisere den, les først disse trinnene. Lukk Nault og andre Ledger-apper. Koble fra USB-kabelen, lås opp Nano X og aktiver Bluetooth. I Windows-innstillinger > Bluetooth og enheter fjerner du den gamle Nano X-paringen og parer på nytt fra startskjermen på Ledger. Bekreft bare hvis kodene på begge skjermene samsvarer. Åpne Nano-appen, start Nault på nytt og velg å koble til igjen via Bluetooth. Hvis en overføring ble avbrutt, sjekk historikken før du sender på nytt.",
       "ledger-busy": "Hvis en tilkobling allerede pågår, lukk Nault helt og lukk andre Ledger-apper. Slå av Bluetooth i Windows i omtrent 10 sekunder, slå av Nano X og slå deretter på Bluetooth og Ledger igjen. Lås opp Ledger, åpne Nano-appen, start Nault på nytt og prøv å koble til én gang. Hvis det mislykkes, følg paringstrinnene.",
@@ -50,7 +53,10 @@
       "pow-unavailable": "Kontroller Internett-forbindelsen. PoW trengs for å publisere en ny Nano-blokk. Med beste tilgjengelige alternativ prøver Nault først Nano.to hvis en aktiv API-nøkkel er låst opp, deretter den offentlige leverandøren Twister32. Versjoner med kun ekstern PoW har ingen lokal CPU/GPU-PoW som reserve. Du kan konfigurere Nano.to uten å endre lommebokens RPC-server. I PWA-en og kompatible skrivebordsapper kan lokal CPU eller GPU/WebGL velges eksplisitt; automatisk WebGL-reserve er deaktivert på registrerte mobilplattformer.",
       "pow-nano-to": "Lukk veiledningen. Åpne Appinnstillinger > lommebokinnstillinger > PoW-kilde og velg «Ekstern - Nano.to (API-nøkkel)». Nano.to er en uavhengig tjeneste. Bruk en API-nøkkel du allerede har fått utenfor Nault. Nault selger verken nøkler eller kreditter. Legg bare API-nøkkelen i Naults krypterte PoW-hvelv og lagre den, eller lås opp eksisterende hvelv og velg en aktiv nøkkel. Lagre lommebokinnstillingene. Del aldri nøkkelen eller bruk lommebokens seed eller passord som API-nøkkel.",
       "pow-still-unavailable": "Kontroller aktiv PoW-leverandør, tilkobling, Nano.to-nøkkelens gyldighet og tilgjengelig kreditt. Lås opp PoW-hvelvet etter omstart om nødvendig. Ikke gjett passordet: tre feil på rad sletter PoW-hvelvet og nøklene. Hvis alle eksterne leverandører feiler, velg lokal CPU/GPU-PoW hvis tilgjengelig; ellers vent på en leverandør. Sjekk historikken før du gjentar en avbrutt overføring. Ikke tilbakestill eller gjenopprett lommeboken ved en PoW-feil.",
-      "pow-custom-server": "Lukk veiledningen. Åpne Appinnstillinger > Lommebokinnstillinger > PoW-kilde og velg «Ekstern - tilpasset server». Skriv inn HTTPS-URL-en til et Nano-endepunkt med work_generate i Arbeidsserver (f.eks. https://pow.example.com/pow). I PWA-en må serveren tillate forespørsler fra appens opprinnelse (CORS). Ikke legg inn påloggingsopplysninger i URL-en. Oppdater lommebokinnstillingene og kontroller aktiv PoW-leverandør etter en arbeidsforespørsel. Lommebokens RPC-server endres ikke. Velg eventuelt «Ekstern - valgt server» hvis RPC-noden støtter PoW. Versjoner med kun ekstern PoW avviser localhost og bokstavelige loopback-adresser for PoW; en separat nettverksserver støttes. Sjekk historikken før du gjentar en avbrutt overføring."
+      "pow-custom-server": "Lukk veiledningen. Åpne Appinnstillinger > Lommebokinnstillinger > PoW-kilde og velg «Ekstern - tilpasset server». Skriv inn HTTPS-URL-en til et Nano-endepunkt med work_generate i Arbeidsserver (f.eks. https://pow.example.com/pow). I PWA-en må serveren tillate forespørsler fra appens opprinnelse (CORS). Ikke legg inn påloggingsopplysninger i URL-en. Oppdater lommebokinnstillingene og kontroller aktiv PoW-leverandør etter en arbeidsforespørsel. Lommebokens RPC-server endres ikke. Velg eventuelt «Ekstern - valgt server» hvis RPC-noden støtter PoW. Versjoner med kun ekstern PoW avviser localhost og bokstavelige loopback-adresser for PoW; en separat nettverksserver støttes. Sjekk historikken før du gjentar en avbrutt overføring.",
+      "create": "Velg «Ny lommebok» under «Konfigurer lommebok». Angi et sterkt passord, last ned den krypterte .nault-filen og bekreft sikkerhetskopien. Nault viser ikke seed eller gjenopprettingsfrase. Oppbevar fil og passord separat.",
+      "security": "Nye programvarelommebøker og sikkerhetskopier bruker AES-256-GCM og Argon2id v1.3. Lås opp eldre PBKDF2-lommebøker med passordet for å migrere; registrer tilgangsnøkkelen på nytt ved behov. Kryptering kan ta lengre tid på mobilen. Passordet trengs fortsatt ved gjenoppretting. En konfigurert lommebok krever autentisering ved oppstart. En registrert kompatibel tilgangsnøkkel kan brukes; på kompatible Mac-maskiner beskytter Secure Enclave den private nøkkelen for dekryptering av programvarelommeboken.",
+      "ledger-setup": "Lås opp eksisterende programvarelommebok før «Konfigurer lommebok» > «Bruk Ledger». Bekreft erstatning først etter sikkerhetskopiering. Nano S Plus bruker USB; Nano X USB eller Bluetooth på støttede plattformer. Skriv PIN bare på Ledger, og sjekk transaksjonene på skjermen."
     }
   },
   "diagnostic-report": {

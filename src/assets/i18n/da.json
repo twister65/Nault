@@ -21,7 +21,7 @@
       "restore": "Gendan en sikkerhedskopi",
       "save": "Hvordan gemmer jeg filen?",
       "file": "Nault-fil",
-      "words": "Gendannelsesfrase eller seed",
+      "words": "Migrer en gendannelsesfrase eller seed",
       "qr": "QR-kode",
       "ledger-windows": "Ledger Nano X via Bluetooth® i Windows (Desktop)",
       "ledger-pairing": "Allerede parret, men forbindelsen mislykkes",
@@ -31,17 +31,20 @@
       "pow-unavailable": "Proof of work (PoW) er ikke tilgængelig",
       "pow-nano-to": "Brug Nano.to som alternativ",
       "pow-still-unavailable": "PoW er stadig ikke tilgængelig",
-      "pow-custom-server": "Konfigurer en brugerdefineret PoW-server"
+      "pow-custom-server": "Konfigurer en brugerdefineret PoW-server",
+      "create": "Opret en tegnebog",
+      "security": "Kryptering og tegnebogsmigrering",
+      "ledger-setup": "Konfigurer eller udskift en Ledger"
     },
     "reply": {
       "start": "Hvad vil du gøre?",
       "transfer": "Har du stadig adgang, så lav en sikkerhedskopi først. Brug ellers en eksisterende kopi.",
-      "backup": "Luk guiden. Brug QR-koden til overførsel eller filen til en offline sikkerhedskopi. Begge er krypteret med tegnebogens adgangskode. Del dem ikke. Administrer tegnebog → Eksporter tegnebog → Eksportér som QR-kode / Eksporter som fil",
-      "restore": "Kontrollér, at du kan gendanne tegnebogen, før du erstatter den. Hvilken kopi har du?",
+      "backup": "Lås softwaretegnebogen op. Under »Administrer tegnebog« > »Eksporter tegnebog« vælger du »Eksporter som fil« til offline sikkerhedskopi eller »Eksportér som QR-kode«, hvis tilgængelig, til direkte overførsel. Begge krypteres med tegnebogens adgangskode. Del dem ikke.",
+      "restore": "Lås den eksisterende softwaretegnebog op før udskiftning, og sikr dig en brugbar krypteret sikkerhedskopi. Hvilken slags sikkerhedskopi har du?",
       "save": "Gem den krypterede fil offline og adgangskoden separat. Behold den gamle enhed, indtil du har kontrolleret de gendannede adresser.",
-      "file": "Luk guiden. Importér filen under opsætning af tegnebogen. Indtast kun adgangskoden i Nault. Kontrollér adresserne.",
-      "words": "Luk guiden. Vælg det rigtige format under opsætning af tegnebogen. Indtast kun hemmelige oplysninger i Nault uden tilskuere. Kontrollér adresserne.",
-      "qr": "Luk guiden. Importér en krypteret tegnebog via QR-kode under opsætningen. Scan eksportkoden, og indtast kun adgangskoden i Nault.",
+      "file": "Vælg »Importer fra fil« under »Konfigurer tegnebog« > »Gendan en tegnebog«. Vælg .nault-filen eller en kompatibel ældre .json-kopi. Nault genkender automatisk det understøttede krypteringsformat. Indtast den oprindelige adgangskode kun i Nault, og kontroller adresserne.",
+      "words": "Vælg seed- eller fraseformatet for din egen eksterne tegnebog (f.eks. Natrium) under »Konfigurer tegnebog« > »Gendan en tegnebog«. Indtast kun hemmeligheden i Nault, ikke i assistenten. Angiv en adgangskode, gem den krypterede kopi, og kontroller adresserne.",
+      "qr": "Vælg »Importér fra QR-kode« under »Konfigurer tegnebog« > »Gendan en tegnebog«, hvis tilgængelig. Scan den krypterede QR-kode, og indtast den oprindelige adgangskode kun i Nault. Kontroller adresserne; brug filen, hvis scanning ikke er mulig.",
       "ledger-windows": "Nault Desktop (Electron) — Denne guide gælder Ledger Nano X i Windows. Nano S Plus bruger USB, ikke Bluetooth. Hvilket problem har du?",
       "ledger-pairing": "Hvis Windows viser, at Nano X er parret, men Nault ikke kan godkende den, så læs først disse trin. Luk Nault og andre Ledger-apps. Frakobl USB-kablet, lås Nano X op og aktiver Bluetooth. Fjern den gamle Nano X-parring i Windows-indstillinger > Bluetooth og enheder, og par den igen fra Ledgerens startskærm. Bekræft kun, hvis koderne på begge skærme stemmer overens. Åbn Nano-appen, genstart Nault og vælg at oprette forbindelse igen via Bluetooth. Hvis en overførsel blev afbrudt, så kontrollér historikken, før du sender igen.",
       "ledger-busy": "Hvis en forbindelse allerede er i gang, så luk Nault helt og luk andre Ledger-apps. Slå Bluetooth fra i Windows i cirka 10 sekunder, sluk Nano X, og tænd derefter Bluetooth og Ledger igen. Lås Ledger op, åbn Nano-appen, genstart Nault og prøv at oprette forbindelse igen én gang. Hvis det mislykkes, følg parringstrinnene.",
@@ -50,7 +53,10 @@
       "pow-unavailable": "Kontrollér internetforbindelsen. PoW er nødvendig for at publicere en ny Nano-blok. Med den bedste valgmulighed prøver Nault først Nano.to, hvis en aktiv API-nøgle er låst op, derefter den offentlige udbyder Twister32. Versioner med udelukkende ekstern PoW har ingen lokal CPU/GPU-PoW som alternativ. Du kan konfigurere Nano.to uden at ændre tegnebogens RPC-server. I PWA’en og kompatible desktopapps kan lokal CPU eller GPU/WebGL vælges manuelt; automatisk WebGL-alternativ er deaktiveret på registrerede mobilplatforme.",
       "pow-nano-to": "Luk guiden. Åbn Appindstillinger > tegnebogsindstillinger > PoW-kilde og vælg «Ekstern - Nano.to (API-nøgle)». Nano.to er en uafhængig tjeneste. Brug en API-nøgle, som du allerede har fået uden for Nault. Nault sælger hverken nøgler eller kreditter. Indtast kun API-nøglen i Naults krypterede PoW-boks og gem den, eller lås den eksisterende boks op og vælg en aktiv nøgle. Gem tegnebogsindstillingerne. Del aldrig nøglen, og brug ikke tegnebogens seed eller adgangskode som API-nøgle.",
       "pow-still-unavailable": "Kontrollér den aktive PoW-udbyder, forbindelsen, Nano.to-nøglens gyldighed og tilgængelig kredit. Lås om nødvendigt PoW-boksen op efter genstart. Gæt ikke adgangskoden: tre forkerte forsøg i træk sletter PoW-boksen og dens nøgler. Hvis alle eksterne udbydere fejler, vælg lokal CPU/GPU-PoW hvis tilgængelig; ellers vent på en udbyder. Kontrollér historikken før et afbrudt beløb sendes igen. Nulstil eller gendan ikke tegnebogen på grund af en PoW-fejl.",
-      "pow-custom-server": "Luk guiden. Åbn Appindstillinger > Indstillinger for tegnebog > PoW-kilde og vælg «Ekstern - Brugerdefineret server». Indtast HTTPS-URL’en for et Nano-endepunkt med work_generate i Arbejdsserver (f.eks. https://pow.example.com/pow). I PWA’en skal serveren tillade forespørgsler fra appens oprindelse (CORS). Angiv ikke legitimationsoplysninger i URL’en. Opdater tegnebogsindstillingerne, og kontrollér den aktive PoW-udbyder efter en arbejdsforespørgsel. Tegnebogens RPC-server ændres ikke. Vælg evt. «Ekstern - Valgt server», hvis RPC-noden understøtter PoW. Versioner med udelukkende ekstern PoW afviser localhost og bogstavelige loopback-adresser til PoW; en separat netværksserver understøttes. Kontrollér historikken før en afbrudt overførsel gentages."
+      "pow-custom-server": "Luk guiden. Åbn Appindstillinger > Indstillinger for tegnebog > PoW-kilde og vælg «Ekstern - Brugerdefineret server». Indtast HTTPS-URL’en for et Nano-endepunkt med work_generate i Arbejdsserver (f.eks. https://pow.example.com/pow). I PWA’en skal serveren tillade forespørgsler fra appens oprindelse (CORS). Angiv ikke legitimationsoplysninger i URL’en. Opdater tegnebogsindstillingerne, og kontrollér den aktive PoW-udbyder efter en arbejdsforespørgsel. Tegnebogens RPC-server ændres ikke. Vælg evt. «Ekstern - Valgt server», hvis RPC-noden understøtter PoW. Versioner med udelukkende ekstern PoW afviser localhost og bogstavelige loopback-adresser til PoW; en separat netværksserver understøttes. Kontrollér historikken før en afbrudt overførsel gentages.",
+      "create": "Vælg »Ny tegnebog« under »Konfigurer tegnebog«. Angiv en stærk adgangskode, download den krypterede .nault-fil, og bekræft sikkerhedskopien. Nault viser ikke seed eller gendannelsesfrase. Opbevar fil og adgangskode separat.",
+      "security": "Nye softwaretegnebøger og sikkerhedskopier bruger AES-256-GCM og Argon2id v1.3. Lås ældre PBKDF2-tegnebøger op med adgangskoden for at migrere; registrer adgangsnøglen igen, hvis du bliver bedt om det. Kryptering kan tage længere tid på mobilen. Adgangskoden kræves stadig ved gendannelse. En konfigureret tegnebog kræver godkendelse ved opstart. En registreret kompatibel adgangsnøgle kan bruges; på kompatible Mac-computere beskytter Secure Enclave den private nøgle til dekryptering af softwaretegnebogen.",
+      "ledger-setup": "Lås den eksisterende softwaretegnebog op før »Konfigurer tegnebog« > »Brug Ledger«. Bekræft først udskiftning efter sikkerhedskopiering. Nano S Plus bruger USB; Nano X USB eller Bluetooth på understøttede platforme. Indtast kun PIN på Ledger, og kontroller transaktioner på dens skærm."
     }
   },
   "diagnostic-report": {

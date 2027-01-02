@@ -21,7 +21,7 @@
       "restore": "Restaurar um backup",
       "save": "Como guardar o arquivo?",
       "file": "Arquivo do Nault",
-      "words": "Frase de recuperação ou semente",
+      "words": "Migrar uma frase de recuperação ou semente",
       "qr": "Código QR",
       "ledger-windows": "Ledger Nano X via Bluetooth® no Windows (Desktop)",
       "ledger-pairing": "Já emparelhada, mas a conexão falha",
@@ -31,17 +31,20 @@
       "pow-unavailable": "Prova de trabalho (PoW) indisponível",
       "pow-nano-to": "Usar Nano.to como alternativa",
       "pow-still-unavailable": "PoW continua indisponível",
-      "pow-custom-server": "Configurar um servidor PoW personalizado"
+      "pow-custom-server": "Configurar um servidor PoW personalizado",
+      "create": "Criar uma carteira",
+      "security": "Criptografia e migração de carteira",
+      "ledger-setup": "Configurar ou substituir uma Ledger"
     },
     "reply": {
       "start": "O que você quer fazer?",
       "transfer": "Se ainda tiver acesso, faça um backup primeiro. Caso contrário, use um backup existente.",
-      "backup": "Feche o guia. Use o código QR para transferir ou o arquivo para guardar uma cópia offline. Ambos são criptografados com a senha da carteira. Não os compartilhe. Gerenciar carteira → Exportar carteira → Exportar como código QR / Exportar como arquivo",
-      "restore": "Antes de substituir a carteira, confirme que pode restaurá-la. Qual é o tipo de backup?",
+      "backup": "Desbloqueie sua carteira de software. Em «Gerenciar carteira» > «Exportar carteira», escolha «Exportar como arquivo» para backup offline ou «Exportar como código QR» se disponível para transferência direta. Ambos são criptografados com a senha da carteira. Não os compartilhe.",
+      "restore": "Antes de substituir uma carteira de software, desbloqueie-a e verifique se possui um backup criptografado recuperável. Qual tipo de backup você tem?",
       "save": "Guarde o arquivo criptografado offline e a senha separadamente. Mantenha o aparelho antigo até conferir os endereços restaurados.",
-      "file": "Feche o guia. Na configuração da carteira, importe o arquivo e digite a senha apenas no Nault. Confira os endereços.",
-      "words": "Feche o guia. Na configuração da carteira, escolha o formato correto. Insira os dados secretos em particular e apenas no Nault. Confira os endereços.",
-      "qr": "Feche o guia. Na configuração, importe uma carteira criptografada por código QR. Leia o código de exportação e digite a senha apenas no Nault.",
+      "file": "Em «Configurar carteira» > «Restaurar uma carteira», escolha «Importar do arquivo». Selecione o arquivo .nault ou backup .json antigo compatível. Nault reconhece automaticamente o formato de criptografia compatível. Digite a senha original somente no Nault e confira os endereços.",
+      "words": "Em «Configurar carteira» > «Restaurar uma carteira», selecione o formato de semente ou frase da sua própria carteira externa (ex.: Natrium). Digite o segredo somente no Nault, não no assistente. Defina uma senha, salve o backup criptografado e confira os endereços.",
+      "qr": "Em «Configurar carteira» > «Restaurar uma carteira», escolha «Importar de código QR» se disponível. Escaneie o QR criptografado e digite a senha original somente no Nault. Confira os endereços; use o arquivo se o scanner não estiver disponível.",
       "ledger-windows": "Nault Desktop (Electron) — Este guia é para Ledger Nano X no Windows. Nano S Plus usa USB, não Bluetooth. Qual problema você está enfrentando?",
       "ledger-pairing": "Se o Windows indicar que a Nano X está emparelhada, mas o Nault não conseguir autenticá-la, leia primeiro estas etapas. Feche o Nault e os outros aplicativos Ledger. Desconecte o cabo USB, desbloqueie a Nano X e ative o Bluetooth. Em Configurações do Windows > Bluetooth e dispositivos, remova o emparelhamento antigo da Nano X e emparelhe novamente pela tela inicial da Ledger. Confirme apenas se os códigos nas duas telas coincidirem. Abra o aplicativo Nano, reinicie o Nault e escolha reconectar via Bluetooth. Se um envio foi interrompido, verifique o histórico antes de repetir.",
       "ledger-busy": "Se já houver uma conexão em andamento, feche completamente o Nault e os outros aplicativos Ledger. Desative o Bluetooth no Windows por cerca de 10 segundos, desligue a Nano X e depois reative o Bluetooth e ligue a Ledger. Desbloqueie-a, abra o aplicativo Nano, reinicie o Nault e tente reconectar uma única vez. Se falhar, siga as etapas de emparelhamento.",
@@ -50,7 +53,10 @@
       "pow-unavailable": "Verifique sua conexão com a Internet. O PoW é necessário para publicar um novo bloco Nano. Em «Melhor opção disponível», o Nault tenta primeiro Nano.to se houver uma chave API ativa e desbloqueada, depois o provedor público Twister32. As versões limitadas ao PoW remoto não oferecem alternativa local por CPU/GPU. Você pode configurar Nano.to sem alterar o servidor RPC da carteira. Na PWA e nos aplicativos desktop compatíveis, você pode selecionar explicitamente CPU ou GPU/WebGL local; a alternativa automática WebGL é desativada em plataformas móveis detectadas.",
       "pow-nano-to": "Feche o guia. Abra Configurações do aplicativo > configurações da carteira > Fonte PoW e selecione «Externo - Nano.to (chave API)». Nano.to é um serviço independente. Use uma chave API que você já obteve fora do Nault. O Nault não vende chaves nem créditos. Insira apenas a chave API no cofre PoW criptografado do Nault e salve-a, ou desbloqueie o cofre existente e selecione uma chave ativa. Salve as configurações da carteira. Nunca compartilhe a chave nem use a semente ou senha da carteira como chave API.",
       "pow-still-unavailable": "Verifique o provedor PoW ativo, a conexão, a validade da chave Nano.to e os créditos disponíveis. Desbloqueie o cofre PoW após reiniciar, se necessário. Não tente adivinhar a senha: três erros consecutivos apagam o cofre PoW e suas chaves. Se todos os provedores remotos falharem, selecione PoW local por CPU/GPU se disponível; caso contrário, aguarde um provedor. Confira o histórico antes de repetir um envio interrompido para evitar duplicidade. Não redefina nem restaure a carteira por uma falha de PoW.",
-      "pow-custom-server": "Feche o guia. Abra Configurações do aplicativo > Configurações da carteira > Fonte PoW e selecione «Externo - Servidor Personalizado». Em Servidor de Trabalho, insira a URL HTTPS de um endpoint Nano compatível com work_generate (por exemplo, https://pow.example.com/pow). Na PWA, o servidor precisa permitir solicitações da origem do aplicativo (CORS). Não coloque credenciais na URL. Atualize as configurações da carteira e verifique o provedor PoW ativo após uma solicitação de trabalho. O servidor RPC da carteira não muda. Você também pode escolher «Externo - Servidor Selecionado» se o nó RPC oferecer PoW. As versões limitadas ao PoW remoto rejeitam localhost e endereços de loopback literais para PoW; um servidor separado na rede é aceito. Confira o histórico antes de repetir um envio interrompido."
+      "pow-custom-server": "Feche o guia. Abra Configurações do aplicativo > Configurações da carteira > Fonte PoW e selecione «Externo - Servidor Personalizado». Em Servidor de Trabalho, insira a URL HTTPS de um endpoint Nano compatível com work_generate (por exemplo, https://pow.example.com/pow). Na PWA, o servidor precisa permitir solicitações da origem do aplicativo (CORS). Não coloque credenciais na URL. Atualize as configurações da carteira e verifique o provedor PoW ativo após uma solicitação de trabalho. O servidor RPC da carteira não muda. Você também pode escolher «Externo - Servidor Selecionado» se o nó RPC oferecer PoW. As versões limitadas ao PoW remoto rejeitam localhost e endereços de loopback literais para PoW; um servidor separado na rede é aceito. Confira o histórico antes de repetir um envio interrompido.",
+      "create": "Em «Configurar carteira», escolha «Nova Carteira». Defina uma senha forte, baixe o arquivo .nault criptografado e confirme o backup. Nault não exibe a semente nem a frase de recuperação. Guarde o arquivo e a senha separadamente.",
+      "security": "Novas carteiras de software e backups usam AES-256-GCM e Argon2id v1.3. Desbloqueie carteiras PBKDF2 antigas com a senha para migrar; registre novamente a chave de acesso se solicitado. Em celulares pode demorar mais. A senha continua necessária para restaurar o backup. Uma carteira configurada exige autenticação na inicialização. Uma chave de acesso compatível cadastrada pode ser usada; em Macs compatíveis, Secure Enclave protege a chave privada usada para descriptografar a carteira de software.",
+      "ledger-setup": "Desbloqueie qualquer carteira de software existente antes de «Configurar carteira» > «Use Ledger». Confirme a substituição apenas após guardar o backup. Nano S Plus usa USB; Nano X usa USB ou Bluetooth em plataformas compatíveis. Digite o PIN apenas na Ledger e confira as transações na tela do dispositivo."
     }
   },
   "diagnostic-report": {
