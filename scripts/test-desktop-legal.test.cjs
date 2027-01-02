@@ -182,7 +182,18 @@ test('public notices describe hosting without exposing the internal hostname and
   assert.match(notices.twister32.hosting, /personal server running Debian Linux/);
   for (const locale of notices.languages) {
     assert.ok(locale.sections[4].body.includes('Debian Linux'), locale.lang);
-    assert.ok(locale.sections[3].body.includes('https://www.bitrequest.io/privacy/'), locale.lang);
+    const urls = locale.sections[3].body.match(/https:\/\/[^\s)]+/g) || [];
+    const hasExpectedPrivacyUrl = urls.some(text => {
+      try {
+        const parsed = new URL(text);
+        return parsed.protocol === 'https:'
+          && parsed.hostname === 'www.bitrequest.io'
+          && parsed.pathname === '/privacy/';
+      } catch {
+        return false;
+      }
+    });
+    assert.ok(hasExpectedPrivacyUrl, locale.lang);
   }
 });
 
