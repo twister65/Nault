@@ -53,7 +53,7 @@
         },
         {
           "title": "Rapports de diagnostic et sécurité",
-          "body": "Nault by Twister prépare un rapport de diagnostic local limité à des catégories techniques. L’utilisateur peut le consulter, le copier ou l’exporter ; l’ouverture d’un rapport GitHub est une action explicite qui peut transmettre son contenu à GitHub via une URL. Les issues GitHub sont publiques. Ne publiez jamais de secrets, de clés API ni de données personnelles sensibles. Pour une vulnérabilité, utilisez un canal privé de divulgation coordonnée indiqué dans la politique SECURITY.md, jamais une issue publique."
+          "body": "Nault by Twister prépare un rapport de diagnostic local limité à des catégories techniques. Dans une compilation de développement avec diagnostic activé, l’utilisateur peut le consulter, le copier ou l’exporter localement. Nault by Twister ne transmet pas le rapport à GitHub. Les issues GitHub sont publiques. Ne publiez jamais de secrets, de clés API ni de données personnelles sensibles. Pour une vulnérabilité, utilisez un canal privé de divulgation coordonnée indiqué dans la politique SECURITY.md, jamais une issue publique."
         },
         {
           "title": "Licence et composants tiers",
@@ -91,7 +91,7 @@
         },
         {
           "title": "Diagnostics and security",
-          "body": "Nault by Twister prepares a local diagnostic report limited to technical categories. Users may preview, copy or export it; opening a GitHub report is an explicit action that may send the contents to GitHub in a URL. GitHub issues are public. Never publish secrets, API keys or sensitive personal data. Report vulnerabilities through the private coordinated-disclosure channel indicated in SECURITY.md, never in a public issue."
+          "body": "Nault by Twister prepares a local diagnostic report limited to technical categories. In a development build with diagnostics enabled, users may preview, copy or export it locally. Nault by Twister does not send the report to GitHub. GitHub issues are public. Never publish secrets, API keys or sensitive personal data. Report vulnerabilities through the private coordinated-disclosure channel indicated in SECURITY.md, never in a public issue."
         },
         {
           "title": "License and third-party components",
@@ -129,7 +129,7 @@
         },
         {
           "title": "Diagnose und Sicherheit",
-          "body": "Nault by Twister erstellt lokal einen auf technische Kategorien begrenzten Diagnosebericht. Nutzer können ihn ansehen, kopieren oder exportieren. Das Öffnen eines GitHub-Berichts ist eine ausdrückliche Aktion, die dessen Inhalt per URL an GitHub übermitteln kann. GitHub-Issues sind öffentlich. Veröffentlichen Sie niemals Geheimnisse, API-Schlüssel oder sensible personenbezogene Daten. Melden Sie Schwachstellen über den privaten koordinierten Meldekanal in SECURITY.md, niemals öffentlich."
+          "body": "Nault by Twister erstellt lokal einen auf technische Kategorien begrenzten Diagnosebericht. In einer Entwicklungsbuild mit aktivierter Diagnose können Nutzer ihn lokal ansehen, kopieren oder exportieren. Nault by Twister sendet den Bericht nicht an GitHub. GitHub-Issues sind öffentlich. Veröffentlichen Sie niemals Geheimnisse, API-Schlüssel oder sensible personenbezogene Daten. Melden Sie Schwachstellen über den privaten koordinierten Meldekanal in SECURITY.md, niemals öffentlich."
         },
         {
           "title": "Lizenz und Drittkomponenten",
@@ -167,7 +167,7 @@
         },
         {
           "title": "Diagnóstico y seguridad",
-          "body": "Nault by Twister prepara un informe local limitado a categorías técnicas. Puede consultarlo, copiarlo o exportarlo; abrir un informe en GitHub es una acción explícita que puede transmitir su contenido mediante una URL. Las incidencias de GitHub son públicas. Nunca publique secretos, claves API o datos personales sensibles. Comunique vulnerabilidades por el canal privado de divulgación coordinada indicado en SECURITY.md, nunca en una incidencia pública."
+          "body": "Nault by Twister prepara un informe local limitado a categorías técnicas. En una compilación de desarrollo con diagnóstico activado puede consultarlo, copiarlo o exportarlo localmente. Nault by Twister no envía el informe a GitHub. Las incidencias de GitHub son públicas. Nunca publique secretos, claves API o datos personales sensibles. Comunique vulnerabilidades por el canal privado de divulgación coordinada indicado en SECURITY.md, nunca en una incidencia pública."
         },
         {
           "title": "Licencia y componentes externos",
@@ -205,7 +205,7 @@
         },
         {
           "title": "Diagnostica e sicurezza",
-          "body": "Nault by Twister prepara un rapporto diagnostico locale limitato a categorie tecniche. L’utente può visualizzarlo, copiarlo o esportarlo; aprire un rapporto GitHub è un’azione esplicita che può trasmetterne i contenuti tramite URL. Le issue GitHub sono pubbliche. Non pubblicare mai segreti, chiavi API o dati personali sensibili. Segnalare le vulnerabilità tramite il canale privato di divulgazione coordinata in SECURITY.md, mai in una issue pubblica."
+          "body": "Nault by Twister prepara un rapporto diagnostico locale limitato a categorie tecniche. In una build di sviluppo con diagnostica abilitata, l’utente può visualizzarlo, copiarlo o esportarlo localmente. Nault by Twister non invia il rapporto a GitHub. Le issue GitHub sono pubbliche. Non pubblicare mai segreti, chiavi API o dati personali sensibili. Segnalare le vulnerabilità tramite il canale privato di divulgazione coordinata in SECURITY.md, mai in una issue pubblica."
         },
         {
           "title": "Licenza e componenti di terzi",
@@ -243,7 +243,7 @@
         },
         {
           "title": "Diagnósticos e segurança",
-          "body": "Nault by Twister prepara um relatório de diagnóstico local limitado a categorias técnicas. O usuário pode consultar, copiar ou exportar; abrir um relatório GitHub é uma ação explícita que pode enviar o conteúdo por URL. Issues do GitHub são públicas. Nunca publique segredos, chaves API ou dados pessoais sensíveis. Relate vulnerabilidades pelo canal privado de divulgação coordenada indicado em SECURITY.md, nunca em issue pública."
+          "body": "Nault by Twister prepara um relatório de diagnóstico local limitado a categorias técnicas. Em uma compilação de desenvolvimento com diagnóstico ativado, o usuário pode consultar, copiar ou exportar localmente. Nault by Twister não envia o relatório ao GitHub. Issues do GitHub são públicas. Nunca publique segredos, chaves API ou dados pessoais sensíveis. Relate vulnerabilidades pelo canal privado de divulgação coordenada indicado em SECURITY.md, nunca em issue pública."
         },
         {
           "title": "Licença e componentes de terceiros",
@@ -281,7 +281,7 @@
         },
         {
           "title": "Diagnostik og sikkerhed",
-          "body": "Nault by Twister udarbejder lokalt en diagnoserapport begrænset til tekniske kategorier. Brugeren kan se, kopiere eller eksportere den; åbning af en GitHub-rapport er en udtrykkelig handling, som kan sende indholdet til GitHub via en URL. GitHub-issues er offentlige. Offentliggør aldrig hemmeligheder, API-nøgler eller følsomme persondata. Rapportér sårbarheder via den private koordinerede kanal i SECURITY.md, aldrig i en offentlig issue."
+          "body": "Nault by Twister udarbejder lokalt en diagnoserapport begrænset til tekniske kategorier. I en udviklingsversion med aktiveret diagnostik kan brugeren se, kopiere eller eksportere den lokalt. Nault by Twister sender ikke rapporten til GitHub. GitHub-issues er offentlige. Offentliggør aldrig hemmeligheder, API-nøgler eller følsomme persondata. Rapportér sårbarheder via den private koordinerede kanal i SECURITY.md, aldrig i en offentlig issue."
         },
         {
           "title": "Licens og tredjepartskomponenter",
@@ -319,7 +319,7 @@
         },
         {
           "title": "Diagnostikk og sikkerhet",
-          "body": "Nault by Twister lager en lokal diagnoserapport begrenset til tekniske kategorier. Brukeren kan se, kopiere eller eksportere den; åpning av en GitHub-rapport er en uttrykkelig handling som kan sende innholdet via en URL. GitHub-issues er offentlige. Publiser aldri hemmeligheter, API-nøkler eller sensitive personopplysninger. Meld sårbarheter gjennom privat koordinert kanal i SECURITY.md, aldri i en offentlig issue."
+          "body": "Nault by Twister lager en lokal diagnoserapport begrenset til tekniske kategorier. I en utviklingsversjon med aktivert diagnostikk kan brukeren se, kopiere eller eksportere den lokalt. Nault by Twister sender ikke rapporten til GitHub. GitHub-issues er offentlige. Publiser aldri hemmeligheter, API-nøkler eller sensitive personopplysninger. Meld sårbarheter gjennom privat koordinert kanal i SECURITY.md, aldri i en offentlig issue."
         },
         {
           "title": "Lisens og tredjepartskomponenter",
@@ -357,7 +357,7 @@
         },
         {
           "title": "Diagnostiek en beveiliging",
-          "body": "Nault by Twister maakt lokaal een diagnoserapport beperkt tot technische categorieën. Gebruikers kunnen het bekijken, kopiëren of exporteren; een GitHub-rapport openen is een expliciete actie die inhoud via een URL kan doorgeven. GitHub-issues zijn openbaar. Publiceer nooit geheimen, API-sleutels of gevoelige persoonsgegevens. Meld kwetsbaarheden via het private gecoördineerde kanaal in SECURITY.md, nooit in een openbare issue."
+          "body": "Nault by Twister maakt lokaal een diagnoserapport beperkt tot technische categorieën. In een ontwikkelversie met ingeschakelde diagnostiek kunnen gebruikers het lokaal bekijken, kopiëren of exporteren. Nault by Twister verstuurt het rapport niet naar GitHub. GitHub-issues zijn openbaar. Publiceer nooit geheimen, API-sleutels of gevoelige persoonsgegevens. Meld kwetsbaarheden via het private gecoördineerde kanaal in SECURITY.md, nooit in een openbare issue."
         },
         {
           "title": "Licentie en externe componenten",
@@ -395,7 +395,7 @@
         },
         {
           "title": "Diagnostiikka ja turvallisuus",
-          "body": "Nault by Twister laatii paikallisen teknisiin luokkiin rajatun diagnostiikkaraportin. Käyttäjä voi tarkastella, kopioida tai viedä sen; GitHub-raportin avaaminen on nimenomainen toimi, joka voi lähettää sisällön URL-osoitteessa. GitHub-issuet ovat julkisia. Älä julkaise salaisuuksia, API-avaimia tai arkaluonteisia henkilötietoja. Ilmoita haavoittuvuudet SECURITY.md:ssä osoitetun yksityisen koordinoidun kanavan kautta, ei julkisessa issuessa."
+          "body": "Nault by Twister laatii paikallisen teknisiin luokkiin rajatun diagnostiikkaraportin. Kehitysversiossa, jossa diagnostiikka on käytössä, käyttäjä voi tarkastella, kopioida tai viedä raportin paikallisesti. Nault by Twister ei lähetä raporttia GitHubiin. GitHub-issuet ovat julkisia. Älä julkaise salaisuuksia, API-avaimia tai arkaluonteisia henkilötietoja. Ilmoita haavoittuvuudet SECURITY.md:ssä osoitetun yksityisen koordinoidun kanavan kautta, ei julkisessa issuessa."
         },
         {
           "title": "Lisenssi ja kolmannen osapuolen komponentit",
@@ -433,7 +433,7 @@
         },
         {
           "title": "診断とセキュリティ",
-          "body": "Nault by Twister は技術的な項目に限定されたローカル診断レポートを作成します。利用者は閲覧、コピー、エクスポートできます。GitHub レポートを開くことは明示的な操作であり、URL 経由で内容が GitHub に送られることがあります。GitHub の issue は公開されます。秘密情報、API キー、機微な個人データは公開しないでください。脆弱性は SECURITY.md に示す非公開の協調的開示手段で報告し、公開 issue は使わないでください。"
+          "body": "Nault by Twister は技術的な項目に限定されたローカル診断レポートを作成します。診断を有効にした開発ビルドでは、利用者はローカルで閲覧、コピー、エクスポートできます。Nault by Twister はレポートを GitHub に送信しません。GitHub の issue は公開されます。秘密情報、API キー、機微な個人データは公開しないでください。脆弱性は SECURITY.md に示す非公開の協調的開示手段で報告し、公開 issue は使わないでください。"
         },
         {
           "title": "ライセンスと外部コンポーネント",
@@ -471,7 +471,7 @@
         },
         {
           "title": "진단 및 보안",
-          "body": "Nault by Twister는 기술적 범주로 제한된 로컬 진단 보고서를 작성합니다. 사용자는 보고서를 확인, 복사 또는 내보낼 수 있습니다. GitHub 보고서를 여는 것은 URL을 통해 내용을 GitHub로 전송할 수 있는 명시적 행위입니다. GitHub 이슈는 공개됩니다. 비밀 정보, API 키 또는 민감한 개인정보를 공개하지 마십시오. 취약점은 SECURITY.md에 명시된 비공개 조정 공개 채널로 신고하고 공개 이슈에는 올리지 마십시오."
+          "body": "Nault by Twister는 기술적 범주로 제한된 로컬 진단 보고서를 작성합니다. 진단 기능을 활성화한 개발 빌드에서 사용자는 보고서를 로컬에서 확인, 복사 또는 내보낼 수 있습니다. Nault by Twister는 보고서를 GitHub로 전송하지 않습니다. GitHub 이슈는 공개됩니다. 비밀 정보, API 키 또는 민감한 개인정보를 공개하지 마십시오. 취약점은 SECURITY.md에 명시된 비공개 조정 공개 채널로 신고하고 공개 이슈에는 올리지 마십시오."
         },
         {
           "title": "라이선스 및 타사 구성 요소",
@@ -509,7 +509,7 @@
         },
         {
           "title": "诊断与安全",
-          "body": "Nault by Twister 在本地生成仅限技术类别的诊断报告。用户可查看、复制或导出；打开 GitHub 报告是明确操作，可能通过 URL 将内容传给 GitHub。GitHub 问题是公开的。请勿发布秘密、API 密钥或敏感个人数据。请通过 SECURITY.md 中指定的私密协调披露渠道报告漏洞，切勿在公开问题中报告。"
+          "body": "Nault by Twister 在本地生成仅限技术类别的诊断报告。在启用诊断的开发构建中，用户可以在本地查看、复制或导出报告。Nault by Twister 不会将报告发送到 GitHub。GitHub 问题是公开的。请勿发布秘密、API 密钥或敏感个人数据。请通过 SECURITY.md 中指定的私密协调披露渠道报告漏洞，切勿在公开问题中报告。"
         },
         {
           "title": "许可证与第三方组件",
@@ -547,7 +547,7 @@
         },
         {
           "title": "診斷及保安",
-          "body": "Nault by Twister 在本機編製只限技術類別的診斷報告。用戶可查閱、複製或匯出；開啟 GitHub 報告屬明確操作，可能透過 URL 將內容傳送至 GitHub。GitHub issue 為公開。切勿公開秘密、API 密鑰或敏感個人資料。漏洞請經 SECURITY.md 指明的私密協調披露渠道報告，切勿在公開 issue 中報告。"
+          "body": "Nault by Twister 在本機編製只限技術類別的診斷報告。在啟用診斷的開發版本中，用戶可在本機查閱、複製或匯出報告。Nault by Twister 不會將報告傳送至 GitHub。GitHub issue 為公開。切勿公開秘密、API 密鑰或敏感個人資料。漏洞請經 SECURITY.md 指明的私密協調披露渠道報告，切勿在公開 issue 中報告。"
         },
         {
           "title": "授權及第三方組件",

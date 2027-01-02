@@ -130,7 +130,7 @@ test.describe('French mobile guide', () => {
   test.use({ locale: 'fr-FR', viewport: { width: 320, height: 568 } });
 
   test('keeps choices and dismissal accessible', async ({ page }) => {
-    await page.goto('/about-nault');
+    await page.goto('/manage-wallet');
     await page.getByRole('button', { name: 'Assistant portefeuille' }).click();
     const panel = page.getByRole('dialog', { name: 'Assistant portefeuille' });
     await panel.getByText('Sauvegarder mon portefeuille').click();
@@ -151,7 +151,7 @@ test.describe('French mobile guide', () => {
   });
 
   test('Ledger pairing instructions fit a narrow French screen', async ({ page }) => {
-    await page.goto('/about-nault');
+    await page.goto('/manage-wallet');
     await page.getByRole('button', { name: 'Assistant portefeuille' }).click();
     const panel = page.getByRole('dialog', { name: 'Assistant portefeuille' });
     await panel.getByRole('button', { name: 'Ledger Nano X en Bluetooth® sous Windows (Desktop)', exact: true }).click();
@@ -168,7 +168,7 @@ test.describe('French mobile guide', () => {
   });
 
   test('PoW outage and Nano.to recovery fit a narrow French screen', async ({ page, context }) => {
-    await page.goto('/about-nault');
+    await page.goto('/manage-wallet');
     await context.setOffline(true);
     await page.getByRole('button', { name: 'Assistant portefeuille' }).click();
     const panel = page.getByRole('dialog', { name: 'Assistant portefeuille' });
@@ -212,7 +212,7 @@ test('the guide stays available with a wallet relocked after startup authenticat
   test.setTimeout(90_000);
   const { password } = await createOfflineWallet(page);
 
-  for (const route of ['/about-nault', '/accounts']) {
+  for (const route of ['/manage-wallet', '/accounts']) {
     await page.goto(route);
     await expect(page.locator('.startup-wallet-overlay form')).toBeVisible();
     await expect(page.locator('app-wallet-guide')).toHaveCount(0);

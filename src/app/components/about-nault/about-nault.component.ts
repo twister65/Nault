@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { environment } from 'environments/environment';
 import legalNotices from '../../../assets/legal/notices.json';
-import { buildDiagnosticReport, clearDiagnostics, DiagnosticReport, formatDiagnosticText, buildDiagnosticIssueUrl, GITHUB_DIAGNOSTIC_ISSUE_URL } from '../../services/diagnostic-report';
+import { buildDiagnosticReport, clearDiagnostics, DiagnosticReport, formatDiagnosticText } from '../../services/diagnostic-report';
 
 // Validate an embedded build-time identifier before showing or linking to it.
 // Angular's --define injects the checked-out SHA in the application bundle.
@@ -111,6 +111,7 @@ export async function fetchLatestRelease(repository: ReleaseRepository, signal: 
 })
 export class AboutNaultComponent implements OnInit, OnDestroy {
   readonly isDesktop = environment.desktop;
+  readonly diagnosticsEnabled = typeof __NAULT_DEV_DIAGNOSTICS__ !== 'undefined' && __NAULT_DEV_DIAGNOSTICS__ === true;
   readonly legalOnly = inject(ActivatedRoute, { optional: true })?.snapshot.data['legalOnly'] === true;
   readonly legalNotices = legalNotices;
   private readonly transloco = inject(TranslocoService);
@@ -135,10 +136,6 @@ export class AboutNaultComponent implements OnInit, OnDestroy {
   readonly report = signal<DiagnosticReport | null>(null);
   readonly reportText = signal('');
   readonly diagnosticsErased = signal(false);
-  readonly githubIssueUrl = computed(() => {
-    const report = this.report();
-    return report ? buildDiagnosticIssueUrl(report) : null;
-  });
   readonly copyResult = signal<'idle' | 'copied' | 'failed'>('idle');
   commitShort: string | null = null;
   commitUrl: string | null = null;
@@ -214,13 +211,6 @@ export class AboutNaultComponent implements OnInit, OnDestroy {
     clearDiagnostics();
     this.openDiagnosticReport();
     this.diagnosticsErased.set(true);
-  }
-
-  openDiagnosticIssue(): void {
-    if (!this.report()) return;
-    // Explicit user action only; the fallback URL contains no report.
-    window.open(this.githubIssueUrl() ?? GITHUB_DIAGNOSTIC_ISSUE_URL,
-      '_blank', 'noopener,noreferrer');
   }
 
   async copyDiagnosticReport(): Promise<void> {

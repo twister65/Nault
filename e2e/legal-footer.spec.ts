@@ -46,3 +46,31 @@ test('configured wallet startup still gates the new legal footer and direct lega
   await expect(page.locator('.footer-attribution .legal-footer-link')).toBeVisible();
   await expect(page.locator('.legal-notices')).toBeVisible();
 });
+
+test('wallet assistant is moved to Manage wallet and diagnostics are explicitly opt-in', async ({ page }) => {
+  await page.goto('/about-nault');
+  const about = page.locator('app-about-nault');
+  await expect(about).toBeVisible();
+  await expect(about.locator('app-wallet-guide')).toHaveCount(0);
+  const diagnostics = about.getByTestId('diagnostic-report');
+  if (process.env.NAULT_DEV_DIAGNOSTICS === '1') {
+    await expect(diagnostics).toBeVisible();
+    await diagnostics.getByRole('button', { name: 'Prepare an error report' }).click();
+    await expect(diagnostics.locator('#diagnostic-preview')).toBeVisible();
+    await expect(diagnostics.getByRole('button', { name: 'Copy report' })).toBeVisible();
+    await expect(diagnostics.getByRole('button', { name: 'TXT' })).toBeVisible();
+    await expect(diagnostics.getByRole('button', { name: 'JSON' })).toBeVisible();
+    await expect(diagnostics.getByRole('button', { name: /GitHub/i })).toHaveCount(0);
+  } else {
+    await expect(diagnostics).toHaveCount(0);
+  }
+  await page.goto('/manage-wallet');
+  const manage = page.locator('app-manage-wallet');
+  await expect(manage).toBeVisible();
+  const assistant = manage.getByRole('button', { name: 'Wallet assistant' });
+  await expect(assistant).toBeVisible();
+  await assistant.click();
+  await expect(manage.getByRole('dialog', { name: 'Wallet assistant' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(assistant).toBeFocused();
+});
