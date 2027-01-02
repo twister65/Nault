@@ -27,7 +27,10 @@ for (const [locale, heading] of [
       await expect(legal.getByText(localizedNotice.sections[0].body, { exact: true })).toBeVisible();
       await expect(legal.getByText(localizedNotice.sections[4].body, { exact: true })).toBeVisible();
       if (legalNotices.publisher.name) {
-        await expect(legal.getByText(legalNotices.publisher.name, { exact: false })).toBeVisible();
+        const publisher = legal.locator('details > h4:last-of-type ~ p').filter({
+          has: page.getByText(localizedNotice.publisherLabel + ' :', { exact: true }),
+        });
+        await expect(publisher).toHaveText(localizedNotice.publisherLabel + ' : ' + legalNotices.publisher.name);
       } else {
         await expect(legal.getByText(localizedNotice.publisherLabel + ' :', { exact: true })).toHaveCount(0);
       }
