@@ -1,4 +1,15 @@
 {
+  "wallet-security": {
+    "crypto-in-progress": "Operazione crittografica in corso… Potrebbe richiedere un momento, soprattutto sui dispositivi mobili. Attendi.",
+    "kdf-upgrade-password": "Per aggiornare la cifratura, sblocca il portafoglio una volta con la password anziché la passkey. Lo sblocco del dispositivo viene mantenuto fino ad allora.",
+    "kdf-upgrade-device-reset": "Cifratura aggiornata. Configura nuovamente lo sblocco del dispositivo se desideri continuare a usarlo.",
+    "restore": "Ripristina un portafoglio",
+    "restore-description": "Backup cifrato o migrazione da un altro portafoglio",
+    "migration-warning": "Inserisci un segreto di recupero solo per migrare il tuo portafoglio. Evita gli appunti se possibile; il segreto rimane nascosto. Dopo aver incollato, Nault tenta di svuotare gli appunti; l’eventuale cronologia non viene cancellata.",
+    "clipboard-clear-failed": "Impossibile svuotare gli appunti. Cancellali manualmente, inclusa l’eventuale cronologia.",
+    "backup-help": "Scarica il backup cifrato e conserva l'accesso alla password. Senza entrambi il recupero potrebbe essere impossibile. Verifica il download prima di confermare.",
+    "backup-confirm": "Ho salvato il backup cifrato e posso accedere alla password."
+  },
   "wallet-guide": {
     "title": "Assistente del portafoglio",
     "close": "Chiudi",
@@ -10,7 +21,7 @@
       "restore": "Ripristina un backup",
       "save": "Come conservo il file?",
       "file": "File Nault",
-      "words": "Frase di recupero o seed",
+      "words": "Migrare una frase di recupero o un seed",
       "qr": "Codice QR",
       "ledger-windows": "Ledger Nano X via Bluetooth® su Windows (Desktop)",
       "ledger-pairing": "Già associata, ma la connessione non riesce",
@@ -20,17 +31,20 @@
       "pow-unavailable": "Proof of work (PoW) non disponibile",
       "pow-nano-to": "Usa Nano.to come alternativa",
       "pow-still-unavailable": "PoW ancora non disponibile",
-      "pow-custom-server": "Configura un server PoW personalizzato"
+      "pow-custom-server": "Configura un server PoW personalizzato",
+      "create": "Creare un portafoglio",
+      "security": "Cifratura e migrazione del portafoglio",
+      "ledger-setup": "Configurare o sostituire un Ledger"
     },
     "reply": {
       "start": "Cosa vuoi fare?",
       "transfer": "Se hai ancora accesso, crea prima un backup. Altrimenti usa un backup esistente.",
-      "backup": "Chiudi la guida. Usa il codice QR per il trasferimento o il file per il backup offline. Entrambi sono cifrati con la password del portafoglio. Non condividerli. Gestisci Portafoglio → Esporta portafoglio → Esporta come codice QR / Esporta come file",
-      "restore": "Prima di sostituire il portafoglio, assicurati di poterlo ripristinare. Quale backup hai?",
+      "backup": "Sblocca il portafoglio software. In «Gestisci Portafoglio» > «Esporta portafoglio», scegli «Esporta come file» per un backup offline o «Esporta come codice QR» se disponibile per un trasferimento diretto. Entrambi sono cifrati con la password del portafoglio. Non condividerli.",
+      "restore": "Prima di sostituire un portafoglio software, sbloccalo e assicurati di avere un backup cifrato utilizzabile. Quale tipo di backup hai?",
       "save": "Conserva il file cifrato offline e la password separatamente. Tieni il vecchio dispositivo finché non hai verificato gli indirizzi ripristinati.",
-      "file": "Chiudi la guida. Nella configurazione del portafoglio importa il file e inserisci la password solo in Nault. Verifica gli indirizzi.",
-      "words": "Chiudi la guida. Nella configurazione del portafoglio scegli il formato corretto. Inserisci i dati segreti in privato solo in Nault. Verifica gli indirizzi.",
-      "qr": "Chiudi la guida. Nella configurazione importa un portafoglio cifrato tramite QR. Scansiona il codice di esportazione e inserisci la password solo in Nault.",
+      "file": "In «Configura Portafoglio» > «Ripristina un portafoglio», scegli «Importa da file». Seleziona il file .nault o un vecchio backup .json compatibile. Nault riconosce automaticamente il formato di cifratura supportato. Inserisci la password originale solo in Nault e verifica gli indirizzi.",
+      "words": "In «Configura Portafoglio» > «Ripristina un portafoglio», seleziona il formato di seed o frase del tuo portafoglio esterno (es. Natrium). Inserisci il segreto solo in Nault, non nell’assistente. Imposta una password, salva il backup cifrato e verifica gli indirizzi.",
+      "qr": "In «Configura Portafoglio» > «Ripristina un portafoglio», scegli «Importa da codice QR» se disponibile. Scansiona il QR cifrato e inserisci la password originale solo in Nault. Verifica gli indirizzi; usa il file se lo scanner non è disponibile.",
       "ledger-windows": "Nault Desktop (Electron) — Questa guida riguarda Ledger Nano X su Windows. Nano S Plus usa USB, non Bluetooth. Quale problema riscontri?",
       "ledger-pairing": "Se Windows indica che Nano X è associata ma Nault non riesce ad autenticarla, leggi prima questi passaggi. Chiudi Nault e le altre app Ledger. Scollega il cavo USB, sblocca Nano X e attiva Bluetooth. In Impostazioni di Windows > Bluetooth e dispositivi, rimuovi la vecchia associazione di Nano X, poi associala di nuovo dalla schermata iniziale di Ledger. Conferma solo se i codici sui due schermi coincidono. Apri l’app Nano, riavvia Nault e scegli la riconnessione via Bluetooth. Se un invio è stato interrotto, controlla la cronologia prima di ripeterlo.",
       "ledger-busy": "Se una connessione è già in corso, chiudi completamente Nault e le altre app Ledger. Disattiva Bluetooth in Windows per circa 10 secondi, spegni Nano X, poi riattiva Bluetooth e riaccendi Ledger. Sbloccala, apri l’app Nano, riavvia Nault e prova a riconnetterti una sola volta. Se non riesci, segui i passaggi di associazione.",
@@ -39,7 +53,10 @@
       "pow-unavailable": "Controlla la connessione Internet. Il PoW serve per pubblicare un nuovo blocco Nano. Con «Migliore opzione disponibile», Nault prova prima Nano.to se una chiave API attiva è sbloccata, poi il fornitore pubblico Twister32. Le versioni limitate al PoW remoto non prevedono il ripiego su CPU/GPU locale. Puoi configurare Nano.to senza cambiare il server RPC del portafoglio. Nella PWA e nelle applicazioni desktop compatibili puoi selezionare esplicitamente CPU o GPU/WebGL locale; il ripiego automatico WebGL è disabilitato sulle piattaforme mobili rilevate.",
       "pow-nano-to": "Chiudi la guida. Apri Impostazioni dell’app > impostazioni del portafoglio > Sorgente PoW e scegli «Esterno - Nano.to (chiave API)». Nano.to è un servizio indipendente. Usa una chiave API che hai già ottenuto al di fuori di Nault. Nault non vende chiavi né crediti. Inserisci solo la chiave API nel vault PoW cifrato di Nault e salvala, oppure sblocca il vault esistente e scegli una chiave attiva. Salva le impostazioni del portafoglio. Non condividere la chiave e non usare seed o password del portafoglio come chiave API.",
       "pow-still-unavailable": "Controlla il fornitore PoW attivo, la connessione, la validità della chiave Nano.to e i crediti disponibili. Sblocca il vault PoW dopo il riavvio se necessario. Non indovinare la password: tre errori consecutivi cancellano il vault PoW e le sue chiavi. Se tutti i fornitori remoti falliscono, seleziona il PoW locale CPU/GPU se disponibile; altrimenti attendi il ripristino di un fornitore. Controlla la cronologia prima di ripetere un invio interrotto per evitare duplicati. Non reimpostare o ripristinare il portafoglio per un errore PoW.",
-      "pow-custom-server": "Chiudi la guida. Apri Impostazioni dell’app > Impostazioni del portafoglio > Sorgente PoW e scegli «Esterno - Server personalizzato». In Server di lavoro inserisci l’URL HTTPS di un endpoint Nano compatibile con work_generate (ad esempio https://pow.example.com/pow). Nella PWA il server deve consentire richieste dall’origine dell’app (CORS). Non inserire credenziali nell’URL. Aggiorna le impostazioni del portafoglio e verifica il fornitore PoW attivo dopo una richiesta di lavoro. Il server RPC del portafoglio non cambia. In alternativa scegli «Esterno - Server selezionato» se il nodo RPC supporta PoW. Le versioni limitate al PoW remoto rifiutano localhost e gli indirizzi di loopback letterali per PoW; è supportato un server distinto in rete. Controlla la cronologia prima di ripetere un invio interrotto."
+      "pow-custom-server": "Chiudi la guida. Apri Impostazioni dell’app > Impostazioni del portafoglio > Sorgente PoW e scegli «Esterno - Server personalizzato». In Server di lavoro inserisci l’URL HTTPS di un endpoint Nano compatibile con work_generate (ad esempio https://pow.example.com/pow). Nella PWA il server deve consentire richieste dall’origine dell’app (CORS). Non inserire credenziali nell’URL. Aggiorna le impostazioni del portafoglio e verifica il fornitore PoW attivo dopo una richiesta di lavoro. Il server RPC del portafoglio non cambia. In alternativa scegli «Esterno - Server selezionato» se il nodo RPC supporta PoW. Le versioni limitate al PoW remoto rifiutano localhost e gli indirizzi di loopback letterali per PoW; è supportato un server distinto in rete. Controlla la cronologia prima di ripetere un invio interrotto.",
+      "create": "In «Configura Portafoglio», scegli «Nuovo portafoglio». Imposta una password robusta, scarica il file .nault cifrato e conferma il backup. Nault non mostra seed o frase di recupero. Conserva file e password separatamente.",
+      "security": "I nuovi portafogli software e backup usano AES-256-GCM e Argon2id v1.3. Sblocca i vecchi portafogli PBKDF2 con la password per migrarli; registra nuovamente la passkey se richiesto. Sui dispositivi mobili può richiedere più tempo. La password resta necessaria per il ripristino. Un portafoglio configurato richiede l’autenticazione all’avvio. Se è registrata una passkey compatibile, puoi usarla; sui Mac compatibili Secure Enclave protegge la chiave privata usata per decifrare il portafoglio software.",
+      "ledger-setup": "Sblocca il portafoglio software esistente prima di «Configura Portafoglio» > «Usa Ledger». Conferma la sostituzione solo dopo il backup. Nano S Plus usa USB; Nano X usa USB o Bluetooth su piattaforme supportate. Inserisci il PIN solo sul Ledger e verifica le transazioni sul suo schermo."
     }
   },
   "diagnostic-report": {
@@ -65,6 +82,7 @@
     "unlock-destination": "Sblocca il portafoglio attuale prima di sostituirlo.",
     "export-failed": "Impossibile generare il codice QR sicuro. Esporta un file.",
     "import-failed": "Importazione QR non riuscita. Controlla password e dati; il portafoglio esistente non è stato sostituito.",
+    "file-import-failed": "Importazione del file non riuscita. Controlla password e dati; il portafoglio esistente non è stato sostituito.",
     "ledger-replace": "L’importazione di un portafoglio software sostituisce la configurazione Ledger. Potrai ricollegare Ledger in seguito."
   },
   "device-unlock": {
@@ -581,14 +599,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "Un portafoglio open source sicuro per nano",
     "advanced-security-features": {
-      "1": "Supporto per portafogli hardware Ledger Nano S / Nano X",
-      "2": "Sblocco facoltativo del portafoglio software tramite l’autenticazione del dispositivo (Touch ID, impronta digitale, riconoscimento facciale o PIN, se supportati).",
-      "3": "La password viene conservata cifrata (AES-256-GCM) in una cassaforte locale, mai in chiaro.",
+      "1": "Supporto per portafogli hardware Ledger Nano S, Nano S Plus e Nano X.",
+      "2": "Passkey facoltativa per lo sblocco locale (Touch ID, impronta digitale, riconoscimento facciale o PIN, se supportati). Non sostituisce un backup.",
+      "3": "I nuovi portafogli software e backup usano AES-256-GCM e Argon2id. I portafogli PBKDF2 esistenti vengono migrati dopo uno sblocco riuscito con la password.",
       "4": "Autenticazione obbligatoria all’apertura di un portafoglio configurato, con o senza Ledger.",
       "secure-enclave": "macOS (Mac compatibili): Secure Enclave protegge la chiave privata necessaria per la decifratura.",
       "webauthn-prf": "Applicazione Web (PWA): WebAuthn PRF consente di derivare la chiave di decifratura dopo l’autenticazione sicura dell’utente, se supportato dal dispositivo.",
-      "nault-includes": "Nault include diverse opzioni per una maggiore sicurezza:",
-      "title": "Funzionalità di sicurezza avanzate"
+      "nault-includes": "Nault by Twister include diverse opzioni per una maggiore sicurezza:",
+      "title": "Funzionalità di sicurezza avanzate",
+      "secret-recovery": "Creazione senza mostrare seed o frase di recupero; inserimento mascherato dei segreti per la migrazione esterna.",
+      "encrypted-recovery": "È richiesto un file di recupero cifrato (.nault) per la creazione o la migrazione esterna. È supportato anche il trasferimento tramite QR cifrato."
     },
     "any-device-anywhere": {
       "1": "Nault è un'applicazione web che può essere utilizzata sulla maggior parte dei dispositivi desktop e portatili.",
@@ -879,7 +899,7 @@
     "private-note": "Una chiave privata fornisce l'accesso esattamente a un account.",
     "private-multi": "Per importare invece un seed di recupero multi-account,",
     "click-here": "clicca qui",
-    "file-description": "Se hai esportato il portafoglio con una password, usa uno dei due pulsanti qui sotto per importarlo.",
+    "file-description": "Seleziona un file di backup o scansiona un codice QR cifrato. I formati di cifratura supportati, inclusi i backup precedenti compatibili, vengono rilevati automaticamente.",
     "seed-description": "Inserisci il tuo seme di recupero segreto qui sotto.",
     "mnemonic-description": "Inserisci la tua frase segreta di recupero qui sotto.",
     "mnemonic-ledger": "Se proviene da un Ledger o da un altro portafoglio multivaluta, seleziona",
@@ -1054,7 +1074,7 @@
     "password-confirm-invalid": "La conferma della password non corrisponde. Per favore riprova.",
     "password-minimum": "La password deve contenere almeno 12 caratteri. Utilizza una passphrase lunga e univoca.",
     "wallet-encryption-failed": "Impossibile crittografare e salvare in modo sicuro questo portafoglio. Il backup archiviato precedente non è stato sostituito.",
-    "wallet-created": "Portafoglio creato con successo! Mantieni il seme o la frase di recupero al sicuro.",
+    "wallet-created": "Portafoglio creato. Conserva il backup cifrato e la password in modo sicuro.",
     "import-file-invalid": "Impossibile leggere i dati di importazione. Assicurati di aver selezionato il file corretto.",
     "import-data-bad": "Dati di importazione del portafoglio non validi.",
     "import-data-missing": "Nessun dato di importazione trovato. Controlla il tuo collegamento e riprova.",

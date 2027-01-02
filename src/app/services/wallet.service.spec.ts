@@ -9,6 +9,8 @@ import { TxType } from './util.service';
 import { ApiService } from './api.service';
 import { fakeAsync, tick, flushMicrotasks } from '@angular/core/testing';
 
+vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
+
 describe('WalletService rejected Ledger auto-receive (0x6985)', () => {
     function setup() {
         const rejected$ = new Subject<{
@@ -569,6 +571,37 @@ describe('WalletService staged Ledger replacement', () => {
         expect(service.wallet.accounts).toBe(previous);
     });
 
+    it('rejects activation of a locked software wallet before resetting or saving anything', () => {
+        const service = Object.create(WalletService.prototype) as any;
+        const previous = { type: 'seed', locked: true, seed: 'encrypted-wallet', accounts: [{ id: 'nano_old', index: 0 }] };
+        service.wallet = previous;
+        service.resetWallet = vi.fn();
+        service.saveWalletExport = vi.fn();
+        expect(() => service.activatePreparedLedgerWallet([{ id: 'nano_new', index: 0 }], () => true))
+            .toThrowError('Wallet replacement not authorized');
+        expect(service.resetWallet).not.toHaveBeenCalled();
+        expect(service.saveWalletExport).not.toHaveBeenCalled();
+        expect(service.wallet).toBe(previous);
+    });
+
+    it('invalidates a pending Ledger setup even after the software wallet is unlocked again', () => {
+        const service = Object.create(WalletService.prototype) as any;
+        service.wallet = { type: 'seed', locked: false, seed: 'fixture' };
+        service.walletSecurityRevision = 1;
+        service.walletCiphertext = 'encrypted-wallet';
+        const authorized = service.captureLedgerReplacementGuard();
+        expect(authorized()).toBe(true);
+        service.wallet.locked = true;
+        service.walletSecurityRevision++;
+        expect(authorized()).toBe(false);
+        service.wallet.locked = false;
+        expect(authorized()).toBe(false);
+        service.resetWallet = vi.fn();
+        expect(() => service.activatePreparedLedgerWallet([{ id: 'nano_new', index: 0 }], authorized))
+            .toThrowError('Wallet replacement not authorized');
+        expect(service.resetWallet).not.toHaveBeenCalled();
+    });
+
     it('publishes new accounts only after an explicit activation', () => {
         const service = Object.create(WalletService.prototype) as any;
         service.wallet = {
@@ -588,7 +621,7 @@ describe('WalletService staged Ledger replacement', () => {
         service.informNewWallet = vi.fn().mockName('informNewWallet');
         service.reloadBalances = vi.fn().mockName('reloadBalances').mockResolvedValue(undefined);
 
-        service.activatePreparedLedgerWallet([{ id: 'nano_new', index: 0 }]);
+        service.activatePreparedLedgerWallet([{ id: 'nano_new', index: 0 }], service.captureLedgerReplacementGuard());
 
         expect(service.resetWallet).toHaveBeenCalled();
         expect(service.wallet.type).toBe('ledger');
@@ -1058,7 +1091,7 @@ describe('WalletService new-wallet setup without RPC dependency', () => {
         expect(saved.type).toBe('seed');
         expect(saved.locked).toBe(true);
         expect(saved.accounts).toEqual([{ id: 'nano_test_only', index: 0 }]);
-        expect(saved.ciphertext).toMatch(/^nault:v2:/);
+        expect(saved.ciphertext).toMatch(/^nault:v3:/);
         expect(JSON.stringify(saved)).not.toContain(seed);
         expect(JSON.stringify(saved)).not.toContain(password);
         expect(await decryptWalletSecret(saved.ciphertext, password, 'seed')).toBe(seed);

@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { entropyToMnemonic } from '../../services/bip39-browser';
 import { environment } from 'environments/environment';
 import { QrCameraAvailabilityService } from '../../services/qr-camera-availability.service';
+import { LedgerService, LedgerStatus } from '../../services/ledger.service';
 
 import { ConfigureWalletComponent } from './configure-wallet.component';
 
@@ -29,6 +30,142 @@ describe('ConfigureWalletComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
+    });
+
+    it('blocks USB, Bluetooth and direct Ledger setup while the software wallet is locked', async () => {
+        vi.spyOn(component.walletService, 'isLocked').mockReturnValue(true);
+        const ledger = TestBed.inject(LedgerService);
+        const mode = vi.spyOn(ledger, 'enableBluetoothMode');
+        const connect = vi.spyOn(ledger, 'loadLedger');
+        const activate = vi.spyOn(component.walletService, 'activatePreparedLedgerWallet');
+        const warning = vi.spyOn((component as any).notifications, 'sendWarning').mockImplementation(() => {});
+        await component.connectLedgerByUsb();
+        await component.connectLedgerByBluetooth();
+        await component.importLedgerWallet();
+        expect(component.ledgerReplacementLocked).toBe(true);
+        expect(mode).not.toHaveBeenCalled();
+        expect(connect).not.toHaveBeenCalled();
+        expect(activate).not.toHaveBeenCalled();
+        expect(warning).toHaveBeenCalledTimes(3);
+    });
+
+    it('does not replace the wallet if it locks while Ledger accounts are being discovered', async () => {
+        const locked = vi.spyOn(component.walletService, 'isLocked').mockReturnValue(false);
+        vi.spyOn(component, 'isConfigured').mockReturnValue(true);
+        vi.spyOn(component, 'confirmWalletOverwrite').mockResolvedValue(true);
+        const ledger = TestBed.inject(LedgerService);
+        vi.spyOn(ledger, 'loadLedger').mockImplementation(async () => {
+            component.ledger.status = LedgerStatus.READY;
+            return true;
+        });
+        vi.spyOn(ledger, 'resetLedger').mockImplementation(() => {});
+        const prepare = vi.spyOn(component.walletService, 'prepareLedgerReplacementAccounts').mockImplementation(async () => {
+            locked.mockReturnValue(true);
+            return [];
+        });
+        const activate = vi.spyOn(component.walletService, 'activatePreparedLedgerWallet');
+        const warning = vi.spyOn((component as any).notifications, 'sendWarning').mockImplementation(() => {});
+        await component.importLedgerWallet();
+        expect(prepare).toHaveBeenCalledTimes(1);
+        expect(activate).not.toHaveBeenCalled();
+        expect(warning).toHaveBeenCalled();
+        expect(component.ledgerSetupInProgress).toBe(false);
+    });
+
+    function mockRecoveryClipboard(writeText?: (value: string) => Promise<void>): () => void {
+        const previous = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+        Object.defineProperty(navigator, 'clipboard', {
+            configurable: true, value: writeText ? { writeText } : undefined,
+        });
+        return () => {
+            if (previous) Object.defineProperty(navigator, 'clipboard', previous);
+            else Reflect.deleteProperty(navigator, 'clipboard');
+        };
+    }
+
+    function recoveryPaste(text: string, trusted = true, previous = '') {
+        const input = document.createElement('input');
+        input.type = 'password';
+        input.value = previous;
+        input.setSelectionRange(0, previous.length);
+        const preventDefault = vi.fn();
+        const event = {
+            target: input, clipboardData: { getData: () => text }, isTrusted: trusted, preventDefault,
+        } as unknown as ClipboardEvent;
+        return { input, event, preventDefault };
+    }
+
+    it('clears only after inserting a trusted recovery paste into each masked field', () => {
+        const writeText = vi.fn<(value: string) => Promise<void>>().mockResolvedValue(undefined);
+        const restore = mockRecoveryClipboard(writeText);
+        try {
+            for (const [field, text] of [
+                ['importSeedModel', 'ab'.repeat(32)],
+                ['importPrivateKeyModel', 'cd'.repeat(32)],
+                ['importExpandedKeyModel', 'ef'.repeat(64)],
+            ] as const) {
+                const { input, event, preventDefault } = recoveryPaste(text, true, 'replace-me');
+                component.pasteRecoveryHex(event, field);
+                expect(preventDefault).toHaveBeenCalledTimes(1);
+                expect(input.type).toBe('password');
+                expect(input.value).toBe(text);
+                expect(component[field]).toBe(text);
+            }
+            for (const bip39 of [false, true]) {
+                const { input, event } = recoveryPaste('fictional\nwords\tfor a test', true, 'replace-me');
+                component.pasteMnemonic(event, bip39);
+                expect(input.type).toBe('password');
+                expect(input.value).toBe('fictional words for a test');
+                expect(bip39 ? component.importSeedBip39MnemonicModel : component.importSeedMnemonicModel).toBe(input.value);
+            }
+            expect(writeText.mock.calls).toEqual(Array.from({ length: 5 }, () => ['']));
+        } finally { restore(); }
+    });
+
+    it('preserves hexadecimal paste boundaries and does not clear on an empty or synthetic event', () => {
+        const writeText = vi.fn<(value: string) => Promise<void>>().mockResolvedValue(undefined);
+        const restore = mockRecoveryClipboard(writeText);
+        try {
+            const empty = recoveryPaste('', true, 'unchanged');
+            component.pasteRecoveryHex(empty.event, 'importSeedModel');
+            expect(empty.preventDefault).not.toHaveBeenCalled();
+            expect(empty.input.value).toBe('unchanged');
+            const synthetic = recoveryPaste('ab', false);
+            component.pasteRecoveryHex(synthetic.event, 'importSeedModel');
+            expect(writeText).not.toHaveBeenCalled();
+            const multiline = recoveryPaste('a'.repeat(32) + '\n' + 'b'.repeat(32));
+            component.pasteRecoveryHex(multiline.event, 'importSeedModel');
+            expect(component.seedValid).toBe(false);
+            expect(writeText).toHaveBeenCalledTimes(1);
+            expect(writeText).toHaveBeenCalledWith('');
+        } finally { restore(); }
+    });
+
+    it('warns without disclosing the pasted secret when clipboard clearing is denied', async () => {
+        const writeText = vi.fn<(value: string) => Promise<void>>().mockRejectedValue(new Error('Permission denied'));
+        const restore = mockRecoveryClipboard(writeText);
+        const warning = vi.spyOn((component as any).notifications, 'sendWarning').mockImplementation(() => {});
+        const secret = 'ab'.repeat(32);
+        try {
+            const { event } = recoveryPaste(secret);
+            component.pasteRecoveryHex(event, 'importSeedModel');
+            await vi.waitFor(() => expect(warning).toHaveBeenCalledTimes(1));
+            expect(writeText).toHaveBeenCalledTimes(1);
+            expect(writeText).toHaveBeenCalledWith('');
+            expect(JSON.stringify(warning.mock.calls)).not.toContain(secret);
+            expect(component.importSeedModel).toBe(secret);
+        } finally { restore(); }
+    });
+
+    it('warns if the clipboard API is unavailable without losing pasted input', () => {
+        const restore = mockRecoveryClipboard();
+        const warning = vi.spyOn((component as any).notifications, 'sendWarning').mockImplementation(() => {});
+        try {
+            const { event } = recoveryPaste('fictional recovery words');
+            component.pasteMnemonic(event);
+            expect(warning).toHaveBeenCalledTimes(1);
+            expect(component.importSeedMnemonicModel).toBe('fictional recovery words');
+        } finally { restore(); }
     });
 
     it('opens the dedicated encrypted QR route only from the file panel on both Desktop and web with video hardware', async () => {
@@ -141,10 +278,9 @@ describe('ConfigureWalletComponent', () => {
     it('completes secure wallet creation before attempting an unavailable RPC refresh', async () => {
         const stages: string[] = [];
         component.hasConfirmedBackup = true;
-        component.newWalletSeed = '0123456789ABCDEF'.repeat(4);
-        component.newWalletMnemonic = 'test mnemonic only';
-        component.newWalletMnemonicLines = [['test']];
-        vi.spyOn(component.walletService, 'createNewWallet').mockImplementation(async () => {
+        component.encryptedBackup = 'fixture-encrypted-backup';
+        component.backupDownloadStarted = true;
+        vi.spyOn(component.walletService, 'importPortableWalletQr').mockImplementation(async () => {
             stages.push('commit');
         });
         vi.spyOn(component, 'saveNewWallet').mockImplementation(() => {
@@ -160,8 +296,7 @@ describe('ConfigureWalletComponent', () => {
         expect(stages.slice(0, 3)).toEqual(['commit', 'success', 'rpc-refresh']);
         expect(component.activePanel).toBe(component.panels.final);
         expect(component.creatingNewWallet).toBe(false);
-        expect(component.newWalletSeed).toBe('');
-        expect(component.newWalletMnemonic).toBe('');
+        expect(component.encryptedBackup).toBe('');
         await Promise.resolve();
         await Promise.resolve();
         expect(rpc).toHaveBeenCalledTimes(1);
@@ -169,21 +304,37 @@ describe('ConfigureWalletComponent', () => {
 
     it('discards the failed backup and requires a fresh confirmation without publishing it', async () => {
         component.hasConfirmedBackup = true;
-        component.newWalletSeed = '01'.repeat(32);
+        component.encryptedBackup = 'fixture-encrypted-backup';
+        component.backupDownloadStarted = true;
         component.newPassword = 'fictional test password';
-        component.newWalletMnemonic = 'fictional words';
-        component.newWalletMnemonicLines = [['fictional']];
-        vi.spyOn(component.walletService, 'createNewWallet').mockRejectedValue(new Error('quota'));
+        vi.spyOn(component.walletService, 'importPortableWalletQr').mockRejectedValue(new Error('quota'));
         vi.spyOn((component as any).notifications, 'sendError').mockImplementation(() => {});
         const success = vi.spyOn(component, 'saveNewWallet');
         const refresh = vi.spyOn(component.walletService, 'reloadBalances');
         await component.confirmNewSeed();
         expect(success).not.toHaveBeenCalled();
         expect(refresh).not.toHaveBeenCalled();
-        expect(component.activePanel).toBe(component.panels.password);
+        expect(component.activePanel).toBe(component.panels.landing);
         expect(component.hasConfirmedBackup).toBe(false);
-        expect(component.newWalletMnemonicLines).toEqual([]);
-        expect(component.newPassword + component.newWalletSeed + component.newWalletMnemonic).toBe('');
+        expect(component.backupDownloadStarted).toBe(false);
+        expect(component.newPassword + component.encryptedBackup).toBe('');
+    });
+
+    it('refuses to create a wallet before a backup download and explicit confirmation', async () => {
+        component.encryptedBackup = 'fixture-encrypted-backup';
+        component.hasConfirmedBackup = true;
+        const commit = vi.spyOn(component.walletService, 'importPortableWalletQr');
+        vi.spyOn((component as any).notifications, 'sendWarning').mockImplementation(() => {});
+        await component.confirmNewSeed();
+        expect(commit).not.toHaveBeenCalled();
+    });
+
+    it('clears external recovery inputs when returning to the landing panel', () => {
+        component.importSeedModel = 'ab'.repeat(32);
+        component.importSeedMnemonicModel = 'fictional words';
+        component.importPrivateKeyModel = 'cd'.repeat(32);
+        component.setPanel(component.panels.landing);
+        expect(component.importSeedModel + component.importSeedMnemonicModel + component.importPrivateKeyModel).toBe('');
     });
 
     it('does not perform a second encrypted save when notifying wallet creation', () => {
@@ -197,10 +348,11 @@ describe('ConfigureWalletComponent', () => {
 
     it('ignores a second create click while the first encrypted write is pending', async () => {
         component.hasConfirmedBackup = true;
-        component.newWalletSeed = '0123456789ABCDEF'.repeat(4);
+        component.encryptedBackup = 'fixture-encrypted-backup';
+        component.backupDownloadStarted = true;
         let release!: () => void;
         const pending = new Promise<void>(resolve => { release = resolve; });
-        const create = vi.spyOn(component.walletService, 'createNewWallet')
+        const create = vi.spyOn(component.walletService, 'importPortableWalletQr')
             .mockImplementation(async () => {
                 await pending;
             });

@@ -7,7 +7,32 @@ test('Nault by Twister boots into its actual wallet shell, not its loading place
   await expect(page).toHaveTitle('Nault by Twister');
 });
 
-test('New software wallet advances from password to 24 BIP39 recovery words under Vite', async ({ page }) => {
+test('Home security features describe encrypted recovery and optional local unlock', async ({ page }) => {
+  await page.goto('/');
+  const card = page.locator('.welcome-features-container .feature').filter({ hasText: 'Argon2id' });
+  await expect(card).toBeVisible();
+  await expect(card.locator('li')).toHaveCount(8);
+  await expect(card).toContainText('AES-256-GCM');
+  await expect(card).toContainText('PBKDF2');
+  await expect(card).toContainText('.nault');
+  await expect(card).toContainText('Secure Enclave');
+  await expect(card).toContainText('WebAuthn PRF');
+});
+
+test('New software wallet requires a downloaded encrypted backup and restores it through the file picker', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.addInitScript(() => {
+    // Record a visible progress status even if a fast worker completes before an assertion.
+    new MutationObserver(() => {
+      const progress = document.querySelector('.wallet-crypto-progress');
+      if (progress?.getClientRects().length && progress.getAttribute('role') === 'status') {
+        document.documentElement.dataset.walletCryptoProgressSeen = 'true';
+      }
+    }).observe(document, { childList: true, subtree: true });
+    if (!localStorage.getItem('nanovault-appsettings')) {
+      localStorage.setItem('nanovault-appsettings', JSON.stringify({ serverName: 'offline', powSource: 'server' }));
+    }
+  });
   // Playwright creates a fresh browser context: no saved wallet or secret is reused.
   await page.goto('/configure-wallet');
   const setup = page.locator('app-configure-wallet');
@@ -18,9 +43,70 @@ test('New software wallet advances from password to 24 BIP39 recovery words unde
   await passwords.nth(1).fill('fictional-test-password-2026');
   await setup.locator('.uk-card-footer button').click();
   await expect(setup.locator('#create-wallet')).toBeVisible();
-  await expect(setup.locator('.mne-word')).toHaveCount(24);
-  // Deliberately do not copy, log, export, or complete creation of the random seed.
+  await expect(page.locator('html')).toHaveAttribute('data-wallet-crypto-progress-seen', 'true');
+  await expect(setup.locator('.wallet-crypto-progress')).toHaveCount(0);
+  await expect(setup.locator('.mne-word, .new-wallet-seed, [ngxClipboard]')).toHaveCount(0);
+  await expect(setup.locator('#create-wallet')).toBeDisabled();
+  const download = page.waitForEvent('download');
+  await setup.locator('#download-encrypted-backup').click();
+  const backup = await download;
+  expect(backup.suggestedFilename()).toBe('nault-wallet-v1.nault');
+  await setup.locator('input[type=checkbox]').check();
+  await expect(setup.locator('#create-wallet')).toBeEnabled();
+
+  // Restore the actual generated Argon2id file without installing the staged wallet first.
+  await page.goto('/configure-wallet');
+  await setup.locator('.restore-wallet-option').click();
+  await expect(setup.locator('.recovery-backup-mode')).toHaveCount(0);
+  await expect(setup.locator('input[type=file]')).toHaveCount(1);
+  await setup.locator('input[type=file]').setInputFiles(await backup.path());
+  const importer = page.locator('app-import-wallet');
+  await expect(importer.locator('input[type=password]')).toBeVisible();
+  const beforeImport = await page.evaluate(() => localStorage.getItem('nanovault-wallet'));
+  await importer.locator('input[type=password]').fill('incorrect-fixture-password');
+  await importer.locator('.uk-card-footer button.uk-button-primary').click();
+  await expect(page.getByText('Unable to import the file. Check the password and data; the existing wallet was not replaced.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Unable to import the QR code.', { exact: false })).toHaveCount(0);
+  await expect(page.locator('html')).toHaveAttribute('data-wallet-crypto-progress-seen', 'true');
+  await expect(importer.locator('.wallet-crypto-progress')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('nanovault-wallet'))).toBe(beforeImport);
+  await importer.locator('input[type=password]').fill('fictional-test-password-2026');
+  await importer.locator('.uk-card-footer button.uk-button-primary').click();
+  await expect(page).toHaveURL(/\/accounts(?:[?#]|$)/);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nanovault-wallet')!).ciphertext)).toMatch(/^nault:v3:/);
 });
+
+for (const format of ['portable PBKDF2', 'JSON PBKDF2'] as const) {
+  test('Same file picker restores ' + format + ' without choosing encryption', async ({ page }) => {
+    test.setTimeout(120_000);
+    const { fixtureV2, fixtureV2Transfer, fixturePassword } = await import('../src/app/services/wallet-encryption-fixtures');
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('nanovault-appsettings')) {
+        localStorage.setItem('nanovault-appsettings', JSON.stringify({ serverName: 'offline', powSource: 'server' }));
+      }
+    });
+    await page.goto('/configure-wallet');
+    const setup = page.locator('app-configure-wallet');
+    await setup.locator('.restore-wallet-option').click();
+    const portable = format === 'portable PBKDF2';
+    const backup = portable
+      ? 'nault-wallet-qr:v1:' + JSON.stringify({ kind: 'seed', indexes: [0, 7], ciphertext: fixtureV2Transfer })
+      : JSON.stringify({ seed: fixtureV2, indexes: [0, 7] });
+    await setup.locator('input[type=file]').setInputFiles({
+      name: portable ? 'legacy-transfer.nault' : 'legacy-backup.json',
+      mimeType: 'application/octet-stream',
+      buffer: Buffer.from(backup),
+    });
+    const importer = page.locator('app-import-wallet');
+    await expect(importer.locator('input[type=password]')).toBeVisible();
+    await importer.locator('input[type=password]').fill(fixturePassword);
+    await importer.locator('.uk-card-footer button.uk-button-primary').click();
+    await expect(page).toHaveURL(/\/accounts(?:[?#]|$)/);
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('nanovault-wallet')!));
+    expect(stored.ciphertext).toMatch(/^nault:v3:/);
+    expect(stored.accounts.map((account: { index: number }) => account.index)).toEqual([0, 7]);
+  });
+}
 
 test('Send and Receive are disabled and direct routes redirect without a wallet', async ({ page }) => {
   // A new Playwright context starts without a saved wallet on both PWA and desktop shells.
@@ -39,64 +125,28 @@ test('Send and Receive are disabled and direct routes redirect without a wallet'
   await expect(page).toHaveURL(/\/configure-wallet(?:[?#]|$)/);
 });
 
-test('Wallet setup offers five direct cards and preserves advanced recovery paths', async ({ page }) => {
+test('Wallet restoration groups external secrets and never reveals them', async ({ page }) => {
   await page.goto('/configure-wallet');
   const setup = page.locator('app-configure-wallet');
   const cards = setup.locator('button.wallet-option');
-  await expect(cards).toHaveCount(5);
-  await cards.nth(3).click();
-  const mask = setup.locator('.mnemonic-mask-toggle');
-  const secret = setup.locator('.mnemonic-secret-input');
-  await expect(mask).toBeChecked();
-  await expect(secret).toHaveAttribute('type', 'password');
-  await secret.fill('fictional test words');
-  await mask.uncheck();
-  await expect(setup.locator('textarea.mnemonic-secret-input')).toHaveValue('fictional test words');
-  await mask.check();
-  await expect(secret).toHaveAttribute('type', 'password');
-  await expect(secret).toHaveValue('fictional test words');
+  await expect(cards).toHaveCount(3);
+  await cards.nth(2).click();
+  await expect(setup.locator('input[type=file]')).toHaveCount(1);
+  await setup.locator('.migration-mnemonic').click();
+  await expect(setup.locator('.mnemonic-secret-input')).toHaveAttribute('type', 'password');
+  await expect(setup.locator('.mnemonic-mask-toggle, textarea.mnemonic-secret-input')).toHaveCount(0);
   await setup.locator('a').filter({ hasText: 'BIP39' }).click();
   await expect(setup.locator('input[maxlength="10"]')).toBeVisible();
-  await expect(setup.locator('.mnemonic-mask-toggle')).toBeChecked();
   await expect(setup.locator('.mnemonic-secret-input')).toHaveAttribute('type', 'password');
-  await setup.locator('.import-panel-navigation').click();
-  await expect(cards).toHaveCount(5);
-  await cards.nth(4).click();
-  await expect(setup.locator('input[type="file"]')).toHaveCount(1);
-  await setup.locator('.import-panel-navigation').click();
-  await cards.nth(2).click();
-  await expect(setup.locator('.advanced-private-key')).toBeVisible();
-  await expect(setup.locator('.advanced-expanded-key')).toBeVisible();
-  const keyMask = setup.locator('.recovery-secret-mask-toggle');
-  const keyInput = setup.locator('.recovery-secret-input');
-  await expect(keyMask).toBeChecked();
-  await expect(keyInput).toHaveAttribute('type', 'password');
-  await keyInput.fill('fictional test seed');
-  await keyMask.uncheck();
-  await expect(keyInput).toHaveAttribute('type', 'text');
-  await expect(keyInput).toHaveValue('fictional test seed');
-  await keyMask.check();
-  await expect(keyInput).toHaveAttribute('type', 'password');
-  await expect(keyInput).toHaveValue('fictional test seed');
-  await keyMask.uncheck();
-  await setup.locator('.advanced-expanded-key').click();
-  await expect(keyMask).toBeChecked();
-  await expect(keyInput).toHaveAttribute('type', 'password');
-  await keyInput.fill('fictional expanded key');
-  await keyMask.uncheck();
-  await expect(keyInput).toHaveAttribute('type', 'text');
-  await expect(keyInput).toHaveValue('fictional expanded key');
-  await setup.locator('.import-panel-navigation').click();
-  await cards.nth(2).click();
+  await setup.locator('.migration-seed').click();
+  const input = setup.locator('.recovery-secret-input');
+  await expect(input).toHaveAttribute('type', 'password');
+  await expect(setup.locator('.recovery-secret-mask-toggle')).toHaveCount(0);
   await setup.locator('.advanced-private-key').click();
-  await expect(keyMask).toBeChecked();
-  await expect(keyInput).toHaveAttribute('type', 'password');
-  await keyInput.fill('fictional private key');
-  await keyMask.uncheck();
-  await expect(keyInput).toHaveAttribute('type', 'text');
-  await expect(keyInput).toHaveValue('fictional private key');
-  await keyMask.check();
-  await expect(keyInput).toHaveAttribute('type', 'password');
+  await expect(input).toHaveAttribute('type', 'password');
+  await setup.locator('.migration-seed').click();
+  await setup.locator('.advanced-expanded-key').click();
+  await expect(input).toHaveAttribute('type', 'password');
 });
 
 test('Web QR shortcut enables wallet import on first launch with a camera', async ({ page }) => {
@@ -119,21 +169,24 @@ test('Web QR shortcut enables wallet import on first launch with a camera', asyn
   await expect(page).toHaveURL(/\/configure-wallet(?:[?#]|$)/);
   const setup = page.locator('app-configure-wallet');
   const cards = setup.locator('button.wallet-option');
-  await cards.nth(3).click();
+  await cards.nth(2).click();
+  await setup.locator('.migration-mnemonic').click();
   await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
   await setup.locator('a').filter({ hasText: 'BIP39' }).click();
   await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
   await setup.locator('.import-panel-navigation').click();
   await cards.nth(2).click();
+  await setup.locator('.migration-seed').click();
   await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
   await setup.locator('.advanced-private-key').click();
   await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
   await setup.locator('.import-panel-navigation').click();
   await cards.nth(2).click();
+  await setup.locator('.migration-seed').click();
   await setup.locator('.advanced-expanded-key').click();
   await expect(setup.locator('button:has([uk-icon="icon: camera"])')).toHaveCount(0);
   await setup.locator('.import-panel-navigation').click();
-  await cards.nth(4).click();
+  await cards.nth(2).click();
   await expect(setup.locator('.wallet-transfer-qr-button')).toBeEnabled();
 });
 
@@ -149,7 +202,7 @@ test('Import camera stays disabled when there is no video input', async ({ page 
     });
   });
   await page.goto('/configure-wallet');
-  await page.locator('app-configure-wallet button.wallet-option').nth(4).click();
+  await page.locator('app-configure-wallet button.wallet-option').nth(2).click();
   await expect(page.locator('.nano-card.is-wallet .balance-qr-button')).toBeDisabled();
   await expect(page.locator('app-configure-wallet .wallet-transfer-qr-button')).toBeDisabled();
 });
@@ -160,6 +213,7 @@ test('Recovery import requires valid seed format and a valid 24-word Nano checks
   const cards = setup.locator('button.wallet-option');
   const submit = setup.locator('.uk-card-footer button');
   await cards.nth(2).click();
+  await setup.locator('.migration-seed').click();
   const seed = setup.locator('.recovery-secret-input');
   await expect(submit).toBeDisabled();
   await seed.fill('a'.repeat(63));
@@ -173,7 +227,8 @@ test('Recovery import requires valid seed format and a valid 24-word Nano checks
   await seed.fill('aB09'.repeat(16));
   await expect(submit).toBeEnabled();
   await setup.locator('.import-panel-navigation').click();
-  await cards.nth(3).click();
+  await cards.nth(2).click();
+  await setup.locator('.migration-mnemonic').click();
   const mnemonic = setup.locator('.mnemonic-secret-input');
   await expect(submit).toBeDisabled();
   await mnemonic.fill(Array(23).fill('abandon').join(' '));
@@ -271,4 +326,35 @@ test('A restored Ledger profile enrolls a local credential and requires it after
   await expect(page.locator('app-root .app-grid')).toHaveCount(0);
   await unlockWalletAtStartup(page, password);
   await expect(page.locator('app-about-nault')).toBeVisible();
+});
+
+test('PBKDF2 wallet migrates atomically to Argon2id at password startup, preserving its accounts', async ({ page }) => {
+  test.setTimeout(120_000);
+  // Public synthetic fixture generated independently with Node native crypto.
+  const { fixtureV2, fixturePassword } = await import('../src/app/services/wallet-encryption-fixtures');
+  const accounts = [
+    { id: 'nano_3ic3r4et6fgcmip4f1ifztcqhzb5uw8niid4aaw44gta5miarq3sqrsujuwt', index: 0 },
+    { id: 'nano_38h4mjcfyifijpir97bxxtu8p36jwy4a7co1stkain3tofxyh54cdib7o39f', index: 1 },
+  ];
+  await page.addInitScript(({ ciphertext, accounts }) => {
+    localStorage.setItem('nanovault-appsettings', JSON.stringify({ serverName: 'offline', powSource: 'server' }));
+    if (!localStorage.getItem('nanovault-wallet')) {
+      localStorage.setItem('nanovault-wallet', JSON.stringify({ type: 'seed', ciphertext, locked: true, accounts, selectedAccountId: accounts[1].id }));
+    }
+  }, { ciphertext: fixtureV2, accounts });
+  await page.goto('/');
+  const form = page.locator('.startup-wallet-overlay form');
+  await expect(form).toBeVisible();
+  await form.locator('#startup-wallet-password').fill('incorrect fixture password');
+  await form.locator('button[type=submit]').click();
+  await expect(form.getByRole('alert')).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nanovault-wallet')!).ciphertext)).toBe(fixtureV2);
+  await unlockWalletAtStartup(page, fixturePassword);
+  const upgraded = await page.evaluate(() => JSON.parse(localStorage.getItem('nanovault-wallet')!));
+  expect(upgraded.ciphertext).toMatch(/^nault:v3:/);
+  expect(upgraded.accounts).toEqual(accounts);
+  expect(upgraded.selectedAccountId).toBe(accounts[1].id);
+  await page.reload();
+  await unlockWalletAtStartup(page, fixturePassword);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('nanovault-wallet')!).ciphertext)).toBe(upgraded.ciphertext);
 });

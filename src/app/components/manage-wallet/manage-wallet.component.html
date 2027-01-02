@@ -16,6 +16,11 @@
           </div>
         } @else {
           <div class="uk-card-body">
+            @if (passwordChangeBusy) {
+              <p class="uk-text-meta uk-margin-small-top wallet-crypto-progress" role="status" aria-live="polite">
+                <span uk-spinner="ratio: 0.6;" aria-hidden="true"></span> {{ 'wallet-security.crypto-in-progress' | transloco }}
+              </p>
+            }
             <div uk-grid>
               <div class="uk-width-1-2@s">
                 <input class="uk-input" [(ngModel)]="newPassword" [disabled]="!canChangePassword" autocomplete="new-password" [placeholder]="'ui-manage-wallet.password-new' | transloco" type="password">
@@ -71,41 +76,6 @@
     @if (!walletService.isLedgerWallet()) {
       <div class="uk-card uk-card-default uk-margin">
         <div class="uk-card-header">
-          <h3 class="uk-card-title">{{ 'ui-manage-wallet.backup-title' | transloco }}</h3>
-        </div>
-        <div class="uk-card-body">
-          @if (wallet.locked && wallet.type === 'seed') {
-            <p>
-              <span uk-icon="icon: lock;"></span> {{ 'ui-manage-wallet.unlock-seed' | transloco }}
-            </p>
-          }
-          @if (wallet.locked && (wallet.type === 'privateKey' || wallet.type === 'expandedKey')) {
-            <p>
-              <span uk-icon="icon: lock;"></span> {{ 'ui-manage-wallet.unlock-key' | transloco }}
-            </p>
-          }
-          @if (!wallet.locked && wallet.type === 'seed' && seedMnemonicValue) {
-            <p>
-              {{ 'ui-manage-wallet.backup-mnemonic' | transloco }} <a [title]="('configure-wallet.new-wallet.copy-secret-recovery-mnemonic' | transloco)" ngxClipboard [cbContent]="seedMnemonicValue" (cbOnSuccess)="copied('mnemonic')" uk-tooltip>{{ 'ui-manage-wallet.click' | transloco }}</a> {{ 'ui-manage-wallet.copy-suffix' | transloco }}
-            </p>
-          }
-          @if (!wallet.locked && wallet.type === 'seed') {
-            <p>
-              {{ 'ui-manage-wallet.backup-seed' | transloco }} <a [title]="( 'configure-wallet.new-wallet.copy-secret-recovery-seed' | transloco )" ngxClipboard [cbContent]="wallet.seed" (cbOnSuccess)="copied('seed')" uk-tooltip>{{ 'ui-manage-wallet.click' | transloco }}</a> {{ 'ui-manage-wallet.copy-suffix' | transloco }}<br>
-            </p>
-          }
-          @if (!wallet.locked && (wallet.type === 'privateKey' || wallet.type === 'expandedKey')) {
-            <p>
-              {{ 'ui-manage-wallet.backup-key' | transloco }} <a [title]="'ui-wallet-setup.import-private-key' | transloco" ngxClipboard [cbContent]="wallet.seed" (cbOnSuccess)="copied('privateKey')" uk-tooltip>{{ 'ui-manage-wallet.click' | transloco }}</a> {{ 'ui-manage-wallet.copy-suffix' | transloco }}<br>
-            </p>
-          }
-        </div>
-      </div>
-    }
-
-    @if (!walletService.isLedgerWallet()) {
-      <div class="uk-card uk-card-default uk-margin">
-        <div class="uk-card-header">
           <h3 class="uk-card-title">{{ 'ui-manage-wallet.export-title' | transloco }}</h3>
         </div>
         @if (wallet.locked) {
@@ -120,6 +90,11 @@
                 {{ 'ui-manage-wallet.export-encrypted' | transloco }}
                 <br><br>
                 {{ 'ui-manage-wallet.export-no-book' | transloco }}<br>
+                @if (qrExportBusy) {
+                  <p class="uk-text-meta uk-margin-small-top wallet-crypto-progress" role="status" aria-live="polite">
+                    <span uk-spinner="ratio: 0.6;" aria-hidden="true"></span> {{ 'wallet-security.crypto-in-progress' | transloco }}
+                  </p>
+                }
                 @if (showQRExport) {
                   <div uk-grid>
                     <div class="uk-width-1-1">
@@ -130,8 +105,6 @@
                         </div>
                         <p>
                           <b>{{ 'ui-manage-wallet.export-warning' | transloco }}</b>
-                          <br><br>
-                          {{ 'ui-manage-wallet.export-backup-before' | transloco }} <b>{{ 'ui-manage-wallet.export-backup-strong' | transloco }}</b> {{ 'ui-manage-wallet.export-backup-after' | transloco }}
                         </p>
                       </div>
                     </div>

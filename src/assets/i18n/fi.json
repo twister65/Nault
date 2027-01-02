@@ -1,4 +1,15 @@
 {
+  "wallet-security": {
+    "crypto-in-progress": "Salaustoiminto käynnissä… Tämä voi kestää hetken, etenkin mobiililaitteilla. Odota.",
+    "kdf-upgrade-password": "Päivitä salaus avaamalla lompakko kerran salasanalla pääsyavaimen sijaan. Laitteen lukituksen avaus säilyy siihen asti.",
+    "kdf-upgrade-device-reset": "Salaus päivitetty. Määritä laitteen lukituksen avaus uudelleen, jos haluat jatkaa sen käyttöä.",
+    "restore": "Palauta lompakko",
+    "restore-description": "Salattu varmuuskopio tai siirto toisesta lompakosta",
+    "migration-warning": "Anna palautussalaisuus vain oman lompakkosi siirtämiseksi. Vältä leikepöytää mahdollisuuksien mukaan; salaisuus pysyy piilossa. Liittämisen jälkeen Nault yrittää tyhjentää leikepöydän; mahdollista leikepöydän historiaa ei poisteta.",
+    "clipboard-clear-failed": "Leikepöydän tyhjentäminen epäonnistui. Tyhjennä se ja mahdollinen historia manuaalisesti.",
+    "backup-help": "Lataa salattu varmuuskopio ja säilytä pääsy salasanaan. Ilman molempia palautus voi olla mahdotonta. Tarkista lataus ennen vahvistamista.",
+    "backup-confirm": "Olen tallentanut salatun varmuuskopion ja minulla on pääsy salasanaan."
+  },
   "wallet-guide": {
     "title": "Lompakkoavustaja",
     "close": "Sulje",
@@ -10,7 +21,7 @@
       "restore": "Palauta varmuuskopio",
       "save": "Miten säilytän tiedoston?",
       "file": "Nault-tiedosto",
-      "words": "Palautuslause tai siemenarvo",
+      "words": "Siirrä palautuslause tai siemenarvo",
       "qr": "QR-koodi",
       "ledger-windows": "Ledger Nano X ja Bluetooth® Windowsissa (Desktop)",
       "ledger-pairing": "Laite on pariliitetty, mutta yhteys epäonnistuu",
@@ -20,17 +31,20 @@
       "pow-unavailable": "Proof of work (PoW) ei ole käytettävissä",
       "pow-nano-to": "Käytä Nano.to:ta varavaihtoehtona",
       "pow-still-unavailable": "PoW ei vieläkään ole käytettävissä",
-      "pow-custom-server": "Määritä mukautettu PoW-palvelin"
+      "pow-custom-server": "Määritä mukautettu PoW-palvelin",
+      "create": "Luo lompakko",
+      "security": "Salaus ja lompakon migraatio",
+      "ledger-setup": "Määritä tai vaihda Ledger"
     },
     "reply": {
       "start": "Mitä haluat tehdä?",
       "transfer": "Jos pääset vielä lompakkoon, varmuuskopioi se ensin. Muuten käytä aiempaa varmuuskopiota.",
-      "backup": "Sulje opas. Käytä siirtoon QR-koodia tai varmuuskopiointiin tiedostoa. Molemmat salataan lompakon salasanalla. Älä jaa niitä. Hallinnoi lompakkoa → Vie lompakko → Vie QR-koodina / Vie tiedostona",
-      "restore": "Varmista ennen lompakon korvaamista, että voit palauttaa sen. Millainen varmuuskopio sinulla on?",
+      "backup": "Avaa ohjelmistolompakon lukitus. Valitse kohdassa ”Hallinnoi lompakkoa” > ”Vie lompakko” ”Vie tiedostona” offline-varmuuskopiota varten tai ”Vie QR-koodina”, jos käytettävissä, suoraa siirtoa varten. Molemmat salataan lompakon salasanalla. Älä jaa niitä.",
+      "restore": "Avaa olemassa olevan ohjelmistolompakon lukitus ennen sen vaihtamista ja varmista, että sinulla on toimiva salattu varmuuskopio. Millainen varmuuskopio sinulla on?",
       "save": "Säilytä salattu tiedosto ilman verkkoyhteyttä ja salasana erillään. Säilytä vanha laite, kunnes olet tarkistanut palautetut osoitteet.",
-      "file": "Sulje opas. Tuo tiedosto lompakon käyttöönotossa ja kirjoita salasana vain Naultiin. Tarkista osoitteet.",
-      "words": "Sulje opas. Valitse oikea muoto lompakon käyttöönotossa. Syötä salaiset tiedot vain Naultiin muiden näkemättä. Tarkista osoitteet.",
-      "qr": "Sulje opas. Tuo salattu lompakko käyttöönotossa QR-koodilla. Skannaa viennin QR-koodi ja kirjoita salasana vain Naultiin.",
+      "file": "Valitse kohdassa ”Määritä lompakko” > ”Palauta lompakko” ”Tuo tiedostosta”. Valitse .nault-tiedosto tai yhteensopiva vanha .json-varmuuskopio. Nault tunnistaa tuetun salausmuodon automaattisesti. Syötä alkuperäinen salasana vain Naultiin ja tarkista osoitteet.",
+      "words": "Valitse oman ulkoisen lompakkosi (esim. Natrium) siemen- tai palautuslauseen muoto kohdassa ”Määritä lompakko” > ”Palauta lompakko”. Syötä salaisuus vain Naultiin, ei avustajaan. Aseta salasana, tallenna salattu varmuuskopio ja tarkista osoitteet.",
+      "qr": "Valitse kohdassa ”Määritä lompakko” > ”Palauta lompakko” ”Tuo QR-koodista”, jos käytettävissä. Skannaa salattu QR-koodi ja syötä alkuperäinen salasana vain Naultiin. Tarkista osoitteet; käytä tiedostoa, jos skannaus ei ole mahdollista.",
       "ledger-windows": "Nault Desktop (Electron) — Tämä ohje koskee Ledger Nano X:ää Windowsissa. Nano S Plus käyttää USB:tä, ei Bluetoothia. Mikä ongelma sinulla on?",
       "ledger-pairing": "Jos Windows näyttää Nano X:n pariliitettynä, mutta Nault ei voi todentaa sitä, lue ensin nämä vaiheet. Sulje Nault ja muut Ledger-sovellukset. Irrota USB-kaapeli, avaa Nano X:n lukitus ja ota Bluetooth käyttöön. Poista Windowsin asetuksista > Bluetooth ja laitteet vanha Nano X:n pariliitos ja muodosta uusi pariliitos Ledgerin aloitusnäytöstä. Vahvista vain, jos molempien näyttöjen koodit täsmäävät. Avaa Nano-sovellus, käynnistä Nault uudelleen ja valitse Bluetooth-yhteyden muodostaminen uudelleen. Tarkista keskeytyneen siirron historia ennen uutta lähetystä.",
       "ledger-busy": "Jos yhteyden muodostus on jo käynnissä, sulje Nault kokonaan ja muut Ledger-sovellukset. Poista Bluetooth käytöstä Windowsissa noin 10 sekunniksi, sammuta Nano X ja käynnistä sitten Bluetooth ja Ledger uudelleen. Avaa laitteen lukitus, avaa Nano-sovellus, käynnistä Nault uudelleen ja yritä yhdistää kerran. Jos tämä ei onnistu, noudata pariliitosohjeita.",
@@ -39,7 +53,10 @@
       "pow-unavailable": "Tarkista Internet-yhteys. PoW tarvitaan uuden Nano-lohkon julkaisemiseen. Parhaalla saatavilla olevalla vaihtoehdolla Nault yrittää ensin Nano.to:ta, jos aktiivisen API-avaimen lukitus on avattu, ja sitten julkista Twister32-palvelua. Vain etä-PoW:n sallivissa versioissa ei ole paikallista CPU/GPU-PoW-varavaihtoehtoa. Voit määrittää Nano.to:n vaihtamatta lompakon RPC-palvelinta. PWA:ssa ja yhteensopivissa työpöytäsovelluksissa voit valita paikallisen CPU:n tai GPU/WebGL:n erikseen; automaattinen WebGL-varavaihtoehto on poistettu käytöstä tunnistetuilla mobiilialustoilla.",
       "pow-nano-to": "Sulje opas. Avaa Sovellusasetukset > lompakon asetukset > PoW-lähde ja valitse ”Ulkoinen - Nano.to (API-avain)”. Nano.to on itsenäinen palvelu. Käytä API-avainta, jonka olet jo hankkinut Naultin ulkopuolella. Nault ei myy avaimia eikä krediittejä. Syötä vain API-avain Naultin salattuun PoW-holviin ja tallenna se tai avaa nykyinen holvi ja valitse aktiivinen avain. Tallenna lompakon asetukset. Älä jaa avainta tai käytä lompakon siemenarvoa tai salasanaa API-avaimena.",
       "pow-still-unavailable": "Tarkista aktiivinen PoW-palveluntarjoaja, yhteys, Nano.to-avaimen kelpoisuus ja käytettävissä oleva saldo. Avaa PoW-holvin lukitus tarvittaessa uudelleenkäynnistyksen jälkeen. Älä arvaa salasanaa: kolme peräkkäistä virhettä poistaa PoW-holvin avaimineen. Jos kaikki etäpalvelut epäonnistuvat, valitse paikallinen CPU/GPU-PoW, jos se on käytettävissä; muutoin odota palvelun palautumista. Tarkista historia ennen keskeytyneen lähetyksen uusimista. Älä nollaa tai palauta lompakkoa PoW-virheen vuoksi.",
-      "pow-custom-server": "Sulje opas. Avaa Sovellusasetukset > Lompakon asetukset > PoW-lähde ja valitse ”Ulkoinen - Mukautettu palvelin”. Syötä Työpalvelin-kenttään Nano-palvelun work_generate-yhteensopiva HTTPS-osoite (esim. https://pow.example.com/pow). PWA:ssa palvelimen pitää sallia pyynnöt sovelluksen alkuperästä (CORS). Älä lisää tunnuksia URL-osoitteeseen. Päivitä lompakon asetukset ja tarkista aktiivinen PoW-palveluntarjoaja työpyynnön jälkeen. Lompakon RPC-palvelin ei muutu. Voit myös valita ”Ulkoinen - Valittu palvelin”, jos RPC-solmu tukee PoW:ta. Vain etä-PoW:n sallivat versiot hylkäävät localhostin ja kirjaimelliset loopback-osoitteet PoW:ssa; erillistä verkkopalvelinta tuetaan. Tarkista historia ennen keskeytyneen lähetyksen uusimista."
+      "pow-custom-server": "Sulje opas. Avaa Sovellusasetukset > Lompakon asetukset > PoW-lähde ja valitse ”Ulkoinen - Mukautettu palvelin”. Syötä Työpalvelin-kenttään Nano-palvelun work_generate-yhteensopiva HTTPS-osoite (esim. https://pow.example.com/pow). PWA:ssa palvelimen pitää sallia pyynnöt sovelluksen alkuperästä (CORS). Älä lisää tunnuksia URL-osoitteeseen. Päivitä lompakon asetukset ja tarkista aktiivinen PoW-palveluntarjoaja työpyynnön jälkeen. Lompakon RPC-palvelin ei muutu. Voit myös valita ”Ulkoinen - Valittu palvelin”, jos RPC-solmu tukee PoW:ta. Vain etä-PoW:n sallivat versiot hylkäävät localhostin ja kirjaimelliset loopback-osoitteet PoW:ssa; erillistä verkkopalvelinta tuetaan. Tarkista historia ennen keskeytyneen lähetyksen uusimista.",
+      "create": "Valitse kohdassa ”Määritä lompakko” ”Uusi lompakko”. Aseta vahva salasana, lataa salattu .nault-tiedosto ja vahvista varmuuskopiointi. Nault ei näytä siemenarvoa tai palautuslausetta. Säilytä tiedosto ja salasana erillään.",
+      "security": "Uudet ohjelmistolompakot ja varmuuskopiot käyttävät AES-256-GCM- ja Argon2id v1.3 -salausta. Avaa vanhan PBKDF2-lompakon lukitus salasanalla migraatiota varten; rekisteröi pääsyavain uudelleen pyydettäessä. Salaus voi kestää mobiililaitteella kauemmin. Salasana tarvitaan edelleen palautukseen. Määritetty lompakko edellyttää tunnistautumista käynnistyksessä. Voit käyttää rekisteröityä yhteensopivaa pääsyavainta; yhteensopivissa Mac-tietokoneissa Secure Enclave suojaa ohjelmistolompakon salauksen purkamiseen käytettävää yksityistä avainta.",
+      "ledger-setup": "Avaa ohjelmistolompakon lukitus ennen kohtaa ”Määritä lompakko” > ”Käytä Ledger”. Vahvista vaihtaminen vasta varmuuskopioinnin jälkeen. Nano S Plus käyttää USB:tä, Nano X USB:tä tai Bluetoothia tuetuilla alustoilla. Syötä PIN vain Ledgeriin ja tarkista tapahtumat sen näytöltä."
     }
   },
   "diagnostic-report": {
@@ -65,6 +82,7 @@
     "unlock-destination": "Avaa nykyisen lompakon lukitus ennen sen korvaamista.",
     "export-failed": "Turvallisen QR-koodin luominen epäonnistui. Vie tiedosto.",
     "import-failed": "QR-tuonti epäonnistui. Tarkista salasana ja tiedot; nykyistä lompakkoa ei korvattu.",
+    "file-import-failed": "Tiedoston tuonti epäonnistui. Tarkista salasana ja tiedot; nykyistä lompakkoa ei korvattu.",
     "ledger-replace": "Ohjelmistolompakon tuonti korvaa Ledger-asetukset. Voit yhdistää Ledgerin myöhemmin uudelleen."
   },
   "device-unlock": {
@@ -581,14 +599,16 @@
   "welcome": {
     "a-secure-open-source-wallet-for-nano": "Suojattu avoimen lähdekoodin lompakko nanolle",
     "advanced-security-features": {
-      "1": "Tuki Ledger Nano S / Nano X laitteistolompakeille",
-      "2": "Ohjelmistolompakon valinnainen lukituksen avaus laitteen tunnistautumisella (Touch ID, sormenjälki, kasvojentunnistus tai PIN-koodi, jos tuettu).",
-      "3": "Salasana tallennetaan paikalliseen holviin salattuna (AES-256-GCM), ei koskaan selväkielisenä.",
+      "1": "Tuki Ledger Nano S-, Nano S Plus- ja Nano X -laitteistolompakoille.",
+      "2": "Valinnainen pääsyavain paikalliseen lukituksen avaukseen (Touch ID, sormenjälki, kasvojentunnistus tai PIN-koodi, jos tuettu). Se ei korvaa varmuuskopiota.",
+      "3": "Uudet ohjelmistolompakot ja varmuuskopiot käyttävät AES-256-GCM:ää ja Argon2id:tä. Aiemmat PBKDF2-lompakot siirretään uuteen muotoon onnistuneen salasanalla avauksen jälkeen.",
       "4": "Pakollinen tunnistautuminen avattaessa määritetty lompakko, Ledgerin kanssa tai ilman.",
       "secure-enclave": "macOS (yhteensopivat Macit): Secure Enclave suojaa salauksen purkuun tarvittavaa yksityistä avainta.",
       "webauthn-prf": "Verkkosovellus (PWA): WebAuthn PRF johtaa salauksen purkuavaimen käyttäjän turvallisen tunnistautumisen jälkeen, jos laite tukee sitä.",
-      "nault-includes": "Nault sisältää useita vaihtoehtoja turvallisuuden parantamiseksi:",
-      "title": "Lisäsuojausominaisuudet"
+      "nault-includes": "Nault by Twister sisältää useita vaihtoehtoja turvallisuuden parantamiseksi:",
+      "title": "Lisäsuojausominaisuudet",
+      "secret-recovery": "Luonti näyttämättä siementä tai palautuslausetta; salaisuudet syötetään peitettyinä ulkoisen siirron yhteydessä.",
+      "encrypted-recovery": "Salattu palautustiedosto (.nault) vaaditaan luonnin tai ulkoisen siirron yhteydessä. Myös salattua QR-siirtoa tuetaan."
     },
     "any-device-anywhere": {
       "1": "Nault on verkkosovellus, jota voidaan käyttää useimmissa pöytäkoneissa ja kannettavissa laitteissa.",
@@ -879,7 +899,7 @@
     "private-note": "Yksityinen avain tarjoaa pääsyn tarkalleen yhdelle tilille.",
     "private-multi": "Jos haluat tuoda sen sijaan usean tilin palautussiemen,",
     "click-here": "napsauta tästä",
-    "file-description": "Jos veit lompakon salasanalla suojattuna, tuo se käyttämällä jompaakumpaa alla olevista painikkeista.",
+    "file-description": "Valitse varmuuskopiotiedosto tai skannaa salattu QR-koodi. Tuetut salausmuodot, myös yhteensopivat vanhat varmuuskopiot, tunnistetaan automaattisesti.",
     "seed-description": "Kirjoita salainen palautussiemensi alle.",
     "mnemonic-description": "Kirjoita salainen palautuslauseesi alle.",
     "mnemonic-ledger": "Jos se tuli Ledger:stä tai muusta monivaluuttalompakosta, valitse",
@@ -1054,7 +1074,7 @@
     "password-confirm-invalid": "Salasanan vahvistus ei täsmää. Yritä uudelleen.",
     "password-minimum": "Salasanassa on oltava vähintään 12 merkkiä. Käytä pitkää, ainutlaatuista tunnuslausetta.",
     "wallet-encryption-failed": "Tätä lompakkoa ei voitu salata ja tallentaa turvallisesti. Aikaisempaa tallennettua varmuuskopiota ei vaihdettu.",
-    "wallet-created": "Lompakon luominen onnistui! Pidä palautussiemenesi tai lauseesi turvassa.",
+    "wallet-created": "Lompakko luotu. Säilytä salattu varmuuskopio ja salasana turvallisesti.",
     "import-file-invalid": "Tuontitietoja ei voi lukea. Varmista, että valitsit oikean tiedoston.",
     "import-data-bad": "Virheelliset lompakon tuontitiedot.",
     "import-data-missing": "Tuontitietoja ei löytynyt. Tarkista linkkisi ja yritä uudelleen.",

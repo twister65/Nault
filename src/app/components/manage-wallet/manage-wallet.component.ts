@@ -9,7 +9,6 @@ import {ApiService} from '../../services/api.service';
 import {UtilService} from '../../services/util.service';
 import {AppSettingsService} from '../../services/app-settings.service';
 import * as QRCode from 'qrcode';
-import { entropyToMnemonic } from '../../services/bip39-browser';
 import { Subscription } from 'rxjs';
 import {formatDate} from '@angular/common';
 
@@ -52,12 +51,10 @@ export class ManageWalletComponent implements OnInit, OnDestroy {
   QRExportImg = '';
   qrExportBusy = false;
   private qrExportRevision = 0;
-  seedMnemonicValue = '';
-  private mnemonicSubscription: Subscription | null = null;
+  private lockSubscription: Subscription | null = null;
   private accountSubscription: Subscription | null = null;
   private walletReplacementSubscription: Subscription | null = null;
   private destroyed = false;
-  private mnemonicGeneration = 0;
 
   csvExportStarted = false;
   transactionHistoryLimit = 500; // if the backend server limit changes, change this too
@@ -87,9 +84,8 @@ export class ManageWalletComponent implements OnInit, OnDestroy {
     this.wallet = this.walletService.wallet;
     // Subscribe before any asynchronous capability check, so a lock cannot
     // leave a previously entered password in this component.
-    this.mnemonicSubscription = this.wallet.locked$.subscribe(locked => {
+    this.lockSubscription = this.wallet.locked$.subscribe(locked => {
       if (locked) { this.clearPasswordChange(); this.clearQrExport(); }
-      void this.refreshSeedMnemonic(locked);
     });
     this.walletReplacementSubscription = this.wallet.newWallet$.subscribe(() => { this.clearPasswordChange(); this.clearQrExport(); });
     this.deviceUnlockSupported = await this.deviceUnlock.isSupported();
@@ -220,42 +216,14 @@ export class ManageWalletComponent implements OnInit, OnDestroy {
     }
   }
 
-  copied(kind: 'mnemonic' | 'seed' | 'privateKey' | 'export' = 'seed'): void {
-    const keys = {
-      mnemonic: 'configure-wallet.new-wallet.successfully-copied-secret-recovery-mnemonic',
-      seed: 'ui-notifications.wallet-seed-copied',
-      privateKey: 'ui-notifications.wallet-private-key-copied',
-      export: 'ui-notifications.wallet-export-copied',
-    } as const;
-    this.notifications.removeNotification('success-copied');
-    this.notifications.sendSuccess(this.translocoService.translate(keys[kind]), { identifier: 'success-copied' });
-  }
-
-  private async refreshSeedMnemonic(locked: boolean): Promise<void> {
-    const generation = ++this.mnemonicGeneration;
-    this.seedMnemonicValue = '';
-    if (locked || this.wallet.type !== 'seed' || !this.wallet.seed) return;
-    const seed = this.wallet.seed;
-    try {
-      const mnemonic = await entropyToMnemonic(seed);
-      // A lock, wallet replacement, or component teardown must discard this copy.
-      if (generation !== this.mnemonicGeneration || this.wallet.locked || this.wallet.seed !== seed) return;
-      this.seedMnemonicValue = mnemonic;
-    } catch {
-      this.seedMnemonicValue = '';
-    }
-  }
-
   ngOnDestroy() {
     this.destroyed = true;
     this.clearPasswordChange();
     this.clearQrExport();
     this.accountSubscription?.unsubscribe();
     this.walletReplacementSubscription?.unsubscribe();
-    this.mnemonicGeneration++;
-    this.seedMnemonicValue = '';
-    this.mnemonicSubscription?.unsubscribe();
-    this.mnemonicSubscription = null;
+    this.lockSubscription?.unsubscribe();
+    this.lockSubscription = null;
   }
 
   triggerFileDownload(fileName: string, exportData: object, type: 'json' | 'csv') {

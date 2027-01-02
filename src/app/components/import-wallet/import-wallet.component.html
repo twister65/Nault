@@ -36,8 +36,13 @@
         </div>
         <div class="uk-card-body">
           <p>{{ 'wallet-qr.password-help' | transloco }}</p>
+          @if (importBusy) {
+            <p class="uk-text-meta uk-margin-small-top wallet-crypto-progress" role="status" aria-live="polite">
+              <span uk-spinner="ratio: 0.6;" aria-hidden="true"></span> {{ 'wallet-security.crypto-in-progress' | transloco }}
+            </p>
+          }
           @if (hostname && !portableImport) { <p class="uk-text-meta">{{ hostname }}</p> }
-          @if (portableImport && walletService.isConfigured()) {
+          @if (walletService.isConfigured()) {
             @if (walletService.isLocked()) {
               <p class="uk-text-warning">{{ 'wallet-qr.unlock-destination' | transloco }}</p>
             }

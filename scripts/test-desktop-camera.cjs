@@ -54,7 +54,7 @@ const path = require('node:path');
     // Select it explicitly; cancellation of the balance modal no longer navigates.
     await page.evaluate(() => { location.hash = '/configure-wallet'; });
     await expect(page).toHaveURL(/#\/configure-wallet/);
-    await page.locator('app-configure-wallet button.wallet-option').nth(4).click();
+    await page.locator('app-configure-wallet button.wallet-option.restore-wallet-option').click();
     const importCamera = page.locator('.wallet-transfer-qr-button');
     await expect(importCamera).toBeEnabled();
     await importCamera.click();

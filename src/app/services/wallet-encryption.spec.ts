@@ -1,6 +1,10 @@
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 import * as CryptoJS from 'crypto-js';
-import { encryptWalletSecret, decryptWalletSecret, isLegacyWalletCiphertext, isModernWalletCiphertext, isStrongWalletPassword } from './wallet-encryption';
+import { encryptWalletSecret, decryptWalletSecret, isLegacyWalletCiphertext, isModernWalletCiphertext, isStrongWalletPassword, isV3WalletCiphertext, requireEncryptedWalletCiphertext } from './wallet-encryption';
+
+import { fixturePassword, fixtureSecret, fixtureV2, fixtureV3 } from './wallet-encryption-fixtures';
+
+vi.setConfig({ testTimeout: 90_000, hookTimeout: 90_000 });
 
 describe('S-01: authenticated software wallet backup format', () => {
     const seed = '0123456789ABCDEF'.repeat(4);
@@ -9,9 +13,23 @@ describe('S-01: authenticated software wallet backup format', () => {
     it('encrypts seeds without exposing their plaintext or password and round-trips', async () => {
         const cipher = await encryptWalletSecret(seed, password, 'seed');
         expect(isModernWalletCiphertext(cipher)).toBe(true);
+        expect(isV3WalletCiphertext(cipher)).toBe(true);
         expect(cipher).not.toContain(seed);
         expect(cipher).not.toContain(password);
         expect(await decryptWalletSecret(cipher, password, 'seed')).toBe(seed);
+    });
+
+    it('reads independently generated native v2 and Argon2id v3 known-answer fixtures', async () => {
+        expect(await decryptWalletSecret(fixtureV2, fixturePassword, 'seed')).toBe(fixtureSecret);
+        expect(await decryptWalletSecret(fixtureV3, fixturePassword, 'seed')).toBe(fixtureSecret);
+    });
+
+    it('rejects hostile v3 KDF parameters before allocating memory', () => {
+        const original = JSON.parse(atob(fixtureV3.slice('nault:v3:'.length)));
+        for (const change of [{memoryKiB: 2147483648}, {passes: 100000}, {parallelism: 0}, {argonVersion: 16}, {v: 2}, {kdf: 'PBKDF2-SHA256'}, {extra: true}]) {
+            const invalid = 'nault:v3:' + btoa(JSON.stringify({...original, ...change}));
+            expect(() => requireEncryptedWalletCiphertext(invalid)).toThrow();
+        }
     });
 
     it('uses fresh salts and IVs even for identical inputs', async () => {

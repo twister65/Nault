@@ -250,27 +250,33 @@ test('navigation footer links to the official PWA with the shared transparent ic
   assert.match(link[2], /<img[^>]*alt=""[^>]*>\s*<span>Nault by Twister<\/span>/);
 });
 
-test('welcome security summary reflects mandatory startup authentication and passkeys in every locale', () => {
+test('welcome security summary reflects encrypted recovery, startup authentication and passkeys in every locale', () => {
   const dir = path.join(root, 'src/assets/i18n');
   const files = fs.readdirSync(dir).filter(file => file.endsWith('.json'));
   assert.equal(files.length, 14);
   for (const file of files) {
     const features = json('src/assets/i18n/' + file).welcome['advanced-security-features'];
-    assert.match(features['1'], /Ledger/);
+    assert.match(features['1'], /Ledger.*Nano S Plus.*Nano X/);
     assert.match(features['2'], /Touch ID/);
-    assert.match(features['3'], /AES-256-GCM/);
+    assert.match(features['3'], /AES-256-GCM.*Argon2id/);
+    assert.match(features['3'], /PBKDF2/);
+    assert.ok(features['secret-recovery'].trim(), file + ': missing secret recovery summary');
+    assert.match(features['encrypted-recovery'], /\.nault/);
+    assert.match(features['encrypted-recovery'], /QR|二维码/);
     assert.match(features['4'], /Ledger/);
     assert.match(features['secure-enclave'], /Secure Enclave/);
     assert.match(features['webauthn-prf'], /WebAuthn PRF/);
   }
   const fr = json('src/assets/i18n/fr.json').welcome['advanced-security-features'];
-  assert.match(fr['2'], /clé d'accès.*selon la compatibilité/);
-  assert.equal(fr['3'], 'Le mot de passe est conservé dans un coffre-fort local sous forme chiffrée (AES-256-GCM), jamais en clair.');
+  assert.match(fr['2'], /clé d['’]accès facultative.*selon la compatibilité.*ne remplace pas la sauvegarde/i);
+  assert.match(fr['3'], /AES-256-GCM et Argon2id.*PBKDF2.*déverrouillage réussi par mot de passe/);
+  assert.match(fr['secret-recovery'], /sans affichage.*seed.*saisie masquée/);
+  assert.match(fr['encrypted-recovery'], /\.nault.*obligatoire.*QR code chiffré/);
   assert.equal(fr['4'], 'Authentification obligatoire à l’ouverture d’un portefeuille configuré, avec ou sans Ledger.');
   assert.equal(json('src/assets/i18n/en.json').welcome['advanced-security-features']['4'],
     'Mandatory authentication when opening a configured wallet, with or without Ledger.');
   const welcome = read('src/app/welcome/welcome.component.html');
-  assert.match(welcome, /welcome\.advanced-security-features\.3[\s\S]*?welcome\.advanced-security-features\.secure-enclave[\s\S]*?welcome\.advanced-security-features\.webauthn-prf[\s\S]*?welcome\.advanced-security-features\.4/);
+  assert.match(welcome, /welcome\.advanced-security-features\.3[\s\S]*?welcome\.advanced-security-features\.secret-recovery[\s\S]*?welcome\.advanced-security-features\.encrypted-recovery[\s\S]*?welcome\.advanced-security-features\.secure-enclave[\s\S]*?welcome\.advanced-security-features\.webauthn-prf[\s\S]*?welcome\.advanced-security-features\.4/);
 });
 
 

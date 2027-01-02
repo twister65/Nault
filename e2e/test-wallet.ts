@@ -1,8 +1,10 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 // These UI tests need a real encrypted wallet, but no live RPC, websocket
 // or background work generation for its randomly created account.
 export async function createOfflineWallet(page: Page) {
+  // Three real 64 MiB Argon2id operations, plus browser navigation.
+  if (test.info().timeout < 90_000) test.setTimeout(90_000);
   await page.addInitScript(() => {
     if (!localStorage.getItem('nanovault-appsettings')) {
       localStorage.setItem('nanovault-appsettings', JSON.stringify({
@@ -19,6 +21,9 @@ export async function createOfflineWallet(page: Page) {
   await passwords.nth(1).fill(password);
   await setup.locator('.uk-card-footer button').click();
   await expect(setup.locator('#create-wallet')).toBeVisible();
+  const download = page.waitForEvent('download');
+  await setup.locator('#download-encrypted-backup').click();
+  await download;
   await setup.locator('input[type=checkbox]').check();
   await setup.locator('#create-wallet').click();
   const accounts = setup.locator('button[routerlink="/accounts"]');
