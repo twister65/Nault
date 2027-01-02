@@ -75,7 +75,7 @@ test('collects installed package notices, preserves the root license and reports
 
 const notices = require('../src/assets/legal/notices.json');
 
-test('all application languages have seven complete localized legal sections', () => {
+test('all application languages have six complete localized legal sections', () => {
   assert.doesNotThrow(() => verifyLegalLocales(notices));
   assert.throws(() => verifyLegalLocales({...notices, languages: notices.languages.slice(1)}), /must match/);
   assert.throws(() => verifyLegalLocales({...notices, languages: [...notices.languages, notices.languages[0]]}), /must match/);
@@ -194,6 +194,15 @@ test('public notices describe hosting without exposing the internal hostname and
       }
     });
     assert.ok(hasExpectedPrivacyUrl, locale.lang);
+  }
+});
+
+test('release notices retain private security reporting and omit the development diagnostic section', () => {
+  for (const locale of notices.languages) {
+    assert.equal(locale.sections.length, 6, locale.lang);
+    assert.ok(locale.sections[5].body.includes('SECURITY.md'), locale.lang);
+    assert.ok(locale.sections[4].body.includes('SQLite'), locale.lang);
+    assert.ok(locale.sections[3].body.includes('https://www.bitrequest.io/privacy/'), locale.lang);
   }
 });
 

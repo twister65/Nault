@@ -27,7 +27,7 @@ for (const [locale, label] of [
       await expect(legal.locator('details')).toHaveAttribute('lang', locale);
       await expect(legal.locator('details')).toHaveJSProperty('open', true);
       await expect(legal.getByRole('heading', { name: notice.sections[0].title })).toBeVisible();
-      await expect(legal.locator('h4')).toHaveCount(7);
+      await expect(legal.locator('h4')).toHaveCount(6);
       await expect(legal.locator('[role="note"]')).toHaveCount(legalNotices.status === 'approved' ? 0 : 1);
       await expect(page.locator('app-wallet-guide')).toHaveCount(0);
     } finally {

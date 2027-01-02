@@ -22,7 +22,7 @@ for (const [locale, heading] of [
     try {
       await legal.locator('summary').click();
       await expect(legal.getByRole('heading', { name: heading })).toBeVisible();
-      await expect(legal.locator('h4')).toHaveCount(7);
+      await expect(legal.locator('h4')).toHaveCount(6);
       const localizedNotice = legalNotices.languages.find(notice => notice.lang === locale)!;
       await expect(legal.getByText(localizedNotice.sections[0].body, { exact: true })).toBeVisible();
       await expect(legal.getByText(localizedNotice.sections[4].body, { exact: true })).toBeVisible();

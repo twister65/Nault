@@ -13,13 +13,13 @@ function verifyLegalLocales(notice, expected = fs.readdirSync(path.join(__dirnam
     for (const key of ['label', 'draftNotice', 'publisherLabel', 'contactLabel', 'contactPendingNotice']) {
       assert.ok(typeof locale[key] === 'string' && locale[key].trim(), 'Missing ' + key + ': ' + locale.lang);
     }
-    assert.equal(locale.sections.length, 7, 'Incomplete legal sections: ' + locale.lang);
+    assert.equal(locale.sections.length, 6, 'Incomplete legal sections: ' + locale.lang);
     for (const section of locale.sections) {
       for (const key of ['title', 'body']) {
         assert.ok(typeof section[key] === 'string' && section[key].trim(), 'Missing ' + key + ': ' + locale.lang);
       }
     }
-    assert.equal(new Set(locale.sections.map(section => section.title)).size, 7, 'Duplicate legal sections: ' + locale.lang);
+    assert.equal(new Set(locale.sections.map(section => section.title)).size, 6, 'Duplicate legal sections: ' + locale.lang);
   }
 }
 function verifyLegalRelease(notice) {

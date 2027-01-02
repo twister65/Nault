@@ -27,7 +27,7 @@ describe('Nault build commit', () => {
         try {
             expect(component.legalOnly).toBe(true);
             component.ngOnInit();
-            expect(component.legalNotice().sections).toHaveLength(7);
+            expect(component.legalNotice().sections).toHaveLength(6);
             expect(request).not.toHaveBeenCalled();
         } finally {
             component.ngOnDestroy();
@@ -41,7 +41,7 @@ describe('Nault build commit', () => {
         for (const locale of component.legalNotices.languages) {
             language.next(locale.lang);
             expect(component.legalNotice().lang).toBe(locale.lang);
-            expect(component.legalNotice().sections.length).toBe(7);
+            expect(component.legalNotice().sections.length).toBe(6);
         }
         language.next('unsupported');
         expect(component.legalNotice().lang).toBe('en');
